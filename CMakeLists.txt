@@ -35,9 +35,15 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
+set(CMAKE_AUTOMOC ON)
+find_package(Qt5 COMPONENTS Core Widgets Network REQUIRED)
+find_package(OpenCV REQUIRED)
+
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
 ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
-target_link_libraries(${PROJECT_NAME} HD)
+target_link_libraries(${PROJECT_NAME}
+                      Qt5::Core Qt5::Widgets Qt5::Network
+                      ${OpenCV_LIBS})
 
 install(TARGETS
         ${PROJECT_NAME}

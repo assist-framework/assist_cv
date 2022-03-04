@@ -3,6 +3,7 @@
 #include <chrono>
 #include <string>
 #include <functional>
+#include <server.h>
 
 using namespace std::chrono_literals;
 
@@ -10,27 +11,31 @@ class ParametersClass: public rclcpp::Node
 {
   public:
     ParametersClass() : Node("parameter_node") {
-      this->declare_parameter<std::string>("my_parameter", "world");
-      this->get_parameter("my_parameter", parameter_string_);
+      this->declare_parameter<bool>("server", true);
+      this->get_parameter("server", m_server);
 
 //      RCLCPP_INFO(this->get_logger(), "Hello %s", parameter_string_.c_str());
     }
 
 public:
-    std::string parameter_string_;
+    bool m_server;
 };
 
 
 int main(int argc, char* argv[]) {
     rclcpp::init(argc, argv);
 
-    auto params = std::make_shared<ParametersClass>();
-    std::cout << params->parameter_string_ << std::endl;
+    std::shared_ptr<ParametersClass> params = std::make_shared<ParametersClass>();
+    std::cout << params->m_server << std::endl;
 
-    rclcpp::NodeOptions options;
-//    auto node = std::make_shared<robot::Geomagic_driver>(options);
-//    rclcpp::spin(node);
-//    rclcpp::spin();
+    if (params->m_server) {
+        auto node = std::make_shared<ros2cv::Server>();
+        rclcpp::spin(node);
+//        rclcpp::spin();
+    } else {
+        std::cerr << "THE CLIENT IS NOT IMPLEMENTED" << std::endl;
+    }
+//    rclcpp::NodeOptions options;
     rclcpp::shutdown();
     return 0;
 }

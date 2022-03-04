@@ -13,8 +13,7 @@ def generate_launch_description():
         namespace='ros2cv',
         output='screen',
         parameters=[
-                    {'my_parameter': 'toto'},
-                    #{'maxJoint': 0.1}
+                    {'server': True},
                    ]
     ))
     return ld
