@@ -23,6 +23,8 @@ set(required_dependencies
         "rclcpp"
         "std_msgs"
         "geometry_msgs"
+        "cv_bridge"
+        "sensor_msgs"
 )
 ament_auto_find_build_dependencies(REQUIRED ${required_dependencies})
 
@@ -38,6 +40,10 @@ file(GLOB_RECURSE SOURCE_FILES
 set(CMAKE_AUTOMOC ON)
 find_package(Qt5 COMPONENTS Core Widgets Network REQUIRED)
 find_package(OpenCV REQUIRED)
+
+find_package(std_msgs REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(cv_bridge REQUIRED)
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
 ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
