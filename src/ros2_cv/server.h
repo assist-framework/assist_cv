@@ -1,3 +1,5 @@
+#pragma once
+
 #include <chrono>
 #include <rclcpp/rclcpp.hpp>
 #include <chrono>
@@ -36,16 +38,10 @@ public:
         cv::imshow("Window Name", m_image_thread);
         cv::waitKey(1);
 
-//        sensor_msgs::msg::Image img_msg; // >> message to be sent
-//        std_msgs::msg::Header header; // empty header
-//        header.seq = counter; // user defined counter
-//        header.stamp = ros::Time::now(); // time
-
         cv_bridge::CvImage img_bridge = cv_bridge::CvImage(std_msgs::msg::Header(), "bgr8", m_image_thread);
 
         sensor_msgs::msg::Image img_msg; // >> message to be sent
         img_bridge.toImageMsg(img_msg);
-
 
         p_image->publish(img_msg);
     }

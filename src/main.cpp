@@ -3,7 +3,8 @@
 #include <chrono>
 #include <string>
 #include <functional>
-#include <server.h>
+#include <ros2_cv/server.h>
+#include <ros2_cv/client.h>
 
 using namespace std::chrono_literals;
 
@@ -31,11 +32,11 @@ int main(int argc, char* argv[]) {
     if (params->m_server) {
         auto node = std::make_shared<ros2cv::Server>();
         rclcpp::spin(node);
-//        rclcpp::spin();
     } else {
-        std::cerr << "THE CLIENT IS NOT IMPLEMENTED" << std::endl;
+        auto node = std::make_shared<ros2cv::Client>();
+        rclcpp::spin(node);
     }
-//    rclcpp::NodeOptions options;
+
     rclcpp::shutdown();
     return 0;
 }
