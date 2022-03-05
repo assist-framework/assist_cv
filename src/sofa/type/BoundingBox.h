@@ -4,7 +4,7 @@
 
 namespace sofa {
 
-namespace defaulttype {
+namespace type {
 	
 class BoundingBox {
 public:

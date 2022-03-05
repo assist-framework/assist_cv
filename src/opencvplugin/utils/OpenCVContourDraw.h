@@ -1,12 +1,13 @@
 #pragma once
 
+#include <sofa/simulation/Node.h>
+
 #include <opencvplugin/BaseOpenCVViewer.h>
 
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
 #include <Eigen/Eigen>
-#include <sofa/defaulttype/RigidTypes.h>
 
 #if CV_MAJOR_VERSION >= 3
 namespace cv

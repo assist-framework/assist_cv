@@ -49,7 +49,9 @@ add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
 ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
 target_link_libraries(${PROJECT_NAME}
                       Qt5::Core Qt5::Widgets Qt5::Network
-                      ${OpenCV_LIBS})
+                      ${OpenCV_LIBS}
+                      glut GL GLU GLEW
+                      stdc++fs)
 
 install(TARGETS
         ${PROJECT_NAME}

@@ -6,7 +6,6 @@
 
 #include <opencv2/opencv.hpp>
 #include <Eigen/Eigen>
-#include <sofa/defaulttype/RigidTypes.h>
 
 #if CV_MAJOR_VERSION >= 3
 namespace cv
@@ -51,7 +50,7 @@ public:
     }
 
 
-    void preDrawScene(core::visual::VisualParams* /*vp*/) override {
+    void preDrawScene(core::visual::VisualParams* /*vp*/) {
         if (!d_activated.getValue()) return;
 
         ///////////////////////// K3
@@ -71,7 +70,7 @@ public:
         glMultMatrixd(m_modelViewMatrixOpenGL.ptr());
     }
 
-    void postDrawScene(core::visual::VisualParams* /*vp*/) override {
+    void postDrawScene(core::visual::VisualParams* /*vp*/) {
         if (!d_activated.getValue()) return;
         glMatrixMode(GL_PROJECTION);
         glPopMatrix();

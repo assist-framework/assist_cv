@@ -1,7 +1,6 @@
 #pragma once
 
 #include <sofa/core/objectmodel/KeypressedEvent.h>
-#include <sofa/helper/AdvancedTimer.h>
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/simulation/VisualVisitor.h>
 

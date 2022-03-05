@@ -76,8 +76,8 @@ public:
         cam1_points.push_back(sofa2cv_points2f(d_cam1_points.getValue()));
         cam2_points.push_back(sofa2cv_points2f(d_cam2_points.getValue()));
 
-        cv::Mat K1 = sofa2cv<3, 3>(d_cam1_intrinsicMatrix.getValue().getCameraMatrix());
-        cv::Mat K2 = sofa2cv<3, 3>(d_cam2_intrinsicMatrix.getValue().getCameraMatrix());
+        cv::Mat K1 = sofa2cv(d_cam1_intrinsicMatrix.getValue().getCameraMatrix());
+        cv::Mat K2 = sofa2cv(d_cam2_intrinsicMatrix.getValue().getCameraMatrix());
         cv::Mat D1 = sofa2cv(d_cam1_distortionCoefficients.getValue());
         cv::Mat D2 = sofa2cv(d_cam2_distortionCoefficients.getValue());
         cv::Size size = cv::Size(d_resolution.getValue()[0], d_resolution.getValue()[0]);

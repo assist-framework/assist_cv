@@ -10,7 +10,7 @@
 #include <iostream>
 
 #include <sofa/type/vector.h>
-#include <sofa/defaulttype/BoundingBox.h>
+#include <sofa/type/BoundingBox.h>
 #include <sofa/type/Vec.h>
 
 #include <sofa/core/objectmodel/Base.h>
@@ -64,7 +64,7 @@ public:
 
     virtual void draw(const core::visual::VisualParams * /*flag*/) {}
 
-    virtual void computeBBox(defaulttype::BoundingBox & /*boox*/) {}
+    virtual void computeBBox(type::BoundingBox & /*boox*/) {}
 
     virtual void handleEvent(core::objectmodel::Event * ) {}
 

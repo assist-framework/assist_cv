@@ -6,7 +6,6 @@
 
 #include <opencv2/opencv.hpp>
 #include <Eigen/Eigen>
-#include <sofa/defaulttype/RigidTypes.h>
 
 #if CV_MAJOR_VERSION >= 3
 namespace cv
@@ -35,7 +34,7 @@ public:
     : d_screenPosition(initData(&d_screenPosition,"drawscreenPosition", "Viewport position"))
     , d_screenSize(initData(&d_screenSize,type::Vec2i(400,400), "drawscreenSize", "Viewport Size")) {}
 
-    void postDrawScene(core::visual::VisualParams* /*vp*/) override {
+    void postDrawScene(core::visual::VisualParams* /*vp*/) {
         GLint viewport[4];
         glGetIntegerv( GL_VIEWPORT, viewport );
 

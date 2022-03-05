@@ -68,12 +68,12 @@ public:
 
     void update() {
         int index = d_imageId.getValue() + d_shift.getValue();
-        if (index < 0 || index >= (int) m_positions.size()) d_out.setValue(std::vector<type::Vector2>());
+        if (index < 0 || index >= (int) m_positions.size()) d_out.setValue(type::vector<type::Vector2>());
         else d_out.setValue(m_positions[index]);
     }
 
 private:
-    std::vector< std::vector< type::Vector2 > > m_positions;
+    std::vector< type::vector< type::Vector2 > > m_positions;
 
 };
 

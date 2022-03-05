@@ -6,7 +6,6 @@
 
 #include <opencv2/opencv.hpp>
 #include <Eigen/Eigen>
-#include <sofa/defaulttype/RigidTypes.h>
 
 #if CV_MAJOR_VERSION >= 3
 namespace cv
@@ -63,7 +62,7 @@ public:
         d_corners.setValue(CornersData(C,X,Y));
     }
 
-    void computeBBox(const core::ExecParams*  /*params*/, bool /*onlyVisible*/) override {
+    void computeBBox(const core::ExecParams*  /*params*/, bool /*onlyVisible*/) {
         const type::Vector3 & camera_pos = d_projectionMatrix.getValue().get3DFrom2DPosition(0,0,0);
         type::Vector3 C = d_corners.getValue().getOrigin();
         type::Vector3 X = d_corners.getValue().getX();
@@ -76,8 +75,6 @@ public:
         b.include(C+X+Y);
         b.include(C+Y);
         b.include(camera_pos);
-
-        this->f_bbox.setValue(b);
     }
 
     void draw(const core::visual::VisualParams* /*vparams*/) override {

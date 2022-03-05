@@ -9,8 +9,6 @@
 #include <opencv2/opencv.hpp>
 #include <sofa/core/ObjectFactory.h>
 
-#include <boost/filesystem.hpp>
-
 namespace sofa {
 
 namespace opencvplugin {
@@ -56,6 +54,7 @@ public:
         templatesVec = std::vector<cv::Mat> () ;
     }
 
+#ifdef NOT_COMPILING
     /// \brief loads templates from specified directory
     void init () {
         // read templates from specified directory
@@ -68,7 +67,7 @@ public:
         }
         update() ;
     }
-
+#endif
     void update () {
         if (d_image.getValue().getImage().empty()) return;
 

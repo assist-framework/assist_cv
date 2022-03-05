@@ -28,7 +28,7 @@ public:
             ),"corners","Corner position of the image in a matrix : line 0 : origin; line 1 : X vector; line 2 Y vector"))
     {}
 
-    void computeBBox(const core::ExecParams*  /*params*/, bool /*onlyVisible*/) override {
+    void computeBBox(const core::ExecParams*  /*params*/, bool /*onlyVisible*/) {
         if (!d_activated.getValue()) return;
         const type::Vector3 & C = d_corners.getValue().getOrigin();
         const type::Vector3 & X = d_corners.getValue().getX();
@@ -40,8 +40,6 @@ public:
         b.include(C+X);
         b.include(C+X+Y);
         b.include(C+Y);
-
-        this->f_bbox.setValue(b);
     }
 
     void draw(const core::visual::VisualParams* /*vparams*/) override {
@@ -61,7 +59,7 @@ public:
         drawImpl(p1,p2,p3,p4);
     }
 
-    void drawTransparent(const core::visual::VisualParams* /*vparams*/) override {
+    void drawTransparent(const core::visual::VisualParams* /*vparams*/) {
         if (!d_activated.getValue()) return;
         if (d_drawcolor.getValue()[3] == 0.0) return;
         if (d_drawcolor.getValue()[3] == 1.0) return;

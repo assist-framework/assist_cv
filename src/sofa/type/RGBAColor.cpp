@@ -1,4 +1,4 @@
-#include <sofa/types/RGBAColor.h>
+#include <sofa/type/RGBAColor.h>
 #include <sstream>
 #include <locale>         // std::locale, std::isalnum
 
@@ -48,12 +48,12 @@ static void extractValidatedHexaString(std::istream& in, std::string& s)
 }
 
 
-RGBAColor::RGBAColor() : defaulttype::Vec4f(1,1,1,1)
+RGBAColor::RGBAColor() : type::Vec4f(1,1,1,1)
 {
 }
 
 
-RGBAColor::RGBAColor(const defaulttype::Vec4f& c) : defaulttype::Vec4f(c)
+RGBAColor::RGBAColor(const type::Vec4f& c) : type::Vec4f(c)
 {
 }
 
@@ -102,7 +102,7 @@ RGBAColor RGBAColor::fromFloat(const float r, const float g, const float b, cons
 }
 
 
-RGBAColor RGBAColor::fromVec4(const defaulttype::Vec4f& color)
+RGBAColor RGBAColor::fromVec4(const type::Vec4f& color)
 {
     return RGBAColor(color) ;
 }

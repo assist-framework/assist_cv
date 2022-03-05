@@ -1,6 +1,5 @@
 #pragma once
 
-#include <sofa/defaulttype/RigidTypes.h>
 #include <opencvplugin/BaseOpenCVViewer.h>
 
 #include <Eigen/Eigen>

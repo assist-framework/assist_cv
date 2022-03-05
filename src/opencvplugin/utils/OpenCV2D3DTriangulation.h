@@ -67,8 +67,8 @@ public:
         auto cam1_points = sofa2cv_points2f(d_cam1_points.getValue());
         auto cam2_points = sofa2cv_points2f(d_cam2_points.getValue());
 
-        auto projection_matrix1 = sofa2cv<3, 4>(d_projectionMatrix1.getValue().getMatrix());
-        auto projection_matrix2 = sofa2cv<3, 4>(d_projectionMatrix2.getValue().getMatrix());
+        auto projection_matrix1 = sofa2cv(d_projectionMatrix1.getValue().getMatrix());
+        auto projection_matrix2 = sofa2cv(d_projectionMatrix2.getValue().getMatrix());
 
         cv::Mat points_4d;
         cv::triangulatePoints(projection_matrix1, projection_matrix2, cam1_points, cam2_points, points_4d);
@@ -82,6 +82,7 @@ public:
         d_output.endEdit();
     }
 
+#ifdef NOT_COMPILING
     void draw(const core::visual::VisualParams* vparams)
     {
         if (d_drawRadius.getValue() == 0.0) return;
@@ -90,6 +91,7 @@ public:
             vparams->drawTool()->drawSphere(point, d_drawRadius.getValue(), d_drawColor.getValue());
         }
     }
+#endif
 
     void handleEvent(sofa::core::objectmodel::Event* event)
     {

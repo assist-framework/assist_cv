@@ -176,8 +176,6 @@ public:
     }
 
     void update() {
-        helper::AdvancedTimer::stepBegin("ORB Matching");
-
         //check for illegal values
         if (!parametersChecked ()) {
             return ;
@@ -205,8 +203,6 @@ public:
         //push results to out vector
         update_output(outpoints);
         update_prev(features_out);
-
-        helper::AdvancedTimer::stepEnd("ORB Matching");
     }
 
 protected:
@@ -280,7 +276,6 @@ public:
         , d_imagePosition(initData(&d_imagePosition,"imagePosition", "Image position"))
         , d_draw_features_out (initData(&d_draw_features_out, "draw_pts", "draw tracked points"))
     {
-        this->f_listening = true ;
         m_points.clear();
         int viewport[4] ;
         glGetIntegerv( GL_VIEWPORT, viewport );

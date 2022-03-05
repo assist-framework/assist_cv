@@ -127,8 +127,6 @@ public:
     }
 
     void update() {
-        helper::AdvancedTimer::stepBegin("Optical Flow Variation");
-
         if (!parametersChecked ()) {
         //check for illegal values
             return ;
@@ -164,8 +162,6 @@ public:
         //push results to out vector
         update_output(outpoints);
         update_prev(features_out);
-
-        helper::AdvancedTimer::stepEnd("Optical Flow Variation");
     }
 
 protected:

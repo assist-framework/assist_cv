@@ -1,6 +1,6 @@
 #pragma once
 
-#include <sofa/defaulttype/BoundingBox.h>
+#include <sofa/type/BoundingBox.h>
 #include <sofa/core/objectmodel/SPtr.h>
 #include <map>
 #include <set>

@@ -126,8 +126,6 @@ public:
     }
 
     void update() {
-        helper::AdvancedTimer::stepBegin("Optical Flow");
-
         //check for illegal values
         if (!parametersChecked ()) {
             return ;
@@ -179,8 +177,6 @@ public:
             out.push_back(type::Vector2(features_out[i].x,features_out[i].y));
         }
         d_out.endEdit();
-
-        helper::AdvancedTimer::stepEnd("Optical Flow");
     }
 
     void draw(const core::visual::VisualParams* vparams) {

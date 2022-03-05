@@ -1,8 +1,6 @@
 #pragma once
 
-#include <SofaUserInteraction/Controller.h>
 #include <sofa/type/Mat.h>
-#include <sofa/defaulttype/RigidTypes.h>
 #include <opencvplugin/BaseOpenCVViewer.h>
 #include <sofa/simulation/AnimateBeginEvent.h>
 
@@ -27,9 +25,9 @@ class OpenCVRigidToPoseWrapper : public core::objectmodel::BaseObject {
    public:
     SOFA_CLASS(OpenCVRigidToPoseWrapper, core::objectmodel::BaseObject);
 
-    typedef sofa::defaulttype::Rigid3dTypes::Coord Rigid;
+    typedef sofa::type::Rigid3dTypes::Coord Rigid;
 
-    Data<sofascheduler::SchedulerData> d_scheduler;
+    Data<SchedulerData> d_scheduler;
 
     Data<sofa::type::vector<Rigid>> d_input;
     Data<sofa::type::vector<PoseData>> d_output;

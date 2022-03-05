@@ -21,11 +21,10 @@
 ******************************************************************************/
 #define SOFA_HELPER_IO_IMAGE_CPP
 #include <sofa/helper/io/Image.h>
-#include <sofa/helper/system/config.h>
 #include <sofa/helper/Factory.inl>
 #include <cstdio>
 #include <cstring>
-#include <sofa/helper/vector.h>
+#include <sofa/type/vector.h>
 #include <sofa/core/objectmodel/Base.h>
 #include <sofa/helper/logging/Messaging.h>
 

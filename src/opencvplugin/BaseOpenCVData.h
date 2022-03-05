@@ -13,6 +13,8 @@
 #include <sofa/type/RigidTypes.h>
 #include <opencvplugin/SchedulerData.h>
 #include <sofa/helper/logging/Messaging.h>
+#include <sofa/type/RGBAColor.h>
+#include <sofa/simulation/Node.h>
 
 namespace sofa {
 
@@ -32,15 +34,21 @@ using Index = unsigned;
  * @param channels : number of channels to encode the matrix (untested for channels != 1)
  * @return cv::Mat : OpenCV matrix copied from sofa_src data
  */
-template <Index L, Index C, typename T>
-cv::Mat sofa2cv(const sofa::type::Mat<L, C, T> & sofa_src, size_t channels = 1) {
-    cv::Mat mat(L, C, CV_MAKETYPE(cv::DataType<T>::type, channels));
-    memcpy(mat.data, sofa_src.ptr(), L * C * channels * sizeof(T));
+//template <Index L, Index C, typename T>
+//static inline cv::Mat sofa2cv(const sofa::type::Mat<L, C, T> & sofa_src, size_t channels = 1) {
+//    cv::Mat mat(L, C, CV_MAKETYPE(cv::DataType<T>::type, channels));
+//    memcpy(mat.data, sofa_src.ptr(), L * C * channels * sizeof(T));
+//    return mat;
+//}
+
+
+static inline cv::Mat sofa2cv(const sofa::type::Mat3x4 & sofa_src, size_t channels = 1) {
+    cv::Mat mat(3, 4, CV_MAKETYPE(cv::DataType<double>::type, channels));
+    memcpy(mat.data, sofa_src.ptr(), 3 * 4 * channels * sizeof(double));
     return mat;
 }
 
-
-cv::Mat sofa2cv(const sofa::type::Mat3x3 & sofa_src, size_t channels = 1) {
+static inline cv::Mat sofa2cv(const sofa::type::Mat3x3 & sofa_src, size_t channels = 1) {
     cv::Mat mat(3, 3, CV_MAKETYPE(cv::DataType<double>::type, channels));
     memcpy(mat.data, sofa_src.ptr(), 3 * 3 * channels * sizeof(double));
     return mat;
@@ -55,7 +63,7 @@ cv::Mat sofa2cv(const sofa::type::Mat3x3 & sofa_src, size_t channels = 1) {
  * @return cv::Mat
  */
 template <Index N, typename T>
-cv::Mat sofa2cv(sofa::type::Vec<N, T> sofa_src) {
+static inline cv::Mat sofa2cv(sofa::type::Vec<N, T> sofa_src) {
     cv::Mat mat(1, N, CV_MAKETYPE(cv::DataType<T>::type, 1));
     memcpy(mat.data, sofa_src.ptr(), N * sizeof(T));
     return mat;
@@ -70,13 +78,13 @@ cv::Mat sofa2cv(sofa::type::Vec<N, T> sofa_src) {
  * @return cv::Mat
  */
 template <typename T>
-cv::Mat sofa2cv(sofa::type::vector<T> sofa_src, size_t channels = 1) {
+static inline cv::Mat sofa2cv(sofa::type::vector<T> sofa_src, size_t channels = 1) {
     cv::Mat mat(sofa_src.size(), 1, CV_MAKETYPE(cv::DataType<T>::type, channels));
     memcpy(mat.data, sofa_src.data(), sofa_src.size() * sizeof(T));
     return mat;
 }
 
-inline std::vector<cv::Point2f> sofa2cv_points2f(sofa::type::vector<type::Vector2> sofa_src) {
+static inline std::vector<cv::Point2f> sofa2cv_points2f(sofa::type::vector<type::Vector2> sofa_src) {
     std::vector<cv::Point2f> points;
     for (const auto& point : sofa_src) {
         points.push_back(cv::Point2f(point[0], point[1]));
@@ -84,7 +92,7 @@ inline std::vector<cv::Point2f> sofa2cv_points2f(sofa::type::vector<type::Vector
     return points;
 }
 
-inline std::vector<cv::Point3f> sofa2cv_points3f(sofa::type::vector<type::Vector3> sofa_src) {
+static inline std::vector<cv::Point3f> sofa2cv_points3f(sofa::type::vector<type::Vector3> sofa_src) {
     std::vector<cv::Point3f> points;
     for (const auto& point : sofa_src) {
         points.push_back(cv::Point3f(point[0], point[1], point[2]));
@@ -94,7 +102,7 @@ inline std::vector<cv::Point3f> sofa2cv_points3f(sofa::type::vector<type::Vector
 
 
 template <Index L, Index C, typename T>
-cv::Mat cv2sofa(sofa::type::Mat<L, C, T>& sofa_src, size_t channels = 1) {
+static inline cv::Mat cv2sofa(sofa::type::Mat<L, C, T>& sofa_src, size_t channels = 1) {
     cv::Mat mat(sofa_src.size(), 1, CV_MAKETYPE(cv::DataType<T>::type, channels));
     memcpy(mat.data, sofa_src.data(), sofa_src.size() * sizeof(T));
     return mat;
@@ -115,7 +123,7 @@ cv::Mat cv2sofa(sofa::type::Mat<L, C, T>& sofa_src, size_t channels = 1) {
  * @param sofa_dst : SOFA matrix destination
  */
 template <Index L, Index C, typename T>
-void cv2sofa(const cv::Mat& cv_src, sofa::type::Mat<L, C, T>& sofa_dst) {
+static inline void cv2sofa(const cv::Mat& cv_src, sofa::type::Mat<L, C, T>& sofa_dst) {
     sofa_dst = sofa::type::Mat<L, C, T>((T*)cv_src.data);
 }
 
@@ -133,7 +141,7 @@ void cv2sofa(const cv::Mat& cv_src, sofa::type::Mat<L, C, T>& sofa_dst) {
  * @param sofa_dst
  */
 template <Index N, typename T>
-void cv2sofa(const cv::Mat& cv_src, sofa::type::Vec<N, T>& sofa_dst) {
+static inline void cv2sofa(const cv::Mat& cv_src, sofa::type::Vec<N, T>& sofa_dst) {
     sofa_dst = sofa::type::Vec<N, T>((T*)cv_src.data);
 }
 
@@ -152,7 +160,7 @@ void cv2sofa(const cv::Mat& cv_src, sofa::type::Vec<N, T>& sofa_dst) {
  * @param sofa_dst
  */
 template <typename T>
-void cv2sofa(const cv::Mat& cv_src, sofa::type::vector<T>& sofa_dst) {
+static inline void cv2sofa(const cv::Mat& cv_src, sofa::type::vector<T>& sofa_dst) {
     cv::Mat flat = cv_src.reshape(1, cv_src.total() * cv_src.channels());
     flat         = cv_src.isContinuous() ? flat : flat.clone();
     sofa_dst     = (sofa::type::vector<T>)flat;
@@ -205,7 +213,7 @@ class PoseData {
         v.push_back(pose.getCenter()[0]) ;
         v.push_back(pose.getCenter()[1]) ;
         v.push_back(pose.getCenter()[2]) ;
-        cv::Mat rot  = sofa2cv<3,3>(sofa_rot);
+        cv::Mat rot  = sofa2cv(sofa_rot);
         cv::Mat tvec = sofa2cv(v);
 
         cv::Mat rvec;

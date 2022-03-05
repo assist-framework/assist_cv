@@ -5,7 +5,6 @@
 #include <sofa/core/objectmodel/MouseEvent.h>
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/type/Quat.h>
-#include <sofa/helper/AdvancedTimer.h>
 #include <opencvplugin/utils/OpenCVMouseEvents.h>
 #include <opencvplugin/utils/OpenCVProjectivePointSelector.h>
 #include <sofa/simulation/VisualVisitor.h>
@@ -45,6 +44,7 @@ void OpenCVProjectivePointSelector::init()
 
 void OpenCVProjectivePointSelector::draw(const core::visual::VisualParams* vparams)
 {
+#ifdef NOT_COMPILING
     if (!d_activated.getValue()) return;
     updateViewPort();
 
@@ -69,6 +69,7 @@ void OpenCVProjectivePointSelector::draw(const core::visual::VisualParams* vpara
             counter++;
         }
     }
+#endif
 }
 
 void OpenCVProjectivePointSelector::update_all()
@@ -228,7 +229,7 @@ bool OpenCVProjectivePointSelector::dumpPointsFile()
     std::ofstream* outfile = new std::ofstream(filename.c_str());
     if (!outfile->is_open())
     {
-        msg_error() << "Error creating file " << filename;
+        msg_error("OpenCVProjectivePointSelector") << "Error creating file " << filename;
         delete outfile;
         return false;
     }

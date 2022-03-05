@@ -5,7 +5,6 @@
 #include <sofa/simulation/AnimateBeginEvent.h>
 #include <sofa/simulation/AnimateEndEvent.h>
 #include <sofa/simulation/Node.h>
-#include <sofa/simulation/Simulation.h>
 
 #include <opencv2/highgui.hpp>
 

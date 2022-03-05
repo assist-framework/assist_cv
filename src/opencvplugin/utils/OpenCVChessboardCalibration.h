@@ -1,8 +1,6 @@
 #pragma once
 
-#include <SofaUserInteraction/Controller.h>
 #include <sofa/type/Mat.h>
-#include <sofa/defaulttype/RigidTypes.h>
 #include <opencvplugin/BaseOpenCVViewer.h>
 #include <sofa/simulation/AnimateBeginEvent.h>
 
@@ -23,9 +21,10 @@ namespace opencvplugin {
 
 namespace viewer {
 
-class OpenCVChessboardCalibration : public sofa::component::controller::Controller {
+#ifdef NOT_COMPILING
+class OpenCVChessboardCalibration : public sofa::core::objectmodel::BaseObject {
    public:
-    SOFA_CLASS(OpenCVChessboardCalibration, sofa::component::controller::Controller);
+    SOFA_CLASS(OpenCVChessboardCalibration, sofa::core::objectmodel::BaseObject);
 
     Data<SchedulerData> d_acquisitionScheduler;
     Data<ImageData> d_image;
@@ -167,7 +166,7 @@ class OpenCVChessboardCalibration : public sofa::component::controller::Controll
     std::vector<cv::Point3f> m_chessboard_pts;
     cv::Size m_chessboard_dims;
 };
-
+#endif
 }  // namespace viewer
 
 }  // namespace opencvplugin
