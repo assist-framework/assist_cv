@@ -33,7 +33,7 @@ public:
         infile.open(path.c_str());
 
         if (! infile) {
-            msg_error() << "Error cannot find the file " << path;
+            msg_error("OpenCVFileTracker") << "Error cannot find the file " << path;
             return;
         }
 

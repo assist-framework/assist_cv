@@ -14,6 +14,7 @@ namespace opencvplugin {
 
 namespace streamer {
 
+#ifdef NOT_COMPILING
 /**
  * \class OpenCVOpenGlStreamer
  * Streams openGL view to cv::Mat images
@@ -180,6 +181,7 @@ public:
 private :
     bool m_dirty;
 };
+#endif
 
 }
 

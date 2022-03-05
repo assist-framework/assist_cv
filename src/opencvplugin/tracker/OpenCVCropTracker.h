@@ -6,6 +6,7 @@
 
 #include <opencv2/opencv.hpp>
 #include <sofa/core/ObjectFactory.h>
+#include <sofa/type/RGBAColor.h>
 
 namespace sofa {
 

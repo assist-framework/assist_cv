@@ -9,7 +9,7 @@ namespace sofa {
 namespace opencvplugin {
 
 namespace streamer {
-
+#ifdef NOT_COMPILING
 /*!
 * \fn OpenCVCImgStreamer ()
 * \brief default constructor
@@ -143,6 +143,7 @@ void OpenCVCImgStreamer::decodeImage(cv::Mat & cvimage) {
     d_corners.setValue(M);
 
 }
+#endif
 
 }
 

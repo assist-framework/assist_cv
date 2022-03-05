@@ -9,6 +9,7 @@ namespace opencvplugin {
 
 namespace streamer {
 
+#ifdef NOT_COMPILING
 /*!
 * \class OpenCVCImgStreamer
 * \brief For Dicom files streaming
@@ -42,6 +43,7 @@ public:
     void init();
 
 };
+#endif
 
 }
 

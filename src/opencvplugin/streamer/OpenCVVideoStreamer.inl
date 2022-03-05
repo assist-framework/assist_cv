@@ -7,6 +7,7 @@
 #include <iostream>
 #include <fstream>
 
+
 namespace sofa {
 
 namespace opencvplugin {
@@ -50,7 +51,7 @@ static void parallel_thread(OpenCVVideoStreamer * streamer) {
 }
 
 void OpenCVVideoStreamer::setSize(unsigned size) {
-    msg_info() << "Set video size to " << size;
+    msg_info("OpenCVVideoStreamer") << "Set video size to " << size;
     d_imageId.getValue().setInterval(0, size, 1);
 }
 

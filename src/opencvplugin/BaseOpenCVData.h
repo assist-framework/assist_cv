@@ -12,6 +12,7 @@
 #include <vector>
 #include <sofa/type/RigidTypes.h>
 #include <opencvplugin/SchedulerData.h>
+#include <sofa/helper/logging/Messaging.h>
 
 namespace sofa {
 

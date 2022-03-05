@@ -7,10 +7,12 @@ namespace opencvplugin {
 
 namespace streamer {
 
+#ifdef NOT_COMPILING
 SOFA_DECL_CLASS(OpenCVCImgStreamer)
 
 int OpenCVCImgStreamerClass = core::RegisterObject("OpenCVCImgStreamer")
 .add<OpenCVCImgStreamer>();
+#endif
 
 }
 
