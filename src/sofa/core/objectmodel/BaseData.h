@@ -65,6 +65,11 @@ public :
         out->setLink(this);
     }
 
+    void delInput(DDGNode * in) {
+        m_input.erase(in);
+        in->m_output.erase(this);
+    }
+
     virtual void update() = 0;
 
     void updateLinks() {
@@ -80,6 +85,11 @@ public :
     std::set<DDGNode *> & getInputs() {
         return m_input;
     }
+
+    std::set<DDGNode *> & getOutputs() {
+        return m_output;
+    }
+
 
     virtual Base * getOwner() const = 0;
 

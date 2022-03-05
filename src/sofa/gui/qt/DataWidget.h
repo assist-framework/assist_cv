@@ -78,6 +78,11 @@ public slots:
         emit dataModified();
     }
 
+    void WidgetDirty(bool b) {
+        m_dirty = b;
+        if (m_dirty) emit dataModified();
+    }
+
 signals:
     void dataModified();
 

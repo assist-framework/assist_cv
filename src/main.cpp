@@ -3,8 +3,8 @@
 #include <chrono>
 #include <string>
 #include <functional>
-#include <ros2_cv/server.h>
-#include <ros2_cv/client.h>
+#include <server.h>
+#include <client.h>
 
 
 using namespace std::chrono_literals;

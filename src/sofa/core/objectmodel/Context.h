@@ -32,7 +32,7 @@ public :
 
     virtual void addObject(sptr<BaseObject> obj) = 0;
 
-    virtual void removeObject(sptr<BaseObject> obj) = 0;
+    virtual void removeObject(BaseObject * obj) = 0;
 
     virtual sofa::core::objectmodel::BaseContext * getRootContext() = 0;
 
