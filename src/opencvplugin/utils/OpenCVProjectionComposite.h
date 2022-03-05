@@ -1,13 +1,7 @@
 #pragma once
 
-#include <sofa/core/objectmodel/Event.h>
 #include <opencv2/opencv.hpp>
-#include <sofa/simulation/AnimateBeginEvent.h>
-#include <sofa/simulation/AnimateEndEvent.h>
-#include <sofa/simulation/Node.h>
-
 #include <opencv2/highgui.hpp>
-
 #include <opencvplugin/BaseOpenCVStreamer.h>
 #include <opencvplugin/BaseOpenCVViewer.h>
 #include <opencvplugin/BaseOpenCVData.h>

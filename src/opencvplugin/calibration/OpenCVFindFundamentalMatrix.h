@@ -1,6 +1,5 @@
 #pragma once
 
-#include <sofa/core/objectmodel/KeypressedEvent.h>
 #include <sofa/type/RigidTypes.h>
 //#include <sofa/type/SolidTypes.h>
 #include <opencvplugin/BaseOpenCVViewer.h>
@@ -73,6 +72,7 @@ public:
         std::cout << "OpenCVFindFundamentalMatrix: " << "Fundamental Matrix found:\n\tF = " << F;
     }
 
+#ifdef NOT_COMPILING
     void handleEvent(sofa::core::objectmodel::Event* event)
     {
         if (sofa::core::objectmodel::KeypressedEvent* ev = dynamic_cast<sofa::core::objectmodel::KeypressedEvent*>(event))
@@ -83,6 +83,7 @@ public:
             }
         }
     }
+#endif
 
 };  // OpenCVProjectiveCalibrator
 

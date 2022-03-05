@@ -1,11 +1,7 @@
 #pragma once
 
-#include <sofa/simulation/Node.h>
-
 #include <opencvplugin/BaseOpenCVViewer.h>
-
 #include <opencv2/highgui.hpp>
-
 #include <opencv2/opencv.hpp>
 #include <Eigen/Eigen>
 
@@ -40,7 +36,6 @@ public:
 
     void draw(const core::visual::VisualParams* vparams);
 
-    void handleEvent(sofa::core::objectmodel::Event *event);
     void drawContour();
 
 private :

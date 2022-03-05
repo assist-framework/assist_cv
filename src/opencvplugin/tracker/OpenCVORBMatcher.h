@@ -2,16 +2,10 @@
 
 #include <opencvplugin/BaseOpenCVTracker.h>
 #include <opencvplugin/BaseOpenCVStreamer.h>
-
 #include <opencv2/highgui.hpp>
-
 #include <opencv2/opencv.hpp>
 #include <sofa/core/ObjectFactory.h>
-
 #include <opencvplugin/utils/OpenCVMouseEvents.h>
-#include <sofa/core/objectmodel/MouseEvent.h>
-#include <sofa/core/objectmodel/KeypressedEvent.h>
-#include <sofa/core/objectmodel/KeyreleasedEvent.h>
 #include <sofa/core/visual/VisualParams.h>
 
 #include <GL/glew.h>
@@ -299,6 +293,7 @@ public:
         return features_in;
     }
 
+#ifdef NOT_COMPILING
     void handleEvent(sofa::core::objectmodel::Event *event) {
         if (sofa::core::objectmodel::KeypressedEvent * ev = dynamic_cast<sofa::core::objectmodel::KeypressedEvent*>(event)){
             if (ev->getKey() == 'b' || ev->getKey() == 'B') {
@@ -335,6 +330,7 @@ public:
             }
         }
     }
+#endif
 
     void draw(const core::visual::VisualParams* vparams) {
         type::Vector3 C = d_imagePosition.getValue()[0];

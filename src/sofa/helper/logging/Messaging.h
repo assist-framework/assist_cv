@@ -1,6 +1,8 @@
 #ifndef MESSAGING_H
 #define MESSAGING_H
 
+#include <iostream>
+
 #define SOFA_UNUSED(A)
 
 #define msg_error(A) std::cerr << "Error: " << A

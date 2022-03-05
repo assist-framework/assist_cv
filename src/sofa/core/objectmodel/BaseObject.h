@@ -16,7 +16,6 @@
 #include <sofa/core/objectmodel/Base.h>
 #include <sofa/core/objectmodel/Data.h>
 #include <sofa/core/visual/VisualParams.h>
-#include <sofa/core/objectmodel/Context.h>
 #include <sofa/core/ExecParams.h>
 
 namespace sofa {
@@ -26,6 +25,17 @@ namespace core {
 class ObjectFactory;
 
 namespace objectmodel {
+
+template<class T>
+class New : public T::SPtr {
+    typedef typename T::SPtr SPtr;
+public:
+    template<class ... Args>
+    New(Args&& ... args) : SPtr( new T(std::forward<Args>(args)...) ) {
+        this->get()->m_className = T::decodeClassName(typeid(T));
+        this->get()->m_templateName = T::decodeTemplateName(typeid(T));
+    }
+};
 
 class BaseObject : public Base {
     friend class BaseData;
@@ -40,7 +50,7 @@ private:
     std::vector<BaseLink *> m_vecLink;//must be declared first because it is used in the constructor of data
 
 public:
-    typedef sptr<BaseObject> SPtr;
+    typedef std::shared_ptr<BaseObject> SPtr;
 
     Data<std::string> d_name;
     Data<bool> f_listening;
@@ -65,8 +75,6 @@ public:
     virtual void draw(const core::visual::VisualParams * /*flag*/) {}
 
     virtual void computeBBox(type::BoundingBox & /*boox*/) {}
-
-    virtual void handleEvent(core::objectmodel::Event * ) {}
 
     virtual void setAttribute(const char * name, const char * value);
 
@@ -140,7 +148,7 @@ public:
     }
 
     template<class T>
-    static bool canCreate(T*& obj, core::objectmodel::BaseContext* context, core::objectmodel::BaseObjectDescription* arg) {
+    static bool canCreate(T*& obj, core::objectmodel::BaseObjectDescription* arg) {
         return true;
     }
 

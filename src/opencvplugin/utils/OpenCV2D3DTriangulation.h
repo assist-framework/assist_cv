@@ -1,6 +1,5 @@
 #include <qopengl.h>
 #include <sofa/core/ObjectFactory.h>
-#include <sofa/core/objectmodel/KeypressedEvent.h>
 #include <sofa/core/visual/VisualParams.h>
 #include <opencvplugin/BaseOpenCVData.h>
 #include <sofa/type/Mat.h>
@@ -91,7 +90,7 @@ public:
             vparams->drawTool()->drawSphere(point, d_drawRadius.getValue(), d_drawColor.getValue());
         }
     }
-#endif
+
 
     void handleEvent(sofa::core::objectmodel::Event* event)
     {
@@ -103,6 +102,7 @@ public:
             }
         }
     }
+#endif
 };
 
 }  // namespace tracker

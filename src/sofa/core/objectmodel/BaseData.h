@@ -6,7 +6,6 @@
 #include <sstream>
 #include <typeinfo>
 #include <set>
-#include <sofa/core/objectmodel/Context.h>
 #include <memory>
 #include <sofa/core/ExecParams.h>
 #include <sstream>
@@ -108,6 +107,8 @@ protected:
 
 };
 
+class BaseObject;
+
 class BaseData : public DDGNode {
 public:
     class BaseInitData {
@@ -134,8 +135,6 @@ public:
     virtual std::string toString() const = 0;
 
     Base * getOwner() const;
-
-    Context * getContext();
 
     virtual void endEdit() = 0;
 
@@ -170,8 +169,6 @@ public:
     std::string getLinkPath() const {
         return m_linkPath;
     }
-
-    void createLink(const char * name);
 
 protected:
     const std::string m_name;

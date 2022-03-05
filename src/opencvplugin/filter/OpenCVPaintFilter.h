@@ -5,7 +5,7 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/objectmodel/MouseEvent.h>
+
 #include <sofa/core/ObjectFactory.h>
 
 namespace sofa {
@@ -81,7 +81,7 @@ public:
 		}
 		d_mask.endEdit();
 	}
-
+#ifdef NOT_COMPILING
 	void handleEvent(core::objectmodel::Event * e) {
 		if (core::objectmodel::MouseEvent* ev = dynamic_cast<core::objectmodel::MouseEvent*>(e)) {
 			if (ev->getState() == core::objectmodel::MouseEvent::LeftPressed) {
@@ -125,6 +125,7 @@ public:
 			}
 		}
 	}
+#endif
 
 	int m_state;
 };

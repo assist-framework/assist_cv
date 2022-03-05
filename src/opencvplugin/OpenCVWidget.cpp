@@ -7,7 +7,6 @@
 #include <QLabel>
 #include <sofa/core/objectmodel/BaseData.h>
 #include <sofa/core/objectmodel/Data.h>
-#include <sofa/core/objectmodel/MouseEvent.h>
 #include <sofa/helper/Factory.h>
 #include <sofa/gui/qt/SimpleDataWidget.h>
 

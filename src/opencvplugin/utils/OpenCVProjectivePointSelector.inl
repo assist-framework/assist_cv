@@ -1,13 +1,10 @@
 #pragma once
 
 #include <qmath.h>
-#include <sofa/core/objectmodel/KeypressedEvent.h>
-#include <sofa/core/objectmodel/MouseEvent.h>
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/type/Quat.h>
 #include <opencvplugin/utils/OpenCVMouseEvents.h>
 #include <opencvplugin/utils/OpenCVProjectivePointSelector.h>
-#include <sofa/simulation/VisualVisitor.h>
 #include <stdio.h>
 
 #include <opencv2/highgui.hpp>
@@ -88,6 +85,7 @@ void OpenCVProjectivePointSelector::update_all()
     d_out_all.endEdit();
 }
 
+#ifdef NOT_COMPILING
 void OpenCVProjectivePointSelector::handleEvent(sofa::core::objectmodel::Event* event)
 {
     if (!d_activated.getValue()) return;
@@ -178,6 +176,7 @@ void OpenCVProjectivePointSelector::handleEvent(sofa::core::objectmodel::Event* 
         }
     }
 }
+#endif
 
 bool OpenCVProjectivePointSelector::loadPoints()
 {

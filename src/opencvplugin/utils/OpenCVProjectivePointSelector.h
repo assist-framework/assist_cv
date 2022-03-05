@@ -46,8 +46,6 @@ public:
 
     void draw(const core::visual::VisualParams* vparams);
 
-    void handleEvent(sofa::core::objectmodel::Event* event);
-
 private:
     void update_all();
 

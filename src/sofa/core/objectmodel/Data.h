@@ -83,12 +83,7 @@ public :
     void setValue(const char * v) {
         std::string line(v);
         std::stringstream ss(line);
-
-        if (v[0] == '@') {
-            createLink(v+1);
-        } else {
-            ss >> *beginEdit();
-        }
+        ss >> *beginEdit();
         endEdit();
     }
 

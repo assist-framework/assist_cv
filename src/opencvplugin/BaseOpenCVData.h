@@ -14,7 +14,6 @@
 #include <opencvplugin/SchedulerData.h>
 #include <sofa/helper/logging/Messaging.h>
 #include <sofa/type/RGBAColor.h>
-#include <sofa/simulation/Node.h>
 
 namespace sofa {
 

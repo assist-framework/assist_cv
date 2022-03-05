@@ -113,7 +113,6 @@ class OpenCVCameraStreamer : public BaseOpenCVStreamer {
         }
 
         // m_evHandler = sofa::core::objectmodel::New<EvHandler>();
-        // this->getContext()->addObject(m_evHandler);
     }
 
     /*!

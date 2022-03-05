@@ -219,7 +219,7 @@ protected:
 #define SOFA_DECL_CLASS(A)
 
 #define SOFA_ABSTRACT_CLASS(A,B) \
-    typedef core::objectmodel::sptr<A> SPtr; \
+    typedef std::shared_ptr<A> SPtr; \
     template<class TDATA> inline typename Data<TDATA>::InitData initData(Data<TDATA> * data, const TDATA v, const char * name, const char * help) { return sofa::core::objectmodel::BaseObject::initData(data,v,name,help); } \
     template<class TDATA> inline typename Data<TDATA>::InitData initData(Data<TDATA> * data, const char * name, const char * help) { return sofa::core::objectmodel::BaseObject::initData(data,name,help); } \
     inline BaseLink::InitLink initLink(const char * name, const char * help) { return sofa::core::objectmodel::BaseObject::initLink(name,help); }

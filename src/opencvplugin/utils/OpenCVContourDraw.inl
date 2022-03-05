@@ -1,19 +1,12 @@
 #pragma once
 
-#include <sofa/core/objectmodel/KeypressedEvent.h>
 #include <sofa/core/visual/VisualParams.h>
-#include <sofa/simulation/VisualVisitor.h>
-
 #include <opencv2/highgui.hpp>
-
 #include <opencv2/opencv.hpp>
 #include <string>
 #include <stdio.h>
 #include <qmath.h>
 #include <sofa/type/Quat.h>
-
-#include <sofa/core/objectmodel/MouseEvent.h>
-
 #include <opencvplugin/utils/OpenCVContourDraw.h>
 #include <opencvplugin/utils/OpenCVMouseEvents.h>
 
@@ -80,6 +73,7 @@ void OpenCVContourDraw::drawContour()
     d_curr_image.setValue(outmat);
 }
 
+#ifdef NOT_COMPILING
 void OpenCVContourDraw::handleEvent(sofa::core::objectmodel::Event *event) {
     if (sofa::core::objectmodel::KeypressedEvent * ev = dynamic_cast<sofa::core::objectmodel::KeypressedEvent*>(event)){
         if (ev->getKey() == 'b' || ev->getKey() == 'B') {
@@ -124,6 +118,7 @@ void OpenCVContourDraw::handleEvent(sofa::core::objectmodel::Event *event) {
         drawContour();
     }
 }
+#endif
 
 }
 

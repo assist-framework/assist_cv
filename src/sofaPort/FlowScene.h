@@ -40,10 +40,6 @@ public:
 class FlowScene {
 public:
 
-    FlowScene() : m_mainObject(NULL) {}
-
-    FlowScene(sofa::core::objectmodel::BaseObject * o) : m_mainObject(o) {}
-
     inline friend std::istream& operator >> ( std::istream& in, FlowScene& d) {
         in >> d.m_path;
         return in;
@@ -55,11 +51,9 @@ public:
     }
 
     sofa::core::objectmodel::BaseObject * createObject(sofa::core::objectmodel::BaseObjectDescription arg) const {
-        sofa::core::objectmodel::BaseObject::SPtr obj = sofa::core::ObjectFactory::getInstance()->createObject(m_mainObject->getContext(), &arg);
+        sofa::core::objectmodel::BaseObject::SPtr obj = sofa::core::ObjectFactory::getInstance()->createObject(&arg);
 
         if (obj == NULL) return NULL;
-
-        m_mainObject->addSlave(obj);
 
         FlowData flowData;
         for (auto itdata = obj->getDataFields().cbegin(); itdata != obj->getDataFields().end(); ++itdata) {
@@ -111,9 +105,6 @@ public:
         for (auto itl = m_listeners.cbegin();itl!=m_listeners.cend();itl++) (*itl)->componentDeleted(obj);
 
         m_components.erase(it);
-
-        m_mainObject->removeSlave(obj);
-        m_mainObject->getContext()->removeObject(obj);
     }
 
     void deleteConnection(core::objectmodel::BaseData * in,core::objectmodel::BaseData * out) const {
@@ -255,7 +246,6 @@ private:
 
     mutable std::string m_path;
     mutable std::map<sofa::core::objectmodel::BaseObject *,FlowData> m_components;
-    sofa::core::objectmodel::BaseObject * m_mainObject;
     mutable std::set<FlowListener*> m_listeners;
 
 

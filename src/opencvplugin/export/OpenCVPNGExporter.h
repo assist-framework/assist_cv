@@ -1,11 +1,9 @@
 #pragma once
 
 #include <opencvplugin/BaseOpenCVFilter.h>
-#include <sofa/core/objectmodel/KeypressedEvent.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 #include <sofa/core/ObjectFactory.h>
-#include <sofa/core/objectmodel/KeypressedEvent.h>
 #include <sofa/core/objectmodel/DataFileName.h>
 #include <QDir>
 
@@ -82,7 +80,7 @@ public:
 //		helper::AdvancedTimer::stepEnd("ApplyFilter");
 //	}
 
-
+#ifdef NOT_COMPILING
 void handleEvent(sofa::core::objectmodel::Event *event)
 {
 	if (sofa::core::objectmodel::KeypressedEvent* ev = dynamic_cast<sofa::core::objectmodel::KeypressedEvent*>(event)) {
@@ -91,6 +89,7 @@ void handleEvent(sofa::core::objectmodel::Event *event)
 		}
 	}
 }
+#endif
 
 private:
     unsigned int m_it =0;

@@ -6,7 +6,6 @@
 #include <string>
 #include <sofa/type/Mat.h>
 #include <qopengl.h>
-#include <sofa/simulation/VisualVisitor.h>
 
 namespace sofa {
 

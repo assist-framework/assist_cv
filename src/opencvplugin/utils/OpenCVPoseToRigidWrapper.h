@@ -2,8 +2,6 @@
 
 #include <sofa/type/Mat.h>
 #include <opencvplugin/BaseOpenCVViewer.h>
-#include <sofa/simulation/AnimateBeginEvent.h>
-
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>

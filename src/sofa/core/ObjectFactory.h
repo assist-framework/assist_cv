@@ -37,11 +37,9 @@ public:
 
         typedef core::objectmodel::BaseObject::SPtr (*CreatorFunction)();
 
-        core::objectmodel::BaseObject::SPtr createInstance(objectmodel::BaseContext * context,objectmodel::BaseObjectDescription * desc) {
+        core::objectmodel::BaseObject::SPtr createInstance(objectmodel::BaseObjectDescription * desc) {
             core::objectmodel::BaseObject::SPtr  res = _creator();
             if (res == NULL) return NULL;
-
-            context->addObject(res);
 
             for (auto it=desc->attributes.cbegin();it!=desc->attributes.cend();it++) {
                 res->setAttribute(it->first.c_str(),it->second.c_str());
@@ -70,7 +68,7 @@ public:
         m_entries[entry._className] = ClassEntry::SPtr(new ClassEntry(entry));
     }
 
-    core::objectmodel::BaseObject::SPtr createObject(objectmodel::BaseContext* context, objectmodel::BaseObjectDescription* arg) {
+    core::objectmodel::BaseObject::SPtr createObject(objectmodel::BaseObjectDescription* arg) {
         if (m_entries.find(arg->className) == m_entries.end()) {
             std::cerr << "Error class "  << arg->className << " is not registered" << std::endl;
             return NULL;
@@ -79,12 +77,12 @@ public:
         sofa::core::ObjectFactory::ClassEntry::SPtr entry = m_entries[arg->className];
 
         if (arg->templateName.empty()) {
-            return entry->creatorMap.begin()->second->createInstance(context, arg);
+            return entry->creatorMap.begin()->second->createInstance(arg);
         } else if (entry->creatorMap.find(arg->templateName) == entry->creatorMap.end()) {
             std::cerr << "Error : " << arg->className << " has no template " << arg->templateName << " registered " << std::endl;
             return NULL;//entry->creatorMap.begin()->createInstance(context, arg);
         } else {
-            return entry->creatorMap[arg->templateName]->createInstance(context, arg);
+            return entry->creatorMap[arg->templateName]->createInstance(arg);
         }
     }
 
