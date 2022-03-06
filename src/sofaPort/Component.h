@@ -137,7 +137,6 @@ public:
     }
 
     void move(int x,int y) {
-        m_scene.moveObject(m_object.get(),pos().x()+x,pos().y()+y);
         m_flowData.pos = type::Vec2i(x,y);
 
 //        updateConnections();
@@ -172,7 +171,6 @@ public:
         m_flowData.size[0] = m_width;
         m_flowData.size[1] = m_height;
 
-        m_scene.resizeObject(m_object.get(),m_width,m_height);
 //        updateConnections();
     }
 

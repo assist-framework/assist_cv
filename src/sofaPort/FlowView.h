@@ -77,29 +77,29 @@ public:
         return it->second->getDataWidget(d);
     }
 
-    void componentCreated(sofa::core::objectmodel::BaseObject::SPtr obj) override {
-        auto it = m_components.find(obj.get());
-        if (it != m_components.cend()) return;
+//    void componentCreated(sofa::core::objectmodel::BaseObject::SPtr obj) override {
+//        auto it = m_components.find(obj.get());
+//        if (it != m_components.cend()) return;
 
-        Component * node = new Component(m_scene,obj);
-        m_components[obj.get()] = node;
-        scene()->addItem(node);
-    }
+//        Component * node = new Component(m_scene,obj);
+//        m_components[obj.get()] = node;
+//        scene()->addItem(node);
+//    }
 
-    void componentMoved(sofa::core::objectmodel::BaseObject * obj, int x, int y) override {
-        auto it = m_components.find(obj);
-        if (it == m_components.cend()) return;
+//    void componentMoved(sofa::core::objectmodel::BaseObject * obj, int x, int y) override {
+//        auto it = m_components.find(obj);
+//        if (it == m_components.cend()) return;
 
-        QPointF posView = QPoint(x,y);
-        it->second->setPos(posView);
-    }
+//        QPointF posView = QPoint(x,y);
+//        it->second->setPos(posView);
+//    }
 
-    void componentResized(sofa::core::objectmodel::BaseObject * obj, int w, int h) override {
-        auto it = m_components.find(obj);
-        if (it == m_components.cend()) return;
+//    void componentResized(sofa::core::objectmodel::BaseObject * obj, int w, int h) override {
+//        auto it = m_components.find(obj);
+//        if (it == m_components.cend()) return;
 
-        it->second->recalculateSize(w,h);
-    }
+//        it->second->recalculateSize(w,h);
+//    }
 
     void componentDeleted(sofa::core::objectmodel::BaseObject * obj) override {
         auto it = m_components.find(obj);
@@ -345,6 +345,18 @@ public:
         std::string m_templateName;
     };
 
+    Component * createObject(sofa::core::objectmodel::BaseObjectDescription arg) const {
+        sofa::core::objectmodel::BaseObject::SPtr obj = sofa::core::ObjectFactory::getInstance()->createObject(&arg);
+        if (obj == NULL) return NULL;
+
+        Component * node = new Component(m_scene,obj);
+
+        obj->init();
+        obj->bwdInit();
+
+        return node;
+    }
+
     void contextMenuEvent(QContextMenuEvent *event) override {
         if (itemAt(event->pos())) {
             QGraphicsView::contextMenuEvent(event);
@@ -431,9 +443,15 @@ public:
                 arg.templateName = treeItem->m_templateName;
 //                sofa::core::objectmodel::BaseObject::SPtr obj = treeItem->m_creator->createInstance(m_scene.getValue().getContext(),&arg);
 
-                auto obj = m_scene.createObject(arg);
+                Component * node = createObject(arg);
+                if (node == NULL) return;
+
+                m_components[node->getObject()] = node;
+                scene()->addItem(node);
+
                 QPointF pos(mapToScene(event->pos()));
-                m_scene.moveObject(obj,pos.x(),pos.y());
+                QPointF posView = QPoint(pos.x(),pos.y());
+                node->setPos(posView);
             }
         });
 
