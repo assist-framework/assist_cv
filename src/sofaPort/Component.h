@@ -33,6 +33,12 @@ struct DataPortInfo {
     DataPortInfo() : data(NULL), type(PORT_INVALID) {}
 };
 
+struct FlowData {
+    type::Vec2i pos;
+    type::Vec2i size;
+    std::map<std::string,DataStatus> dataStatus;
+};
+
 class Component : public QGraphicsObject {
     Q_OBJECT
 public:
@@ -80,6 +86,11 @@ public:
             recalculateSize(m_width,m_height);
         });
 
+        for (auto itdata = object->getDataFields().cbegin(); itdata != object->getDataFields().end(); ++itdata) {
+            sofa::core::objectmodel::BaseData * data = *itdata;
+            m_flowData.dataStatus[data->getName()] = HIDDEN;
+        }
+
 //        m_widget->synchronizeExportedData();
     }
 
@@ -87,7 +98,7 @@ public:
 //        std::cout << "Delete Component " << m_object->getName() << std::endl;
 //    }
 
-    void dataStatusChanged(const std::string & name, DataStatus status) {
+    void doDataStatusChanged(const std::string & name, DataStatus status) {
         m_widget->dataStatusChanged(name,status);
         recalculateSize(m_width,m_height);
         update();
@@ -127,6 +138,8 @@ public:
 
     void move(int x,int y) {
         m_scene.moveObject(m_object.get(),pos().x()+x,pos().y()+y);
+        m_flowData.pos = type::Vec2i(x,y);
+
 //        updateConnections();
         update();
     }
@@ -154,8 +167,12 @@ public:
         m_proxyWidget->setGeometry(m_widget->rect());
         m_proxyWidget->setPos(QPoint(0,captionHeight()));
 
-        m_scene.resizeObject(m_object.get(),m_width,m_height);
+        if (m_flowData.size[0] == m_width && m_flowData.size[1] == m_height) return;
 
+        m_flowData.size[0] = m_width;
+        m_flowData.size[1] = m_height;
+
+        m_scene.resizeObject(m_object.get(),m_width,m_height);
 //        updateConnections();
     }
 
@@ -350,11 +367,29 @@ public:
         QGraphicsObject::mouseReleaseEvent(event);
     }
 
+    DataStatus getStatus(std::string name) const {
+        auto itd = m_flowData.dataStatus.find(name);
+        if (itd == m_flowData.dataStatus.end()) return HIDDEN;
+
+        return itd->second;
+    }
+
+    void dataStatusChanged(std::string name,DataStatus status) {
+        auto itd = m_flowData.dataStatus.find(name);
+        if (itd == m_flowData.dataStatus.end()) return;
+
+        if (itd->second == status) return;
+
+        itd->second = status;
+
+        m_scene.dataStatusChanged(m_object.get(),name,status);
+    }
+
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) override {
         auto d = m_widget->getDataAt(event->pos().x(),event->pos().y() - captionHeight());
         if (d != NULL) {
-            if (m_scene.getStatus(m_object.get(),d->getName()) == VISIBLE) m_scene.dataStatusChanged(m_object.get(),d->getName(),EXPORTED);
-            else m_scene.dataStatusChanged(m_object.get(),d->getName(),VISIBLE);
+            if (getStatus(d->getName()) == VISIBLE) dataStatusChanged(d->getName(),EXPORTED);
+            else dataStatusChanged(d->getName(),VISIBLE);
         }
     }
 
@@ -389,7 +424,7 @@ public:
             sofa::core::objectmodel::BaseData * data = *itdata;
             QString name(data->getName().c_str());
 
-            auto status = m_scene.getStatus(m_object.get(),data->getName());
+            auto status = getStatus(data->getName());
 
             auto dataselect = new QTreeWidgetItem(treeView);
             dataselect->setText(0, name);
@@ -403,8 +438,8 @@ public:
 
         connect(treeView, &QTreeWidget::itemChanged, [&](QTreeWidgetItem *item, int){
             std::string data = item->text(0).toStdString();
-            if (item->checkState(0) == Qt::Checked) m_scene.dataStatusChanged(m_object.get(),data,EXPORTED);
-            else m_scene.dataStatusChanged(m_object.get(),data,HIDDEN);
+            if (item->checkState(0) == Qt::Checked) dataStatusChanged(data,EXPORTED);
+            else dataStatusChanged(data,HIDDEN);
         });
 
         modelMenu.exec(event->screenPos());
@@ -503,8 +538,12 @@ private:
 
     InternalDataWidget * m_widget;
 
+    FlowData m_flowData;
+
     // either nullptr or owned by parent QGraphicsItem
     QGraphicsProxyWidget * m_proxyWidget;
+
+    FlowListener * m_listener;
 };
 
 }

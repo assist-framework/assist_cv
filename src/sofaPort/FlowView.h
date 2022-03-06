@@ -112,7 +112,7 @@ public:
     void dataStatusChanged(sofa::core::objectmodel::BaseObject * obj, const std::string & name, DataStatus status) override {
         auto it = m_components.find(obj);
         if (it == m_components.cend()) return;
-        it->second->dataStatusChanged(name,status);
+        it->second->doDataStatusChanged(name,status);
     }
 
     void deleteComponentAction(Component * c) {
