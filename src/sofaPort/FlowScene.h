@@ -21,7 +21,7 @@ enum DataStatus { HIDDEN, EXPORTED, VISIBLE};
 class FlowListener {
 public:
 
-    virtual void componentCreated(sofa::core::objectmodel::BaseObject *) = 0;
+    virtual void componentCreated(sofa::core::objectmodel::BaseObject::SPtr) = 0;
 
     virtual void connectionCreated(core::objectmodel::BaseData * in,core::objectmodel::BaseData * out) = 0;
 
@@ -63,7 +63,7 @@ public:
 
         m_components[obj.get()] = flowData;
 
-        for (auto itl = m_listeners.cbegin();itl!=m_listeners.cend();itl++) (*itl)->componentCreated(obj.get());
+        for (auto itl = m_listeners.cbegin();itl!=m_listeners.cend();itl++) (*itl)->componentCreated(obj);
 
         obj->init();
         obj->bwdInit();
@@ -144,44 +144,7 @@ public:
     }
 
     void registerListener(FlowListener * l) const {
-        m_listeners.insert(l);
-
-        for (auto it=m_components.cbegin();it!=m_components.cend();it++) {
-            l->componentCreated(it->first);
-            l->componentMoved(it->first,it->second.pos[0],it->second.pos[1]);
-            l->componentResized(it->first,it->second.size[0],it->second.size[1]);
-
-            for (auto itd = it->second.dataStatus.cbegin();itd != it->second.dataStatus.cend(); itd++)
-                l->dataStatusChanged(it->first,itd->first,itd->second);
-        }
-
-        //Create connections once all the component are created
-        for (auto it=m_components.cbegin();it!=m_components.cend();it++) {
-            core::objectmodel::BaseObject * obj = it->first;
-
-            for (auto itd = obj->getDataFields().begin();itd!=obj->getDataFields().end();itd++) {
-                core::objectmodel::BaseData * data = *itd;
-
-                for (auto it=data->getInputs().begin();it!=data->getInputs().end();it++) {
-                    if (core::objectmodel::BaseData * d = dynamic_cast<core::objectmodel::BaseData *>(*it)){
-                        std::cout << obj->getName() << " has data input linked : " << data->getName() << " <-> " << d->getName() << std::endl;
-                        l->connectionCreated(data,d);
-                    }
-                }
-
-    //            for (auto it=data->getOutputs().begin();it!=data->getOutputs().end();it++) {
-    //                if (core::objectmodel::BaseData * d = dynamic_cast<core::objectmodel::BaseData *>(*it)){
-    //                    std::cout << obj->getName() << " has data output linked : " << data->getName() << " <-> " << d->getName() << std::endl;
-
-    //                    Connection * c = createConnection(getDataWidget(d),
-    //                                                      node->getDataWidget(data));
-
-    //                    if (c!=NULL) node->addOutputConnection(c);
-    //                    else std::cerr << "Cannot create out connection between " << data->getName() << " <-> " << d->getName() << std::endl;
-    //                }
-    //            }
-            }
-        }
+        m_listeners.insert(l);        
     }
 
     void unRegisterListener(FlowListener * l) const {

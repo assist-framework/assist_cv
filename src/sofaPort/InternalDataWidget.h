@@ -180,7 +180,7 @@ private:
 class InternalDataWidget : public QWidget {
     Q_OBJECT
 public:
-    InternalDataWidget(sofa::core::objectmodel::BaseObject * obj) {
+    InternalDataWidget(sofa::core::objectmodel::BaseObject::SPtr obj) {
         setLayout(new QVBoxLayout);
         setPalette(Qt::transparent);
         setVisible(true);

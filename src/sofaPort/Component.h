@@ -37,7 +37,7 @@ class Component : public QGraphicsObject {
     Q_OBJECT
 public:
 
-    Component(const FlowScene & scene, sofa::core::objectmodel::BaseObject * object)
+    Component(const FlowScene & scene, sofa::core::objectmodel::BaseObject::SPtr object)
     : m_scene(scene)
     , m_object(object) {
         QFont f;
@@ -126,7 +126,7 @@ public:
     }
 
     void move(int x,int y) {
-        m_scene.moveObject(m_object,pos().x()+x,pos().y()+y);
+        m_scene.moveObject(m_object.get(),pos().x()+x,pos().y()+y);
 //        updateConnections();
         update();
     }
@@ -154,7 +154,7 @@ public:
         m_proxyWidget->setGeometry(m_widget->rect());
         m_proxyWidget->setPos(QPoint(0,captionHeight()));
 
-        m_scene.resizeObject(m_object,m_width,m_height);
+        m_scene.resizeObject(m_object.get(),m_width,m_height);
 
 //        updateConnections();
     }
@@ -353,8 +353,8 @@ public:
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) override {
         auto d = m_widget->getDataAt(event->pos().x(),event->pos().y() - captionHeight());
         if (d != NULL) {
-            if (m_scene.getStatus(m_object,d->getName()) == VISIBLE) m_scene.dataStatusChanged(m_object,d->getName(),EXPORTED);
-            else m_scene.dataStatusChanged(m_object,d->getName(),VISIBLE);
+            if (m_scene.getStatus(m_object.get(),d->getName()) == VISIBLE) m_scene.dataStatusChanged(m_object.get(),d->getName(),EXPORTED);
+            else m_scene.dataStatusChanged(m_object.get(),d->getName(),VISIBLE);
         }
     }
 
@@ -389,7 +389,7 @@ public:
             sofa::core::objectmodel::BaseData * data = *itdata;
             QString name(data->getName().c_str());
 
-            auto status = m_scene.getStatus(m_object,data->getName());
+            auto status = m_scene.getStatus(m_object.get(),data->getName());
 
             auto dataselect = new QTreeWidgetItem(treeView);
             dataselect->setText(0, name);
@@ -403,8 +403,8 @@ public:
 
         connect(treeView, &QTreeWidget::itemChanged, [&](QTreeWidgetItem *item, int){
             std::string data = item->text(0).toStdString();
-            if (item->checkState(0) == Qt::Checked) m_scene.dataStatusChanged(m_object,data,EXPORTED);
-            else m_scene.dataStatusChanged(m_object,data,HIDDEN);
+            if (item->checkState(0) == Qt::Checked) m_scene.dataStatusChanged(m_object.get(),data,EXPORTED);
+            else m_scene.dataStatusChanged(m_object.get(),data,HIDDEN);
         });
 
         modelMenu.exec(event->screenPos());
@@ -475,7 +475,7 @@ public:
     }
 
     sofa::core::objectmodel::BaseObject * getObject() {
-        return m_object;
+        return m_object.get();
     }
 
     void getInConnections(std::set<Connection*> & clists) {
@@ -494,7 +494,7 @@ public:
 
 private:
     const FlowScene & m_scene;
-    sofa::core::objectmodel::BaseObject * m_object;
+    sofa::core::objectmodel::BaseObject::SPtr m_object;
     double m_width;
     double m_height;
     bool m_moving;

@@ -77,12 +77,12 @@ public:
         return it->second->getDataWidget(d);
     }
 
-    void componentCreated(sofa::core::objectmodel::BaseObject * obj) override {
-        auto it = m_components.find(obj);
+    void componentCreated(sofa::core::objectmodel::BaseObject::SPtr obj) override {
+        auto it = m_components.find(obj.get());
         if (it != m_components.cend()) return;
 
         Component * node = new Component(m_scene,obj);
-        m_components[obj] = node;
+        m_components[obj.get()] = node;
         scene()->addItem(node);
     }
 
@@ -427,8 +427,8 @@ public:
 //                QString modelName = treeItem->data(0, Qt::UserRole).toString();
                 modelMenu.close();
                 sofa::core::objectmodel::BaseObjectDescription arg;
-                arg.setAttribute("type",treeItem->m_typeName);
-                arg.setAttribute("template",treeItem->m_templateName);
+                arg.className = treeItem->m_typeName;
+                arg.templateName = treeItem->m_templateName;
 //                sofa::core::objectmodel::BaseObject::SPtr obj = treeItem->m_creator->createInstance(m_scene.getValue().getContext(),&arg);
 
                 auto obj = m_scene.createObject(arg);
