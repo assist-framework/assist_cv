@@ -9,7 +9,6 @@
 #include <QCheckBox>
 #include <QDialog>
 #include <QVBoxLayout>
-#include <sofaPort/FlowScene.h>
 #include <QGroupBox>
 #include <sofa/gui/qt/DataWidget.h>
 #include <sofaPort/StyleCollection.h>
@@ -18,6 +17,8 @@
 namespace sofa {
 
 namespace sofaPort {
+
+enum DataStatus { HIDDEN, EXPORTED, VISIBLE};
 
 class QDataWidget : public QGroupBox, public GraphDataWidget  {
     Q_OBJECT

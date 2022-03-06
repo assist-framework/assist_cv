@@ -13,7 +13,6 @@
 #include <QStyleOptionGraphicsItem>
 #include <QGraphicsDropShadowEffect>
 #include <sofaPort/StyleCollection.h>
-#include <sofaPort/FlowScene.h>
 #include <sofaPort/InternalDataWidget.h>
 #include <QMenu>
 #include <QWidgetAction>
@@ -43,9 +42,8 @@ class Component : public QGraphicsObject {
     Q_OBJECT
 public:
 
-    Component(const FlowScene & scene, sofa::core::objectmodel::BaseObject::SPtr object)
-    : m_scene(scene)
-    , m_object(object) {
+    Component(sofa::core::objectmodel::BaseObject::SPtr object)
+    : m_object(object) {
         QFont f;
         f.setBold(true);
 
@@ -137,8 +135,8 @@ public:
     }
 
     void move(int x,int y) {
-        m_flowData.pos = type::Vec2i(x,y);
-
+        m_flowData.pos = type::Vec2i(pos().x()+x,pos().y()+y);
+        setPos(pos().x()+x,pos().y()+y);
 //        updateConnections();
         update();
     }
@@ -380,7 +378,7 @@ public:
 
         itd->second = status;
 
-        m_scene.dataStatusChanged(m_object.get(),name,status);
+        update();
     }
 
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) override {
@@ -526,7 +524,6 @@ public:
     }
 
 private:
-    const FlowScene & m_scene;
     sofa::core::objectmodel::BaseObject::SPtr m_object;
     double m_width;
     double m_height;
@@ -540,8 +537,6 @@ private:
 
     // either nullptr or owned by parent QGraphicsItem
     QGraphicsProxyWidget * m_proxyWidget;
-
-    FlowListener * m_listener;
 };
 
 }

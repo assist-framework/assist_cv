@@ -1,8 +1,6 @@
 #pragma once
 
 #include <QtWidgets/QGraphicsView>
-#include <sofa/gui/qt/DataWidget.h>
-#include <sofaPort/FlowScene.h>
 #include <QtWidgets/QMenu>
 #include <QAction>
 #include <QWidgetAction>
@@ -16,19 +14,20 @@
 #include <QFile>
 #include <QMenuBar>
 #include <QLineEdit>
+#include <sofa/core/ObjectFactory.h>
+#include <sofa/gui/qt/DataWidget.h>
 
 namespace sofa {
 
 namespace sofaPort {
 
-class FlowView : public QGraphicsView, public FlowListener {
+class FlowView : public QGraphicsView {
        Q_OBJECT
 public:
 
-    FlowView(const FlowScene& scene, QWidget * parent)
+    FlowView(QWidget * parent)
     : QGraphicsView(parent)
-    , m_drawingConnection(this)
-    , m_scene(scene) {
+    , m_drawingConnection(this) {
         QGraphicsView::setScene(new QGraphicsScene);
 
         setRenderHint(QPainter::NonCosmeticDefaultPen);
@@ -41,12 +40,6 @@ public:
         m_deleteSelectionAction->setShortcut(Qt::Key_Delete);
         connect(m_deleteSelectionAction, &QAction::triggered, this, &FlowView::deleteSelectedComponents);
         addAction(m_deleteSelectionAction);
-
-        m_scene.registerListener(this);
-    }
-
-    virtual ~FlowView() {
-        m_scene.unRegisterListener(this);
     }
 
     void save() {
@@ -101,7 +94,7 @@ public:
 //        it->second->recalculateSize(w,h);
 //    }
 
-    void componentDeleted(sofa::core::objectmodel::BaseObject * obj) override {
+    void componentDeleted(sofa::core::objectmodel::BaseObject * obj) {
         auto it = m_components.find(obj);
         if (it == m_components.cend()) return;
 
@@ -109,7 +102,7 @@ public:
         delete it->second;
     }
 
-    void dataStatusChanged(sofa::core::objectmodel::BaseObject * obj, const std::string & name, DataStatus status) override {
+    void dataStatusChanged(sofa::core::objectmodel::BaseObject * obj, const std::string & name, DataStatus status) {
         auto it = m_components.find(obj);
         if (it == m_components.cend()) return;
         it->second->doDataStatusChanged(name,status);
@@ -121,19 +114,19 @@ public:
         c->getOutConnections(connectionsToDelete);
 
         for (auto it=connectionsToDelete.cbegin();it!=connectionsToDelete.cend();it++) {
-            m_scene.deleteConnection((*it)->getInputDataWidget()->getData(),
-                                     (*it)->getOutputDataWidget()->getData());
+            connectionDeleted((*it)->getInputDataWidget()->getData(),
+                              (*it)->getOutputDataWidget()->getData());
         }
 
-        m_scene.deleteComponent(c->getObject());
+        componentDeleted(c->getObject());
     }
 
     void deleteConnectionAction(Connection * c) {
-        m_scene.deleteConnection(c->getInputDataWidget()->getData(),
-                                 c->getOutputDataWidget()->getData());
+        connectionDeleted(c->getInputDataWidget()->getData(),
+                          c->getOutputDataWidget()->getData());
     }
 
-    void connectionDeleted(core::objectmodel::BaseData * in, core::objectmodel::BaseData * out) override {
+    void connectionDeleted(core::objectmodel::BaseData * in, core::objectmodel::BaseData * out) {
         auto itIn = m_components.find(dynamic_cast<core::objectmodel::BaseObject*>(in->getOwner()));
         if (itIn == m_components.end()) {
             std::cerr << "The owner of the data " << in->getName() << " is not in the graph" << std::endl;
@@ -200,10 +193,17 @@ public:
 
 //        std::cout << "PREV PARENT" << (long) in.data->getParent() << std::endl;
 
-        m_scene.createConnection(in.data,out.data);
+        if (! in.data->validParent(out.data)) {
+            std::cerr << "Cannot set link between " << in.data->getName() << " and " << out.data->getName() << std::endl;
+            return;
+        }
+
+        in.data->setParent(out.data);
+
+        connectionCreated(in.data,out.data);
     }
 
-    void connectionCreated(core::objectmodel::BaseData * in, core::objectmodel::BaseData * out) override {
+    void connectionCreated(core::objectmodel::BaseData * in, core::objectmodel::BaseData * out) {
         auto itIn = m_components.find(dynamic_cast<core::objectmodel::BaseObject*>(in->getOwner()));
         if (itIn == m_components.end()) {
             std::cerr << "The owner of the data " << in->getName() << " is not in the graph" << std::endl;
@@ -345,16 +345,23 @@ public:
         std::string m_templateName;
     };
 
-    Component * createObject(sofa::core::objectmodel::BaseObjectDescription arg) const {
-        sofa::core::objectmodel::BaseObject::SPtr obj = sofa::core::ObjectFactory::getInstance()->createObject(&arg);
-        if (obj == NULL) return NULL;
+    void createObject(std::string typeName, std::string templateName,QPointF pos) {
+        sofa::core::objectmodel::BaseObjectDescription arg;
+        arg.className = typeName;
+        arg.templateName = templateName;
+//                sofa::core::objectmodel::BaseObject::SPtr obj = treeItem->m_creator->createInstance(m_scene.getValue().getContext(),&arg);
 
-        Component * node = new Component(m_scene,obj);
+        sofa::core::objectmodel::BaseObject::SPtr obj = sofa::core::ObjectFactory::getInstance()->createObject(&arg);
+        if (obj == NULL) return;
 
         obj->init();
         obj->bwdInit();
 
-        return node;
+        Component * node = new Component(obj);
+        m_components[node->getObject()] = node;
+        scene()->addItem(node);
+
+        node->setPos(pos);
     }
 
     void contextMenuEvent(QContextMenuEvent *event) override {
@@ -437,21 +444,9 @@ public:
         {
             if (TreeWidgetCreatorItem * treeItem = dynamic_cast<TreeWidgetCreatorItem*>(item)) {
 //                QString modelName = treeItem->data(0, Qt::UserRole).toString();
-                modelMenu.close();
-                sofa::core::objectmodel::BaseObjectDescription arg;
-                arg.className = treeItem->m_typeName;
-                arg.templateName = treeItem->m_templateName;
-//                sofa::core::objectmodel::BaseObject::SPtr obj = treeItem->m_creator->createInstance(m_scene.getValue().getContext(),&arg);
-
-                Component * node = createObject(arg);
-                if (node == NULL) return;
-
-                m_components[node->getObject()] = node;
-                scene()->addItem(node);
-
                 QPointF pos(mapToScene(event->pos()));
-                QPointF posView = QPoint(pos.x(),pos.y());
-                node->setPos(posView);
+                createObject(treeItem->m_typeName,treeItem->m_templateName,pos);
+                modelMenu.close();
             }
         });
 
@@ -566,133 +561,10 @@ private:
     QAction* m_saveAction;
     QAction* m_deleteSelectionAction;
 
-    const FlowScene & m_scene;
     std::map<sofa::core::objectmodel::BaseObject *,Component * > m_components;
     std::map<GraphDataWidget*,std::map<GraphDataWidget*,Connection*> > m_dataConnections;
 };
 
-
-
-class FlowSceneWidget : public QWidget {
-    Q_OBJECT
-public:
-
-    typedef Data<FlowScene> MyData;
-
-    FlowSceneWidget(sofa::gui::qt::DataWidget * parent, const MyData & data)
-    : QWidget(parent)
-    , m_data(data.getValue()) {
-        m_textEdit = new QLineEdit(this);
-        m_textEdit->setText(m_data.getPath().c_str());
-//        m_textEdit->setMinimumWidth(600);
-        //m_textEdit->setSizePolicy( QSizePolicy::Expanding,QSizePolicy::Expanding);
-        connect(m_textEdit, &QLineEdit::textChanged, [&](const QString &text) { m_data.setPath(text.toStdString()); });
-
-        QAction * saveAction = new QAction(QStringLiteral("Save"), this);
-        saveAction->setShortcut(QKeySequence(tr("Ctrl+s", "Save")));
-        connect(saveAction, &QAction::triggered, this, &FlowSceneWidget::save);
-        addAction(saveAction);
-
-        QAction * loadAction = new QAction(QStringLiteral("Load"), this);
-        loadAction->setShortcut(QKeySequence(tr("Ctrl+l", "Load")));
-        connect(loadAction, &QAction::triggered, this, &FlowSceneWidget::load);
-        addAction(loadAction);
-
-
-        m_menubar = new QMenuBar(this);
-        m_menubar->addAction(saveAction);
-        m_menubar->addAction(loadAction);
-        m_menubar->setCornerWidget(m_textEdit,Qt::TopLeftCorner);
-//        m_menubar->setCornerWidget(m_textEdit);
-        m_menubar->adjustSize();
-
-        m_view = new FlowView(m_data,this);
-
-
-        this->setLayout(new QVBoxLayout ());
-        this->layout()->addWidget(m_menubar);
-//        this->layout()->addWidget(textEdit);
-        this->layout()->addWidget(m_view);
-
-
-
-//        setMinimumHeight(800);
-//        setSizePolicy( QSizePolicy::Expanding,QSizePolicy::Expanding);
-//        setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-//        setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-
-//        setScrollBarPolicy(Qt::Vertical, Qt::ScrollBarAlwaysOff);
-//        setScrollBarPolicy(Qt::Horizontal, Qt::ScrollBarAlwaysOff);
-    }
-
-    void readFromData(const MyData& /*scene*/) {}
-
-    void writeToData(MyData& /*scene*/) {}
-
-    void doLoad(std::string filename) const {
-        QFile file(filename.c_str());
-        if (!file.open(QIODevice::ReadOnly)) {
-            std::cerr << "Cannot open file " << filename << std::endl;
-            return;
-        }
-
-        m_data.loadFromMemory(file.readAll());
-    }
-
-    void doSave(std::string filename) const {
-        QFile file(filename.c_str());
-        if (! file.open(QIODevice::WriteOnly)) {
-            std::cerr << "Cannot open file " << filename << std::endl;
-            return;
-        }
-        file.write(m_data.saveToMemory());
-    }
-
-    void load() {
-        if(! m_data.getPath().empty()) doLoad(m_data.getPath());
-        else {
-            QString fileName = QFileDialog::getSaveFileName(nullptr,
-                                             "Open Scene",
-                                             QDir::homePath(),
-                                             "Scene Files (*.scn)");
-
-
-            doLoad(fileName.toStdString());
-        }
-    }
-
-    void save() {
-        if (! m_data.getPath().empty()) doSave(m_data.getPath());
-        else {
-            QString fileName = QFileDialog::getSaveFileName(nullptr,
-                                             "Open Scene",
-                                             QDir::homePath(),
-                                             "Scene Files (*.scn)");
-
-
-            doSave(fileName.toStdString());
-        }
-    }
-
-//    void resizeEvent(QResizeEvent* event) override {
-//        QWidget::resizeEvent(event);
-////        std::cout << "Resize : " << event->size().width() << " " << event->size().height() << std::endl;
-//////        m_textEdit->setFixedWidth(this->width() / 2.0);
-//////        m_view->setMaximumSize(event->size().width(),event->size().height()/2.0);
-
-//////        m_view->setMaximumHeight(event->size().height()-10);
-//        adjustSize();
-//        m_textEdit->adjustSize();
-//        m_menubar->adjustSize();
-//        m_view->adjustSize();
-//    }
-
-private:
-    const FlowScene & m_data;
-    FlowView * m_view;
-    QLineEdit * m_textEdit;
-    QMenuBar * m_menubar;
-};
 
 }
 
