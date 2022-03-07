@@ -1,7 +1,6 @@
 #pragma once
 
 #include <iostream>
-#include <sofa/core/objectmodel/BaseLink.h>
 #include <sstream>
 #include <set>
 #include <memory>
@@ -174,12 +173,6 @@ public:
     , sendl(this)
     , m_componentstate(this) {}
 
-    virtual Context * getContext() const = 0;
-
-    void addLink(BaseLink * l) {
-        m_links.insert(l);
-    }
-
     void addListener(Listener * l) {
         m_listeners.insert(l);
     }
@@ -207,7 +200,6 @@ protected:
     std::string m_templateName;
 
     std::stringstream stream;
-    std::set<BaseLink*> m_links;
     std::set<Listener*> m_listeners;
 
 };
@@ -221,8 +213,7 @@ protected:
 #define SOFA_ABSTRACT_CLASS(A,B) \
     typedef std::shared_ptr<A> SPtr; \
     template<class TDATA> inline typename Data<TDATA>::InitData initData(Data<TDATA> * data, const TDATA v, const char * name, const char * help) { return sofa::core::objectmodel::BaseObject::initData(data,v,name,help); } \
-    template<class TDATA> inline typename Data<TDATA>::InitData initData(Data<TDATA> * data, const char * name, const char * help) { return sofa::core::objectmodel::BaseObject::initData(data,name,help); } \
-    inline BaseLink::InitLink initLink(const char * name, const char * help) { return sofa::core::objectmodel::BaseObject::initLink(name,help); }
+    template<class TDATA> inline typename Data<TDATA>::InitData initData(Data<TDATA> * data, const char * name, const char * help) { return sofa::core::objectmodel::BaseObject::initData(data,name,help); }
 
 
 #define SOFA_CLASS(A,B) \

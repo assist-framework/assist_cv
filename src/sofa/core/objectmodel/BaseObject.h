@@ -39,15 +39,10 @@ public:
 
 class BaseObject : public Base {
     friend class BaseData;
-    friend class BaseLink;
-    friend class Visitor;
-    friend class Event;
-    friend class RootContext;
     friend class core::ObjectFactory;
 
 private:
     std::set<BaseData *> m_vecData;//must be declared first because it is used in the constructor of data
-    std::vector<BaseLink *> m_vecLink;//must be declared first because it is used in the constructor of data
 
 public:
     typedef std::shared_ptr<BaseObject> SPtr;
@@ -86,10 +81,6 @@ public:
         return d_name.getValue();
     }
 
-    Context * getContext() const {
-        return m_context;
-    }
-
     template<class T>
     inline friend std::ostream& operator << (std::ostream& out, const T*& /*a*/) {
         return out;
@@ -102,11 +93,6 @@ public:
 
     virtual const std::set<BaseData *> & getDataFields() const {
         return m_vecData;
-    }
-
-    /// Accessor to the vector containing all the fields of this object
-    const std::vector<BaseLink *> & getLinks() const {
-        return m_vecLink;
     }
 
     std::string getClassName() const {
@@ -127,10 +113,6 @@ public:
         return typename Data<T>::InitData(T(),name,help,this);
     }
 
-    inline BaseLink::InitLink initLink(const char * name, const char * help) {
-        return BaseLink::InitLink(name,help,this);
-    }
-
     BaseObjectState & getComponentState() {
         return m_componentstate ;
     }
@@ -144,21 +126,13 @@ public:
         return true;
     }
 
-    void setContext(Context * c) {
-        m_context = c;
-    }
-
     BaseData * findData(const char *name);
 
 protected:
 
-    Context * m_context;
-
     void registerData(BaseData * d);
 
     void unregisterData(BaseData * d);
-
-    void registerLink(BaseLink * l);
 
 };
 

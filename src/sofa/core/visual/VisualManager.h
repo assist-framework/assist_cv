@@ -1,7 +1,6 @@
 #pragma once
 
 #include <sofa/core/objectmodel/BaseObject.h>
-#include <sofa/core/VecId.h>
 
 namespace sofa {
 
@@ -11,7 +10,7 @@ namespace visual {
 
 class VisualManager : public core::objectmodel::BaseObject {
 public:
-    SOFA_ABSTRACT_CLASS(VisualManager,core::objectmodel::BaseObject);
+    SOFA_ABSTRACT_CLASS(VisualManager,core::objectmodel::BaseObject)
 
 };
 

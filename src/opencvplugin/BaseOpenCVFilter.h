@@ -17,7 +17,7 @@ namespace filter {
 class BaseOpenCVFilter : public sofa::core::objectmodel::BaseObject {
 public:
 
-    SOFA_ABSTRACT_CLASS(BaseOpenCVFilter,sofa::core::objectmodel::BaseObject);
+    SOFA_ABSTRACT_CLASS(BaseOpenCVFilter,sofa::core::objectmodel::BaseObject)
 
     Data<ImageData> d_imageIn;
 	Data<ImageData> d_imageOut;

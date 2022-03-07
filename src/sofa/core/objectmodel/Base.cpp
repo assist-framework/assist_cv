@@ -13,11 +13,6 @@ namespace core {
 
 namespace objectmodel {
 
-BaseLink::BaseLink(std::string name, BaseObject * o) : m_name(name), m_owner(o) {
-    m_owner->registerLink(this);
-}
-
-
 /// Helper method to BaseClass::decode the type name
 std::string BaseClass::decodeFullName(const std::type_info& t) {
     std::string name;
