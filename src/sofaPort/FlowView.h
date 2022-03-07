@@ -16,6 +16,9 @@
 #include <QLineEdit>
 #include <sofa/core/ObjectFactory.h>
 #include <sofa/gui/qt/DataWidget.h>
+#include <QJsonObject>
+#include <QJsonDocument>
+#include <QJsonArray>
 
 namespace sofa {
 
@@ -44,10 +47,6 @@ public:
         m_drawingConnection = new DrawingConnection();
         m_drawingConnection->setVisible(false);
         scene()->addItem(m_drawingConnection);
-    }
-
-    void save() {
-        std::cout << "Save" << std::endl;
     }
 
     void deleteSelectedComponents() {
@@ -213,14 +212,11 @@ public:
         std::string m_templateName;
     };
 
-    void createObject(std::string typeName, std::string templateName,QPointF pos) {
-        sofa::core::objectmodel::BaseObjectDescription arg;
-        arg.className = typeName;
-        arg.templateName = templateName;
+    Component * createObject(sofa::core::objectmodel::BaseObjectDescription arg,QPointF pos) {
 //                sofa::core::objectmodel::BaseObject::SPtr obj = treeItem->m_creator->createInstance(m_scene.getValue().getContext(),&arg);
 
         sofa::core::objectmodel::BaseObject::SPtr obj = sofa::core::ObjectFactory::getInstance()->createObject(&arg);
-        if (obj == NULL) return;
+        if (obj == NULL) return NULL;
 
         obj->init();
         obj->bwdInit();
@@ -228,6 +224,8 @@ public:
         Component * node = new Component(obj);
         node->setPos(pos);
         scene()->addItem(node);
+
+        return node;
     }
 
     void contextMenuEvent(QContextMenuEvent *event) override {
@@ -311,7 +309,13 @@ public:
             if (TreeWidgetCreatorItem * treeItem = dynamic_cast<TreeWidgetCreatorItem*>(item)) {
 //                QString modelName = treeItem->data(0, Qt::UserRole).toString();
                 QPointF pos(mapToScene(event->pos()));
-                createObject(treeItem->m_typeName,treeItem->m_templateName,pos);
+
+                sofa::core::objectmodel::BaseObjectDescription arg;
+                arg.className = treeItem->m_typeName;
+                arg.templateName = treeItem->m_templateName;
+
+                createObject(arg,pos);
+
                 modelMenu.close();
             }
         });
@@ -345,6 +349,107 @@ public:
         txtBox->setFocus();
 
         modelMenu.exec(event->globalPos());
+    }
+
+
+
+
+
+    void loadFromMemory(const QByteArray& data) {
+        QJsonObject const jsonDocument = QJsonDocument::fromJson(data).object();
+
+        QJsonArray nodesJsonArray = jsonDocument["nodes"].toArray();
+
+//        clearScene();
+
+        for (auto it = nodesJsonArray.begin();it != nodesJsonArray.end();it++) {
+            QJsonObject json = it->toObject();
+
+            sofa::core::objectmodel::BaseObjectDescription arg;
+            arg.className = json["type"].toString().toStdString();
+            arg.templateName = json["template"].toString().toStdString();
+
+            QJsonObject jsondata = json["data"].toObject();
+
+            for (auto itdata=jsondata.begin();itdata!=jsondata.end();itdata++) {
+                arg.setAttribute(itdata.key().toStdString(),itdata->toString().toStdString());
+            }
+
+            QPointF pos(json["x"].toDouble(),json["y"].toDouble());
+
+            auto node = createObject(arg,pos);
+            if (node == NULL) continue;
+
+            node->resize(json["w"].toDouble(),json["h"].toDouble());
+
+//            QJsonArray exportDataJsonArray = json["exportedData"].toArray();
+//            for (auto itd = exportDataJsonArray.begin() ;itd != exportDataJsonArray.end();itd++) {
+//                dataStatusChanged(obj,itd->toString().toStdString(),EXPORTED);
+//            }
+
+//            QJsonArray visibleDataJsonArray = json["visibleData"].toArray();
+//            for (auto itd = visibleDataJsonArray.begin() ;itd != visibleDataJsonArray.end();itd++) {
+//                dataStatusChanged(obj,itd->toString().toStdString(),VISIBLE);
+//            }
+        }
+    }
+
+
+
+    QByteArray saveToMemory() const {
+        QJsonObject sceneJson;
+
+        QJsonArray nodesJsonArray;
+
+        for (QGraphicsItem * item : scene()->selectedItems()) {
+            if (Component * component = dynamic_cast<Component *>(item)) {
+                QJsonObject component_json;
+
+                component_json["type"] = QString(component->getObject()->getClassName().c_str());
+                component_json["template"] = QString(component->getObject()->getTemplateName().c_str());
+
+//                component_json["x"] = component->pos().x();
+//                component_json["y"] = component->pos().();
+
+//                component_json["w"] = it->second.size[0];
+//                component_json["h"] = it->second.size[1];
+            }
+        }
+//        for (auto it = m_components.cbegin(); it != m_components.cend(); it++) {
+
+//            QJsonArray exportDataJsonArray;
+//            QJsonArray visibleDataJsonArray;
+////            QJsonArray hiddenDataJsonArray;
+
+//            for (auto itd = it->second.dataStatus.cbegin();itd != it->second.dataStatus.cend();itd++) {
+//                if (itd->second == EXPORTED) exportDataJsonArray.append(QJsonValue(itd->first.c_str()));
+//                else if (itd->second == VISIBLE) visibleDataJsonArray.append(QJsonValue(itd->first.c_str()));
+////                else hiddenDataJsonArray.append(QJsonValue(itd->first.c_str()));
+//            }
+
+//            component["exportedData"] = exportDataJsonArray;
+//            component["visibleData"] = visibleDataJsonArray;
+
+//            QJsonObject dataValueJson;
+
+//            for (auto itdata=it->first->getDataFields().cbegin();itdata!=it->first->getDataFields().cend();itdata++) {
+//                sofa::core::objectmodel::BaseData * data = *itdata;
+//                if (! data->isSet()) continue;
+
+//                if (data->getLinkPath().empty()) dataValueJson[data->getName().c_str()] = QString(data->getValueString().c_str());
+//                else dataValueJson[data->getName().c_str()] = QString(data->getLinkPath().c_str());
+//            }
+
+//            component["data"] = dataValueJson;
+
+//            nodesJsonArray.append(component);
+//        }
+
+        sceneJson["components"] = nodesJsonArray;
+
+        QJsonDocument document(sceneJson);
+
+        return document.toJson();
     }
 
 private:

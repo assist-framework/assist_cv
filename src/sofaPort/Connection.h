@@ -208,7 +208,7 @@ public:
     virtual ~Connection() {
         std::cout << "DELETE CONNECTION " << m_inputData->getData()->getName() << "(" << (long) m_inputData->getData() << ") and " << m_outputData->getData()->getName() << "(" << (long) m_outputData->getData() << ")" << std::endl;
         m_inputData->getData()->delInput(m_outputData->getData());
-        m_outputData->getData()->delLink();
+        m_inputData->getData()->delLink();
 //        m_outputData->getData()->delInput(m_inputData->getData());
     }
 
