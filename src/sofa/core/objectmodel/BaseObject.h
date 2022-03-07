@@ -117,14 +117,6 @@ public:
         return m_templateName;
     }
 
-    void addSlave(BaseObject::SPtr o) {}
-
-    void removeSlave(BaseObject::SPtr o) {}
-
-    void addSlave(BaseObject * o) {}
-
-    void removeSlave(BaseObject * o) {}
-
     template<class T>
     inline typename Data<T>::InitData initData(Data<T> * /*data*/, const T v, const char * name, const char * help) {
         return typename Data<T>::InitData(v,name,help,this);

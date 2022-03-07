@@ -39,7 +39,7 @@ void OpenCVProjectivePointSelector::init()
     update_all();
 }
 
-void OpenCVProjectivePointSelector::draw(const core::visual::VisualParams* vparams)
+void OpenCVProjectivePointSelector::draw(const core::visual::VisualParams* /*vparams*/)
 {
 #ifdef NOT_COMPILING
     if (!d_activated.getValue()) return;

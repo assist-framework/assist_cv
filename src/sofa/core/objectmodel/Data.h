@@ -129,6 +129,13 @@ public :
         return &getValue();
     }
 
+    void delLink() override {
+        if (m_link && m_linked) m_value = m_link->getValue();
+
+        m_link = NULL;
+        m_linked = false;
+    }
+
 protected:
     T m_value;
     Data<T> * m_link;

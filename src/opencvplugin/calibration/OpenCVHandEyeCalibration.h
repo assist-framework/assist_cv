@@ -122,7 +122,7 @@ class OpenCVHandEyeCalibration : public sofa::core::objectmodel::BaseObject {
         }
     }
 
-    void draw(const core::visual::VisualParams* vparams) {
+    void draw(const core::visual::VisualParams* /*vparams*/) {
         if (!d_draw.getValue()) return;
 #ifdef NOT_COMPILING
         for (size_t i = 0; i < m_gripper2baseRotations.size(); i++) {

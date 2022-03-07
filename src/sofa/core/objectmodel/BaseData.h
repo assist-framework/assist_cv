@@ -69,6 +69,11 @@ public :
         in->m_output.erase(this);
     }
 
+    void delOutput(DDGNode * out) {
+        m_output.erase(out);
+        out->m_input.erase(this);
+    }
+
     virtual void setDirty() = 0;
 
     void updateLinks() {
@@ -77,9 +82,7 @@ public :
         }
     }
 
-    virtual void cleanDirtyOutputsOfInputs(const core::ExecParams * /*params*/) {
-        updateLinks();
-    }
+    virtual void delLink() {}
 
     std::set<DDGNode *> & getInputs() {
         return m_input;

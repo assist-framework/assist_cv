@@ -29,7 +29,7 @@ public:
         return m_path;
     }
 
-    const char * const c_str() const {
+    const char * c_str() const {
         return m_path.c_str();
     }
 

@@ -14,27 +14,27 @@ namespace visual {
 class DrawTool {
 public :
 
-    virtual void setMaterial(const type::Vec4f &colour) const {}
+    virtual void setMaterial(const type::Vec4f &/*colour*/) const {}
 
-    virtual void resetMaterial(const type::Vec4f &colour) const {}
+    virtual void resetMaterial(const type::Vec4f &/*colour*/) const {}
 
     virtual void resetMaterial() const {}
 
-    virtual void drawTriangleFan(const std::vector<type::Vector3> &points, const std::vector<type::Vector3>  &normal, const type::Vec4f & colour) const {}
+    virtual void drawTriangleFan(const std::vector<type::Vector3> &/*points*/, const std::vector<type::Vector3>  &/*normal*/, const type::Vec4f & /*colour*/) const {}
 
-    virtual void drawTriangleStrip(const std::vector<type::Vector3> &points, const std::vector<type::Vector3>  &normal, const type::Vec4f & colour) const {}
+    virtual void drawTriangleStrip(const std::vector<type::Vector3> &/*points*/, const std::vector<type::Vector3>  &/*normal*/, const type::Vec4f & /*colour*/) const {}
 
-    virtual void drawCone(const type::Vector3& p1, const type::Vector3 &p2, double radius1, double radius2, const type::Vec4f& colour, int subd=16) const {}
+    virtual void drawCone(const type::Vector3& /*p1*/, const type::Vector3 &/*p2*/, double /*radius1*/, double /*radius2*/, const type::Vec4f& /*colour*/, int /*subd*/=16) const {}
 
-    virtual void drawCylinder(const type::Vector3& p1, const type::Vector3 &p2, double radius, const type::Vec4f & colour,  int subd=16) const {}
+    virtual void drawCylinder(const type::Vector3& /*p1*/, const type::Vector3 &/*p2*/, double /*radius*/, const type::Vec4f & /*colour*/,  int /*subd*/=16) const {}
 
-    virtual void drawArrow(const type::Vector3 & P, const type::Vector3 & N, double radius, const type::Vec4f &colour, int subd=16) const {}
+    virtual void drawArrow(const type::Vector3 & /*P*/, const type::Vector3 & /*N*/, double /*radius*/, const type::Vec4f &/*colour*/, int /*subd*/=16) const {}
 
-    virtual void drawLine(const type::Vector3 &p1, const type::Vector3 &p2, const type::Vec4f& colour) const {}
+    virtual void drawLine(const type::Vector3 &/*p1*/, const type::Vector3 &/*p2*/, const type::Vec4f& /*colour*/) const {}
 
-    virtual void drawSphere( const type::Vector3 &p, float radius) const {}
+    virtual void drawSphere( const type::Vector3 &/*p*/, float /*radius*/) const {}
 
-    virtual void draw3DText(const type::Vector3 &p, float scale, const type::Vec4f &color, const char* text) const {}
+    virtual void draw3DText(const type::Vector3 &/*p*/, float /*scale*/, const type::Vec4f &/*color*/, const char* /*text*/) const {}
 
     static DrawTool *& drawTool() {
         static DrawTool * s_drawTool;

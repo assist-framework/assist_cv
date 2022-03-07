@@ -107,7 +107,7 @@ private:
 class RegisterObject {
 public:
 
-    RegisterObject(const std::string& description) {}
+    RegisterObject(const std::string& /*description*/) {}
 
     template<class RealObject>
     RegisterObject& add() {

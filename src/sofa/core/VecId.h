@@ -64,8 +64,8 @@ private:
     private :
 
         VecIdPtr(unsigned id, const char * name)
-        : m_id(id)
-        , m_name(name) {}
+        : m_name(name)
+        , m_id(id){}
     };
 
 public:
@@ -99,7 +99,7 @@ public:
     /// Write to an output stream
     friend inline std::ostream& operator << ( std::ostream& out, const VecId & v )
     {
-        out << v.m_vid->getName() << (v.m_type == V_COORD) ? "(COORD)" : "(DERIV)";
+        out << v.m_vid->getName() << ((v.m_type == V_COORD) ? "(COORD)" : "(DERIV)");
         return out;
     }
 

@@ -2,6 +2,7 @@
 
 #include <opencvplugin/SchedulerData.h>
 #include <thread>
+#include <QTimer>
 
 namespace sofa::opencvplugin {
 
@@ -30,32 +31,33 @@ public:
 	}
 
     virtual ~RTScheduler() {
-        m_run_thread = false;
-        m_thread.join();
-    }
-    void parallel_thread() {
-        while (m_run_thread) {
-            d_scheduler.setValue(SchedulerData(SchedulerData::GRAB_EVENT));
-            d_scheduler.setValue(SchedulerData(SchedulerData::UPDATE_EVENT));
-            std::this_thread::sleep_for(std::chrono::duration<long, std::micro>(100));
-        }
+//        m_run_thread = false;
+//        m_thread.join();
+
     }
 
     void init() {
-        m_run_thread = true;
-        m_thread     = std::thread(std::bind(&RTScheduler::parallel_thread, this));
+//        m_run_thread = true;
+//        m_thread     = std::thread(std::bind(&RTScheduler::parallel_thread, this));
 
 //        if ((ntime-m_time)*0.000001>=1.0/d_fps.getValue()) {
 //            d_scheduler.setValue(SchedulerData(SchedulerData::GRAB_EVENT));
 //            d_scheduler.setValue(SchedulerData(SchedulerData::UPDATE_EVENT));
 //            m_time = ntime;
 //		}
+
+        QTimer::connect(&m_timer,  &QTimer::timeout, [=]() {
+            d_scheduler.setValue(SchedulerData(SchedulerData::GRAB_EVENT));
+            d_scheduler.setValue(SchedulerData(SchedulerData::UPDATE_EVENT));
+        });
+        m_timer.start(1);
 	}
 
 protected:
 	double m_freqit;
-    std::thread m_thread;
-    bool m_run_thread;
+//    std::thread m_thread;
+//    bool m_run_thread;
+    QTimer m_timer;
 };
 
 }

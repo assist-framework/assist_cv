@@ -70,15 +70,15 @@ public:
 
         setOpacity(ComponentStyle::Opacity);
 
-        connect(m_widget, &InternalDataWidget::resizeInternalWidget, [&](int w, int h){
-            double height_empty = captionHeight() + resizeRect().height();
+//        connect(m_widget, &InternalDataWidget::resizeInternalWidget, [&](int w, int h){
+//            double height_empty = captionHeight() + resizeRect().height();
 
-            m_height = std::max((double) m_height, height_empty + h);
-            m_width = std::max((double) m_width, captionWidth());
-            m_width = std::max(m_width, (double)w);
+//            m_height = std::max((double) m_height, height_empty + h);
+//            m_width = std::max((double) m_width, captionWidth());
+//            m_width = std::max(m_width, (double)w);
 
-            recalculateSize(m_width,m_height);
-        });
+//            recalculateSize(m_width,m_height);
+//        });
     }
 
     QString className() const {

@@ -394,7 +394,7 @@ void Image::init(unsigned width, unsigned height, unsigned bpp)
 }
 
 
-bool Image::load(std::string filename)
+bool Image::load(std::string /*filename*/)
 {
     SOFA_UNUSED(filename);
 
@@ -402,7 +402,7 @@ bool Image::load(std::string filename)
     return false;
 }
 
-bool Image::save(std::string filename, int compression_level)
+bool Image::save(std::string /*filename*/, int /*compression_level*/)
 {
     SOFA_UNUSED(filename);
     SOFA_UNUSED(compression_level);
@@ -411,7 +411,7 @@ bool Image::save(std::string filename, int compression_level)
     return false;
 }
 
-Image* Image::Create(std::string filename)
+Image* Image::Create(std::string /*filename*/)
 {
 //    std::string extension="default";
 //    std::string::size_type p = filename.rfind('.');

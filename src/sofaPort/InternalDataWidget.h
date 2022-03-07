@@ -192,14 +192,14 @@ public:
         }
     }
 
-    void dataStatusChanged(const std::string & name, DataStatus status) {
-        for (unsigned i=0;i<m_datawidget.size();i++) {
-            if (m_datawidget[i]->getData()->getName() == name) {
-                m_datawidget[i]->setStatus(status);
-                return;
-            }
-        }
-    }
+//    void dataStatusChanged(const std::string & name, DataStatus status) {
+//        for (unsigned i=0;i<m_datawidget.size();i++) {
+//            if (m_datawidget[i]->getData()->getName() == name) {
+//                m_datawidget[i]->setStatus(status);
+//                return;
+//            }
+//        }
+//    }
 
     QDataWidget * getDataAt(int x, int y) {
         if (QDataWidget * w = dynamic_cast<QDataWidget *>(childAt(x,y))) {
@@ -212,17 +212,15 @@ public:
         return m_datawidget;
     }
 
-    void resizeEvent(QResizeEvent* event) override {
-        QWidget::resizeEvent(event);
-        emit resizeInternalWidget(event->size().width(),event->size().height());
-    }
+//    void resizeEvent(QResizeEvent* event) override {
+//        QWidget::resizeEvent(event);
+//        emit resizeInternalWidget(event->size().width(),event->size().height());
+//    }
 
 private:
     std::vector<QDataWidget *> m_datawidget;
 
 
-signals:
-    void resizeInternalWidget(int w,int h);
 };
 
 }
