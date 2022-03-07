@@ -25,18 +25,21 @@ namespace sofa {
 
 namespace sofaPort {
 
+enum PORT_TYPE {PORT_IN,PORT_OUT,PORT_INVALID};
+
 struct DataPortInfo {
-    core::objectmodel::BaseData * data;
+    QDataWidget * graphData;
     PORT_TYPE type;
 
-    DataPortInfo() : data(NULL), type(PORT_INVALID) {}
+    DataPortInfo(QDataWidget * gd, PORT_TYPE t) : graphData(gd), type(t) {}
 };
 
-struct FlowData {
-    type::Vec2i pos;
-    type::Vec2i size;
-    std::map<std::string,DataStatus> dataStatus;
-};
+//struct FlowData {
+//    type::Vec2i pos;
+//    type::Vec2i size;
+//    std::map<std::string,DataStatus> dataStatus;
+//};
+
 
 class Component : public QGraphicsObject {
     Q_OBJECT
@@ -83,23 +86,6 @@ public:
 
             recalculateSize(m_width,m_height);
         });
-
-        for (auto itdata = object->getDataFields().cbegin(); itdata != object->getDataFields().end(); ++itdata) {
-            sofa::core::objectmodel::BaseData * data = *itdata;
-            m_flowData.dataStatus[data->getName()] = HIDDEN;
-        }
-
-//        m_widget->synchronizeExportedData();
-    }
-
-//    virtual ~Component() {
-//        std::cout << "Delete Component " << m_object->getName() << std::endl;
-//    }
-
-    void doDataStatusChanged(const std::string & name, DataStatus status) {
-        m_widget->dataStatusChanged(name,status);
-        recalculateSize(m_width,m_height);
-        update();
     }
 
     QString className() const {
@@ -135,9 +121,9 @@ public:
     }
 
     void move(int x,int y) {
-        m_flowData.pos = type::Vec2i(pos().x()+x,pos().y()+y);
+//        m_flowData.pos = type::Vec2i(pos().x()+x,pos().y()+y);
         setPos(pos().x()+x,pos().y()+y);
-//        updateConnections();
+        updateConnections();
         update();
     }
 
@@ -164,12 +150,12 @@ public:
         m_proxyWidget->setGeometry(m_widget->rect());
         m_proxyWidget->setPos(QPoint(0,captionHeight()));
 
-        if (m_flowData.size[0] == m_width && m_flowData.size[1] == m_height) return;
+//        if (m_flowData.size[0] == m_width && m_flowData.size[1] == m_height) return;
 
-        m_flowData.size[0] = m_width;
-        m_flowData.size[1] = m_height;
+//        m_flowData.size[0] = m_width;
+//        m_flowData.size[1] = m_height;
 
-//        updateConnections();
+        updateConnections();
     }
 
     QPointF getLocalInPortPosition(double y) {
@@ -269,9 +255,6 @@ public:
     }
 
     DataPortInfo getDataPortAt(QPointF p) {
-        DataPortInfo res;
-        res.data = NULL;
-        res.type = PORT_INVALID;
         double const tolerance = 1 * ComponentStyle::ConnectionPointDiameter;
 
         for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
@@ -282,8 +265,7 @@ public:
             QPointF diffi = p - mapToScene(pin);
             auto  distancei = std::sqrt(QPointF::dotProduct(diffi, diffi));
             if (distancei < tolerance) {
-                res.data = m_widget->getInternalWidgets()[i]->getData();
-                res.type = PORT_IN;
+                return DataPortInfo(m_widget->getInternalWidgets()[i],PORT_IN);
 //                res.pos = mapToScene(m_widget->getInternalWidgets()[i]->getInputPosition());
             }
 
@@ -292,13 +274,12 @@ public:
             QPointF diffo = p - mapToScene(pout);
             auto  distanceo = std::sqrt(QPointF::dotProduct(diffo, diffo));
             if (distanceo < tolerance) {
-                res.data = m_widget->getInternalWidgets()[i]->getData();
-                res.type = PORT_OUT;
+                return DataPortInfo(m_widget->getInternalWidgets()[i],PORT_OUT);
 //                res.pos = mapToScene(m_widget->getInternalWidgets()[i]->getOutputPosition());
             }
         }
 
-        return res;
+        return DataPortInfo(NULL,PORT_INVALID);
     }
 
 
@@ -328,7 +309,7 @@ public:
 
         drawResizeRect(painter);
 
-        updateConnections();
+//        updateConnections();
     }
 
     void mousePressEvent(QGraphicsSceneMouseEvent *event) override {
@@ -363,29 +344,11 @@ public:
         QGraphicsObject::mouseReleaseEvent(event);
     }
 
-    DataStatus getStatus(std::string name) const {
-        auto itd = m_flowData.dataStatus.find(name);
-        if (itd == m_flowData.dataStatus.end()) return HIDDEN;
-
-        return itd->second;
-    }
-
-    void dataStatusChanged(std::string name,DataStatus status) {
-        auto itd = m_flowData.dataStatus.find(name);
-        if (itd == m_flowData.dataStatus.end()) return;
-
-        if (itd->second == status) return;
-
-        itd->second = status;
-
-        update();
-    }
-
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) override {
         auto d = m_widget->getDataAt(event->pos().x(),event->pos().y() - captionHeight());
         if (d != NULL) {
-            if (getStatus(d->getName()) == VISIBLE) dataStatusChanged(d->getName(),EXPORTED);
-            else dataStatusChanged(d->getName(),VISIBLE);
+            d->switchStatus();
+            update();
         }
     }
 
@@ -415,27 +378,38 @@ public:
 
         modelMenu.addAction(treeViewAction);
 
+
+        //Specific class added in the menu collecting the name and template of component parsed from the factory
+        class TreeWidgetDataItem : public QTreeWidgetItem {
+        public :
+            TreeWidgetDataItem(QDataWidget * w, QTreeWidget * parent)
+            : QTreeWidgetItem(parent)
+            , m_widget(w) {
+                if (w->getStatus() == HIDDEN) setCheckState(0,Qt::Unchecked);
+                else setCheckState(0,Qt::Checked);
+            }
+
+            QDataWidget * m_widget;
+        };
+
         //Place the data in the correct list
-        for (auto itdata = m_object->getDataFields().cbegin(); itdata != m_object->getDataFields().end(); ++itdata) {
-            sofa::core::objectmodel::BaseData * data = *itdata;
+        for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
+            sofa::core::objectmodel::BaseData * data = m_widget->getInternalWidgets()[i]->getData();
             QString name(data->getName().c_str());
 
-            auto status = getStatus(data->getName());
-
-            auto dataselect = new QTreeWidgetItem(treeView);
+            auto dataselect = new TreeWidgetDataItem(m_widget->getInternalWidgets()[i], treeView);
             dataselect->setText(0, name);
             dataselect->setData(0, Qt::UserRole, name);
-
-            if (status == HIDDEN) dataselect->setCheckState(0,Qt::Unchecked);
-            else dataselect->setCheckState(0,Qt::Checked);
         }
 
         treeView->collapseAll();
 
         connect(treeView, &QTreeWidget::itemChanged, [&](QTreeWidgetItem *item, int){
-            std::string data = item->text(0).toStdString();
-            if (item->checkState(0) == Qt::Checked) dataStatusChanged(data,EXPORTED);
-            else dataStatusChanged(data,HIDDEN);
+            if (TreeWidgetDataItem * tdw = dynamic_cast<TreeWidgetDataItem *>(item)) {
+                if (tdw->checkState(0) == Qt::Checked) tdw->m_widget->setStatus(EXPORTED);
+                else tdw->m_widget->setStatus(HIDDEN);
+                update();
+            }
         });
 
         modelMenu.exec(event->screenPos());
@@ -497,7 +471,7 @@ public:
         }
     }
 
-    GraphDataWidget * getDataWidget(core::objectmodel::BaseData * data) {
+    QDataWidget * getDataWidget(core::objectmodel::BaseData * data) {
         for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
             if (m_widget->getInternalWidgets()[i]->getData() == data)
                 return m_widget->getInternalWidgets()[i];
@@ -509,22 +483,23 @@ public:
         return m_object.get();
     }
 
-    void getInConnections(std::set<Connection*> & clists) {
-        for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
-            clists.insert(m_widget->getInternalWidgets()[i]->getInConnections().cbegin(),
-                          m_widget->getInternalWidgets()[i]->getInConnections().cend());
-        }
-    }
+//    void getInConnections(std::set<Connection*> & clists) {
+//        for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
+//            clists.insert(m_widget->getInternalWidgets()[i]->getInConnections().cbegin(),
+//                          m_widget->getInternalWidgets()[i]->getInConnections().cend());
+//        }
+//    }
 
-    void getOutConnections(std::set<Connection*> & clists) {
-        for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
-            clists.insert(m_widget->getInternalWidgets()[i]->getOutConnections().cbegin(),
-                          m_widget->getInternalWidgets()[i]->getOutConnections().cend());
-        }
-    }
+//    void getOutConnections(std::set<Connection*> & clists) {
+//        for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
+//            clists.insert(m_widget->getInternalWidgets()[i]->getOutConnections().cbegin(),
+//                          m_widget->getInternalWidgets()[i]->getOutConnections().cend());
+//        }
+//    }
 
 private:
     sofa::core::objectmodel::BaseObject::SPtr m_object;
+
     double m_width;
     double m_height;
     bool m_moving;
@@ -533,7 +508,7 @@ private:
 
     InternalDataWidget * m_widget;
 
-    FlowData m_flowData;
+//    FlowData m_flowData;
 
     // either nullptr or owned by parent QGraphicsItem
     QGraphicsProxyWidget * m_proxyWidget;

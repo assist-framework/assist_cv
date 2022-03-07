@@ -10,70 +10,29 @@
 #include <sofaPort/StyleCollection.h>
 #include <QPainter>
 #include <sofa/core/objectmodel/BaseData.h>
+#include <sofaPort/InternalDataWidget.h>
 
 namespace sofa {
 
 namespace sofaPort {
 
-enum PORT_TYPE {PORT_IN,PORT_OUT,PORT_INVALID};
-
-class Connection;
-
-class GraphDataWidget {
-public:
-
-    std::string getName() { return getData()->getName(); }
-
-    virtual core::objectmodel::BaseData * getData() = 0;
-
-//    virtual void updateWidget(std::set<GraphDataWidget*> & visited) = 0;
-
-    virtual void addInputConnection(Connection * c) = 0;
-
-    virtual void addOutputConnection(Connection * c) = 0;
-
-    virtual void delInputConnection(Connection * c) = 0;
-
-    virtual void delOutputConnection(Connection * c) = 0;
-
-    virtual QPointF getInPos() = 0;
-
-    virtual QPointF getOutPos() = 0;
-
-    virtual bool hidden() = 0;
-
-};
-
-class Connection : public QGraphicsObject {
+class BaseConnection : public QGraphicsObject {
     Q_OBJECT
-
 public:
-    Connection(GraphDataWidget * din,GraphDataWidget * dout)
-    : m_inputData(din)
-    , m_outputData(dout) {
-        setFlag(QGraphicsItem::ItemIsMovable, false);
-        setFlag(QGraphicsItem::ItemIsFocusable, true);
-        setFlag(QGraphicsItem::ItemIsSelectable, true);
 
-        setZValue(-1.0);
+    virtual QPointF getInPos() const = 0;
 
-        din->addInputConnection(this);
-        dout->addOutputConnection(this);
+    virtual QPointF getOutPos() const = 0;
 
-        setVisible(true);
-    }
-
-//    virtual ~Connection() {
-//        std::cout << "DELETE CONNECTION " << m_inputData->getData()->getName() << "(" << (long) m_inputData->getData() << ") and " << m_outputData->getData()->getName() << "(" << (long) m_outputData->getData() << ")" << std::endl;
-//    }
+    virtual bool isVisible() = 0;
 
     QRectF boundingRect() const override {
         return cubicPath().boundingRect();
     }
 
     QPainterPath cubicPath() const {
-        QPointF src = m_inputData->getInPos();
-        QPointF dst = m_outputData->getOutPos();
+        QPointF src = getInPos();
+        QPointF dst = getOutPos();
 
         double xDistance = src.x() - dst.x();
         //  double ratio1 = 0.5;
@@ -106,18 +65,13 @@ public:
         return cubic;
     }
 
-    void updateVisibility() {
-        if (m_inputData->hidden() || m_outputData->hidden()) setVisible(false);
-        else setVisible(true);
-
-        update();
-    }
-
     void paint(QPainter* painter,QStyleOptionGraphicsItem const* option, QWidget* /*widget*/ = 0) override {
-        QPointF src = m_inputData->getInPos();
-        QPointF dst = m_outputData->getOutPos();
+        if (!isVisible()) return;
 
-//        std::cout << "In = " << src.x() << " " << src.y() << " OUT = " << dst.x() << " " << dst.y() << std::endl;
+        QPointF src = getInPos();
+        QPointF dst = getOutPos();
+
+        std::cout << "In = " << src.x() << " " << src.y() << " OUT = " << dst.x() << " " << dst.y() << std::endl;
 
         painter->setClipRect(option->exposedRect);
 
@@ -218,8 +172,8 @@ public:
 
         ////    QRectF rect(top,bottom);
 
-        //    painter->setPen(Qt::yellow);
-        //    painter->drawRect(rect);
+//        painter->setPen(Qt::yellow);
+//        painter->drawRect(boundingRe);
 
         //    painter->setFont(f);
         //    painter->setPen(Qt::blue);
@@ -228,18 +182,85 @@ public:
 
         //  }
     }
+};
 
-    GraphDataWidget * getInputDataWidget() {
-        return m_inputData;
+
+
+class Connection : public BaseConnection {
+    Q_OBJECT
+
+public:
+    Connection(QDataWidget * din,QDataWidget * dout)
+    : m_inputData(din)
+    , m_outputData(dout) {
+        setFlag(QGraphicsItem::ItemIsMovable, false);
+        setFlag(QGraphicsItem::ItemIsFocusable, true);
+        setFlag(QGraphicsItem::ItemIsSelectable, true);
+
+        setZValue(-1.0);
+
+//        dout->getData()->addInput(din->getData());
+        din->getData()->setParent(dout->getData());
+
+        setVisible(true);
     }
 
-    GraphDataWidget * getOutputDataWidget() {
-        return m_outputData;
+    virtual ~Connection() {
+        std::cout << "DELETE CONNECTION " << m_inputData->getData()->getName() << "(" << (long) m_inputData->getData() << ") and " << m_outputData->getData()->getName() << "(" << (long) m_outputData->getData() << ")" << std::endl;
+//        m_inputData->getData()->delInput( (m_outputData->getData());
+        m_outputData->getData()->delInput(m_inputData->getData());
+    }
+
+    QPointF getInPos() const {
+        return m_inputData->getInPos();
+    }
+
+    QPointF getOutPos() const {
+        return m_outputData->getOutPos();
+    }
+
+    bool isVisible() {
+        if (m_inputData->hidden() || m_outputData->hidden()) return false;
+        return true;
     }
 
 private :
-    GraphDataWidget * m_inputData;
-    GraphDataWidget * m_outputData;
+    QDataWidget * m_inputData;
+    QDataWidget * m_outputData;
+};
+
+
+class DrawingConnection : public BaseConnection {
+    Q_OBJECT
+public:
+
+    virtual ~DrawingConnection() {
+        std::cerr << "Delete DrawingConnection !!!! " << std::endl;
+    }
+
+    QPointF getInPos() const {
+        return m_inPos;
+    }
+
+    QPointF getOutPos() const {
+        return m_outPos;
+    }
+
+    bool isVisible() {
+        return true;
+    }
+
+    void setInPos(QPointF p) {
+        m_inPos = p;
+    }
+
+    void setOutPos(QPointF p) {
+        m_outPos = p;
+    }
+
+private:
+    QPointF m_inPos;
+    QPointF m_outPos;
 };
 
 }

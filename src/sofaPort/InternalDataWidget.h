@@ -12,7 +12,6 @@
 #include <QGroupBox>
 #include <sofa/gui/qt/DataWidget.h>
 #include <sofaPort/StyleCollection.h>
-#include <sofaPort/Connection.h>
 
 namespace sofa {
 
@@ -20,7 +19,7 @@ namespace sofaPort {
 
 enum DataStatus { HIDDEN, EXPORTED, VISIBLE};
 
-class QDataWidget : public QGroupBox, public GraphDataWidget  {
+class QDataWidget : public QGroupBox  {
     Q_OBJECT
 public :
 
@@ -36,11 +35,18 @@ public :
         setVisible(false);
 //        setStyleSheet("QGroupBox::title { border: 0px ; border-radius: 0px; padding: 0px 0px 0px 0px; margin = 0px 0px 0px 0px } QGroupBox { border: 0px ; border-radius: 0px; padding: 0px 0px 0px 0px;} ");
 //        setCheckable(true);
+
+        setStatus(EXPORTED);
     }
 
 //    virtual ~QDataWidget() {
 //        std::cout << "Delete QDataWidget " << m_data->getName() << std::endl;
 //    }
+
+    void switchStatus() {
+        if (m_status == VISIBLE) setStatus(EXPORTED);
+        else setStatus(VISIBLE);
+    }
 
     void setStatus(DataStatus status) {
         if (status == HIDDEN) {
@@ -84,8 +90,9 @@ public :
             }
         }
 
-        for (auto it = m_inputConnections.cbegin();it!=m_inputConnections.cend();it++) (*it)->updateVisibility();
-        for (auto it = m_outputConnections.cbegin();it!=m_outputConnections.cend();it++) (*it)->updateVisibility();
+        m_status = status;
+//        for (auto it = m_inputConnections.cbegin();it!=m_inputConnections.cend();it++) (*it)->updateVisibility();
+//        for (auto it = m_outputConnections.cbegin();it!=m_outputConnections.cend();it++) (*it)->updateVisibility();
     }
 
     void updateWidgetFromData() {
@@ -97,10 +104,10 @@ public :
         m_widget->update();
     }
 
-    void paintEvent(QPaintEvent * ev) override {
-        updateWidgetFromData();
-        QGroupBox::paintEvent(ev);
-    }
+//    void paintEvent(QPaintEvent * ev) override {
+//        updateWidgetFromData();
+//        QGroupBox::paintEvent(ev);
+//    }
 
 //    void updateWidget(std::set<GraphDataWidget*> & visited) override {
 //        if (visited.find(this) != visited.end()) return;
@@ -113,69 +120,49 @@ public :
 //        }
 //    }
 
-    sofa::core::objectmodel::BaseData * getData() override {
+    sofa::core::objectmodel::BaseData * getData() {
         return m_data;
     }
 
-    void addInputConnection(Connection * c) override {
-        m_inputConnections.insert(c);
-
-//        std::set<GraphDataWidget*> visited;
-//        updateWidget(visited);
-
-        c->updateVisibility();
-    }
-
-    void addOutputConnection(Connection * c) override {
-        m_outputConnections.insert(c);
-
-        c->updateVisibility();
-    }
-
-    void delInputConnection(Connection * c) override {
-        m_inputConnections.erase(c);
-    }
-
-    void delOutputConnection(Connection * c) override {
-        m_outputConnections.erase(c);
-    }
-
-    QPointF getInPos() override {
+    QPointF getInPos() const {
         return m_globalInputPos;
     }
 
-    QPointF getOutPos() override {
+    QPointF getOutPos() const {
         return m_globalOutputPos;
     }
 
-    bool hidden() override {
+    bool hidden() {
         return ! isVisible();
     }
 
     void setGlobalInPortPosition(QPointF p) {
         m_globalInputPos = p;
-        for (auto it = m_inputConnections.cbegin();it!=m_inputConnections.cend();it++) (*it)->update();
+//        for (auto it = m_inputConnections.cbegin();it!=m_inputConnections.cend();it++) (*it)->update();
     }
 
     void setGlobalOutPortPosition(QPointF p) {
         m_globalOutputPos = p;
-        for (auto it = m_outputConnections.cbegin();it!=m_outputConnections.cend();it++) (*it)->update();
+//        for (auto it = m_outputConnections.cbegin();it!=m_outputConnections.cend();it++) (*it)->update();
     }
 
-    const std::set<Connection * > & getInConnections() {
-        return m_inputConnections;
-    }
+//    const std::set<Connection * > & getInConnections() {
+//        return m_inputConnections;
+//    }
 
-    const std::set<Connection * > & getOutConnections() {
-        return m_outputConnections;
+//    const std::set<Connection * > & getOutConnections() {
+//        return m_outputConnections;
+//    }
+
+    DataStatus getStatus() {
+        return m_status;
     }
 
 private:
     QPointF m_globalInputPos,m_globalOutputPos;
     sofa::core::objectmodel::BaseData * m_data;
     sofa::gui::qt::DataWidget * m_widget;
-    std::set<Connection * > m_inputConnections;
-    std::set<Connection * > m_outputConnections;
+    DataStatus m_status;
 };
 
 class InternalDataWidget : public QWidget {
@@ -206,9 +193,9 @@ public:
         }
     }
 
-    sofa::core::objectmodel::BaseData * getDataAt(int x, int y) {
+    QDataWidget * getDataAt(int x, int y) {
         if (QDataWidget * w = dynamic_cast<QDataWidget *>(childAt(x,y))) {
-            if (w->isVisible()) return w->getData();
+            if (w->isVisible()) return w;
         }
         return NULL;
     }
