@@ -34,13 +34,6 @@ struct DataPortInfo {
     DataPortInfo(QDataWidget * gd, PORT_TYPE t) : graphData(gd), type(t) {}
 };
 
-//struct FlowData {
-//    type::Vec2i pos;
-//    type::Vec2i size;
-//    std::map<std::string,DataStatus> dataStatus;
-//};
-
-
 class Component : public QGraphicsObject {
     Q_OBJECT
 public:
@@ -121,7 +114,6 @@ public:
     }
 
     void move(int x,int y) {
-//        m_flowData.pos = type::Vec2i(pos().x()+x,pos().y()+y);
         setPos(pos().x()+x,pos().y()+y);
         updateConnections();
         update();
@@ -150,11 +142,6 @@ public:
         m_proxyWidget->setGeometry(m_widget->rect());
         m_proxyWidget->setPos(QPoint(0,captionHeight()));
 
-//        if (m_flowData.size[0] == m_width && m_flowData.size[1] == m_height) return;
-
-//        m_flowData.size[0] = m_width;
-//        m_flowData.size[1] = m_height;
-
         updateConnections();
     }
 
@@ -169,8 +156,6 @@ public:
     }
 
     void drawComponentRect(QPainter* painter) {
-        //  ComponentStyle const& ComponentStyle = model->ComponentStyle();
-
         auto color = isSelected()
                 ? ComponentStyle::SelectedBoundaryColor
                 : ComponentStyle::NormalBoundaryColor;
@@ -191,7 +176,6 @@ public:
         } else painter->setBrush(ComponentStyle::ErrorColor);
 
         double diam = ComponentStyle::ConnectionPointDiameter;
-//        QRectF boundary( diam*0.5 , 0, m_width-diam, m_height);
         QRectF boundary( -diam*0.5 , 0, m_width+diam*0.5, m_height);
 
         double const radius = 3.0;
@@ -415,50 +399,6 @@ public:
         modelMenu.exec(event->screenPos());
     }
 
-//    void addInputConnection(Connection * c) {
-//        for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
-//            if (m_widget->getInternalWidgets()[i] == c->getInputDataWidget()) {
-//                m_widget->getInternalWidgets()[i]->addInputConnection(c);
-//                QPointF inP = mapToScene(getLocalInPortPosition(m_widget->getInternalWidgets()[i]->y()));
-//                c->setGlobalInputPos(inP);
-//                update();
-//                return;
-//            }
-//        }
-//    }
-
-//    void addOutputConnection(Connection * c) {
-//        for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
-//            if (m_widget->getInternalWidgets()[i] == c->getOutputDataWidget()) {
-//                m_widget->getInternalWidgets()[i]->addOutputConnection(c);
-//                QPointF outP = mapToScene(getLocalOutPortPosition(m_widget->getInternalWidgets()[i]->y()));
-//                c->setGlobalOutputPos(outP);
-//                update();
-//                return;
-//            }
-//        }
-//    }
-
-//    void deleteInputConnection(Connection * c) {
-//        for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
-//            if (m_widget->getInternalWidgets()[i] == c->getInputDataWidget()) {
-//                m_widget->getInternalWidgets()[i]->delInputConnection(c);
-//                update();
-//                return;
-//            }
-//        }
-//    }
-
-//    void deleteOutputConnection(Connection * c) {
-//        for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
-//            if (m_widget->getInternalWidgets()[i] == c->getOutputDataWidget()) {
-//                m_widget->getInternalWidgets()[i]->delOutputConnection(c);
-//                update();
-//                return;
-//            }
-//        }
-//    }
-
     void updateConnections() {
         for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
             if (!m_widget->getInternalWidgets()[i]->isVisible()) continue;
@@ -483,20 +423,6 @@ public:
         return m_object.get();
     }
 
-//    void getInConnections(std::set<Connection*> & clists) {
-//        for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
-//            clists.insert(m_widget->getInternalWidgets()[i]->getInConnections().cbegin(),
-//                          m_widget->getInternalWidgets()[i]->getInConnections().cend());
-//        }
-//    }
-
-//    void getOutConnections(std::set<Connection*> & clists) {
-//        for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
-//            clists.insert(m_widget->getInternalWidgets()[i]->getOutConnections().cbegin(),
-//                          m_widget->getInternalWidgets()[i]->getOutConnections().cend());
-//        }
-//    }
-
 private:
     sofa::core::objectmodel::BaseObject::SPtr m_object;
 
@@ -507,8 +433,6 @@ private:
     QPointF m_clickPos;
 
     InternalDataWidget * m_widget;
-
-//    FlowData m_flowData;
 
     // either nullptr or owned by parent QGraphicsItem
     QGraphicsProxyWidget * m_proxyWidget;

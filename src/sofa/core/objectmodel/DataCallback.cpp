@@ -56,7 +56,7 @@ sofa::core::objectmodel::BaseData* DataCallback::getData() const
     return nullptr;
 }
 
-void DataCallback::update()
+void DataCallback::setDirty()
 {
     notifyEndEdit(core::ExecParams::defaultInstance());
 }

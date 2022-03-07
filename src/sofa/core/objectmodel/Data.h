@@ -68,7 +68,7 @@ public :
         setLink(data_link);
     }
 
-    void update() {
+    void setDirty() {
         endEdit();
     }
 
@@ -77,7 +77,7 @@ public :
             m_link = data;
             m_linked = true;
         }
-        update();
+        setDirty();
     }
 
     void setValue(const char * v) {
@@ -108,7 +108,6 @@ public :
 
     void endEdit() {
         updateLinks();
-        m_dirty = true;
     }
 
     virtual const char * getWidget() {

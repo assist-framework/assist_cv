@@ -8,6 +8,7 @@
 #include <QWidget>
 #include <QLineEdit>
 #include <sofa/gui/qt/DataWidget.h>
+#include <iostream>
 
 namespace sofa {
 
@@ -26,7 +27,7 @@ public:
         setLayout(new QVBoxLayout(this));
         layout()->addWidget(m_widget);
         m_widget->setVisible(true);
-        connect(m_widget, &QLineEdit::textChanged, this, &sofa::gui::qt::DataWidget::setWidgetDirty);
+        connect(m_widget, &QLineEdit::textChanged, this, &sofa::gui::qt::DataWidget::updateDataValue);
         readFromData();
     }
 

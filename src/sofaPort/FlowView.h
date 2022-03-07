@@ -78,19 +78,14 @@ public:
         for (auto it=in.graphData->getData()->getOutputs().begin();it!=in.graphData->getData()->getOutputs().end();it++)
             if (*it == out.graphData->getData()) return;
 
-//        std::cout << "PREV PARENT" << (long) in.data->getParent() << std::endl;
-
         if (! in.graphData->getData()->validParent(out.graphData->getData())) {
             std::cerr << "Cannot set link between " << in.graphData->getData()->getName() << " and " << out.graphData->getData()->getName() << std::endl;
             return;
         }
 
-//        connectionCreated(in.data,out.data);
-
         QDataWidget * indw = in.graphData;
         QDataWidget * outdw = out.graphData;
 
-        std::cout << "CREATE CONNECTION " << in.graphData->getData()->getName() << "(" << (long) in.graphData->getData() << ") and " << out.graphData->getData()->getName() << "(" << (long) out.graphData->getData() << ")" << std::endl;
         Connection * c = new Connection(indw,outdw);
         scene()->addItem(c);
     }
@@ -368,8 +363,6 @@ private:
     QAction* m_saveAction;
     QAction* m_deleteSelectionAction;
 
-//    std::map<sofa::core::objectmodel::BaseObject *,Component * > m_components;
-//    std::map<GraphDataWidget*,std::map<GraphDataWidget*,Connection*> > m_dataConnections;
 };
 
 

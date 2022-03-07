@@ -39,9 +39,9 @@ public :
         setStatus(EXPORTED);
     }
 
-//    virtual ~QDataWidget() {
-//        std::cout << "Delete QDataWidget " << m_data->getName() << std::endl;
-//    }
+    virtual ~QDataWidget() {
+        if (m_widget != NULL) delete m_widget;
+    }
 
     void switchStatus() {
         if (m_status == VISIBLE) setStatus(EXPORTED);
@@ -76,12 +76,10 @@ public :
                 m_widget = sofa::gui::qt::DataWidgetFactory::getInstance()->createAnyObject(arg);
 
                 if (m_widget) {
-                    connect(m_widget,&sofa::gui::qt::DataWidget::WidgetDirty, [&](bool b){
-                        if (! b) return; // !b is to update the widget (not the value)
-                        m_widget->updateDataValue();
-//                        std::set<GraphDataWidget*> visited;
-//                        updateWidget(visited);
-                    });
+//                    connect(m_widget,&sofa::gui::qt::DataWidget::WidgetDirty, [&](bool b){
+//                        if (! b) return; // !b is to update the widget (not the value)
+//                        m_widget->updateDataValue();
+//                    });
 
                     layout()->addWidget(m_widget);
 
@@ -95,17 +93,27 @@ public :
 //        for (auto it = m_outputConnections.cbegin();it!=m_outputConnections.cend();it++) (*it)->updateVisibility();
     }
 
-    void updateWidgetFromData() {
-        if (m_widget== NULL) return;
-        if (! m_widget->isVisible()) return;
-        if (m_widget->hasFocus()) return;
+//    void updateWidgetFromData() {
+//        if (m_widget== NULL) return;
+//        if (! m_widget->isVisible()) return;
+//        if (m_widget->hasFocus()) return;
 
-//        m_widget->setData(m_data);
-        m_widget->update();
-    }
+////        m_widget->setData(m_data);
+//        m_widget->update();
+//    }
 
 //    void paintEvent(QPaintEvent * ev) override {
-//        updateWidgetFromData();
+//        std::cout << "PAINT EVENT" << std::endl;
+////        updateWidgetFromData();
+////        m_widget->update();
+
+////        if (m_widget!=NULL) {
+////            if (m_widget->isDirty()) {
+////                m_widget->readFromData();
+////                m_widget->clearDirty();
+////            }
+////        }
+
 //        QGroupBox::paintEvent(ev);
 //    }
 

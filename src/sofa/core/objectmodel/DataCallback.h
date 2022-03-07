@@ -55,7 +55,7 @@ public:
     /// and can then trigger the callback
     void notifyEndEdit(const core::ExecParams* params) override ;
 
-    void update() override;
+    void setDirty() override;
 
     const std::string& getName() const ;
 

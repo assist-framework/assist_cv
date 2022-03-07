@@ -71,7 +71,7 @@ public:
         QPointF src = getInPos();
         QPointF dst = getOutPos();
 
-        std::cout << "In = " << src.x() << " " << src.y() << " OUT = " << dst.x() << " " << dst.y() << std::endl;
+//        std::cout << "In = " << src.x() << " " << src.y() << " OUT = " << dst.x() << " " << dst.y() << std::endl;
 
         painter->setClipRect(option->exposedRect);
 

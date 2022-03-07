@@ -4,6 +4,7 @@
 #include <QVBoxLayout>
 #include <sofa/core/objectmodel/BaseData.h>
 #include <sofa/helper/Factory.inl>
+#include <iostream>
 
 namespace sofa {
 
@@ -22,14 +23,15 @@ public:
         bool readOnly;
     };
 
-    DataWidget(QWidget * parent,const char* name,core::objectmodel::BaseData * d)
+    DataWidget(QWidget * parent,const char* /*name*/,core::objectmodel::BaseData * d)
     : QWidget(parent) {
         m_dirty = false;
         d->addOutput(this);
     }
 
-    virtual void update() {
-        readFromData();
+    void setDirty() override {
+        m_dirty = true;
+        update();
     }
 
     template<class T>
@@ -55,9 +57,18 @@ public:
         return m_data->getOwner();
     }
 
-    virtual void readFromData() {}
+    virtual void readFromData() = 0;
 
-    virtual void writeToData() {}
+    virtual void writeToData() = 0;
+
+    void paintEvent(QPaintEvent * ev) override {
+        if (m_dirty) {
+            readFromData();
+            m_dirty = false;
+        }
+
+        QWidget::paintEvent(ev);
+    }
 
 protected:
     core::objectmodel::BaseData * m_data;
@@ -65,26 +76,8 @@ protected:
 
 public slots:
     void updateDataValue() {
-        if (m_dirty) writeToData();
-        m_dirty = false;
+        writeToData();
     }
-
-    void updateWidgetValue() {
-        readFromData();
-    }
-
-    void setWidgetDirty() {
-        m_dirty = true;
-        emit dataModified();
-    }
-
-    void WidgetDirty(bool b) {
-        m_dirty = b;
-        if (m_dirty) emit dataModified();
-    }
-
-signals:
-    void dataModified();
 
 };
 

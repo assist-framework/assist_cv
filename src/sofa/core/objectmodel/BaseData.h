@@ -69,7 +69,7 @@ public :
         in->m_output.erase(this);
     }
 
-    virtual void update() = 0;
+    virtual void setDirty() = 0;
 
     void updateLinks() {
         for (auto it=m_output.cbegin();it!=m_output.cend();it++) {
@@ -102,7 +102,7 @@ protected:
     std::set<DDGNode *> m_input;
 
     virtual void setLink(DDGNode * /*in*/) {
-        update();
+        setDirty();
     }
 
 };
@@ -142,10 +142,6 @@ public:
         endEdit();
     }
 
-    bool isDirty() {
-        return m_dirty;
-    }
-
     virtual std::string getValueString() = 0;
 
     virtual std::string getValueTypeString() = 0;
@@ -176,8 +172,6 @@ protected:
     std::string m_group;
     std::string m_linkPath;
     BaseObject * m_object;
-    bool m_dirty;
-
 
 };
 

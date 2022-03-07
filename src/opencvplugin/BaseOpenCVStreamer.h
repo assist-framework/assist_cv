@@ -38,6 +38,7 @@ public:
     }
 
     void scheduleEvent(SchedulerData::EventType event) {
+//        std::cout << "EVENT" << std::endl;
         if (event == SchedulerData::GRAB_EVENT) grabImage();
         else if (event == SchedulerData::UPDATE_EVENT) update();
     }
@@ -56,6 +57,7 @@ public:
 	 * \brief update function
 	 */
     virtual void update() {
+//        std::cout << "UPDATE" << std::endl;
         ImageData & imgData = *d_image.beginEdit();
 
         decodeImage(imgData);

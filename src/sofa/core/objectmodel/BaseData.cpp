@@ -12,8 +12,7 @@ namespace objectmodel {
 BaseData::BaseData(const std::string & name, const std::string & help, BaseObject * o)
 : m_name(name)
 , m_help(help)
-, m_object(o)
-, m_dirty(false) {
+, m_object(o) {
     o->registerData(this);
 }
 

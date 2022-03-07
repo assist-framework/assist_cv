@@ -82,7 +82,7 @@ public:
             QSlider * slider = new QSlider( Qt::Horizontal, this);
             slider->setTickInterval(1);
             slider->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
-            QObject::connect(slider , &QSlider::valueChanged, parent, &sofa::gui::qt::DataWidget::setWidgetDirty);
+//            QObject::connect(slider , &QSlider::valueChanged, parent, &sofa::gui::qt::DataWidget::setWidgetDirty);
             QObject::connect(slider , &QSlider::sliderReleased, parent, &sofa::gui::qt::DataWidget::updateDataValue);
 
             m_slider.push_back(slider);
