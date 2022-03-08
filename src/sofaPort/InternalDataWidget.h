@@ -128,7 +128,7 @@ public :
 //        }
 //    }
 
-    sofa::core::objectmodel::BaseData * getData() {
+    sofa::core::objectmodel::BaseData * getData() const {
         return m_data;
     }
 
@@ -162,7 +162,7 @@ public :
 //        return m_outputConnections;
 //    }
 
-    DataStatus getStatus() {
+    DataStatus getStatus() const {
         return m_status;
     }
 
@@ -192,14 +192,14 @@ public:
         }
     }
 
-//    void dataStatusChanged(const std::string & name, DataStatus status) {
-//        for (unsigned i=0;i<m_datawidget.size();i++) {
-//            if (m_datawidget[i]->getData()->getName() == name) {
-//                m_datawidget[i]->setStatus(status);
-//                return;
-//            }
-//        }
-//    }
+    void dataStatusChanged(const std::string & name, DataStatus status) {
+        for (unsigned i=0;i<m_datawidget.size();i++) {
+            if (m_datawidget[i]->getData()->getName() == name) {
+                m_datawidget[i]->setStatus(status);
+                return;
+            }
+        }
+    }
 
     QDataWidget * getDataAt(int x, int y) {
         if (QDataWidget * w = dynamic_cast<QDataWidget *>(childAt(x,y))) {
@@ -209,6 +209,10 @@ public:
     }
 
     const std::vector<QDataWidget *> & getInternalWidgets() {
+        return m_datawidget;
+    }
+
+    const std::vector<QDataWidget *> & getDataWidgets() {
         return m_datawidget;
     }
 

@@ -225,6 +225,10 @@ public:
         return true;
     }
 
+    QDataWidget * getInput() { return m_inputData; }
+
+    QDataWidget * getOutput() { return m_outputData; }
+
 private :
     QDataWidget * m_inputData;
     QDataWidget * m_outputData;

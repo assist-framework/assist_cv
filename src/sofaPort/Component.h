@@ -411,16 +411,24 @@ public:
         }
     }
 
-    QDataWidget * getDataWidget(core::objectmodel::BaseData * data) {
-        for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
-            if (m_widget->getInternalWidgets()[i]->getData() == data)
-                return m_widget->getInternalWidgets()[i];
-        }
-        return NULL;
-    }
+//    QDataWidget * getDataWidget(core::objectmodel::BaseData * data) {
+//        for (unsigned i=0;i<m_widget->getInternalWidgets().size();i++) {
+//            if (m_widget->getInternalWidgets()[i]->getData() == data)
+//                return m_widget->getInternalWidgets()[i];
+//        }
+//        return NULL;
+//    }
 
     sofa::core::objectmodel::BaseObject * getObject() {
         return m_object.get();
+    }
+
+    double getWidth() { return m_width; }
+
+    double getHeight() { return m_height; }
+
+    const std::vector<QDataWidget *> & getDataWidgets() {
+        return m_widget->getDataWidgets();
     }
 
 private:

@@ -19,6 +19,8 @@
 #include <QJsonObject>
 #include <QJsonDocument>
 #include <QJsonArray>
+#include <QMainWindow>
+#include <QUuid>
 
 namespace sofa {
 
@@ -39,10 +41,13 @@ public:
         setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         setCacheMode(QGraphicsView::CacheBackground);
 
-        m_deleteSelectionAction = new QAction(QStringLiteral("Delete Selection"), this);
-        m_deleteSelectionAction->setShortcut(Qt::Key_Delete);
-        connect(m_deleteSelectionAction, &QAction::triggered, this, &FlowView::deleteSelectedComponents);
-        addAction(m_deleteSelectionAction);
+
+
+        QAction* deleteSelectionAction;
+        deleteSelectionAction = new QAction(QStringLiteral("Delete Selection"), this);
+        deleteSelectionAction->setShortcut(Qt::Key_Delete);
+        connect(deleteSelectionAction, &QAction::triggered, this, &FlowView::deleteSelectedComponents);
+        addAction(deleteSelectionAction);
 
         m_drawingConnection = new DrawingConnection();
         m_drawingConnection->setVisible(false);
@@ -212,7 +217,7 @@ public:
         std::string m_templateName;
     };
 
-    Component * createObject(sofa::core::objectmodel::BaseObjectDescription arg,QPointF pos) {
+    Component * createObject(sofa::core::objectmodel::BaseObjectDescription arg) {
 //                sofa::core::objectmodel::BaseObject::SPtr obj = treeItem->m_creator->createInstance(m_scene.getValue().getContext(),&arg);
 
         sofa::core::objectmodel::BaseObject::SPtr obj = sofa::core::ObjectFactory::getInstance()->createObject(&arg);
@@ -222,9 +227,7 @@ public:
         obj->bwdInit();
 
         Component * node = new Component(obj);
-        node->setPos(pos);
         scene()->addItem(node);
-
         return node;
     }
 
@@ -308,15 +311,14 @@ public:
         {
             if (TreeWidgetCreatorItem * treeItem = dynamic_cast<TreeWidgetCreatorItem*>(item)) {
 //                QString modelName = treeItem->data(0, Qt::UserRole).toString();
-                QPointF pos(mapToScene(event->pos()));
+                modelMenu.close();
 
                 sofa::core::objectmodel::BaseObjectDescription arg;
                 arg.className = treeItem->m_typeName;
                 arg.templateName = treeItem->m_templateName;
 
-                createObject(arg,pos);
-
-                modelMenu.close();
+                Component * component = createObject(arg);
+                component->setPos(mapToScene(event->pos()));
             }
         });
 
@@ -353,16 +355,28 @@ public:
 
 
 
+    void clearScene() {
+        for (QGraphicsItem * item : scene()->items()) {
+            if (dynamic_cast<Connection *>(item)) {
+                if (item == m_drawingConnection) continue;
+                scene()->removeItem(item);
+            }
+        }
 
+        for (QGraphicsItem * item : scene()->items()) {
+            if (dynamic_cast<Component *>(item)) scene()->removeItem(item);
+        }
+    }
 
     void loadFromMemory(const QByteArray& data) {
-        QJsonObject const jsonDocument = QJsonDocument::fromJson(data).object();
+        QJsonObject jsonDocument = QJsonDocument::fromJson(data).object();
 
-        QJsonArray nodesJsonArray = jsonDocument["nodes"].toArray();
+        clearScene();
 
-//        clearScene();
+        std::map<std::string, QDataWidget*> mapUid;
 
-        for (auto it = nodesJsonArray.begin();it != nodesJsonArray.end();it++) {
+        QJsonArray componentsJsonArray = jsonDocument["Components"].toArray();
+        for (auto it = componentsJsonArray.begin();it != componentsJsonArray.end();it++) {
             QJsonObject json = it->toObject();
 
             sofa::core::objectmodel::BaseObjectDescription arg;
@@ -370,28 +384,68 @@ public:
             arg.templateName = json["template"].toString().toStdString();
 
             QJsonObject jsondata = json["data"].toObject();
-
             for (auto itdata=jsondata.begin();itdata!=jsondata.end();itdata++) {
-                arg.setAttribute(itdata.key().toStdString(),itdata->toString().toStdString());
+                std::string name = itdata.key().toStdString();
+                std::string value = itdata->toObject()["value"].toString().toStdString();
+                arg.setAttribute(name,value);
             }
 
-            QPointF pos(json["x"].toDouble(),json["y"].toDouble());
+            Component * component = createObject(arg);
+            if (component == NULL) continue;
 
-            auto node = createObject(arg,pos);
-            if (node == NULL) continue;
 
-            node->resize(json["w"].toDouble(),json["h"].toDouble());
+            for (auto itdata=jsondata.begin();itdata!=jsondata.end();itdata++) {
+                DataStatus status = (DataStatus ) itdata->toObject()["status"].toInt();
+                std::string uid = itdata->toObject()["id"].toString().toStdString();
 
-//            QJsonArray exportDataJsonArray = json["exportedData"].toArray();
-//            for (auto itd = exportDataJsonArray.begin() ;itd != exportDataJsonArray.end();itd++) {
-//                dataStatusChanged(obj,itd->toString().toStdString(),EXPORTED);
-//            }
+                std::string name = itdata.key().toStdString();
+                for (unsigned i=0;i<component->getDataWidgets().size();i++) {
+                    QDataWidget * dw = component->getDataWidgets()[i];
 
-//            QJsonArray visibleDataJsonArray = json["visibleData"].toArray();
-//            for (auto itd = visibleDataJsonArray.begin() ;itd != visibleDataJsonArray.end();itd++) {
-//                dataStatusChanged(obj,itd->toString().toStdString(),VISIBLE);
-//            }
+                    if (dw->getData()->getName() == name) {
+                        dw->setStatus(status);
+                        mapUid[uid] = dw;
+                        break;
+                    }
+                }
+            }
+
+            component->setPos(json["x"].toDouble(),json["y"].toDouble());
+            component->resize(json["w"].toDouble(),json["h"].toDouble());
         }
+
+
+        QJsonArray connectionsJsonArray = jsonDocument["Connections"].toArray();
+        for (auto it = connectionsJsonArray.begin();it != connectionsJsonArray.end();it++) {
+            QJsonObject json = it->toObject();
+
+            auto itIn = mapUid.find(json["input"].toString().toStdString());
+            auto itOut = mapUid.find(json["output"].toString().toStdString());
+
+            if (itIn == mapUid.end()) {
+                std::cerr << "Cannot find datawidget with input " << json["input"].toString().toStdString() << std::endl;
+                continue;
+            }
+
+            if (itOut == mapUid.end()) {
+                std::cerr << "Cannot find datawidget with output " << json["output"].toString().toStdString() << std::endl;
+                continue;
+            }
+
+            DataPortInfo dpin(itIn->second,PORT_IN);
+            DataPortInfo dpout(itOut->second,PORT_OUT);
+
+            createConnection(dpin,dpout);
+        }
+
+        QJsonObject viewJson = jsonDocument["View"].toObject();
+        QTransform T(viewJson["m11"].toDouble(),viewJson["m12"].toDouble(),viewJson["m13"].toDouble(),
+                     viewJson["m21"].toDouble(),viewJson["m22"].toDouble(),viewJson["m23"].toDouble(),
+                     viewJson["m31"].toDouble(),viewJson["m32"].toDouble(),viewJson["m33"].toDouble());
+        QRectF R(viewJson["rx"].toDouble(),viewJson["ry"].toDouble(),viewJson["rw"].toDouble(),viewJson["rh"].toDouble());
+
+        setSceneRect(R);
+        setTransform(T);
     }
 
 
@@ -399,57 +453,109 @@ public:
     QByteArray saveToMemory() const {
         QJsonObject sceneJson;
 
-        QJsonArray nodesJsonArray;
+        QJsonArray componentsJsonArray;
 
-        for (QGraphicsItem * item : scene()->selectedItems()) {
+
+        std::map<const QDataWidget*,QUuid> dataUids;
+
+        //First we export component in order to generate uid for connections
+        for (QGraphicsItem * item : scene()->items()) {
             if (Component * component = dynamic_cast<Component *>(item)) {
                 QJsonObject component_json;
 
                 component_json["type"] = QString(component->getObject()->getClassName().c_str());
                 component_json["template"] = QString(component->getObject()->getTemplateName().c_str());
 
-//                component_json["x"] = component->pos().x();
-//                component_json["y"] = component->pos().();
+                component_json["x"] = component->pos().x();
+                component_json["y"] = component->pos().y();
 
-//                component_json["w"] = it->second.size[0];
-//                component_json["h"] = it->second.size[1];
+                component_json["w"] = component->getWidth();
+                component_json["h"] = component->getHeight();
+
+                QJsonObject datasJson;
+                for (unsigned i=0;i<component->getDataWidgets().size();i++) {
+                    const QDataWidget * dw = component->getDataWidgets()[i];
+                    QUuid id = QUuid::createUuid();
+                    dataUids[dw] = id;//store uid in local map for connection save
+
+                    QJsonObject dataJson;
+                    dataJson["value"] = QString(dw->getData()->getValueString().c_str());
+                    dataJson["status"] = (int) dw->getStatus();
+                    dataJson["id"] = id.toString();
+
+                    datasJson[dw->getData()->getName().c_str()] = dataJson;
+                }
+                component_json["data"] = datasJson;
+
+                componentsJsonArray.append(component_json);
             }
         }
-//        for (auto it = m_components.cbegin(); it != m_components.cend(); it++) {
 
-//            QJsonArray exportDataJsonArray;
-//            QJsonArray visibleDataJsonArray;
-////            QJsonArray hiddenDataJsonArray;
+        QJsonArray connectionsJsonArray;
+        for (QGraphicsItem * item : scene()->items()) {
+            if (Connection * connection = dynamic_cast<Connection *>(item)) {
+                QJsonObject connection_json;
 
-//            for (auto itd = it->second.dataStatus.cbegin();itd != it->second.dataStatus.cend();itd++) {
-//                if (itd->second == EXPORTED) exportDataJsonArray.append(QJsonValue(itd->first.c_str()));
-//                else if (itd->second == VISIBLE) visibleDataJsonArray.append(QJsonValue(itd->first.c_str()));
-////                else hiddenDataJsonArray.append(QJsonValue(itd->first.c_str()));
-//            }
+                connection_json["input"] = dataUids[connection->getInput()].toString();
+                connection_json["output"] = dataUids[connection->getOutput()].toString();
 
-//            component["exportedData"] = exportDataJsonArray;
-//            component["visibleData"] = visibleDataJsonArray;
+                connectionsJsonArray.append(connection_json);
+            }
+        }
 
-//            QJsonObject dataValueJson;
+        sceneJson["Components"] = componentsJsonArray;
+        sceneJson["Connections"] = connectionsJsonArray;
 
-//            for (auto itdata=it->first->getDataFields().cbegin();itdata!=it->first->getDataFields().cend();itdata++) {
-//                sofa::core::objectmodel::BaseData * data = *itdata;
-//                if (! data->isSet()) continue;
+        QTransform T = transform();
+        QRectF R = sceneRect();
 
-//                if (data->getLinkPath().empty()) dataValueJson[data->getName().c_str()] = QString(data->getValueString().c_str());
-//                else dataValueJson[data->getName().c_str()] = QString(data->getLinkPath().c_str());
-//            }
+        QJsonObject view_json;
+        view_json["m11"] = T.m11();view_json["m12"] = T.m12();view_json["m13"] = T.m13();
+        view_json["m21"] = T.m21();view_json["m22"] = T.m22();view_json["m23"] = T.m23();
+        view_json["m31"] = T.m31();view_json["m32"] = T.m32();view_json["m33"] = T.m33();
 
-//            component["data"] = dataValueJson;
+        view_json["rx"] = R.x();
+        view_json["ry"] = R.y();
+        view_json["rw"] = R.width();
+        view_json["rh"] = R.height();
 
-//            nodesJsonArray.append(component);
-//        }
-
-        sceneJson["components"] = nodesJsonArray;
+        sceneJson["View"] = view_json;
 
         QJsonDocument document(sceneJson);
 
         return document.toJson();
+    }
+
+    void load() {
+        QString fileName = QFileDialog::getOpenFileName(nullptr,
+                                         "Open Scene",
+                                         QDir::homePath(),
+                                         "Flow Files (*.flow)");
+
+
+        QFile file(fileName);
+        if (!file.open(QIODevice::ReadOnly)) {
+            std::cerr << "Cannot open file " << fileName.toStdString() << std::endl;
+            return;
+        }
+
+        loadFromMemory(file.readAll());
+    }
+
+    void save() {
+        QString fileName = QFileDialog::getSaveFileName(nullptr,
+                                         "Open Flow Scene",
+                                         QDir::homePath(),
+                                         "Flow Files (*.flow)");
+
+
+        QFile file(fileName);
+        if (! file.open(QIODevice::WriteOnly)) {
+            std::cerr << "Cannot open file " << fileName.toStdString() << std::endl;
+            return;
+        }
+
+        file.write(saveToMemory());
     }
 
 private:
@@ -465,11 +571,32 @@ private:
     DrawingConnection * m_drawingConnection;
     DataPortInfo m_grabIn;
 
-    QAction* m_saveAction;
-    QAction* m_deleteSelectionAction;
 
 };
 
+class MainWindow : public QMainWindow {
+    Q_OBJECT
+public:
+
+    MainWindow() : QMainWindow() {
+        FlowView * view = new FlowView(this);
+
+        QAction * saveAction = new QAction(QStringLiteral("Save"), this);
+        saveAction->setShortcut(QKeySequence(tr("Ctrl+s", "Save")));
+        connect(saveAction, &QAction::triggered, view, &FlowView::save);
+        addAction(saveAction);
+
+        QAction * loadAction = new QAction(QStringLiteral("Load"), this);
+        loadAction->setShortcut(QKeySequence(tr("Ctrl+l", "Load")));
+        connect(loadAction, &QAction::triggered, view, &FlowView::load);
+        addAction(loadAction);
+
+        menuBar()->addAction(saveAction);
+        menuBar()->addAction(loadAction);
+        setCentralWidget(view);
+    }
+
+};
 
 }
 

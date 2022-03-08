@@ -132,11 +132,8 @@ int main(int argc,char ** argv) {
     QApplication app(argc, argv);
     QCoreApplication::setApplicationName("ros2_cv");
 
-    QMainWindow mainWin;
+    sofa::sofaPort::MainWindow mainWin;
     mainWin.showNormal();
 
-    sofa::sofaPort::FlowView view(&mainWin);
-
-    mainWin.setCentralWidget(&view);
     return app.exec();
 }
