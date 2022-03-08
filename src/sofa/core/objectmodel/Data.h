@@ -63,21 +63,15 @@ public :
         return ss.str();
     }
 
-    void setParent(BaseData * data_link) {
-        addInput(data_link);
-        setLink(data_link);
-    }
-
-    void setDirty() {
-        endEdit();
-    }
-
-    virtual void setLink(DDGNode * in) {
+    bool setLink(DDGNode * in) override {
         if (Data<T>* data = dynamic_cast<Data<T>*>(in)) {
             m_link = data;
             m_linked = true;
+            setDirty();
+            notifyEndEdit();
+            return true;
         }
-        setDirty();
+        return false;
     }
 
     void setValue(const char * v) {
@@ -93,7 +87,9 @@ public :
     }
 
     const T & getValue() const {
-        if (m_linked && m_link) return m_link->getValue();
+        if (m_linked && m_link) {
+            return m_link->getValue();
+        }
         return m_value;
     }
 
@@ -102,12 +98,13 @@ public :
             m_value = m_link->getValue();
 
         m_linked = false; // unlink wait for another notification to relink
+        setDirty();
 
         return &m_value;
     }
 
     void endEdit() {
-        updateLinks();
+        notifyEndEdit();
     }
 
     virtual const char * getWidget() {
@@ -123,6 +120,10 @@ public :
 
     bool isLinked() {
         return m_linked;
+    }
+
+    bool hasParent() override {
+        return m_link != NULL;
     }
 
     const void * getValueVoidPtr() override {
@@ -141,10 +142,6 @@ protected:
     Data<T> * m_link;
     bool m_linked;
 };
-
-//For sofa compatibility
-template <class T, bool CopyOnWrite>
-class DataValue {};
 
 }
 

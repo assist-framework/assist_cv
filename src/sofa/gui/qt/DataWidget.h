@@ -24,14 +24,22 @@ public:
     };
 
     DataWidget(QWidget * parent,const char* /*name*/,core::objectmodel::BaseData * d)
-    : QWidget(parent) {
+    : QWidget(parent)
+    , m_data(d) {
         m_dirty = false;
-        d->addOutput(this);
+        m_data->addOutput(this);
+    }
+
+    virtual ~DataWidget() {
+        m_data->delOutput(this);
+    }
+
+    void notifyEndEdit() override {
+        update();
     }
 
     void setDirty() override {
         m_dirty = true;
-        update();
     }
 
     template<class T>
@@ -53,10 +61,6 @@ public:
 
     static DataWidget* create(const CreatorArgument& arg);
 
-    core::objectmodel::Base * getOwner() const {
-        return m_data->getOwner();
-    }
-
     virtual void readFromData() = 0;
 
     virtual void writeToData() = 0;
@@ -70,13 +74,17 @@ public:
         QWidget::paintEvent(ev);
     }
 
+    bool setLink(DDGNode * /*in*/) override { return true; }
+
+    void delLink() override { }
+
 protected:
     core::objectmodel::BaseData * m_data;
     bool m_dirty;
 
 public slots:
     void updateDataValue() {
-        writeToData();
+        if (! m_dirty) writeToData();
     }
 
 };

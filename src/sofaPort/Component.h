@@ -211,8 +211,10 @@ public:
             rect.moveCenter(p);
             painter->drawEllipse(rect);
             painter->setPen(ComponentStyle::FontColor);
-            if (inout == PORT_IN) painter->drawText(rect,Qt::AlignCenter, QString::number(data->getInputs().size()));
-            else if (inout == PORT_OUT) painter->drawText(rect,Qt::AlignCenter, QString::number(data->getOutputs().size()));
+
+//            if (inout == PORT_IN) painter->drawText(rect,Qt::AlignCenter, QString::number(data->getInputs().size()));
+//            else
+                if (inout == PORT_OUT) painter->drawText(rect,Qt::AlignCenter, QString::number(data->getOutputs().size()));
 
     //        QString s = QString(port->getName().c_str());
     //        auto rect = metrics.boundingRect(s);

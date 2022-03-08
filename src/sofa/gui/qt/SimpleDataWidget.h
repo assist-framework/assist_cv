@@ -20,8 +20,7 @@ class SimpleDataWidget : public DataWidget {
 public:
 
     SimpleDataWidget(QWidget* parent,const char* name, sofa::core::objectmodel::BaseData * d)
-    : DataWidget(parent,name,d)
-    , m_data(d) {
+    : DataWidget(parent,name,d) {
         setParent(parent);
         m_widget = new QLineEdit(this);
         setLayout(new QVBoxLayout(this));
@@ -31,15 +30,15 @@ public:
         readFromData();
     }
 
-    virtual void readFromData() {
+    void readFromData() override {
         m_widget->setText(m_data->toString().c_str());
     }
 
-    virtual void writeToData() {
+    void writeToData() override {
         m_data->setValue(m_widget->text().toStdString().c_str());
     }
 
-    sofa::core::objectmodel::BaseData * m_data;
+protected:
     QLineEdit * m_widget;
 };
 

@@ -199,16 +199,17 @@ public:
 
         setZValue(-1.0);
 
+        dout->getData()->addOutput(din->getData());
 //        dout->getData()->addInput(din->getData());
-        din->getData()->setParent(dout->getData());
+//        dout->getData()->setLink(din->getData());
 
         setVisible(true);
     }
 
     virtual ~Connection() {
-        std::cout << "DELETE CONNECTION " << m_inputData->getData()->getName() << "(" << (long) m_inputData->getData() << ") and " << m_outputData->getData()->getName() << "(" << (long) m_outputData->getData() << ")" << std::endl;
-        m_inputData->getData()->delInput(m_outputData->getData());
-        m_inputData->getData()->delLink();
+//        std::cout << "DELETE CONNECTION " << m_inputData->getData()->getName() << "(" << (long) m_inputData->getData() << ") and " << m_outputData->getData()->getName() << "(" << (long) m_outputData->getData() << ")" << std::endl;
+        m_outputData->getData()->delOutput(m_inputData->getData());
+//        m_inputData->getData()->delLink();
 //        m_outputData->getData()->delInput(m_inputData->getData());
     }
 

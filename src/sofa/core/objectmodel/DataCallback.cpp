@@ -23,7 +23,7 @@ void DataCallback::addCallback(std::function<void(void)> f)
     m_callbacks.push_back(f);
 }
 
-void DataCallback::notifyEndEdit(const core::ExecParams* params)
+void DataCallback::notifyEndEdit()
 {
     if (!m_updating)
     {
@@ -31,7 +31,7 @@ void DataCallback::notifyEndEdit(const core::ExecParams* params)
         for (auto& callback : m_callbacks)
             callback();
 
-        sofa::core::objectmodel::DDGNode::notifyEndEdit(params);
+        sofa::core::objectmodel::DDGNode::notifyEndEdit();
         m_updating = false;
     }
     else
@@ -46,20 +46,7 @@ const std::string& DataCallback::getName() const
     return s;
 }
 
-sofa::core::objectmodel::Base* DataCallback::getOwner() const
-{
-    return nullptr;
-}
-
-sofa::core::objectmodel::BaseData* DataCallback::getData() const
-{
-    return nullptr;
-}
-
-void DataCallback::setDirty()
-{
-    notifyEndEdit(core::ExecParams::defaultInstance());
-}
+void DataCallback::setDirty() {}
 
 }
 

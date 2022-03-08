@@ -66,18 +66,20 @@ public:
     void createConnection(DataPortInfo in, DataPortInfo out) {
         if (in.type == PORT_INVALID) return;
         if (out.type == PORT_INVALID) return;
+        if (in.type == out.type) return;
+        if (in.graphData == out.graphData) return;
 
         if (in.type == PORT_OUT) {
-            createConnection(out,in);
+            createConnection(out,in); // swith connection
             return;
         }
 
-        if (in.graphData == out.graphData) return;
-        if (in.type == out.type) return;
 
         //Check if not already linked
-        for (auto it=out.graphData->getData()->getInputs().begin();it!=out.graphData->getData()->getInputs().end();it++)
-            if (*it == in.graphData->getData()) return;
+//        for (auto it=out.graphData->getData()->getInputs().begin();it!=out.graphData->getData()->getInputs().end();it++)
+//            if (*it == in.graphData->getData()) return;
+
+        if (out.graphData->getData()->isLinked()) return;
 
         for (auto it=in.graphData->getData()->getOutputs().begin();it!=in.graphData->getData()->getOutputs().end();it++)
             if (*it == out.graphData->getData()) return;

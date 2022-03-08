@@ -48,20 +48,24 @@ public:
     /// Create a DataCallback object associated with multiple Data.
     void addInputs(std::initializer_list<BaseData*> datas);
 
+    void addInput(BaseData * d) {
+        d->addOutput(this);
+    }
+
     /// Register a new callback function to this DataCallback
     void addCallback(std::function<void(void)>);
 
     /// The trick is here, this function is called as soon as the input data changes
     /// and can then trigger the callback
-    void notifyEndEdit(const core::ExecParams* params) override ;
+    void notifyEndEdit() override ;
 
     void setDirty() override;
 
     const std::string& getName() const ;
 
-    Base* getOwner() const override ;
+    bool setLink(DDGNode * /*in*/) override { return true; }
 
-    BaseData* getData() const ;
+    void delLink() override {}
 
 private:
     bool m_updating {false};

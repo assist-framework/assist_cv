@@ -42,72 +42,39 @@ class Base;
 class DDGNode {
 public :
 
-    virtual ~DDGNode() {
-        for (auto it=m_output.cbegin();it!=m_output.cend();it++) {
-            (*it)->m_input.erase(this);
-        }
-
-        for (auto it=m_input.cbegin();it!=m_input.cend();it++) {
-            (*it)->m_output.erase(this);
-        }
-    }
-
-
-    void addInput(DDGNode * in) {
-        m_input.insert(in);
-        in->m_output.insert(this);
-    }
-
     void addOutput(DDGNode * out) {
-        m_output.insert(out);
-        out->m_input.insert(this);
-        out->setLink(this);
-    }
-
-    void delInput(DDGNode * in) {
-        m_input.erase(in);
-        in->m_output.erase(this);
+        if (out->setLink(this)) {
+            m_output.insert(out);
+        }
     }
 
     void delOutput(DDGNode * out) {
         m_output.erase(out);
-        out->m_input.erase(this);
+        out->delLink();
     }
 
-    virtual void setDirty() = 0;
-
-    void updateLinks() {
-        for (auto it=m_output.cbegin();it!=m_output.cend();it++) {
-            (*it)->setLink(this);
-        }
-    }
-
-    virtual void delLink() {}
-
-    std::set<DDGNode *> & getInputs() {
-        return m_input;
-    }
 
     std::set<DDGNode *> & getOutputs() {
         return m_output;
     }
 
+    virtual void setDirty() {
+        for(auto it=m_output.begin(); it!=m_output.end(); ++it) {
+            (*it)->setDirty();
+        }
+    }
 
-    virtual Base * getOwner() const = 0;
-
-    virtual void notifyEndEdit(const core::ExecParams* params) {
+    virtual void notifyEndEdit() {
         for(auto it=m_output.begin(); it!=m_output.end(); ++it)
-            (*it)->notifyEndEdit(params);
+            (*it)->notifyEndEdit();
     }
 
 protected:
     std::set<DDGNode *> m_output;
-    std::set<DDGNode *> m_input;
 
-    virtual void setLink(DDGNode * /*in*/) {
-        setDirty();
-    }
+    virtual bool setLink(DDGNode * /*in*/) = 0;
 
+    virtual void delLink() = 0;
 };
 
 class BaseObject;
@@ -153,7 +120,7 @@ public:
 
     virtual void setWidget(const char * widgetName) = 0;
 
-    virtual void setParent(BaseData * data_link) = 0;
+//    virtual void setParent(BaseData * data_link) = 0;
 
     virtual bool validParent(BaseData * data_link) = 0;
 
@@ -165,15 +132,12 @@ public:
 
     virtual bool isLinked() = 0;
 
-    std::string getLinkPath() const {
-        return m_linkPath;
-    }
+    virtual bool hasParent() = 0;
 
 protected:
     const std::string m_name;
     const std::string m_help;
     std::string m_group;
-    std::string m_linkPath;
     BaseObject * m_object;
 
 };
