@@ -46,7 +46,11 @@ public:
         return TObject::create(arg);//default constructor
     }
 
-    static Factory<TKey, TObject, TArgument>* getInstance();
+    static Factory<TKey,TObject,TArgument> * getInstance() {
+        static Factory<Key, Object, Argument> * instance = NULL;
+        if (instance==NULL) instance = new Factory<Key, Object, Argument>();
+        return instance;
+    }
 
     static void registerObject(BASECREATOR c) {
         getInstance()->m_registeredMap.insert(c);

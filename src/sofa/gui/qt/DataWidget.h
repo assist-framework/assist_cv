@@ -3,7 +3,7 @@
 #include <QWidget>
 #include <QVBoxLayout>
 #include <sofa/core/objectmodel/BaseData.h>
-#include <sofa/helper/Factory.inl>
+#include <sofa/helper/Factory.h>
 #include <iostream>
 
 namespace sofa {
