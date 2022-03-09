@@ -35,9 +35,9 @@ public:
     Data<std::string> d_pointsFilename;
 
     Data<sofa::type::RGBAColor> d_drawcolor;
-    Data<sofa::type::vector<type::Vector2> > d_out_markers;
-    Data<sofa::type::vector<type::Vector2> > d_out_contour;
-    Data<sofa::type::vector<type::Vector2> > d_out_all;
+    Data<std::vector<type::Vector2> > d_out_markers;
+    Data<std::vector<type::Vector2> > d_out_contour;
+    Data<std::vector<type::Vector2> > d_out_all;
     Data<bool> d_drawIndices;
 
     OpenCVProjectivePointSelector();

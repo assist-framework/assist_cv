@@ -23,10 +23,10 @@ public:
 	
 	SOFA_CLASS (OpenCVCropTracker, BaseOpenCVTracker) ;
 	
-	Data<type::Vector2> f_XY;
-	Data<type::Vector2> f_LR;
+    Data<type::Vector2> f_XY;
+    Data<type::Vector2> f_LR;
 	
-	Data<sofa::type::vector<type::Vector2> > d_in;
+    Data<std::vector<type::Vector2> > d_in;
 	Data<ImageData> d_image ;
 	DataCallback c_inImg;
 	
@@ -35,8 +35,8 @@ public:
 	* \brief component's constructor
 	*/
 	OpenCVCropTracker()
-	: f_XY( initData(&f_XY ,type::Vector2(0,100), "XY", "this"))
-	, f_LR( initData(&f_LR ,type::Vector2(0,100), "f_LR", "this"))
+    : f_XY( initData(&f_XY ,type::Vector2(0,100), "XY", "this"))
+    , f_LR( initData(&f_LR ,type::Vector2(0,100), "f_LR", "this"))
     , d_in(initData(&d_in ,"input", "this"))
     , d_image (initData(&d_image, "image", "this")) {
         c_inImg.addInputs({&d_in,&d_image,&f_LR,&f_XY});
@@ -50,15 +50,15 @@ public:
 	void update () {
 		
 		const cv::Mat & imageFrom = d_image.getValue().getImage() ;
-		const std::vector<type::Vector2> & in = d_in.getValue() ;
-		std::vector<type::Vector2> & out = *d_out.beginEdit();
+        const std::vector<type::Vector2> & in = d_in.getValue() ;
+        std::vector<type::Vector2> & out = *d_out.beginEdit();
 		
 		track (imageFrom, in, out) ;
 		
 		d_out.endEdit();
 	}
 
-	void track(const cv::Mat & imageFrom,const std::vector<type::Vector2> & in, std::vector<type::Vector2> & out) {
+    void track(const cv::Mat & imageFrom,const std::vector<type::Vector2> & in, std::vector<type::Vector2> & out) {
 		sofa::type::RGBAColor bbox;
 
 		bbox[0] = f_XY.getValue()[0] * imageFrom.rows / 100.0;

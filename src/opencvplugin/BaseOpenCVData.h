@@ -77,13 +77,13 @@ static inline cv::Mat sofa2cv(sofa::type::Vec<N, T> sofa_src) {
  * @return cv::Mat
  */
 template <typename T>
-static inline cv::Mat sofa2cv(sofa::type::vector<T> sofa_src, size_t channels = 1) {
+static inline cv::Mat sofa2cv(std::vector<T> sofa_src, size_t channels = 1) {
     cv::Mat mat(sofa_src.size(), 1, CV_MAKETYPE(cv::DataType<T>::type, channels));
     memcpy(mat.data, sofa_src.data(), sofa_src.size() * sizeof(T));
     return mat;
 }
 
-static inline std::vector<cv::Point2f> sofa2cv_points2f(sofa::type::vector<type::Vector2> sofa_src) {
+static inline std::vector<cv::Point2f> sofa2cv_points2f(std::vector<type::Vector2> sofa_src) {
     std::vector<cv::Point2f> points;
     for (const auto& point : sofa_src) {
         points.push_back(cv::Point2f(point[0], point[1]));
@@ -91,7 +91,7 @@ static inline std::vector<cv::Point2f> sofa2cv_points2f(sofa::type::vector<type:
     return points;
 }
 
-static inline std::vector<cv::Point3f> sofa2cv_points3f(sofa::type::vector<type::Vector3> sofa_src) {
+static inline std::vector<cv::Point3f> sofa2cv_points3f(std::vector<type::Vector3> sofa_src) {
     std::vector<cv::Point3f> points;
     for (const auto& point : sofa_src) {
         points.push_back(cv::Point3f(point[0], point[1], point[2]));
@@ -150,7 +150,7 @@ static inline void cv2sofa(const cv::Mat& cv_src, sofa::type::Vec<N, T>& sofa_ds
  *  Attention: before calling the function make sure cv::Mat::type() and T are the same.
  *
  *
- * Extra caution is needed since type::vector use dynamic allocation
+ * Extra caution is needed since std::vector use dynamic allocation
  * ref: https://stackoverflow.com/a/56600115
  *
  * @tparam N
@@ -159,10 +159,10 @@ static inline void cv2sofa(const cv::Mat& cv_src, sofa::type::Vec<N, T>& sofa_ds
  * @param sofa_dst
  */
 template <typename T>
-static inline void cv2sofa(const cv::Mat& cv_src, sofa::type::vector<T>& sofa_dst) {
+static inline void cv2sofa(const cv::Mat& cv_src, std::vector<T>& sofa_dst) {
     cv::Mat flat = cv_src.reshape(1, cv_src.total() * cv_src.channels());
     flat         = cv_src.isContinuous() ? flat : flat.clone();
-    sofa_dst     = (sofa::type::vector<T>)flat;
+    sofa_dst     = (std::vector<T>)flat;
 }
 
 /*!
@@ -208,7 +208,7 @@ class PoseData {
         sofa::type::Mat3x3 sofa_rot;
         pose.getOrientation().toMatrix(sofa_rot);
 
-        sofa::type::vector<double> v ;
+        std::vector<double> v ;
         v.push_back(pose.getCenter()[0]) ;
         v.push_back(pose.getCenter()[1]) ;
         v.push_back(pose.getCenter()[2]) ;
@@ -385,7 +385,7 @@ class IntrinsicMatrixData {
 
     IntrinsicMatrixData(const type::Mat3x3& M) : m_fx(M[0][0]), m_s(M[0][1]), m_x0(M[0][2]), m_fy(M[1][1]), m_y0(M[1][2]) {}
 
-    IntrinsicMatrixData(const type::Mat3x3& M, const sofa::type::vector<double>& distCoeff) : IntrinsicMatrixData(M) { m_distCoeff = distCoeff; }
+    IntrinsicMatrixData(const type::Mat3x3& M, const std::vector<double>& distCoeff) : IntrinsicMatrixData(M) { m_distCoeff = distCoeff; }
 
     friend std::istream& operator>>(std::istream& in, IntrinsicMatrixData& d) {
         in >> d.m_fx >> d.m_s >> d.m_x0 >> d.m_fy >> d.m_y0 >> d.m_distCoeff;
@@ -415,7 +415,7 @@ class IntrinsicMatrixData {
         return K;
     }
 
-    sofa::type::vector<double> getDistortionCoefficients() const { return m_distCoeff; }
+    std::vector<double> getDistortionCoefficients() const { return m_distCoeff; }
 
     // // see https://strawlab.org/2011/11/05/augmented-reality-with-OpenGL
     // type::Mat4x4d toMatrix(double n, double f) const {
@@ -466,7 +466,7 @@ class IntrinsicMatrixData {
 
    private:
     double m_fx, m_s, m_x0, m_fy, m_y0;
-    sofa::type::vector<double> m_distCoeff;
+    std::vector<double> m_distCoeff;
 };
 
 typedef sofa::type::Rigid3dTypes::Coord ExtrinsicMatrixData;

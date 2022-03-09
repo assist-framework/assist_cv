@@ -27,8 +27,8 @@ public:
 	
 	typedef type::Mat3x3d ImagePosition;
 
-	Data<sofa::type::vector<type::Vector2> > d_input;
-	Data<sofa::type::vector<type::Vector3> > d_output;
+	Data<std::vector<type::Vector2> > d_input;
+	Data<std::vector<type::Vector3> > d_output;
 	Data<ImageData> d_image;
     Data<CornersData > d_corners;
 
@@ -60,8 +60,8 @@ public:
 		double w = d_image.getValue().width();
 		double h = d_image.getValue().height();
 
-		const sofa::type::vector<type::Vector2> & in = d_input.getValue();
-		sofa::type::vector<type::Vector3> & out = *d_output.beginEdit();
+		const std::vector<type::Vector2> & in = d_input.getValue();
+		std::vector<type::Vector3> & out = *d_output.beginEdit();
 
 		out.clear();
 		for (unsigned i=0;i<in.size();i++) {

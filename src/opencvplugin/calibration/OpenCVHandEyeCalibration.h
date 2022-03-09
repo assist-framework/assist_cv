@@ -34,9 +34,9 @@ class OpenCVHandEyeCalibration : public sofa::core::objectmodel::BaseObject {
 
     Data<int> d_method;
 
-    Data<sofa::type::vector<PoseData>> d_target2camera;
-    Data<sofa::type::vector<PoseData>> d_gripper2base;
-    Data<sofa::type::vector<PoseData>> d_cam2gripper;
+    Data<std::vector<PoseData>> d_target2camera;
+    Data<std::vector<PoseData>> d_gripper2base;
+    Data<std::vector<PoseData>> d_cam2gripper;
 
     Data<bool> d_inverseTarget2camera;
     Data<bool> d_inverseGripper2base;
@@ -75,8 +75,8 @@ class OpenCVHandEyeCalibration : public sofa::core::objectmodel::BaseObject {
     void init() {}
 
     void acquire() {
-        const sofa::type::vector<PoseData>& vec_target2camera = d_target2camera.getValue();
-        const sofa::type::vector<PoseData>& vec_gripper2base  = d_gripper2base.getValue();
+        const std::vector<PoseData>& vec_target2camera = d_target2camera.getValue();
+        const std::vector<PoseData>& vec_gripper2base  = d_gripper2base.getValue();
         if (vec_target2camera.size() != 1 || vec_target2camera.size() != 1) return;
 
         PoseData target2camera = vec_target2camera[0];
@@ -105,7 +105,7 @@ class OpenCVHandEyeCalibration : public sofa::core::objectmodel::BaseObject {
                          cam2gripperRotation, cam2gripperTranslation,
                          static_cast<cv::HandEyeCalibrationMethod>(d_method.getValue()));
         // clang-format on
-        sofa::type::vector<PoseData> out;
+        std::vector<PoseData> out;
         out.push_back(PoseData(cam2gripperRotation, cam2gripperTranslation));
         d_cam2gripper.setValue(out);
 

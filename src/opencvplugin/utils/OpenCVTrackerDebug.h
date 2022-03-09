@@ -14,7 +14,7 @@ class OpenCVTrackerDebug : public sofa::core::objectmodel::BaseObject {
 public:
 
     Data<ImageData> d_image;
-    Data<sofa::type::vector<type::Vector2> > d_in;
+    Data<std::vector<type::Vector2> > d_in;
     DataCallback c_update;
 
     Data<ImageData> d_debudImg;
@@ -31,7 +31,7 @@ public:
     }
 
     void update() {
-        const sofa::type::vector<type::Vector2> & in = d_in.getValue();
+        const std::vector<type::Vector2> & in = d_in.getValue();
         const cv::Mat & in_image = d_image.getValue().getImage();
 
         cv::Mat & out_image = d_debudImg.beginEdit()->getImage();

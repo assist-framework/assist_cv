@@ -62,6 +62,7 @@ public:
         d_corners.setValue(CornersData(C,X,Y));
     }
 
+#ifdef NOT_COMPILING
     void computeBBox(const core::ExecParams*  /*params*/, bool /*onlyVisible*/) {
         const type::Vector3 & camera_pos = d_projectionMatrix.getValue().get3DFrom2DPosition(0,0,0);
         type::Vector3 C = d_corners.getValue().getOrigin();
@@ -76,6 +77,8 @@ public:
         b.include(C+Y);
         b.include(camera_pos);
     }
+#endif
+
 
     void draw(const core::visual::VisualParams* /*vparams*/) override {
         if (! d_drawCamera.getValue()) return;

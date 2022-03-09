@@ -67,7 +67,7 @@ public:
 	SOFA_CLASS (OpenCVInitial2DTracker, BaseOpenCVTracker) ;
 	
 	Data<bool> d_update;
-	Data<sofa::type::vector<type::Vector2> > d_in;
+	Data<std::vector<type::Vector2> > d_in;
 	Data<ImageData> d_image ;
 	DataCallback c_inImg;
 

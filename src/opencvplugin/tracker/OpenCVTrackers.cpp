@@ -22,7 +22,7 @@
 	
 //    SOFA_CLASS (OpenCVTrackers, BaseOpenCVTracker) ;
 
-//	Data<sofa::type::vector<type::Vector2> > d_in;
+//	Data<std::vector<type::Vector2> > d_in;
 //    Data<type::Vector2> d_bboxsize ;
 //    DataCallback c_in ;
 

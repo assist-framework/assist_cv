@@ -30,8 +30,8 @@ class OpenCV2D3DCalibrator : public core::visual::VisualManager
 public:
     SOFA_CLASS(OpenCV2D3DCalibrator, core::visual::VisualManager);
 
-    Data<sofa::type::vector<type::Vector3> > d_markers3d;
-    Data<sofa::type::vector<type::Vector2> > d_markers2d;
+    Data<std::vector<type::Vector3> > d_markers3d;
+    Data<std::vector<type::Vector2> > d_markers2d;
     //    Data<ModelMatrixData> d_modelMatrix;
     Data<IntrinsicMatrixData> d_intrinsicMatrix;
     Data<ExtrinsicMatrixData> d_extrinsicMatrix;

@@ -23,7 +23,7 @@ public:
 	SOFA_CLASS (OpenCVClusterTracker, BaseOpenCVTracker) ;
 
 	Data<TrackBar> d_distpoint;
-	Data<sofa::type::vector<type::Vector2> > d_in;
+	Data<std::vector<type::Vector2> > d_in;
 	DataCallback c_in;
 
 	/*!

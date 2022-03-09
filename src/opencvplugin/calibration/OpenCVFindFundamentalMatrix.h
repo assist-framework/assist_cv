@@ -28,8 +28,8 @@ class OpenCVFindFundamentalMatrix : public core::visual::VisualManager
 public:
     SOFA_CLASS(OpenCVFindFundamentalMatrix, core::visual::VisualManager);
 
-    Data<sofa::type::vector<type::Vector2>> d_cam1_points;
-    Data<sofa::type::vector<type::Vector2>> d_cam2_points;
+    Data<std::vector<type::Vector2>> d_cam1_points;
+    Data<std::vector<type::Vector2>> d_cam2_points;
 
     Data<type::Matrix3> d_fundamentalMatrix;
     DataCallback c_callback;

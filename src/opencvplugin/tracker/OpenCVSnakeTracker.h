@@ -22,7 +22,7 @@
 // 	Data<double> f_threshold;
 // 
 // 	Data<ImageData> d_image;
-//    Data<sofa::type::vector<type::Vector2> > d_in;
+//    Data<std::vector<type::Vector2> > d_in;
 // 
 //    DataCallback c_allcallback;
 // 

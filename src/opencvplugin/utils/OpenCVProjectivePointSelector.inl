@@ -57,7 +57,7 @@ void OpenCVProjectivePointSelector::draw(const core::visual::VisualParams* /*vpa
         size_t counter = 0;
         for (const type::Vector2& pt : d_out_all.getValue())
         {
-            sofa::type::Vector3 point = C + X * (pt[0] / w) + Y * (pt[1] / h);
+            type::Vector3 point = C + X * (pt[0] / w) + Y * (pt[1] / h);
             vparams->drawTool()->drawSphere(point, 0.0038, type::RGBAColor::cyan());
             if (d_drawIndices.getValue())
             {
@@ -97,7 +97,7 @@ void OpenCVProjectivePointSelector::handleEvent(sofa::core::objectmodel::Event* 
         }
         if (ev->getKey() == 'm' || ev->getKey() == 'M')
         {
-            sofa::type::vector<type::Vector2>& points = *d_out_markers.beginEdit();
+            std::vector<type::Vector2>& points = *d_out_markers.beginEdit();
             if (points.size() > 0)
             {
                 points.pop_back();
@@ -107,7 +107,7 @@ void OpenCVProjectivePointSelector::handleEvent(sofa::core::objectmodel::Event* 
         }
         else if (ev->getKey() == 'c' || ev->getKey() == 'C')
         {
-            sofa::type::vector<type::Vector2>& points = *d_out_contour.beginEdit();
+            std::vector<type::Vector2>& points = *d_out_contour.beginEdit();
             if (points.size() > 0)
             {
                 points.pop_back();
@@ -144,7 +144,7 @@ void OpenCVProjectivePointSelector::handleEvent(sofa::core::objectmodel::Event* 
         if (ev->getState() == sofa::core::objectmodel::MouseEvent::LeftPressed)
         {
             // save point coordinates
-            sofa::type::vector<type::Vector2>& points = *d_out_markers.beginEdit();
+            std::vector<type::Vector2>& points = *d_out_markers.beginEdit();
             int y = ((double)ev->getPosY() / (double)v_height) * d_curr_image.getValue().getImage().rows;
             int x = ((double)ev->getPosX() / (double)v_width) * d_curr_image.getValue().getImage().cols;
             points.push_back(type::Vector2(x, y));
@@ -157,7 +157,7 @@ void OpenCVProjectivePointSelector::handleEvent(sofa::core::objectmodel::Event* 
             if (rdown && num++ % 5 == 0)
             {
                 // save point coordinates
-                sofa::type::vector<type::Vector2>& points = *d_out_contour.beginEdit();
+                std::vector<type::Vector2>& points = *d_out_contour.beginEdit();
                 int y = ((double)ev->getPosY() / (double)v_height) * d_curr_image.getValue().getImage().rows;
                 int x = ((double)ev->getPosX() / (double)v_width) * d_curr_image.getValue().getImage().cols;
                 points.push_back(type::Vector2(x, y));
@@ -181,7 +181,7 @@ void OpenCVProjectivePointSelector::handleEvent(sofa::core::objectmodel::Event* 
 bool OpenCVProjectivePointSelector::loadPoints()
 {
     const std::string& filename = d_pointsFilename.getValue();
-    sofa::type::vector<type::Vector2>& points = *d_out_markers.beginEdit();
+    std::vector<type::Vector2>& points = *d_out_markers.beginEdit();
     std::vector<double> invec;
     std::ifstream* infile;
     if (filename == "")

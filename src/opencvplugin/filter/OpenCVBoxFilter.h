@@ -23,7 +23,7 @@ public:
 	
 	SOFA_CLASS (OpenCVBoxFilter, BaseOpenCVFilter) ;
 	
-	Data<sofa::type::vector<type::Vec4i> > d_boxes;
+    Data<std::vector<type::Vec4i> > d_boxes;
 	DataCallback c_boxes;
 
 	/*!

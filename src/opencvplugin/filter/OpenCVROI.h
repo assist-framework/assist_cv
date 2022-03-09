@@ -16,7 +16,7 @@ namespace filter {
 class OpenCVROI : public BaseOpenCVFilter {
 public:
     SOFA_CLASS(OpenCVROI,BaseOpenCVFilter);
-    Data<sofa::type::vector<int>> d_ROI;
+    Data<std::vector<int>> d_ROI;
     DataCallback c_ROI ;
 
     Data<uchar> d_threshold ;

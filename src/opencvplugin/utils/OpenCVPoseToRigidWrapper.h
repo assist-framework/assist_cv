@@ -27,8 +27,8 @@ class OpenCVPoseToRigidWrapper : public core::objectmodel::BaseObject {
 
     Data<SchedulerData> d_scheduler;
 
-    Data<sofa::type::vector<PoseData>> d_input;
-    Data<sofa::type::vector<Rigid>> d_output;
+    Data<std::vector<PoseData>> d_input;
+    Data<std::vector<Rigid>> d_output;
 
     DataCallback c_callback;
 
@@ -43,9 +43,9 @@ class OpenCVPoseToRigidWrapper : public core::objectmodel::BaseObject {
     void init() {}
 
     void update() {
-        const sofa::type::vector<PoseData>& vecPoseInput = d_input.getValue();
+        const std::vector<PoseData>& vecPoseInput = d_input.getValue();
 
-        sofa::type::vector<Rigid>& vecRigidOutput = *d_output.beginEdit();
+        std::vector<Rigid>& vecRigidOutput = *d_output.beginEdit();
         vecRigidOutput.clear();
         for (const auto& pose : vecPoseInput) {
             vecRigidOutput.push_back(pose.getRigidPose());

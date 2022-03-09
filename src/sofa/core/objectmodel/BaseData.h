@@ -7,7 +7,6 @@
 #include <typeinfo>
 #include <set>
 #include <memory>
-#include <sofa/core/ExecParams.h>
 #include <sstream>
 #include <vector>
 

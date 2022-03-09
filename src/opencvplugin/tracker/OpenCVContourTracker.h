@@ -54,7 +54,7 @@ public:
 
         cv::findContours( imageDest, contours, cv::RETR_LIST, cv::CHAIN_APPROX_NONE);
 
-        sofa::type::vector<type::Vector2> & out = *d_out.beginEdit();
+        std::vector<type::Vector2> & out = *d_out.beginEdit();
 		out.clear();
 		if (d_contour.getValue() < 0) {
 			for (unsigned c=0;c<contours.size();c++) {

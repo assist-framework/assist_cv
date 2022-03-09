@@ -37,7 +37,7 @@ public:
     DataCallback c_callbackcurr;
 
     Data<ImageData> d_initImage;
-    Data<sofa::type::vector<type::Vector2> > d_in;
+    Data<std::vector<type::Vector2> > d_in;
 
     DataCallback c_callbackinit;
     DataCallback c_callbackUpdate;
@@ -127,7 +127,7 @@ public:
 
     void update_output(const cv::vector<cv::Point2f> & features_out)
     {
-        sofa::type::vector<type::Vector2> & out = *d_out.beginEdit();
+        std::vector<type::Vector2> & out = *d_out.beginEdit();
         out.clear();
         for (unsigned i=0;i<features_out.size();i++) {
             out.push_back(type::Vector2(features_out[i].x,features_out[i].y));
@@ -219,7 +219,7 @@ public:
     SOFA_CLASS (OpenCVORBMatcher, OpenCVAbstractORBMatcher) ;
 
     virtual cv::vector<cv::Point2f> featureSelector() {
-        const sofa::type::vector<type::Vector2> & in = d_in.getValue();
+        const std::vector<type::Vector2> & in = d_in.getValue();
         if (in.empty()) {
             // draw contour points
             cv::namedWindow("pts") ;
@@ -342,9 +342,9 @@ public:
 
         /// draw tracked features
         if (d_draw_features_out.getValue()) {
-            sofa::type::vector<type::Vector2> out = d_out.getValue() ;
+            std::vector<type::Vector2> out = d_out.getValue() ;
             for (auto & pt : out) {
-                sofa::type::Vector3 point = C + X * (pt[0]/w) + Y * (pt[1]/h) ;
+                type::Vector3 point = C + X * (pt[0]/w) + Y * (pt[1]/h) ;
                 vparams->drawTool()->drawSphere(point, 0.004);
                 //cv::circle(m_curr_image, pt, 4, cv::Scalar(255,0,0)) ;
             }
@@ -352,7 +352,7 @@ public:
         /// draw init points
         if (f_listening.getValue()) {
             for (cv::Point pt : m_points) {
-                sofa::type::Vector3 point = C + X * (pt.x/w) + Y * (pt.y/h) ;
+                type::Vector3 point = C + X * (pt.x/w) + Y * (pt.y/h) ;
                 // vparams->drawTool()->drawPoint(point, sofa::type::RGBAColor(0, 0, 255, 1));
                 vparams->drawTool()->drawSphere(point, 0.003);
             }

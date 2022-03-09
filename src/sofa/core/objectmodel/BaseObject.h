@@ -9,14 +9,12 @@
 #include <math.h>
 #include <iostream>
 
-#include <sofa/type/vector.h>
 #include <sofa/type/BoundingBox.h>
 #include <sofa/type/Vec.h>
 
 #include <sofa/core/objectmodel/Base.h>
 #include <sofa/core/objectmodel/Data.h>
 #include <sofa/core/visual/VisualParams.h>
-#include <sofa/core/ExecParams.h>
 
 namespace sofa {
 

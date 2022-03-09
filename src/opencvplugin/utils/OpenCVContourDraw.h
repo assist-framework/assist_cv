@@ -30,7 +30,7 @@ public:
     Data<ImageData> d_curr_image;
     DataCallback c_curr_image ;
 
-    Data<sofa::type::vector<type::Vector2> > d_out_points ;
+    Data<std::vector<type::Vector2> > d_out_points ;
 
     OpenCVContourDraw();
 

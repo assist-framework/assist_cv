@@ -27,8 +27,8 @@ public:
 
     typedef type::Mat3x3d ImagePosition;
 
-    Data<sofa::type::vector<type::Vector3> > d_input;
-    Data<sofa::type::vector<type::Vector2> > d_output;
+    Data<std::vector<type::Vector3> > d_input;
+    Data<std::vector<type::Vector2> > d_output;
     Data<ProjectionMatrixData> d_projectionMatrix;
 
     DataCallback c_callback;
@@ -46,8 +46,8 @@ public:
     }
 
     void update() {
-        const sofa::type::vector<type::Vector3> & in = d_input.getValue();
-        sofa::type::vector<type::Vector2> & out = *d_output.beginEdit();
+        const std::vector<type::Vector3> & in = d_input.getValue();
+        std::vector<type::Vector2> & out = *d_output.beginEdit();
         const ProjectionMatrixData & P = d_projectionMatrix.getValue();
 
 

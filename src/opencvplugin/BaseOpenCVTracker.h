@@ -17,7 +17,7 @@ public:
 
     SOFA_ABSTRACT_CLASS(BaseOpenCVTracker,sofa::core::objectmodel::BaseObject);
 
-    Data<sofa::type::vector<type::Vector2> > d_out;
+    Data<std::vector<type::Vector2> > d_out;
 
     BaseOpenCVTracker()
     : d_out(initData(&d_out, "out", "Output 2D positions of the tracker")){}

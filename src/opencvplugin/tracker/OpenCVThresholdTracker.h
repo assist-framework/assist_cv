@@ -60,7 +60,7 @@ public:
         cv::threshold( imageDest, imageDest, d_threshold_value.getValue(), max_BINARY_value,d_threshold_type.getValue() );
         cv::findNonZero(imageDest, points);
 
-        sofa::type::vector<type::Vector2> & out = *d_out.beginEdit();
+        std::vector<type::Vector2> & out = *d_out.beginEdit();
 		out.clear();
 
 		for(auto pt : points)

@@ -20,9 +20,9 @@ public:
     SOFA_CLASS (OpenCVCImgStreamer, BaseOpenCVStreamer) ;
 
     typedef sofa::defaulttype::ImageLPTransform<SReal> TransformType;
-//    typedef sofa::type::vector<type::Mat3x3d > TransformType;
+//    typedef std::vector<type::Mat3x3d > TransformType;
 	typedef type::Mat3x3d ImagePosition;
-    typedef sofa::type::vector<type::Mat3x3d> ImagePositions ;
+    typedef std::vector<type::Mat3x3d> ImagePositions ;
 
     Data<TrackBar> d_imageId;
     Data<type::Vec2i> d_seqImage;

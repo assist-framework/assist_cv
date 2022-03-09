@@ -130,7 +130,7 @@ class OpenCVChessboardCalibration : public sofa::core::objectmodel::BaseObject {
         cv::Size imgSize = cv::Size(d_image.getValue().height(), d_image.getValue().width());
 
         type::Mat3x3 cameraMatrix  = d_intrinsicMatrix.getValue().getCameraMatrix();
-        sofa::type::vector<double> distCoeffs = d_intrinsicMatrix.getValue().getDistortionCoefficients();
+        std::vector<double> distCoeffs = d_intrinsicMatrix.getValue().getDistortionCoefficients();
 
         cv::Mat cvCameraMatrix, cvDistCoeffs, R, T;
 

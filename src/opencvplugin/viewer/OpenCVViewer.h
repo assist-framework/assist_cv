@@ -28,6 +28,7 @@ public:
             ),"corners","Corner position of the image in a matrix : line 0 : origin; line 1 : X vector; line 2 Y vector"))
     {}
 
+#ifdef NOT_COMPILING
     void computeBBox(const core::ExecParams*  /*params*/, bool /*onlyVisible*/) {
         if (!d_activated.getValue()) return;
         const type::Vector3 & C = d_corners.getValue().getOrigin();
@@ -41,6 +42,7 @@ public:
         b.include(C+X+Y);
         b.include(C+Y);
     }
+#endif
 
     void draw(const core::visual::VisualParams* /*vparams*/) override {
         if (!d_activated.getValue()) return;

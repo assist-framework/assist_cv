@@ -20,13 +20,13 @@ class OpenCVStereoCalibrator : public core::visual::VisualManager
 public:
     SOFA_CLASS(OpenCVStereoCalibrator, core::visual::VisualManager);
 
-    Data<sofa::type::vector<type::Vector3>> d_obj_points;
-    Data<sofa::type::vector<type::Vector2>> d_cam1_points;
-    Data<sofa::type::vector<type::Vector2>> d_cam2_points;
+    Data<std::vector<type::Vector3>> d_obj_points;
+    Data<std::vector<type::Vector2>> d_cam1_points;
+    Data<std::vector<type::Vector2>> d_cam2_points;
     Data<IntrinsicMatrixData> d_cam1_intrinsicMatrix;
     Data<IntrinsicMatrixData> d_cam2_intrinsicMatrix;
-    Data<sofa::type::vector<double>> d_cam1_distortionCoefficients;
-    Data<sofa::type::vector<double>> d_cam2_distortionCoefficients;
+    Data<std::vector<double>> d_cam1_distortionCoefficients;
+    Data<std::vector<double>> d_cam2_distortionCoefficients;
     Data<type::Vec2u> d_resolution;
 
     Data<PoseData> d_T_12;

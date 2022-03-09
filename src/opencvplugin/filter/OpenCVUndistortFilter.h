@@ -25,7 +25,7 @@ public:
 
     typedef type::Mat3x3d ImagePosition;
 
-    Data<sofa::type::vector<double> > d_distortionCoefficients;
+    Data<std::vector<double> > d_distortionCoefficients;
     Data<ProjectionMatrixData> d_projectionMatrix;
 
     DataCallback c_callback;

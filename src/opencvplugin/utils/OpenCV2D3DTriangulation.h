@@ -23,11 +23,11 @@ class OpenCV2D3DTriangulation : public sofa::core::objectmodel::BaseObject
 public:
     SOFA_CLASS(OpenCV2D3DTriangulation, sofa::core::objectmodel::BaseObject);
 
-    Data<sofa::type::vector<type::Vector2>> d_cam1_points;
-    Data<sofa::type::vector<type::Vector2>> d_cam2_points;
+    Data<std::vector<type::Vector2>> d_cam1_points;
+    Data<std::vector<type::Vector2>> d_cam2_points;
     Data<ProjectionMatrixData> d_projectionMatrix1;
     Data<ProjectionMatrixData> d_projectionMatrix2;
-    Data<sofa::type::vector<type::Vector3>> d_output;
+    Data<std::vector<type::Vector3>> d_output;
 
     Data<double> d_drawRadius;
     Data<sofa::type::RGBAColor> d_drawColor;
@@ -72,7 +72,7 @@ public:
         cv::Mat points_4d;
         cv::triangulatePoints(projection_matrix1, projection_matrix2, cam1_points, cam2_points, points_4d);
 
-        type::vector<type::Vector3>& output = *d_output.beginEdit();
+        std::vector<type::Vector3>& output = *d_output.beginEdit();
         for (auto i = 0; i < points_4d.cols; i++)
         {
             auto point4d = points_4d.col(i);

@@ -44,7 +44,7 @@ void OpenCVContourDraw::draw(const core::visual::VisualParams* vparams) {
     /// draw init points
     if (f_listening.getValue()) {
         for (const type::Vector2 & pt : d_out_points.getValue()) {
-            sofa::type::Vector3 point = C + X * (pt[1]/(double)w) + Y * (pt[0]/(double)h) ;
+            type::Vector3 point = C + X * (pt[1]/(double)w) + Y * (pt[0]/(double)h) ;
             vparams->drawTool()->drawSphere(point, 0.0038);
 //            vparams->drawTool()->drawPoint(point, sofa::type::RGBAColor (0, 0, 255, 0)) ;
         }
@@ -53,7 +53,7 @@ void OpenCVContourDraw::draw(const core::visual::VisualParams* vparams) {
 
 void OpenCVContourDraw::drawContour()
 {
-    sofa::type::vector<type::Vector2> pts = d_out_points.getValue() ;
+    std::vector<type::Vector2> pts = d_out_points.getValue() ;
     if (pts.size() <= 2) {
         return ;
     }
@@ -80,7 +80,7 @@ void OpenCVContourDraw::handleEvent(sofa::core::objectmodel::Event *event) {
             f_listening.setValue(!f_listening.getValue());
         }
         if (ev->getKey() == 'z' || ev->getKey() == 'Z') {
-            sofa::type::vector<type::Vector2> & points = *d_out_points.beginEdit() ;
+            std::vector<type::Vector2> & points = *d_out_points.beginEdit() ;
             if (points.size() > 0) {
                 points.pop_back() ;
             }
@@ -93,7 +93,7 @@ void OpenCVContourDraw::handleEvent(sofa::core::objectmodel::Event *event) {
         static int num = 0 ;
         if (ev->getState() == sofa::core::objectmodel::MouseEvent::LeftPressed) {
         // save point coordinates
-            sofa::type::vector<type::Vector2> & points = *d_out_points.beginEdit() ;
+            std::vector<type::Vector2> & points = *d_out_points.beginEdit() ;
             int x = ((double)ev->getPosX()/(double)v_width) * d_curr_image.getValue().getImage().cols,
                 y = ((double)ev->getPosY()/(double)v_height)* d_curr_image.getValue().getImage().rows ;
             points.push_back(type::Vector2(y, x));
@@ -103,7 +103,7 @@ void OpenCVContourDraw::handleEvent(sofa::core::objectmodel::Event *event) {
         // mouse moved
             if (rdown && num++ % 5 == 0) {
             // save point coordinates
-                sofa::type::vector<type::Vector2> & points = *d_out_points.beginEdit() ;
+                std::vector<type::Vector2> & points = *d_out_points.beginEdit() ;
                 int x = ((double)ev->getPosX()/(double)v_width) * d_curr_image.getValue().getImage().cols,
                     y = ((double)ev->getPosY()/(double)v_height)* d_curr_image.getValue().getImage().rows ;
                 points.push_back(type::Vector2(y, x));
