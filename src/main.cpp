@@ -5,7 +5,8 @@
 #include <functional>
 #include <server.h>
 #include <client.h>
-
+#include <QApplication>
+#include <sofaPort/FlowView.h>
 
 using namespace std::chrono_literals;
 
@@ -25,20 +26,29 @@ public:
 
 
 int main(int argc, char* argv[]) {
-    rclcpp::init(argc, argv);
+//    rclcpp::init(argc, argv);
 
-    std::shared_ptr<ParametersClass> params = std::make_shared<ParametersClass>();
-    std::cout << params->m_server << std::endl;
+//    std::shared_ptr<ParametersClass> params = std::make_shared<ParametersClass>();
+//    std::cout << params->m_server << std::endl;
 
-    if (params->m_server) {
-        auto node = std::make_shared<ros2cv::Server>();
-        rclcpp::spin(node);
-    } else {
-        auto node = std::make_shared<ros2cv::Client>();
-        rclcpp::spin(node);
-    }
+//    if (params->m_server) {
+//        auto node = std::make_shared<ros2cv::Server>();
+//        rclcpp::spin(node);
+//    } else {
+//        auto node = std::make_shared<ros2cv::Client>();
+//        rclcpp::spin(node);
+//    }
 
-    rclcpp::shutdown();
-    return 0;
+//    rclcpp::shutdown();
+
+
+    QApplication app(argc, argv);
+    QCoreApplication::setApplicationName("ros2_cv");
+
+    sofa::sofaPort::MainWindow mainWin;
+    mainWin.showNormal();
+
+    return app.exec();
+
 }
 
