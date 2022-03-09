@@ -204,11 +204,18 @@ public:
 //        dout->getData()->setLink(din->getData());
 
         setVisible(true);
+
+        m_inputData->addConnection(this);
+        m_outputData->addConnection(this);
     }
 
     virtual ~Connection() {
 //        std::cout << "DELETE CONNECTION " << m_inputData->getData()->getName() << "(" << (long) m_inputData->getData() << ") and " << m_outputData->getData()->getName() << "(" << (long) m_outputData->getData() << ")" << std::endl;
         m_outputData->getData()->delOutput(m_inputData->getData());
+
+        m_inputData->delConnection(this);
+        m_outputData->delConnection(this);
+
 //        m_inputData->getData()->delLink();
 //        m_outputData->getData()->delInput(m_inputData->getData());
     }

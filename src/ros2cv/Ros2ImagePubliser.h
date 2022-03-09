@@ -25,7 +25,8 @@ public:
     DataCallback c_image;
 
     Ros2ImagePubliser()
-    : d_image(initData(&d_image, "image", "Image")) {
+    : d_image(initData(&d_image, "image", "Image"))
+    , m_server(NULL) {
         c_image.addInput(&d_image);
         c_image.addCallback(std::bind(&Ros2ImagePubliser::transmit,this));
     }
@@ -92,8 +93,7 @@ public:
     }
 
     void transmit () {
-        std::cout << "TRANSMIT" << std::endl;
-        m_server->transmit(d_image.getValue());
+        if (m_server!=NULL) m_server->transmit(d_image.getValue());
     }
 
 private:

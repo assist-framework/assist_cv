@@ -19,6 +19,8 @@ namespace sofaPort {
 
 enum DataStatus { HIDDEN, EXPORTED, VISIBLE};
 
+class Connection;
+
 class QDataWidget : public QGroupBox  {
     Q_OBJECT
 public :
@@ -166,11 +168,25 @@ public :
         return m_status;
     }
 
+    void addConnection(Connection * c) {
+        m_connection.insert(c);
+    }
+
+    void delConnection(Connection * c) {
+        m_connection.erase(c);
+    }
+
+    const std::set<Connection*> & getConnections() {
+        return m_connection;
+    }
+
 private:
     QPointF m_globalInputPos,m_globalOutputPos;
     sofa::core::objectmodel::BaseData * m_data;
     sofa::gui::qt::DataWidget * m_widget;
     DataStatus m_status;
+
+    std::set<Connection*> m_connection;
 };
 
 class InternalDataWidget : public QWidget {

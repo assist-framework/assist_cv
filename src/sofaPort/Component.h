@@ -81,6 +81,19 @@ public:
 //        });
     }
 
+    virtual ~Component() {
+        std::set<Connection*> connections_to_delete;
+
+        for (unsigned i=0;i<getDataWidgets().size();i++) {
+            QDataWidget * dx = getDataWidgets()[i];
+            connections_to_delete.insert(dx->getConnections().begin(),dx->getConnections().end());
+        }
+
+        for(auto it = connections_to_delete.begin();it != connections_to_delete.end();it++) {
+            delete *it;
+        }
+    }
+
     QString className() const {
         return QString(m_object->getClassName().c_str());
     }
