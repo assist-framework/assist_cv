@@ -49,7 +49,11 @@ public:
     Data<bool> f_listening;
     Data<bool> f_printLog;
 
-    BaseObject();
+    BaseObject()
+    : d_name(initData(&d_name, std::string("defaultname"), "name", "Name of the component"))
+    , f_listening(initData(&f_listening, false, "listening", "Listening key event"))
+    , f_printLog(initData(&f_printLog, false, "printLog", "Listening key event"))
+    {}
 
     friend inline bool operator==(const BaseObject::SPtr & lhs, const BaseObject * rhs) {
         return lhs.get() == rhs;
@@ -68,8 +72,6 @@ public:
     virtual void draw(const core::visual::VisualParams * /*flag*/) {}
 
     virtual void computeBBox(type::BoundingBox & /*boox*/) {}
-
-    virtual void setAttribute(const char * name, const char * value);
 
     BaseObject * getObject() {
         return this;
@@ -124,13 +126,46 @@ public:
         return true;
     }
 
-    BaseData * findData(const char *name);
+    BaseData * findData(const char * name) {
+        for (auto it = getDataFields().cbegin(); it != getDataFields().cend(); it++) {
+            BaseData * data = *it;
+
+            if (data->getName() == std::string(name)) return data;
+        }
+
+        return NULL;
+    }
+
+    virtual void setAttribute(const char * name, const char * value) {
+        for (auto it = getDataFields().cbegin(); it != getDataFields().cend(); it++) {
+            BaseData * data = *it;
+
+            if (data->getName() == std::string(name)) {
+                data->setValue(value);
+                return;
+            }
+        }
+
+        std::cerr << "Error the data " << name << " does not exist in " << getClassName() << std::endl;
+    }
+
 
 protected:
 
-    void registerData(BaseData * d);
+    void registerData(BaseData * d) {
+        for (auto it = m_vecData.cbegin(); it != m_vecData.cend(); it++) {
+            if ((*it)->getName() == d->getName()) {
+                std::cerr << "Error the data " << d->getName() << " is already registered " << this->getName()<< std::endl;
+                return;
+            }
+        }
+        m_vecData.insert(d);
+    }
 
-    void unregisterData(BaseData * d);
+    void unregisterData(BaseData * d) {
+        m_vecData.erase(d);
+    }
+
 
 };
 

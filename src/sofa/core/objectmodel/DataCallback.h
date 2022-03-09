@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <sofa/core/objectmodel/BaseData.h>
+#include <sofa/helper/logging/Messaging.h>
 
 namespace sofa
 {
@@ -46,22 +47,41 @@ class DataCallback : public DDGNode
 {
 public:
     /// Create a DataCallback object associated with multiple Data.
-    void addInputs(std::initializer_list<BaseData*> datas);
+    void addInputs(std::initializer_list<BaseData*> data) {
+        for(BaseData* d : data)
+        {
+            addInput(d);
+        }
+    }
 
     void addInput(BaseData * d) {
         d->addOutput(this);
     }
 
     /// Register a new callback function to this DataCallback
-    void addCallback(std::function<void(void)>);
+    void addCallback(std::function<void(void)> f) {
+        m_callbacks.push_back(f);
+    }
 
     /// The trick is here, this function is called as soon as the input data changes
     /// and can then trigger the callback
-    void notifyEndEdit() override ;
+    void notifyEndEdit() {
+        if (!m_updating)
+        {
+            m_updating = true;
+            for (auto& callback : m_callbacks)
+                callback();
 
-    void setDirty() override;
+            sofa::core::objectmodel::DDGNode::notifyEndEdit();
+            m_updating = false;
+        }
+        else
+        {
+            msg_warning("DataCallback") << "A DataCallback seems to have a circular dependency, please fix it to remove this warning.";
+        }
+    }
 
-    const std::string& getName() const ;
+    void setDirty() {}
 
     bool setLink(DDGNode * /*in*/) override { return true; }
 
