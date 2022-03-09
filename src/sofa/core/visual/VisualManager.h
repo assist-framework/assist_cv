@@ -10,7 +10,7 @@ namespace visual {
 
 class VisualManager : public core::objectmodel::BaseObject {
 public:
-    SOFA_ABSTRACT_CLASS(VisualManager,core::objectmodel::BaseObject)
+    SOFA_ABSTRACT_CLASS(VisualManager,core::objectmodel::BaseObject);
 
 };
 

@@ -17,7 +17,7 @@ namespace streamer {
  */
 class BaseOpenCVStreamer : public core::visual::VisualManager {
 public:
-    SOFA_CLASS(BaseOpenCVStreamer,core::visual::VisualManager)
+    SOFA_CLASS(BaseOpenCVStreamer,core::visual::VisualManager);
 
     Data<SchedulerData> d_scheduler;
 	Data<ImageData> d_image;

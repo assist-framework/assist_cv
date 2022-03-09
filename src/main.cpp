@@ -3,8 +3,8 @@
 #include <chrono>
 #include <string>
 #include <functional>
-#include <server.h>
-#include <client.h>
+//#include <server.h>
+//#include <client.h>
 #include <QApplication>
 #include <sofaPort/FlowView.h>
 
@@ -26,7 +26,7 @@ public:
 
 
 int main(int argc, char* argv[]) {
-//    rclcpp::init(argc, argv);
+    rclcpp::init(argc, argv);
 
 //    std::shared_ptr<ParametersClass> params = std::make_shared<ParametersClass>();
 //    std::cout << params->m_server << std::endl;
