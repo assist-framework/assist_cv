@@ -46,13 +46,13 @@ public:
     typedef std::shared_ptr<BaseObject> SPtr;
 
     Data<std::string> d_name;
-    Data<bool> f_listening;
-    Data<bool> f_printLog;
+//    Data<bool> f_listening;
+//    Data<bool> f_printLog;
 
     BaseObject()
     : d_name(initData(&d_name, std::string("defaultname"), "name", "Name of the component"))
-    , f_listening(initData(&f_listening, false, "listening", "Listening key event"))
-    , f_printLog(initData(&f_printLog, false, "printLog", "Listening key event"))
+//    , f_listening(initData(&f_listening, false, "listening", "Listening key event"))
+//    , f_printLog(initData(&f_printLog, false, "printLog", "Listening key event"))
     {}
 
     friend inline bool operator==(const BaseObject::SPtr & lhs, const BaseObject * rhs) {

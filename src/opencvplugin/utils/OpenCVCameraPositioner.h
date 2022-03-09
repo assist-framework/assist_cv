@@ -38,7 +38,6 @@ public:
     , d_zNear(initData(&d_zNear,1.00, "drawzNear", "zNear in opengl rendering"))
     , d_zFar(initData(&d_zFar,1000.00, "drawzFar", "zFar in opengl rendering"))
     , d_resolution(initData(&d_resolution,"resolution", "Resolution of the image")) {
-        f_listening.setValue(true);
         c_callback.addInputs({&d_activated,&d_projectionMatrix, &d_resolution});
         c_callback.addCallback(std::bind(&OpenCVCameraPositioner::updateOpenGLMatrices,this));
     }

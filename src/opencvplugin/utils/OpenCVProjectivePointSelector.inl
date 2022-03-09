@@ -29,7 +29,6 @@ OpenCVProjectivePointSelector::OpenCVProjectivePointSelector()
     , d_out_all(initData(&d_out_all, "all", "output all selected points"))
     , d_drawIndices(initData(&d_drawIndices, true, "drawIndices", "If true indexes are drawn on screen"))
 {
-    f_listening.setValue(true);
     updateViewPort();
 }
 

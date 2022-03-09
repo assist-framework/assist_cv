@@ -29,8 +29,6 @@ OpenCVContourDraw::OpenCVContourDraw()
     glGetIntegerv( GL_VIEWPORT, viewport );
     v_width = viewport[2] ;
     v_height = viewport[3] ;
-
-	f_listening.setValue(true);
 }
 
 void OpenCVContourDraw::draw(const core::visual::VisualParams* vparams) {
@@ -41,14 +39,14 @@ void OpenCVContourDraw::draw(const core::visual::VisualParams* vparams) {
         w = d_curr_image.getValue().getImage().cols,
         h = d_curr_image.getValue().getImage().rows ;
 
-    /// draw init points
-    if (f_listening.getValue()) {
-        for (const type::Vector2 & pt : d_out_points.getValue()) {
-            type::Vector3 point = C + X * (pt[1]/(double)w) + Y * (pt[0]/(double)h) ;
-            vparams->drawTool()->drawSphere(point, 0.0038);
-//            vparams->drawTool()->drawPoint(point, sofa::type::RGBAColor (0, 0, 255, 0)) ;
-        }
-    }
+//    /// draw init points
+//    if (f_listening.getValue()) {
+//        for (const type::Vector2 & pt : d_out_points.getValue()) {
+//            type::Vector3 point = C + X * (pt[1]/(double)w) + Y * (pt[0]/(double)h) ;
+//            vparams->drawTool()->drawSphere(point, 0.0038);
+////            vparams->drawTool()->drawPoint(point, sofa::type::RGBAColor (0, 0, 255, 0)) ;
+//        }
+//    }
 }
 
 void OpenCVContourDraw::drawContour()

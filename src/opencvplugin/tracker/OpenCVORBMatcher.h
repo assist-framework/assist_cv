@@ -349,15 +349,15 @@ public:
                 //cv::circle(m_curr_image, pt, 4, cv::Scalar(255,0,0)) ;
             }
         }
-        /// draw init points
-        if (f_listening.getValue()) {
-            for (cv::Point pt : m_points) {
-                type::Vector3 point = C + X * (pt.x/w) + Y * (pt.y/h) ;
-                // vparams->drawTool()->drawPoint(point, sofa::type::RGBAColor(0, 0, 255, 1));
-                vparams->drawTool()->drawSphere(point, 0.003);
-            }
-            // d_currImage.setValue(m_curr_image);
-        }
+//        /// draw init points
+//        if (f_listening.getValue()) {
+//            for (cv::Point pt : m_points) {
+//                type::Vector3 point = C + X * (pt.x/w) + Y * (pt.y/h) ;
+//                // vparams->drawTool()->drawPoint(point, sofa::type::RGBAColor(0, 0, 255, 1));
+//                vparams->drawTool()->drawSphere(point, 0.003);
+//            }
+//            // d_currImage.setValue(m_curr_image);
+//        }
     }
 
 };
