@@ -14,7 +14,7 @@
 
 namespace sofa::ros2cv {
 
-using namespace std::chrono_literals;
+//using namespace std::chrono_literals;
 
 class Ros2ImagePubliser : public sofa::core::objectmodel::BaseObject {
 public:
@@ -23,10 +23,15 @@ public:
 
     Data<opencvplugin::ImageData> d_image;
     DataCallback c_image;
+    DataCallback c_name;
 
     Ros2ImagePubliser()
     : d_image(initData(&d_image, "image", "Image"))
     , m_server(NULL) {
+        c_name.addInput(&d_name);
+        c_name.addCallback(std::bind(&Ros2ImagePubliser::createPublisher,this));
+
+
         c_image.addInput(&d_image);
         c_image.addCallback(std::bind(&Ros2ImagePubliser::transmit,this));
     }
@@ -43,7 +48,7 @@ public:
     class RosServer: public rclcpp::Node {
     public:
         RosServer(std::string name) : Node(name) {
-            m_publisher = this->create_publisher<sensor_msgs::msg::Image>("image", 1);
+            m_publisher = this->create_publisher<sensor_msgs::msg::Image>(name, 1);
         }
 
 
@@ -60,12 +65,19 @@ public:
 //            timer_ = this->create_wall_timer(10ms, std::bind(&Server::grab, this));
 //        }
 
-        void transmit(const cv::Mat & image) {
+        void transmit(const cv::Mat & img) {
 //            m_cap_thread->grab();
 //            m_cap_thread->retrieve(m_image_thread);
 
-//            cv::imshow("Window Name", image);
+//            cv::imshow("Window Name", img);
 //            cv::waitKey(1);
+
+//            std::cout << "channels=" << img.channels() << std::endl;
+
+            cv::Mat image;
+//            cv::cvtColor(img, image, cv::COLOR_GRAY2BGRA);
+
+            sofa::opencvplugin::copyToRGB(img,image);
 
             cv_bridge::CvImage img_bridge = cv_bridge::CvImage(std_msgs::msg::Header(), "bgr8", image);
 
@@ -86,19 +98,38 @@ public:
 
 
     void init() {
-        m_server = std::make_shared<RosServer>(this->getName());
+        createPublisher();
+    }
+
+    void createPublisher() {
+        if (m_server!=NULL) {
+            m_running=false;
+            m_thread.join();
+            m_server=NULL;
+        }
+
+        m_server = std::make_shared<RosServer>(d_name.getValue());
+        m_running = true;
+
         m_thread = std::thread([=] () {
-            rclcpp::spin(m_server);
+//            rclcpp::spin(m_server);
+            while(m_running) {
+                rclcpp::spin_some(m_server);
+            }
         });
     }
 
     void transmit () {
-        if (m_server!=NULL) m_server->transmit(d_image.getValue());
+        if (m_server==NULL) return;
+        if (d_image.getValue().getImage().empty()) return;
+
+        m_server->transmit(d_image.getValue());
     }
 
 private:
     std::shared_ptr<RosServer> m_server;
     std::thread m_thread;
+    bool m_running;
 };
 
 }

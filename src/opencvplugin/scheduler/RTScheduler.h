@@ -42,6 +42,8 @@ public:
             d_scheduler.setValue(SchedulerData(SchedulerData::GRAB_EVENT));
             d_scheduler.setValue(SchedulerData(SchedulerData::UPDATE_EVENT));
         });
+
+        chronoStart();
     }
 
     void chronoStart() {
