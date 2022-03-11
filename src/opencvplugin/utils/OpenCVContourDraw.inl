@@ -32,12 +32,12 @@ OpenCVContourDraw::OpenCVContourDraw()
 }
 
 void OpenCVContourDraw::draw(const core::visual::VisualParams* vparams) {
-    type::Vector3 C = d_imagePosition.getValue()[0];
-    type::Vector3 X = d_imagePosition.getValue()[1];
-    type::Vector3 Y = d_imagePosition.getValue()[2];
-    int
-        w = d_curr_image.getValue().getImage().cols,
-        h = d_curr_image.getValue().getImage().rows ;
+//    type::Vector3 C = d_imagePosition.getValue()[0];
+//    type::Vector3 X = d_imagePosition.getValue()[1];
+//    type::Vector3 Y = d_imagePosition.getValue()[2];
+//    int
+//        w = d_curr_image.getValue().getImage().cols,
+//        h = d_curr_image.getValue().getImage().rows ;
 
 //    /// draw init points
 //    if (f_listening.getValue()) {

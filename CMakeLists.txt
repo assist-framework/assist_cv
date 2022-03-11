@@ -1,14 +1,8 @@
 cmake_minimum_required(VERSION 3.5)
 project(ros2_cv)
 
-# Default to C++17
-#if (NOT CMAKE_CXX_STANDARD)
-    set(CMAKE_CXX_STANDARD 17)
-#endif ()
-
-if (CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    add_compile_options(-Wall -Wextra -Wpedantic)
-endif ()
+set(CMAKE_CXX_STANDARD 17)
+add_compile_options(-Wall -Wextra -Wpedantic)
 
 find_package( Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
@@ -23,6 +17,7 @@ set(required_dependencies
         "rclcpp"
         "std_msgs"
         "geometry_msgs"
+        "ros2_qt"
         "cv_bridge"
         "sensor_msgs"
 )
@@ -40,21 +35,21 @@ file(GLOB_RECURSE SOURCE_FILES
 set(CMAKE_AUTOMOC ON)
 find_package(Qt5 COMPONENTS Core Widgets Network REQUIRED)
 find_package(OpenCV REQUIRED)
-
 find_package(std_msgs REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(cv_bridge REQUIRED)
+find_package(ros2_qt REQUIRED)
 
-add_executable(${PROJECT_NAME} ${SOURCE_FILES} ${HEADER_FILES})
+add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
 target_link_libraries(${PROJECT_NAME}
                       Qt5::Core Qt5::Widgets Qt5::Network
-                      ${OpenCV_LIBS}
-                      glut GL GLU GLEW
-                      stdc++fs)
+                      ${OpenCV_LIBS})
 
 install(TARGETS
         ${PROJECT_NAME}
+#        DESTINATION ${ros2_qt_DIR}/../../../../lib)
+#        DESTINATION ${ros2_qt_DIR}/../../../../lib)
         DESTINATION lib/${PROJECT_NAME})
 
 install(DIRECTORY
