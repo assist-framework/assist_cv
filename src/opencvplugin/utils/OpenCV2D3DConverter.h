@@ -33,7 +33,7 @@ public:
     Data<CornersData > d_corners;
 
 	Data<double>   d_drawRadius;
-	Data<sofa::type::RGBAColor>  d_drawColor;
+    Data<sofa::type::Vector4>  d_drawColor;
 
 	DataCallback c_callback;
 	
@@ -47,7 +47,7 @@ public:
 	, d_image(initData(&d_image, "image", "Image"))
     , d_corners(initData(&d_corners, "corners", "data link to corners"))
 	, d_drawRadius(initData(&d_drawRadius, "drawRadius", "size of drawing (debug)"))
-    , d_drawColor(initData(&d_drawColor, sofa::type::RGBAColor(1,1,0,1), "drawColor", "color of drawing (debug)")) {
+    , d_drawColor(initData(&d_drawColor, sofa::type::Vector4(1,1,0,1), "drawColor", "color of drawing (debug)")) {
         c_callback.addInputs({&d_input,&d_corners,&d_image});
         c_callback.addCallback(std::bind(&OpenCV2D3DConverter::update,this));
 	}
@@ -77,7 +77,7 @@ public:
 			glDisable(GL_LIGHTING);
 
 			for (unsigned i=0;i<d_output.getValue().size();i++) {
-				glColor3fv(d_drawColor.getValue().data());
+                glColor4dv(d_drawColor.getValue().data());
 				type::Vector3 p = d_output.getValue()[i];
 
 				vparams->drawTool()->drawSphere(p,d_drawRadius.getValue());

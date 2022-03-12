@@ -34,7 +34,7 @@ public:
     Data<CornersData> d_corners;
     Data<std::string> d_pointsFilename;
 
-    Data<sofa::type::RGBAColor> d_drawcolor;
+    Data<sofa::type::Vector4> d_drawcolor;
     Data<std::vector<type::Vector2> > d_out_markers;
     Data<std::vector<type::Vector2> > d_out_contour;
     Data<std::vector<type::Vector2> > d_out_all;

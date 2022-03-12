@@ -1,7 +1,6 @@
 #include <string>
 #include <stdio.h>
 #include <sofa/helper/system/FileRepository.h>
-#include <sofa/helper/system/SetDirectory.h>
 #include <sofa/core/ObjectFactory.h>
 
 #define Q(x) #x
@@ -33,7 +32,7 @@ namespace opencvplugin {
             sofa::helper::system::DataRepository.addLastPath(std::string(QUOTE(PLUGIN_DATA_DIR)));
             sofa::helper::system::DataRepository.addLastPath(std::string(QUOTE(PLUGIN_DATA_DIR)) + "/data");
 #endif
-			sofa::helper::system::DataRepository.addLastPath(sofa::helper::system::SetDirectory::GetCurrentDir());
+//			sofa::helper::system::DataRepository.addLastPath(sofa::helper::system::SetDirectory::GetCurrentDir());
 		}
 	}
 

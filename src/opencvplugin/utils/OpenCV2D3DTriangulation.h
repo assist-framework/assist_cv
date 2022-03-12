@@ -30,7 +30,7 @@ public:
     Data<std::vector<type::Vector3>> d_output;
 
     Data<double> d_drawRadius;
-    Data<sofa::type::RGBAColor> d_drawColor;
+    Data<sofa::type::Vector4> d_drawColor;
 
     DataCallback c_callback;
 
@@ -45,7 +45,7 @@ public:
         , d_projectionMatrix2(initData(&d_projectionMatrix2, "projectionMatrix2", "Second camera projection matrix"))
         , d_output(initData(&d_output, "output", "output 3D position"))
         , d_drawRadius(initData(&d_drawRadius, "drawRadius", "size of drawing (debug)"))
-        , d_drawColor(initData(&d_drawColor, sofa::type::RGBAColor(1, 1, 0, 1), "drawColor", "color of drawing (debug)"))
+        , d_drawColor(initData(&d_drawColor, sofa::type::Vector4(1, 1, 0, 1), "drawColor", "color of drawing (debug)"))
     {
         c_callback.addInputs({&d_cam1_points, &d_cam2_points, &d_projectionMatrix1, &d_projectionMatrix2});
         c_callback.addCallback(std::bind(&OpenCV2D3DTriangulation::update, this));

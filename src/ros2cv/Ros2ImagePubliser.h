@@ -11,7 +11,7 @@
 #include <sensor_msgs/msg/image.hpp>
 #include <sofa/core/objectmodel/BaseObject.h>
 #include <opencvplugin/BaseOpenCVData.h>
-#include <ros2qt/Node.h>
+#include <ros2lib/Node.h>
 
 namespace sofa::ros2cv {
 
@@ -125,7 +125,7 @@ public:
 //        });
 
         if (m_publisher != NULL) m_publisher.reset();
-        m_publisher = ros2qt::getNode()->create_publisher<sensor_msgs::msg::Image>(std::string(ros2qt::getNode()->get_name()) + "/" + d_name.getValue(), 1);
+        m_publisher = ros2lib::getNode()->create_publisher<sensor_msgs::msg::Image>(std::string(ros2lib::getNode()->get_name()) + "/" + d_name.getValue(), 1);
     }
 
     void transmit () {

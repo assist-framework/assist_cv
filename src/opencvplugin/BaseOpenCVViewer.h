@@ -6,7 +6,6 @@
 #include <sofa/core/visual/VisualManager.h>
 #include <opencvplugin/BaseOpenCVData.h>
 #include <sofa/type/Mat.h>
-#include <sofa/type/RGBAColor.h>
 
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
@@ -32,12 +31,12 @@ public:
 
     Data<ImageData> d_image;
     DataCallback c_image;
-    Data<sofa::type::RGBAColor> d_drawcolor;
+    Data<sofa::type::Vector4> d_drawcolor;
     Data<bool> d_activated;
 
     BaseOpenCVViewer()
         : d_image(initData(&d_image, "image", "this"))
-        , d_drawcolor(initData(&d_drawcolor, sofa::type::RGBAColor(1.0f, 1.0f, 1.0f, 1.0f), "drawcolor", "this"))
+        , d_drawcolor(initData(&d_drawcolor, sofa::type::Vector4(1.0f, 1.0f, 1.0f, 1.0f), "drawcolor", "this"))
         , d_activated(initData(&d_activated, true, "activated", "If true, draw image on screen"))
     {
         m_dirty = true;

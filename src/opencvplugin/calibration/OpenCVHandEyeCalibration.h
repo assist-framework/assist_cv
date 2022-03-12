@@ -7,7 +7,7 @@
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
-#include <ros2qt/SchedulerData.h>
+#include <ros2lib/ros/SchedulerData.h>
 
 #if CV_MAJOR_VERSION >= 3
 namespace cv {
@@ -27,7 +27,6 @@ class OpenCVHandEyeCalibration : public sofa::core::objectmodel::BaseObject {
     SOFA_CLASS(OpenCVHandEyeCalibration, sofa::core::objectmodel::BaseObject);
 
     typedef sofa::type::Vec3f Vec3f;
-    typedef sofa::type::RGBAColor Vec4f;
     typedef sofa::type::Rigid3dTypes::Coord Rigid;
 
     Data<ros2qt::SchedulerData> d_acquisitionScheduler;

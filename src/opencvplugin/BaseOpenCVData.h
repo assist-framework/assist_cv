@@ -2,7 +2,6 @@
 
 #include <sofa/core/objectmodel/BaseObject.h>
 #include <sofa/core/objectmodel/DataCallback.h>
-#include <sofa/defaulttype/DataTypeInfo.h>
 #include <sofa/gui/qt/GenericWidget.h>
 #include <sofa/type/Mat.h>
 #include <Eigen/Core>
@@ -12,7 +11,6 @@
 #include <vector>
 #include <sofa/type/RigidTypes.h>
 #include <sofa/helper/logging/Messaging.h>
-#include <sofa/type/RGBAColor.h>
 
 namespace sofa {
 

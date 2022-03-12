@@ -5,7 +5,7 @@
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
-#include <ros2qt/SchedulerData.h>
+#include <ros2lib/ros/SchedulerData.h>
 
 #if CV_MAJOR_VERSION >= 3
 namespace cv {

@@ -5,7 +5,7 @@
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/core/visual/VisualManager.h>
 
-#include <ros2qt/SchedulerData.h>
+#include <ros2lib/ros/SchedulerData.h>
 
 namespace sofa {
 

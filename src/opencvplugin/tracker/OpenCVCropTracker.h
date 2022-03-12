@@ -6,7 +6,6 @@
 
 #include <opencv2/opencv.hpp>
 #include <sofa/core/ObjectFactory.h>
-#include <sofa/type/RGBAColor.h>
 
 namespace sofa {
 
@@ -59,7 +58,7 @@ public:
 	}
 
     void track(const cv::Mat & imageFrom,const std::vector<type::Vector2> & in, std::vector<type::Vector2> & out) {
-		sofa::type::RGBAColor bbox;
+        sofa::type::Vector4 bbox;
 
 		bbox[0] = f_XY.getValue()[0] * imageFrom.rows / 100.0;
 		bbox[1] = f_XY.getValue()[1] * imageFrom.rows / 100.0;

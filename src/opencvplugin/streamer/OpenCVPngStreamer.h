@@ -2,7 +2,6 @@
 
 #include <opencvplugin/BaseOpenCVStreamer.h>
 #include <sofa/core/objectmodel/DataFileName.h>
-#include <sofa/helper/system/FileSystem.h>
 #include <sofa/helper/system/FileRepository.h>
 
 #include <opencv2/highgui.hpp>
@@ -117,9 +116,9 @@ public:
         if (posqm == std::string::npos) {
             //No ? in the filename ==> we return the filename
 
-            if (sofa::helper::system::FileSystem::isDirectory(filename)) {
+            if (sofa::helper::system::DataRepository.isDirectory(filename)) {
                 std::vector<std::string> fn;
-                sofa::helper::system::FileSystem::listDirectory(filename,fn);
+                sofa::helper::system::DataRepository.listDirectory(filename,fn);
                 for (unsigned i=0;i<fn.size();i++) {
                     m_path.push_back(filename+"/"+fn[i]);
                 }
