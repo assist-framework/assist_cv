@@ -25,7 +25,7 @@ public:
     SOFA_CLASS(OpenCVPNGExporter, sofa::core::objectmodel::BaseObject) ;
 
     DataFileName d_filename;
-    Data<SchedulerData> d_scheduler;
+    Data<ros2qt::SchedulerData> d_scheduler;
 	Data<bool> d_save;
     Data<ImageData> d_image;
 	Data<type::Vec2i> d_size;

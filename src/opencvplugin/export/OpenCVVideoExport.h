@@ -21,7 +21,7 @@ public:
 
     SOFA_CLASS(OpenCVVideoExport, sofa::core::objectmodel::BaseObject) ;
 	
-    Data<SchedulerData> d_scheduler;
+    Data<ros2qt::SchedulerData> d_scheduler;
     sofa::core::objectmodel::DataFileName d_filename;
     Data<ImageData> d_image;
     Data<double> d_fps;
@@ -39,7 +39,7 @@ public:
     , d_size(initData (&d_size, type::Vec2f(1.0,1.0), "size", "image size"))
     , frame_count(0), vid_id (0) {
         c_callback.addInputs({&d_scheduler});
-        c_callback.addCallback([=](){ save(d_scheduler.getValue().getEvent());});
+        c_callback.addCallback([=](){ save();});
 	}
 
     virtual ~OpenCVVideoExport() {
@@ -86,9 +86,7 @@ public:
     }
 
     //Add new saved value on call back call
-    void save(SchedulerData::EventType event) {
-        if (event != SchedulerData::UPDATE_EVENT) return;
-
+    void save() {
         const cv::Mat & image = d_image.getValue().getImage();
 
         if (image.rows == 0 || image.cols==0) return;

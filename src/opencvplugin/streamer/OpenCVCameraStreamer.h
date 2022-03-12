@@ -6,6 +6,7 @@
 #include <atomic>
 #include <string>
 #include <thread>
+#include <mutex>
 
 #include "opencv2/opencv.hpp"
 
@@ -46,11 +47,12 @@ class OpenCVCameraStreamer : public BaseOpenCVStreamer {
      * \fn OpenCVCameraStreamer()
      * \brief default constructor
      */
-    OpenCVCameraStreamer() : d_cameraId(initData(&d_cameraId, 0, "cameraID", "this")), d_autofocusOff(initData(&d_autofocusOff, true, "autofocusOff", "disable autofocus")) {
+    OpenCVCameraStreamer()
+    : d_cameraId(initData(&d_cameraId, 0, "cameraID", "this")), d_autofocusOff(initData(&d_autofocusOff, true, "autofocusOff", "disable autofocus")) {
         m_cap_thread = NULL;
-//        run_thread   = 0;
+        m_run_thread = 0;
         c_cameraId.addInput(&d_cameraId);
-        c_cameraId.addCallback(std::bind(&OpenCVCameraStreamer::init, this));
+        c_cameraId.addCallback(std::bind(&OpenCVCameraStreamer::createCapture, this));
     }
 
     /*!
@@ -58,38 +60,28 @@ class OpenCVCameraStreamer : public BaseOpenCVStreamer {
      * \brief destructor
      */
     ~OpenCVCameraStreamer() {
-//        if (run_thread) {
-//            run_thread = 0;
-//            thread.join();
-//        }
-
+        stopThread();
         if (m_cap_thread != NULL) delete m_cap_thread;
         m_cap_thread = NULL;
     }
 
-    virtual void grabImage() {
-        if (m_cap_thread) m_cap_thread->grab();
+    void stopThread() {
+        if (m_run_thread) {
+            m_run_thread = 0;
+            m_thread.join();
+        }
     }
 
-//    static void parallel_thread(OpenCVCameraStreamer *simu) {
-//        while (simu->run_thread) {
-//            ////        simu->m_cap_thread->grab();
-//            ////        simu->m_cap_thread->retrieve(simu->m_image_thread);
-//            simu->m_cap_thread->read(simu->m_image_thread);
-//            std::this_thread::sleep_for(std::chrono::duration<long, std::micro>(100));
-//        }
-//    }
+    void init() {
+        createCapture();
+    }
 
     /*!
      * \fn void initialize()
      * \brief initialize camera streaming
      */
-    void init() override {
-//        if (run_thread) {  // stop the thread
-//            run_thread = 0;
-//            thread.join();
-//        }
-
+    void createCapture() {
+        stopThread();
         if (m_cap_thread != NULL) delete m_cap_thread;
 
         m_cap_thread = new cv::VideoCapture(d_cameraId.getValue(), cv::CAP_V4L);
@@ -100,23 +92,17 @@ class OpenCVCameraStreamer : public BaseOpenCVStreamer {
             return;
         }
 
-        //        m_cap_thread->set(cv::CAP_PROP_FRAME_WIDTH,1280);
-        //        m_cap_thread->set(cv::CAP_PROP_FRAME_HEIGHT,800);
-
         if (!d_autofocusOff.getValue()) {
             m_cap_thread->set(cv::CAP_PROP_AUTOFOCUS, 0);
             std::cout << "Autofocus disabled " << std::endl;
         }
 
-        m_cap_thread->grab();
-//        m_cap_thread->retrieve(m_image_thread);
-
-//        if (!run_thread) {
-//            run_thread = 1;
-//            thread     = std::thread(parallel_thread, this);
-//        }
-
-        // m_evHandler = sofa::core::objectmodel::New<EvHandler>();
+        m_thread = std::thread([=] () {
+            m_run_thread = 1;
+            while (m_run_thread) {
+                m_cap_thread->grab();
+            }
+        });
     }
 
     /*!
@@ -126,19 +112,12 @@ class OpenCVCameraStreamer : public BaseOpenCVStreamer {
      */
     void decodeImage(cv::Mat &img) override {
         m_cap_thread->retrieve(img);
-//        std::cout << "DECODE IMAGE" << std::endl;
-//        if (!run_thread) init();
-//        m_image_thread.copyTo(img);
     }
 
    public:
-//    std::thread thread;
-//    std::atomic_int run_thread;
+    std::thread m_thread;
+    std::atomic_int m_run_thread;
     cv::VideoCapture *m_cap_thread;
-
-//    cv::Mat m_image_thread;
-
-    // EvHandler::SPtr m_evHandler;
 };
 
 }  // namespace streamer

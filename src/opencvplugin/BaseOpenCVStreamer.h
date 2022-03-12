@@ -5,6 +5,8 @@
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/core/visual/VisualManager.h>
 
+#include <ros2qt/SchedulerData.h>
+
 namespace sofa {
 
 namespace opencvplugin {
@@ -19,7 +21,7 @@ class BaseOpenCVStreamer : public core::visual::VisualManager {
 public:
     SOFA_CLASS(BaseOpenCVStreamer,core::visual::VisualManager);
 
-    Data<SchedulerData> d_scheduler;
+    Data<ros2qt::SchedulerData> d_scheduler;
 	Data<ImageData> d_image;
     Data<type::Vec2u> d_resolution;
 
@@ -34,13 +36,11 @@ public:
     , d_image(initData(&d_image, "image", "CV image wrapper"))
     , d_resolution(initData(&d_resolution, "resolution", "Image resolution"))  {
         c_callback.addInputs({&d_scheduler});
-        c_callback.addCallback([=](){ scheduleEvent(d_scheduler.getValue().getEvent()); });
+        c_callback.addCallback([=](){ scheduleEvent(); });
     }
 
-    void scheduleEvent(SchedulerData::EventType event) {
-//        std::cout << "EVENT" << std::endl;
-        if (event == SchedulerData::GRAB_EVENT) grabImage();
-        else if (event == SchedulerData::UPDATE_EVENT) update();
+    void scheduleEvent() {
+        update();
     }
 
     /*!
@@ -48,7 +48,6 @@ public:
      * \brief initialize the streamer
      */
     void init() override {
-        grabImage();
         update();
     }
 
@@ -68,8 +67,6 @@ public:
 
         d_image.endEdit();
 	}
-
-	virtual void grabImage() {}
 
 protected:
 	virtual void decodeImage(cv::Mat & /*img*/) = 0;
