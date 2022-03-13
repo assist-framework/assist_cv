@@ -123,7 +123,7 @@ public:
                     m_path.push_back(filename+"/"+fn[i]);
                 }
             } else {
-                std::string name = sofa::helper::system::DataRepository.getFile(filename);
+                std::string name = sofa::helper::system::DataRepository.getFullPath(filename);
                 if (! name.empty()) m_path.push_back(name);
             }
         } else {
@@ -142,7 +142,7 @@ public:
                 std::string padedNumber = std::to_string (id) ; // And append zeros
                 padedNumber = std::string (pad-padedNumber.length(), '0') + padedNumber ;
 
-                std::string name = sofa::helper::system::DataRepository.getFile(begin + padedNumber + end);
+                std::string name = sofa::helper::system::DataRepository.getFullPath(begin + padedNumber + end);
                 if (! name.empty()) m_path.push_back(name);
             }
         }
