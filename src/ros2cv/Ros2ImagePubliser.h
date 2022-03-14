@@ -5,7 +5,7 @@
 #include <chrono>
 #include <string>
 #include <functional>
-#include "opencv2/opencv.hpp"
+#include <opencv2/opencv.hpp>
 #include <cv_bridge/cv_bridge.h>
 #include <image_transport/image_transport.hpp>
 #include <sensor_msgs/msg/image.hpp>
@@ -145,7 +145,6 @@ public:
         img_bridge.toImageMsg(img_msg);
 
         m_publisher->publish(img_msg);
-
     }
 
 private:
