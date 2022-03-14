@@ -21,7 +21,7 @@ public:
 
     SOFA_CLASS(OpenCVVideoExport, sofa::core::objectmodel::BaseObject) ;
 	
-    Data<ros2qt::SchedulerData> d_scheduler;
+    Data<unsigned> d_scheduler;
     sofa::core::objectmodel::DataFileName d_filename;
     Data<ImageData> d_image;
     Data<double> d_fps;

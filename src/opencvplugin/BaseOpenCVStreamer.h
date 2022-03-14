@@ -5,8 +5,6 @@
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/core/visual/VisualManager.h>
 
-#include <ros2lib/ros/SchedulerData.h>
-
 namespace sofa {
 
 namespace opencvplugin {
@@ -21,7 +19,7 @@ class BaseOpenCVStreamer : public core::visual::VisualManager {
 public:
     SOFA_CLASS(BaseOpenCVStreamer,core::visual::VisualManager);
 
-    Data<ros2qt::SchedulerData> d_scheduler;
+    Data<unsigned> d_scheduler;
 	Data<ImageData> d_image;
     Data<type::Vec2u> d_resolution;
 

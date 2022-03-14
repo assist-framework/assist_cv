@@ -5,7 +5,6 @@
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
-#include <ros2lib/ros/SchedulerData.h>
 
 #if CV_MAJOR_VERSION >= 3
 namespace cv {
@@ -26,7 +25,7 @@ class OpenCVPoseToRigidWrapper : public core::objectmodel::BaseObject {
 
     typedef sofa::type::Rigid3dTypes::Coord Rigid;
 
-    Data<ros2qt::SchedulerData> d_scheduler;
+    Data<unsigned> d_scheduler;
 
     Data<std::vector<PoseData>> d_input;
     Data<std::vector<Rigid>> d_output;
