@@ -125,7 +125,7 @@ public:
 //        });
 
         if (m_publisher != NULL) m_publisher.reset();
-        m_publisher = ros2lib::getNode()->create_publisher<sensor_msgs::msg::Image>(std::string(ros2lib::getNode()->get_name()) + "/" + d_name.getValue(), 1);
+        m_publisher = ros2lib::getRos2Node()->create_publisher<sensor_msgs::msg::Image>(std::string(ros2lib::getRos2Node()->get_name()) + "/" + d_name.getValue(), 1);
     }
 
     void transmit () {
