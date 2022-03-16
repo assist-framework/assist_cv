@@ -83,7 +83,7 @@ public:
             slider->setTickInterval(1);
             slider->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
 //            QObject::connect(slider , &QSlider::valueChanged, parent, &sofa::gui::qt::DataWidget::setWidgetDirty);
-            QObject::connect(slider , &QSlider::sliderReleased, parent, &sofa::gui::qt::DataWidget::updateDataValue);
+            QObject::connect(slider , &QSlider::sliderReleased, parent, &sofa::gui::qt::DataWidget::setWidgetDirty);
 
             m_slider.push_back(slider);
             slidersNamed->layout()->addWidget(slider);
