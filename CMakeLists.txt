@@ -46,16 +46,20 @@ target_link_libraries(${PROJECT_NAME}
                       Qt5::Core Qt5::Widgets Qt5::Network
                       ${OpenCV_LIBS})
 
-install(TARGETS
-        ${PROJECT_NAME}
-#        DESTINATION ${ros2_qt_DIR}/../../../../lib)
-#        DESTINATION ${ros2_qt_DIR}/../../../../lib)
-        DESTINATION lib/${PROJECT_NAME})
+install(
+    DIRECTORY src/
+    DESTINATION src
+)
 
-install(DIRECTORY
-        launch
-        DESTINATION share/${PROJECT_NAME}
-        )
+install(
+    TARGETS ${PROJECT_NAME}
+    EXPORT ${PROJECT_NAME}Targets
+    LIBRARY DESTINATION lib
+    ARCHIVE DESTINATION lib
+    RUNTIME DESTINATION bin
+    INCLUDES DESTINATION src
+)
+
 
 ament_export_dependencies(${required_dependencies})
 
