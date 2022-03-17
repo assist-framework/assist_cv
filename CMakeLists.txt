@@ -33,7 +33,7 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 set(CMAKE_AUTOMOC ON)
-find_package(Qt5 COMPONENTS Core Widgets Network REQUIRED)
+find_package(Qt5 COMPONENTS Core Widgets Network OpenGL REQUIRED)
 find_package(OpenCV REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(rclcpp REQUIRED)
@@ -43,7 +43,7 @@ find_package(ros2_qt REQUIRED)
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 ament_target_dependencies(${PROJECT_NAME} ${required_dependencies})
 target_link_libraries(${PROJECT_NAME}
-                      Qt5::Core Qt5::Widgets Qt5::Network
+                      Qt5::Core Qt5::Widgets Qt5::Network Qt5::OpenGL
                       ${OpenCV_LIBS})
 
 install(
