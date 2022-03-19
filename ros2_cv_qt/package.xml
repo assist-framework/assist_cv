@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-    <name>ros2_cv</name>
+    <name>ros2_cv_qt</name>
     <version>0.0.0</version>
     <description>TODO: Package description</description>
     <maintainer email="hcourtecuisse@unistra.fr">Hadrien Courtecuisse</maintainer>
@@ -10,7 +10,8 @@
     <depend>rclcpp</depend>
     <depend>std_msgs</depend>
     <depend>geometry_msgs</depend>
-    <depend>ros2_qt</depend>
+    <depend>ros2_cv</depend>
+    <depend>ros2_lib_qt</depend>
     <depend>cv_bridge</depend>
     <depend>sensor_msgs</depend>
 

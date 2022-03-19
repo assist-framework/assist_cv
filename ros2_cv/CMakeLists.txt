@@ -17,7 +17,7 @@ set(required_dependencies
         "rclcpp"
         "std_msgs"
         "geometry_msgs"
-        "ros2_qt"
+        "ros2_lib"
         "cv_bridge"
         "sensor_msgs"
 )
@@ -32,18 +32,14 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
-set(CMAKE_AUTOMOC ON)
-find_package(Qt5 COMPONENTS Core Widgets Network OpenGL REQUIRED)
 find_package(OpenCV REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(cv_bridge REQUIRED)
-find_package(ros2_qt REQUIRED)
+find_package(ros2_lib REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME}
-                      Qt5::Core Qt5::Widgets Qt5::Network Qt5::OpenGL
-                      ${OpenCV_LIBS})
+target_link_libraries(${PROJECT_NAME} ${OpenCV_LIBS} glut GL GLU)
 
 target_include_directories(${PROJECT_NAME} PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>"

@@ -9,7 +9,7 @@
 #include <sofa/core/objectmodel/Data.h>
 #include <sofa/helper/Factory.h>
 #include <sofa/gui/qt/SimpleDataWidget.h>
-
+#include <sofa/gui/qt/GenericWidget.h>
 
 namespace sofa {
 

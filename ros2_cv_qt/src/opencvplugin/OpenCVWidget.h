@@ -19,6 +19,7 @@
 #include <sofa/type/fixed_array.h>
 #include <memory>
 #include <opencvplugin/BaseOpenCVData.h>
+#include <sofa/gui/qt/DataWidget.h>
 
 namespace sofa {
 

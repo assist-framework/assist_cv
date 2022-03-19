@@ -2,7 +2,6 @@
 
 #include <sofa/core/objectmodel/BaseObject.h>
 #include <sofa/core/objectmodel/DataCallback.h>
-#include <sofa/gui/qt/GenericWidget.h>
 #include <sofa/type/Mat.h>
 #include <Eigen/Core>
 #include <opencv2/core/eigen.hpp>

@@ -5,7 +5,6 @@
 #include <opencv2/opencv.hpp>
 #include <string>
 #include <stdio.h>
-#include <qmath.h>
 #include <sofa/type/Quat.h>
 #include <opencvplugin/utils/OpenCVContourDraw.h>
 #include <opencvplugin/utils/OpenCVMouseEvents.h>

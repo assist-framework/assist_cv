@@ -5,7 +5,6 @@
 #include <stdio.h>
 #include <string>
 #include <sofa/type/Mat.h>
-#include <qopengl.h>
 
 namespace sofa {
 

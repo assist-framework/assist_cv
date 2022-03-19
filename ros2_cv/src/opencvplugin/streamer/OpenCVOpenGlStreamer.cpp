@@ -1,8 +1,5 @@
 #include <opencvplugin/streamer/OpenCVOpenGlStreamer.h>
-#include <qmath.h>
 #include <sofa/core/ObjectFactory.h>
-
-
 
 namespace sofa {
 

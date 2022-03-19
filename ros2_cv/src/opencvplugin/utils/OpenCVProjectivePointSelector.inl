@@ -1,6 +1,5 @@
 #pragma once
 
-#include <qmath.h>
 #include <sofa/core/visual/VisualParams.h>
 #include <sofa/type/Quat.h>
 #include <opencvplugin/utils/OpenCVMouseEvents.h>

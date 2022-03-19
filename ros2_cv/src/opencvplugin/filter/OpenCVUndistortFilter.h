@@ -1,4 +1,4 @@
-#include <qopengl.h>
+#include <GL/gl.h>
 #include <sofa/core/ObjectFactory.h>
 #include <sofa/core/visual/VisualParams.h>
 #include <opencvplugin/BaseOpenCVData.h>

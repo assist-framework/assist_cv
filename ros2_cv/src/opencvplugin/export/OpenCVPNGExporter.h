@@ -5,7 +5,6 @@
 #include <opencv2/opencv.hpp>
 #include <sofa/core/ObjectFactory.h>
 #include <sofa/core/objectmodel/DataFileName.h>
-#include <QDir>
 
 namespace sofa {
 

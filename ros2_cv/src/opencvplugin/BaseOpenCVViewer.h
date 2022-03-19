@@ -1,7 +1,7 @@
 #pragma once
 
 #include <GL/glew.h>
-#include <qopengl.h>
+#include <GL/gl.h>
 #include <sofa/core/objectmodel/DataCallback.h>
 #include <sofa/core/visual/VisualManager.h>
 #include <opencvplugin/BaseOpenCVData.h>
