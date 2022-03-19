@@ -30,7 +30,6 @@ file(GLOB_RECURSE SOURCE_FILES
 
 set(CMAKE_AUTOMOC ON)
 find_package(Qt5 COMPONENTS Core Widgets Network OpenGL REQUIRED)
-find_package(ros2_cv REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME}
@@ -54,9 +53,9 @@ install(
 install(
   TARGETS ${PROJECT_NAME}
   EXPORT ${PROJECT_NAME}Targets
-  LIBRARY DESTINATION {ros2_cv_DIR}/../../../lib
-  ARCHIVE DESTINATION {ros2_cv_DIR}/../../../lib
-  RUNTIME DESTINATION {ros2_cv_DIR}/../../../bin
+  LIBRARY DESTINATION lib
+  ARCHIVE DESTINATION lib
+  RUNTIME DESTINATION bin
   INCLUDES DESTINATION src
 )
 
