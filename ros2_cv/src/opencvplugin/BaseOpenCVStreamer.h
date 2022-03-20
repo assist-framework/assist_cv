@@ -2,9 +2,6 @@
 #include <opencvplugin/BaseOpenCVData.h>
 #include <opencvplugin/BaseOpenCVFilter.h>
 
-#include <sofa/core/visual/VisualParams.h>
-#include <sofa/core/visual/VisualManager.h>
-
 namespace sofa {
 
 namespace opencvplugin {
@@ -15,9 +12,9 @@ namespace streamer {
  * \class BaseOpenCVStreamer
  * \brief Abstract class for streaming images from different sources
  */
-class BaseOpenCVStreamer : public core::visual::VisualManager {
+class BaseOpenCVStreamer : public sofa::core::objectmodel::BaseObject {
 public:
-    SOFA_CLASS(BaseOpenCVStreamer,core::visual::VisualManager);
+    SOFA_CLASS(BaseOpenCVStreamer,sofa::core::objectmodel::BaseObject);
 
     Data<unsigned> d_scheduler;
 	Data<ImageData> d_image;

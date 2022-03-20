@@ -79,17 +79,6 @@ public:
 //		helper::AdvancedTimer::stepEnd("ApplyFilter");
 //	}
 
-#ifdef NOT_COMPILING
-void handleEvent(sofa::core::objectmodel::Event *event)
-{
-	if (sofa::core::objectmodel::KeypressedEvent* ev = dynamic_cast<sofa::core::objectmodel::KeypressedEvent*>(event)) {
-		if ((ev->getKey() == 't') || (ev->getKey() == 'T')){
-            d_save.setValue(true);
-		}
-	}
-}
-#endif
-
 private:
     unsigned int m_it =0;
 

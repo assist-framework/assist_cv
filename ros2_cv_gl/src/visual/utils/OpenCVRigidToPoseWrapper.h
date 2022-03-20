@@ -1,0 +1,61 @@
+#pragma once
+
+#include <sofa/type/Mat.h>
+#include <opencvplugin/BaseOpenCVViewer.h>
+#include <Eigen/Eigen>
+#include <opencv2/highgui.hpp>
+#include <opencv2/opencv.hpp>
+
+#if CV_MAJOR_VERSION >= 3
+namespace cv {
+template <typename T>
+using vector = std::vector<T>;
+}
+#endif
+
+namespace sofa {
+
+namespace opencvplugin {
+
+namespace utils {
+
+class OpenCVRigidToPoseWrapper : public core::objectmodel::BaseObject {
+   public:
+    SOFA_CLASS(OpenCVRigidToPoseWrapper, core::objectmodel::BaseObject);
+
+    typedef sofa::type::Rigid3dTypes::Coord Rigid;
+
+    Data<unsigned> d_scheduler;
+
+    Data<std::vector<Rigid>> d_input;
+    Data<std::vector<PoseData>> d_output;
+
+    DataCallback c_callback;
+
+    OpenCVRigidToPoseWrapper()
+        : d_scheduler(initData(&d_scheduler, "scheduler", "Scheduler to run the update method"))
+        , d_input(initData(&d_input, "input", "Input Rigid type"))
+        , d_output(initData(&d_output, "output", "Output PoseData type")) {
+        c_callback.addInputs({&d_scheduler});
+        c_callback.addCallback(std::bind(&OpenCVRigidToPoseWrapper::update, this));
+    }
+
+    void init() {}
+
+    void update() {
+        const std::vector<Rigid>& vecRigidInput = d_input.getValue();
+
+        std::vector<PoseData>& vecPoseOutput = *d_output.beginEdit();
+        vecPoseOutput.clear();
+        for (const auto& rigid : vecRigidInput) {
+            vecPoseOutput.emplace_back(rigid);
+        }
+        d_output.endEdit();
+    }
+};
+
+}  // namespace utils
+
+}  // namespace opencvplugin
+
+}  // namespace sofa

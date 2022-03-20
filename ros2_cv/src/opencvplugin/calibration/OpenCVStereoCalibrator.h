@@ -2,7 +2,8 @@
 
 #include <sofa/type/RigidTypes.h>
 //#include <sofa/type/SolidTypes.h>
-#include <opencvplugin/BaseOpenCVViewer.h>
+#include <sofa/core/objectmodel/BaseObject.h>
+#include <opencvplugin/BaseOpenCVData.h>
 #include <sofa/type/Mat.h>
 
 #include <Eigen/Eigen>
@@ -15,10 +16,10 @@ namespace opencvplugin
 {
 namespace utils
 {
-class OpenCVStereoCalibrator : public core::visual::VisualManager
+class OpenCVStereoCalibrator : public sofa::core::objectmodel::BaseObject
 {
 public:
-    SOFA_CLASS(OpenCVStereoCalibrator, core::visual::VisualManager);
+    SOFA_CLASS(OpenCVStereoCalibrator, sofa::core::objectmodel::BaseObject);
 
     Data<std::vector<type::Vector3>> d_obj_points;
     Data<std::vector<type::Vector2>> d_cam1_points;
@@ -98,19 +99,6 @@ public:
         std::cout << ("OpenCVStereoCalibrator: ") << "Calibration complete:\n\tR = " << R << "\n\tT = " << T << "\n\tF = " << F << "\n\tE = " << E
                                            << "\n\terror = " << errors << std::endl;;
     }
-
-#ifdef NOT_COMPILING
-    void handleEvent(sofa::core::objectmodel::Event* event)
-    {
-        if (sofa::core::objectmodel::KeypressedEvent* ev = dynamic_cast<sofa::core::objectmodel::KeypressedEvent*>(event))
-        {
-            if (ev->getKey() == 'C' || ev->getKey() == 'c')
-            {
-                calibrate();
-            }
-        }
-    }
-#endif
 
 };  // OpenCVProjectiveCalibrator
 

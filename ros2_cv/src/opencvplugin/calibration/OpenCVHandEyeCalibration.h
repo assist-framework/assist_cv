@@ -1,12 +1,13 @@
 #pragma once
 
-#include <sofa/core/visual/VisualParams.h>
 #include <sofa/type/Mat.h>
 #include <sofa/type/RigidTypes.h>
-#include <opencvplugin/BaseOpenCVViewer.h>
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
+#include <sofa/core/objectmodel/BaseObject.h>
+#include <sofa/core/objectmodel/DataCallback.h>
+#include <opencvplugin/BaseOpenCVData.h>
 
 #if CV_MAJOR_VERSION >= 3
 namespace cv {
@@ -119,35 +120,6 @@ class OpenCVHandEyeCalibration : public sofa::core::objectmodel::BaseObject {
             PoseData target2camera(m_target2cameraRotations[i], m_target2cameraTranslations[i]);
             std::cout << target2camera.getTransformMatrix() << std::endl;
         }
-    }
-
-    void draw(const core::visual::VisualParams* /*vparams*/) {
-        if (!d_draw.getValue()) return;
-#ifdef NOT_COMPILING
-        for (size_t i = 0; i < m_gripper2baseRotations.size(); i++) {
-            PoseData gripper2base(m_gripper2baseRotations[i], m_gripper2baseTranslations[i]);
-            Rigid r_gripper2base = gripper2base.getRigidPose();
-            if (d_drawGripper2Base.getValue())
-                vparams->drawTool()->drawFrame(r_gripper2base.getCenter(), r_gripper2base.getOrientation(), Vec3f(d_drawScale.getValue(), d_drawScale.getValue(), d_drawScale.getValue()));
-
-            // if uncalibrated, we still cannot plot the remaining poses
-            if (d_cam2gripper.getValue().size() == 0) continue;
-            const PoseData& cam2gripper = d_cam2gripper.getValue()[0];
-            Rigid r_cam2gripper         = cam2gripper.getRigidPose();
-
-            // Camera to base
-            Rigid r_cam2base = r_cam2gripper + r_gripper2base;
-            if (d_drawCamera2Base.getValue())
-                vparams->drawTool()->drawFrame(r_cam2base.getCenter(), r_cam2base.getOrientation(), Vec3f(d_drawScale.getValue(), d_drawScale.getValue(), d_drawScale.getValue()));
-
-            // Target to base
-            PoseData target2cam(m_gripper2baseRotations[i], m_gripper2baseTranslations[i]);
-            Rigid r_target2cam  = target2cam.getRigidPose();
-            Rigid r_target2base = r_target2cam + r_cam2gripper + r_gripper2base;
-            if (d_drawTarget2Base.getValue())
-                vparams->drawTool()->drawFrame(r_target2base.getCenter(), r_target2base.getOrientation(), Vec3f(2 * d_drawScale.getValue(), 2 * d_drawScale.getValue(), 2 * d_drawScale.getValue()));
-        }
-#endif
     }
 
    private:

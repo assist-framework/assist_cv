@@ -1,17 +1,12 @@
 #include <opencvplugin/BaseOpenCVData.h>
-
 #include <opencv2/highgui.hpp>
-#include <GL/gl.h>
-
 #include <opencv2/opencv.hpp>
 #include <sofa/type/Mat.h>
-#include <sofa/core/visual/VisualParams.h>
 #include <sofa/core/ObjectFactory.h>
 
 namespace sofa {
 
 namespace opencvplugin {
-
 
 namespace tracker {
 
@@ -72,23 +67,6 @@ public:
 		d_output.endEdit();
 	}
 
-	void draw(const core::visual::VisualParams* vparams) {
-		if (d_drawRadius.getValue() != 0.0) {
-			glDisable(GL_LIGHTING);
-
-			for (unsigned i=0;i<d_output.getValue().size();i++) {
-                glColor4dv(d_drawColor.getValue().data());
-				type::Vector3 p = d_output.getValue()[i];
-
-				vparams->drawTool()->drawSphere(p,d_drawRadius.getValue());
-				std::ostringstream convert;   // stream used for the conversion
-				convert << i;      // insert the textual representation of 'Number' in the characters in the stream
-				vparams->drawTool()->draw3DText(d_output.getValue()[i],d_drawRadius.getValue()*5,
-												d_drawColor.getValue(),
-												convert.str().c_str());
-			}
-		}
-	}
 };
 
 //class OpenCV3Dto2DTracker : public OpenCVTracker<Vector3,Vector2> {

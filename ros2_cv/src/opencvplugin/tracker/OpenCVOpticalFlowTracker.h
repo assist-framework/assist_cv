@@ -6,7 +6,6 @@
 #include <opencv2/opencv.hpp>
 #include <sofa/core/ObjectFactory.h>
 #include <opencvplugin/utils/OpenCVMouseEvents.h>
-#include <sofa/core/visual/VisualParams.h>
 
 #include <GL/glew.h>
 
@@ -171,29 +170,6 @@ public:
             out.push_back(type::Vector2(features_out[i].x,features_out[i].y));
         }
         d_out.endEdit();
-    }
-
-    void draw(const core::visual::VisualParams* vparams) {
-//        type::Vector3 C = d_imagePosition.getValue()[0];
-//        type::Vector3 X = d_imagePosition.getValue()[1];
-//        type::Vector3 Y = d_imagePosition.getValue()[2];
-
-        type::Vector3 C = d_corners.getValue().getOrigin() ; //d_imagePosition.getValue()[0];
-        type::Vector3 X = d_corners.getValue().getX() ; //d_imagePosition.getValue()[1];
-        type::Vector3 Y = d_corners.getValue().getY() ; //d_imagePosition.getValue()[2];
-
-        double
-            w = d_currImage.getValue().getImage().cols,
-            h = d_currImage.getValue().getImage().rows ;
-
-        /// draw tracked features
-        if (d_draw_features_out.getValue()) {
-            std::vector<type::Vector2> out = d_out.getValue() ;
-            for (auto & pt : out) {
-                type::Vector3 point = C + X * (pt[0]/w) + Y * (pt[1]/h) ;
-                vparams->drawTool()->drawSphere(point, 0.0038);
-            }
-        }
     }
 
 protected:

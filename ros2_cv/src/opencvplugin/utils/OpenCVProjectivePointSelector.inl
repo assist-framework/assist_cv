@@ -1,6 +1,5 @@
 #pragma once
 
-#include <sofa/core/visual/VisualParams.h>
 #include <sofa/type/Quat.h>
 #include <opencvplugin/utils/OpenCVMouseEvents.h>
 #include <opencvplugin/utils/OpenCVProjectivePointSelector.h>
@@ -27,44 +26,12 @@ OpenCVProjectivePointSelector::OpenCVProjectivePointSelector()
     , d_out_contour(initData(&d_out_contour, "contour", "output selected contour"))
     , d_out_all(initData(&d_out_all, "all", "output all selected points"))
     , d_drawIndices(initData(&d_drawIndices, true, "drawIndices", "If true indexes are drawn on screen"))
-{
-    updateViewPort();
-}
+{}
 
 void OpenCVProjectivePointSelector::init()
 {
     loadPoints();
     update_all();
-}
-
-void OpenCVProjectivePointSelector::draw(const core::visual::VisualParams* /*vparams*/)
-{
-#ifdef NOT_COMPILING
-    if (!d_activated.getValue()) return;
-    updateViewPort();
-
-    type::Vector3 C = d_corners.getValue().getOrigin();
-    type::Vector3 X = d_corners.getValue().getX();
-    type::Vector3 Y = d_corners.getValue().getY();
-
-    double h = d_curr_image.getValue().getImage().rows;
-    double w = d_curr_image.getValue().getImage().cols;
-
-    if (f_listening.getValue() && d_draw.getValue())
-    {
-        size_t counter = 0;
-        for (const type::Vector2& pt : d_out_all.getValue())
-        {
-            type::Vector3 point = C + X * (pt[0] / w) + Y * (pt[1] / h);
-            vparams->drawTool()->drawSphere(point, 0.0038, type::RGBAColor::cyan());
-            if (d_drawIndices.getValue())
-            {
-                vparams->drawTool()->draw3DText(point, 0.03, type::RGBAColor::cyan(), std::to_string(counter).c_str());
-            }
-            counter++;
-        }
-    }
-#endif
 }
 
 void OpenCVProjectivePointSelector::update_all()
@@ -82,99 +49,6 @@ void OpenCVProjectivePointSelector::update_all()
     }
     d_out_all.endEdit();
 }
-
-#ifdef NOT_COMPILING
-void OpenCVProjectivePointSelector::handleEvent(sofa::core::objectmodel::Event* event)
-{
-    if (!d_activated.getValue()) return;
-    if (sofa::core::objectmodel::KeypressedEvent* ev = dynamic_cast<sofa::core::objectmodel::KeypressedEvent*>(event))
-    {
-        if (ev->getKey() == 'b' || ev->getKey() == 'B')
-        {
-            f_listening.setValue(!f_listening.getValue());
-        }
-        if (ev->getKey() == 'm' || ev->getKey() == 'M')
-        {
-            std::vector<type::Vector2>& points = *d_out_markers.beginEdit();
-            if (points.size() > 0)
-            {
-                points.pop_back();
-            }
-            d_out_markers.endEdit();
-            update_all();
-        }
-        else if (ev->getKey() == 'c' || ev->getKey() == 'C')
-        {
-            std::vector<type::Vector2>& points = *d_out_contour.beginEdit();
-            if (points.size() > 0)
-            {
-                points.pop_back();
-            }
-            d_out_contour.endEdit();
-            update_all();
-        }
-        else if (ev->getKey() == '+')
-        {
-            const auto& color = d_drawcolor.getValue();
-            double a = color.a();
-            if (a < 1.0) a += 0.1;
-            a = std::min(a, 1.0);
-            d_drawcolor.setValue(type::RGBAColor(color.r(), color.g(), color.b(), a));
-        }
-        else if (ev->getKey() == '-')
-        {
-            const auto& color = d_drawcolor.getValue();
-            double a = color.a();
-            if (a > 0.0) a -= 0.1;
-            a = std::max(a, 0.0);
-            d_drawcolor.setValue(type::RGBAColor(color.r(), color.g(), color.b(), a));
-        }
-        else if (ev->getKey() == 'd' || ev->getKey() == 'D')
-        {
-            dumpPointsFile();
-        }
-    }
-
-    if (sofa::core::objectmodel::MouseEvent* ev = dynamic_cast<sofa::core::objectmodel::MouseEvent*>(event))
-    {
-        static bool rdown = false;
-        static int num = 0;
-        if (ev->getState() == sofa::core::objectmodel::MouseEvent::LeftPressed)
-        {
-            // save point coordinates
-            std::vector<type::Vector2>& points = *d_out_markers.beginEdit();
-            int y = ((double)ev->getPosY() / (double)v_height) * d_curr_image.getValue().getImage().rows;
-            int x = ((double)ev->getPosX() / (double)v_width) * d_curr_image.getValue().getImage().cols;
-            points.push_back(type::Vector2(x, y));
-            d_out_markers.endEdit();
-            update_all();
-        }
-        else if (ev->getState() == sofa::core::objectmodel::MouseEvent::Move)
-        {
-            // mouse moved
-            if (rdown && num++ % 5 == 0)
-            {
-                // save point coordinates
-                std::vector<type::Vector2>& points = *d_out_contour.beginEdit();
-                int y = ((double)ev->getPosY() / (double)v_height) * d_curr_image.getValue().getImage().rows;
-                int x = ((double)ev->getPosX() / (double)v_width) * d_curr_image.getValue().getImage().cols;
-                points.push_back(type::Vector2(x, y));
-                d_out_contour.endEdit();
-                update_all();
-            }
-        }
-        else if (ev->getState() == sofa::core::objectmodel::MouseEvent::RightPressed)
-        {
-            rdown = !rdown;
-        }
-        else if (ev->getState() == sofa::core::objectmodel::MouseEvent::RightReleased)
-        {
-            num = 0;
-            rdown = !rdown;
-        }
-    }
-}
-#endif
 
 bool OpenCVProjectivePointSelector::loadPoints()
 {
@@ -239,14 +113,6 @@ bool OpenCVProjectivePointSelector::dumpPointsFile()
     }
     delete outfile;
     return true;
-}
-
-void OpenCVProjectivePointSelector::updateViewPort()
-{
-    int viewport[4];
-    glGetIntegerv(GL_VIEWPORT, viewport);
-    v_width = viewport[2];
-    v_height = viewport[3];
 }
 
 }  // namespace utils

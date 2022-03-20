@@ -1,6 +1,7 @@
 #pragma once
 
-#include <opencvplugin/BaseOpenCVViewer.h>
+#include <sofa/core/objectmodel/BaseObject.h>
+#include <opencvplugin/BaseOpenCVData.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 #include <Eigen/Eigen>
@@ -33,8 +34,6 @@ public:
     Data<std::vector<type::Vector2> > d_out_points ;
 
     OpenCVContourDraw();
-
-    void draw(const core::visual::VisualParams* vparams);
 
     void drawContour();
 

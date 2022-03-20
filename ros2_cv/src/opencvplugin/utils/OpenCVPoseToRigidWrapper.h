@@ -1,7 +1,8 @@
 #pragma once
 
 #include <sofa/type/Mat.h>
-#include <opencvplugin/BaseOpenCVViewer.h>
+#include <sofa/core/objectmodel/BaseObject.h>
+#include <opencvplugin/BaseOpenCVData.h>
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>

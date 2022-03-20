@@ -29,12 +29,10 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 set(CMAKE_AUTOMOC ON)
-find_package(Qt5 COMPONENTS Core Widgets Network OpenGL REQUIRED)
+find_package(Qt5 COMPONENTS Core Widgets OpenGL REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME}
-                      Qt5::Core Qt5::Widgets Qt5::Network Qt5::OpenGL
-                      ${OpenCV_LIBS})
+target_link_libraries(${PROJECT_NAME} Qt5::Core Qt5::Widgets Qt5::OpenGL)
 
 target_include_directories(${PROJECT_NAME} PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>"

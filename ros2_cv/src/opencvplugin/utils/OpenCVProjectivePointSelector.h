@@ -1,6 +1,6 @@
 #pragma once
 
-#include <opencvplugin/BaseOpenCVViewer.h>
+#include <sofa/core/objectmodel/BaseObject.h>
 
 #include <Eigen/Eigen>
 #include <fstream>
@@ -44,15 +44,11 @@ public:
 
     void init() override;
 
-    void draw(const core::visual::VisualParams* vparams);
-
 private:
     void update_all();
 
     bool loadPoints();
     bool dumpPointsFile();
-
-    void updateViewPort();
 
     std::vector<cv::Point> m_points;
     int v_width, v_height;

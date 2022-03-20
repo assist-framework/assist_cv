@@ -136,10 +136,6 @@ public:
         }
     }
 
-    void draw(const core::visual::VisualParams* /*vparams*/) {
-        // add possibility to visualize blobs
-    }
-
 //private:
 //    cv::Mat m_grey_image;
 };

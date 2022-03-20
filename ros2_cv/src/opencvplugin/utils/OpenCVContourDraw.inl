@@ -1,6 +1,5 @@
 #pragma once
 
-#include <sofa/core/visual/VisualParams.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 #include <string>
@@ -24,28 +23,10 @@ OpenCVContourDraw::OpenCVContourDraw()
     c_curr_image.addInputs({&d_curr_image});
     c_curr_image.addCallback(std::bind(&OpenCVContourDraw::drawContour, this));
 
-    int viewport[4] ;
-    glGetIntegerv( GL_VIEWPORT, viewport );
-    v_width = viewport[2] ;
-    v_height = viewport[3] ;
-}
-
-void OpenCVContourDraw::draw(const core::visual::VisualParams* vparams) {
-//    type::Vector3 C = d_imagePosition.getValue()[0];
-//    type::Vector3 X = d_imagePosition.getValue()[1];
-//    type::Vector3 Y = d_imagePosition.getValue()[2];
-//    int
-//        w = d_curr_image.getValue().getImage().cols,
-//        h = d_curr_image.getValue().getImage().rows ;
-
-//    /// draw init points
-//    if (f_listening.getValue()) {
-//        for (const type::Vector2 & pt : d_out_points.getValue()) {
-//            type::Vector3 point = C + X * (pt[1]/(double)w) + Y * (pt[0]/(double)h) ;
-//            vparams->drawTool()->drawSphere(point, 0.0038);
-////            vparams->drawTool()->drawPoint(point, sofa::type::RGBAColor (0, 0, 255, 0)) ;
-//        }
-//    }
+//    int viewport[4] ;
+//    glGetIntegerv( GL_VIEWPORT, viewport );
+//    v_width = viewport[2] ;
+//    v_height = viewport[3] ;
 }
 
 void OpenCVContourDraw::drawContour()
@@ -69,53 +50,6 @@ void OpenCVContourDraw::drawContour()
              cv::Scalar(94, 206, 165, 255), 2) ;
     d_curr_image.setValue(outmat);
 }
-
-#ifdef NOT_COMPILING
-void OpenCVContourDraw::handleEvent(sofa::core::objectmodel::Event *event) {
-    if (sofa::core::objectmodel::KeypressedEvent * ev = dynamic_cast<sofa::core::objectmodel::KeypressedEvent*>(event)){
-        if (ev->getKey() == 'b' || ev->getKey() == 'B') {
-            f_listening.setValue(!f_listening.getValue());
-        }
-        if (ev->getKey() == 'z' || ev->getKey() == 'Z') {
-            std::vector<type::Vector2> & points = *d_out_points.beginEdit() ;
-            if (points.size() > 0) {
-                points.pop_back() ;
-            }
-            d_out_points.endEdit();
-        }
-    }
-
-    if (sofa::core::objectmodel::MouseEvent * ev = dynamic_cast<sofa::core::objectmodel::MouseEvent*>(event)){
-        static bool rdown = false ;
-        static int num = 0 ;
-        if (ev->getState() == sofa::core::objectmodel::MouseEvent::LeftPressed) {
-        // save point coordinates
-            std::vector<type::Vector2> & points = *d_out_points.beginEdit() ;
-            int x = ((double)ev->getPosX()/(double)v_width) * d_curr_image.getValue().getImage().cols,
-                y = ((double)ev->getPosY()/(double)v_height)* d_curr_image.getValue().getImage().rows ;
-            points.push_back(type::Vector2(y, x));
-            d_out_points.endEdit();
-//             std::cout << "left : " << x << "," << y << std::endl ;
-        } else if (ev->getState() == sofa::core::objectmodel::MouseEvent::Move) {
-        // mouse moved
-            if (rdown && num++ % 5 == 0) {
-            // save point coordinates
-                std::vector<type::Vector2> & points = *d_out_points.beginEdit() ;
-                int x = ((double)ev->getPosX()/(double)v_width) * d_curr_image.getValue().getImage().cols,
-                    y = ((double)ev->getPosY()/(double)v_height)* d_curr_image.getValue().getImage().rows ;
-                points.push_back(type::Vector2(y, x));
-                d_out_points.endEdit();
-            }
-        } else if (ev->getState() == sofa::core::objectmodel::MouseEvent::RightPressed) {
-            rdown = !rdown ;
-        } else if (ev->getState() == sofa::core::objectmodel::MouseEvent::RightReleased) {
-            num = 0 ;
-            rdown = !rdown ;
-        }
-        drawContour();
-    }
-}
-#endif
 
 }
 

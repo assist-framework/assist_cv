@@ -1,9 +1,8 @@
 #pragma once
 
-#include <opencvplugin/BaseOpenCVViewer.h>
-
+#include <sofa/core/objectmodel/BaseObject.h>
+#include <opencvplugin/BaseOpenCVData.h>
 #include <opencv2/highgui.hpp>
-
 #include <opencv2/opencv.hpp>
 #include <Eigen/Eigen>
 
@@ -62,63 +61,7 @@ public:
         d_corners.setValue(CornersData(C,X,Y));
     }
 
-#ifdef NOT_COMPILING
-    void computeBBox(const core::ExecParams*  /*params*/, bool /*onlyVisible*/) {
-        const type::Vector3 & camera_pos = d_projectionMatrix.getValue().get3DFrom2DPosition(0,0,0);
-        type::Vector3 C = d_corners.getValue().getOrigin();
-        type::Vector3 X = d_corners.getValue().getX();
-        type::Vector3 Y = d_corners.getValue().getY();
 
-        sofa::type::BoundingBox b;
-
-        b.include(C);
-        b.include(C+X);
-        b.include(C+X+Y);
-        b.include(C+Y);
-        b.include(camera_pos);
-    }
-#endif
-
-
-    void draw(const core::visual::VisualParams* /*vparams*/) override {
-        if (! d_drawCamera.getValue()) return;
-
-        const type::Vector3 & camera_pos = d_projectionMatrix.getValue().get3DFrom2DPosition(0,0,0);
-        type::Vector3 C = d_corners.getValue().getOrigin();
-        type::Vector3 X = d_corners.getValue().getX();
-        type::Vector3 Y = d_corners.getValue().getY();
-
-        type::Vector3 p1 = C;
-        type::Vector3 p2 = C + Y;
-        type::Vector3 p3 = C + X + Y;
-        type::Vector3 p4 = C + X;
-
-//		const type::Quatd & camera_ori = d_cameraPos.getValue().getOrientation();
-
-//		type::Vector3 camera_X = camera_ori.rotate(type::Vector3(1,0,0));
-//		type::Vector3 camera_Y = camera_ori.rotate(type::Vector3(0,1,0));
-//		type::Vector3 camera_Z = camera_ori.rotate(type::Vector3(0,0,1));
-
-        glColor4f(1,0,0,1);
-        glLineWidth(5);
-
-        glBegin(GL_LINES);
-        glVertex3dv(camera_pos.data());glVertex3dv(p1.data());
-        glVertex3dv(camera_pos.data());glVertex3dv(p2.data());
-        glVertex3dv(camera_pos.data());glVertex3dv(p3.data());
-        glVertex3dv(camera_pos.data());glVertex3dv(p4.data());
-        glEnd();
-
-        glLineWidth(3);
-
-        glBegin(GL_LINES);
-        glVertex3dv(p1.data());glVertex3dv(p2.data());
-        glVertex3dv(p2.data());glVertex3dv(p3.data());
-        glVertex3dv(p3.data());glVertex3dv(p4.data());
-        glVertex3dv(p4.data());glVertex3dv(p1.data());
-        glEnd();
-
-    }
 };
 
 }

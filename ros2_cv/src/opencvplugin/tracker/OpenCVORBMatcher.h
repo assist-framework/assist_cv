@@ -6,9 +6,6 @@
 #include <opencv2/opencv.hpp>
 #include <sofa/core/ObjectFactory.h>
 #include <opencvplugin/utils/OpenCVMouseEvents.h>
-#include <sofa/core/visual/VisualParams.h>
-
-#include <GL/glew.h>
 
 #if CV_MAJOR_VERSION >= 3
 namespace cv {
@@ -271,10 +268,10 @@ public:
         , d_draw_features_out (initData(&d_draw_features_out, "draw_pts", "draw tracked points"))
     {
         m_points.clear();
-        int viewport[4] ;
-        glGetIntegerv( GL_VIEWPORT, viewport );
-        v_width = viewport[2] ;
-        v_height = viewport[3] ;
+//        int viewport[4] ;
+//        glGetIntegerv( GL_VIEWPORT, viewport );
+//        v_width = viewport[2] ;
+//        v_height = viewport[3] ;
 
     }
 
@@ -291,73 +288,6 @@ public:
         //d_in.endEdit() ;
 
         return features_in;
-    }
-
-#ifdef NOT_COMPILING
-    void handleEvent(sofa::core::objectmodel::Event *event) {
-        if (sofa::core::objectmodel::KeypressedEvent * ev = dynamic_cast<sofa::core::objectmodel::KeypressedEvent*>(event)){
-            if (ev->getKey() == 'b' || ev->getKey() == 'B') {
-                f_listening.setValue(!f_listening.getValue());
-                m_curr_image.copyTo(m_first_image);
-            } else if (ev->getKey() == 'z' || ev->getKey() == 'Z') {
-                if (m_points.size() > 0) {
-                    m_points.pop_back() ;
-                }
-            }
-        }
-        if (sofa::core::objectmodel::MouseEvent * ev = dynamic_cast<sofa::core::objectmodel::MouseEvent*>(event)){
-            static bool rdown = false ;
-            static int num = 0 ;
-            if (ev->getState() == sofa::core::objectmodel::MouseEvent::LeftPressed) {
-            // save point coordinates
-                int x = ((double)ev->getPosX()/(double)v_width) *m_curr_image.cols,
-                    y = ((double)ev->getPosY()/(double)v_height)*m_curr_image.rows ;
-                m_points.push_back(cv::Point (x*41./40., y));
-//                std::cout << "left : " << x << "," << y << std::endl ;
-            } else if (ev->getState() == sofa::core::objectmodel::MouseEvent::Move) {
-            // mouse moved
-                if (rdown && num++ % 5 == 0) {
-                // save point coordinates
-                    int x = ((double)ev->getPosX()/(double)v_width) *m_curr_image.cols,
-                        y = ((double)ev->getPosY()/(double)v_height)*m_curr_image.rows ;
-                    m_points.push_back(cv::Point (x*41./40., y));
-                }
-            } else if (ev->getState() == sofa::core::objectmodel::MouseEvent::RightPressed) {
-                rdown = !rdown ;
-            } else if (ev->getState() == sofa::core::objectmodel::MouseEvent::RightReleased) {
-                num = 0 ;
-                rdown = !rdown ;
-            }
-        }
-    }
-#endif
-
-    void draw(const core::visual::VisualParams* vparams) {
-        type::Vector3 C = d_imagePosition.getValue()[0];
-        type::Vector3 X = d_imagePosition.getValue()[1];
-        type::Vector3 Y = d_imagePosition.getValue()[2];
-        double
-            w = m_curr_image.cols,
-            h = m_curr_image.rows ;
-
-        /// draw tracked features
-        if (d_draw_features_out.getValue()) {
-            std::vector<type::Vector2> out = d_out.getValue() ;
-            for (auto & pt : out) {
-                type::Vector3 point = C + X * (pt[0]/w) + Y * (pt[1]/h) ;
-                vparams->drawTool()->drawSphere(point, 0.004);
-                //cv::circle(m_curr_image, pt, 4, cv::Scalar(255,0,0)) ;
-            }
-        }
-//        /// draw init points
-//        if (f_listening.getValue()) {
-//            for (cv::Point pt : m_points) {
-//                type::Vector3 point = C + X * (pt.x/w) + Y * (pt.y/h) ;
-//                // vparams->drawTool()->drawPoint(point, sofa::type::RGBAColor(0, 0, 255, 1));
-//                vparams->drawTool()->drawSphere(point, 0.003);
-//            }
-//            // d_currImage.setValue(m_curr_image);
-//        }
     }
 
 };

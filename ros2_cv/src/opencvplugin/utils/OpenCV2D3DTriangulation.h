@@ -1,5 +1,4 @@
 #include <sofa/core/ObjectFactory.h>
-#include <sofa/core/visual/VisualParams.h>
 #include <opencvplugin/BaseOpenCVData.h>
 #include <sofa/type/Mat.h>
 
@@ -80,28 +79,6 @@ public:
         d_output.endEdit();
     }
 
-#ifdef NOT_COMPILING
-    void draw(const core::visual::VisualParams* vparams)
-    {
-        if (d_drawRadius.getValue() == 0.0) return;
-        for (const auto point : d_output.getValue())
-        {
-            vparams->drawTool()->drawSphere(point, d_drawRadius.getValue(), d_drawColor.getValue());
-        }
-    }
-
-
-    void handleEvent(sofa::core::objectmodel::Event* event)
-    {
-        if (sofa::core::objectmodel::KeypressedEvent* ev = dynamic_cast<sofa::core::objectmodel::KeypressedEvent*>(event))
-        {
-            if (ev->getKey() == 'C' || ev->getKey() == 'c')
-            {
-                update();
-            }
-        }
-    }
-#endif
 };
 
 }  // namespace tracker

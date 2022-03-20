@@ -1,9 +1,10 @@
 #pragma once
 
-#include <sofa/type/RigidTypes.h>
-//#include <sofa/type/SolidTypes.h>
-#include <opencvplugin/BaseOpenCVViewer.h>
 #include <sofa/type/Mat.h>
+#include <sofa/type/RigidTypes.h>
+#include <sofa/core/objectmodel/BaseObject.h>
+#include <sofa/core/objectmodel/DataCallback.h>
+#include <opencvplugin/BaseOpenCVData.h>
 
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
@@ -23,16 +24,16 @@ namespace opencvplugin
 {
 namespace utils
 {
-class OpenCVFindFundamentalMatrix : public core::visual::VisualManager
+class OpenCVFindFundamentalMatrix : public core::objectmodel::BaseObject
 {
 public:
-    SOFA_CLASS(OpenCVFindFundamentalMatrix, core::visual::VisualManager);
+    SOFA_CLASS(OpenCVFindFundamentalMatrix, core::objectmodel::BaseObject);
 
     Data<std::vector<type::Vector2>> d_cam1_points;
     Data<std::vector<type::Vector2>> d_cam2_points;
 
     Data<type::Matrix3> d_fundamentalMatrix;
-    DataCallback c_callback;
+    sofa::core::objectmodel::DataCallback c_callback;
 
     OpenCVFindFundamentalMatrix()
         : d_cam1_points(initData(&d_cam1_points, "cam1_points", "list of 2D points from camera 1"))
@@ -71,19 +72,6 @@ public:
         d_fundamentalMatrix.setValue(fundamentalMat);
         std::cout << "OpenCVFindFundamentalMatrix: " << "Fundamental Matrix found:\n\tF = " << F;
     }
-
-#ifdef NOT_COMPILING
-    void handleEvent(sofa::core::objectmodel::Event* event)
-    {
-        if (sofa::core::objectmodel::KeypressedEvent* ev = dynamic_cast<sofa::core::objectmodel::KeypressedEvent*>(event))
-        {
-            if (ev->getKey() == 'C' || ev->getKey() == 'c')
-            {
-                calibrate();
-            }
-        }
-    }
-#endif
 
 };  // OpenCVProjectiveCalibrator
 

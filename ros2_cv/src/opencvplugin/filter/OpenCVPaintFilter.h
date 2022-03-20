@@ -81,51 +81,6 @@ public:
 		}
 		d_mask.endEdit();
 	}
-#ifdef NOT_COMPILING
-	void handleEvent(core::objectmodel::Event * e) {
-		if (core::objectmodel::MouseEvent* ev = dynamic_cast<core::objectmodel::MouseEvent*>(e)) {
-			if (ev->getState() == core::objectmodel::MouseEvent::LeftPressed) {
-				m_state = 1;
-				paint(
-					type::Vec3i(
-						d_color.getValue()[0],
-						d_color.getValue()[1],
-						d_color.getValue()[2]),
-					type::Vec2i(
-						ev->getPosX(),
-						ev->getPosY()),
-					d_radius.getValue()
-				);
-			} else if (ev->getState() == core::objectmodel::MouseEvent::RightPressed) {
-				m_state = 2;
-				paint(type::Vec3i(0,0,0),type::Vec2i(ev->getPosX(),ev->getPosY()),d_radius.getValue());
-			} else if (ev->getState() == core::objectmodel::MouseEvent::LeftReleased) {
-				m_state = 0;
-			} else if (ev->getState() == core::objectmodel::MouseEvent::RightReleased) {
-				m_state = 0;
-			} else if (m_state == 1) {
-				paint(
-					type::Vec3i(
-						d_color.getValue()[0],
-						d_color.getValue()[1],
-						d_color.getValue()[2]),
-					type::Vec2i(
-						ev->getPosX(),
-						ev->getPosY()),
-					d_radius.getValue()
-				);
-			} else if (m_state == 2) {
-				paint(
-					type::Vec3i(0,0,0),
-					type::Vec2i(
-						ev->getPosX(),
-						ev->getPosY()),
-					d_radius.getValue()
-				);
-			}
-		}
-	}
-#endif
 
 	int m_state;
 };

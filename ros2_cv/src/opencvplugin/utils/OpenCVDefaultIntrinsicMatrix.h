@@ -1,6 +1,8 @@
 #pragma once
 
-#include <opencvplugin/BaseOpenCVViewer.h>
+#include <sofa/core/objectmodel/BaseObject.h>
+#include <opencvplugin/BaseOpenCVData.h>
+#include <sofa/core/objectmodel/DataCallback.h>
 
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
@@ -26,8 +28,8 @@ class OpenCVDefaultIntrinsicMatrix : public sofa::core::objectmodel::BaseObject 
     Data<IntrinsicMatrixData> d_intrinsicMatrix;
     Data<type::Vec2u> d_resolution;
 
-    DataCallback c_resolution;
-    DataCallback c_intrinsics;
+    sofa::core::objectmodel::DataCallback c_resolution;
+    sofa::core::objectmodel::DataCallback c_intrinsics;
 
     OpenCVDefaultIntrinsicMatrix()
         : d_intrinsicMatrix(initData(&d_intrinsicMatrix, "intrinsicMatrix", "vector of intrinsic parameters (fx, s, fy, ppx, ppy, distCoeffs"))

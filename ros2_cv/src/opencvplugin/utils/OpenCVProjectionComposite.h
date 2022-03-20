@@ -3,7 +3,7 @@
 #include <opencv2/opencv.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencvplugin/BaseOpenCVStreamer.h>
-#include <opencvplugin/BaseOpenCVViewer.h>
+#include <sofa/core/objectmodel/BaseObject.h>
 #include <opencvplugin/BaseOpenCVData.h>
 
 namespace sofa {

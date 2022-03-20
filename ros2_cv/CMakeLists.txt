@@ -39,7 +39,7 @@ find_package(cv_bridge REQUIRED)
 find_package(ros2_lib REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} ${OpenCV_LIBS} glut GL GLU)
+target_link_libraries(${PROJECT_NAME} ${OpenCV_LIBS})
 
 target_include_directories(${PROJECT_NAME} PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>"

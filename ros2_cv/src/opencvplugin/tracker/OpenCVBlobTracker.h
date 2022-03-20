@@ -179,10 +179,6 @@ public:
         d_imageout.setValue (ImageData(im_with_keypoints)) ;
     }
 
-    void draw(const core::visual::VisualParams* /*vparams*/) {
-        // add possibility to visualize blobs
-    }
-
 //private:
 //    cv::Mat m_grey_image;
 };

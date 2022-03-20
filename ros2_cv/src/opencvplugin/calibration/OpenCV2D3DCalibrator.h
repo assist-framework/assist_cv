@@ -1,11 +1,10 @@
 #pragma once
 
-#include <sofa/type/RigidTypes.h>
-//#include <sofa/type/SolidTypes.h>
-#include <opencvplugin/BaseOpenCVViewer.h>
-#include <opencvplugin/BaseOpenCVData.h>
-
 #include <sofa/type/Mat.h>
+#include <sofa/type/RigidTypes.h>
+#include <sofa/core/objectmodel/BaseObject.h>
+#include <sofa/core/objectmodel/DataCallback.h>
+#include <opencvplugin/BaseOpenCVData.h>
 
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
@@ -25,10 +24,10 @@ namespace opencvplugin
 {
 namespace utils
 {
-class OpenCV2D3DCalibrator : public core::visual::VisualManager
+class OpenCV2D3DCalibrator : public sofa::core::objectmodel::BaseObject
 {
 public:
-    SOFA_CLASS(OpenCV2D3DCalibrator, core::visual::VisualManager);
+    SOFA_CLASS(OpenCV2D3DCalibrator, sofa::core::objectmodel::BaseObject);
 
     Data<std::vector<type::Vector3> > d_markers3d;
     Data<std::vector<type::Vector2> > d_markers2d;

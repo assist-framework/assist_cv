@@ -1,6 +1,5 @@
 #include <GL/gl.h>
 #include <sofa/core/ObjectFactory.h>
-#include <sofa/core/visual/VisualParams.h>
 #include <opencvplugin/BaseOpenCVData.h>
 #include <opencvplugin/BaseOpenCVFilter.h>
 #include <sofa/type/Mat.h>
