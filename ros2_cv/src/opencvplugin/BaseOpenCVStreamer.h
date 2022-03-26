@@ -27,8 +27,8 @@ public:
 	 * \brief Basic constructor
 	 */
 	BaseOpenCVStreamer()
-    : d_scheduler(initData(&d_scheduler, "scheduler", "Scheduler"))
-    , d_image(initData(&d_image, "image", "CV image wrapper"))
+    : d_scheduler(initData(&d_scheduler, "scheduler", "Scheduler",sofa::core::objectmodel::IN))
+    , d_image(initData(&d_image, "image", "CV image wrapper",sofa::core::objectmodel::OUT))
     , d_resolution(initData(&d_resolution, "resolution", "Image resolution"))  {
         c_callback.addInputs({&d_scheduler});
         c_callback.addCallback([=](){ scheduleEvent(); });

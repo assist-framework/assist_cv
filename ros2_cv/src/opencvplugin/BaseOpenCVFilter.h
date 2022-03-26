@@ -28,12 +28,10 @@ public:
 	* \brief default class constructor
 	*/
 	BaseOpenCVFilter()
-	: d_imageIn(initData(&d_imageIn, "in", "ImageFiltered"))
-    , d_imageOut(initData(&d_imageOut, "out", "ImageFiltered")) {
+    : d_imageIn(initData(&d_imageIn, "in", "ImageFiltered",sofa::core::objectmodel::IN))
+    , d_imageOut(initData(&d_imageOut, "out", "ImageFiltered",sofa::core::objectmodel::OUT)) {
         c_image.addInput(&d_imageIn);
         c_image.addCallback(std::bind(&BaseOpenCVFilter::update,this));
-
-        d_imageOut.setGroup("Filter");
 	}
 
 	/*!
