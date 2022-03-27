@@ -70,7 +70,7 @@ public:
         type::Matrix3 fundamentalMat;
         cv2sofa<3, 3>(F, fundamentalMat);
         d_fundamentalMatrix.setValue(fundamentalMat);
-        std::cout << "OpenCVFindFundamentalMatrix: " << "Fundamental Matrix found:\n\tF = " << F;
+//        std::cout << "OpenCVFindFundamentalMatrix: " << "Fundamental Matrix found:\n\tF = " << F;
     }
 
 };  // OpenCVProjectiveCalibrator

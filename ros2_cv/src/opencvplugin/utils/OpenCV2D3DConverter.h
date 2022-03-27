@@ -24,7 +24,7 @@ public:
 
 	Data<std::vector<type::Vector2> > d_input;
 	Data<std::vector<type::Vector3> > d_output;
-	Data<ImageData> d_image;
+	Data<cv::Mat> d_image;
     Data<CornersData > d_corners;
 
 	Data<double>   d_drawRadius;
@@ -52,8 +52,8 @@ public:
         type::Vector3 X = d_corners.getValue().getX() ;
         type::Vector3 Y = d_corners.getValue().getY() ;
 
-		double w = d_image.getValue().width();
-		double h = d_image.getValue().height();
+        double w = d_image.getValue().cols;
+        double h = d_image.getValue().rows;
 
 		const std::vector<type::Vector2> & in = d_input.getValue();
 		std::vector<type::Vector3> & out = *d_output.beginEdit();

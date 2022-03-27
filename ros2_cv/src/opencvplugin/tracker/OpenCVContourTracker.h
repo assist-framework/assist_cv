@@ -24,7 +24,7 @@ public:
     SOFA_CLASS(OpenCVContourTracker, BaseOpenCVTracker) ;
 	
 	Data<int> d_contour;
-    Data<ImageData> d_image;
+    Data<cv::Mat> d_image;
 
     DataCallback c_callback;
 
@@ -45,12 +45,12 @@ public:
 	 * \brief find the contour in the loaded image
 	 */
 	void update() {
-		if (d_image.getValue().getImage().empty()) return;
+        if (d_image.getValue().empty()) return;
 
 		std::vector<std::vector<cv::Point> > contours;
 
 		cv::Mat imageDest;
-		copyToGray(d_image.getValue().getImage(),imageDest);
+        copyToGray(d_image.getValue(),imageDest);
 
         cv::findContours( imageDest, contours, cv::RETR_LIST, cv::CHAIN_APPROX_NONE);
 

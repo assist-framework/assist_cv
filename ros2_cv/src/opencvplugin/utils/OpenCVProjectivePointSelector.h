@@ -30,7 +30,7 @@ public:
 
     Data<bool> d_activated;
     Data<bool> d_draw;
-    Data<ImageData> d_curr_image;
+    Data<cv::Mat> d_curr_image;
     Data<CornersData> d_corners;
     Data<std::string> d_pointsFilename;
 

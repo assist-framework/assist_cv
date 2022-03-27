@@ -31,11 +31,11 @@ public:
 
     SOFA_CLASS (OpenCVPatchMatch, BaseOpenCVTracker) ;
 
-    Data<ImageData> d_image ;
+    Data<cv::Mat> d_image ;
     Data<std::string> d_templatesPath ;
     Data<double> d_threshold ;
     Data<int> d_nMatches;
-    Data<ImageData> d_output ;
+    Data<cv::Mat> d_output ;
 
     DataCallback c_image ;
 
@@ -69,9 +69,9 @@ public:
     }
 #endif
     void update () {
-        if (d_image.getValue().getImage().empty()) return;
+        if (d_image.getValue().empty()) return;
 
-        const cv::Mat & imageFrom = d_image.getValue().getImage() ;
+        const cv::Mat & imageFrom = d_image.getValue();
         std::vector<type::Vector2> & out = *d_out.beginEdit();
         out.clear();
 

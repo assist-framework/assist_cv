@@ -188,7 +188,7 @@ protected:
 //            // draw contour points
 //            cv::namedWindow("pts") ;
 //            std::vector<cv::Point> pts = utils::mouseevents::pointsDrawer(
-//                "pts", d_currImage.getValue().getImage()) ;
+//                "pts", d_currImage.getValue()) ;
 
 //            // set them up to input
 //            std::vector<type::Vector2> & ptsout = *d_in.beginEdit();
@@ -287,16 +287,16 @@ protected:
 //            static int num = 0 ;
 //            if (ev->getState() == sofa::core::objectmodel::MouseEvent::LeftPressed) {
 //            // save point coordinates
-//                int x = ((double)ev->getPosX()/(double)v_width) *d_currImage.getValue().getImage().cols,
-//                    y = ((double)ev->getPosY()/(double)v_height)*d_currImage.getValue().getImage().rows ;
+//                int x = ((double)ev->getPosX()/(double)v_width) *d_currImage.getValue().cols,
+//                    y = ((double)ev->getPosY()/(double)v_height)*d_currImage.getValue().rows ;
 //                m_points.push_back(cv::Point (x*41./40., y));
 ////                std::cout << "left : " << x << "," << y << std::endl ;
 //            } else if (ev->getState() == sofa::core::objectmodel::MouseEvent::Move) {
 //            // mouse moved
 //                if (rdown && num++ % 5 == 0) {
 //                // save point coordinates
-//                    int x = ((double)ev->getPosX()/(double)v_width) *d_currImage.getValue().getImage().cols,
-//                        y = ((double)ev->getPosY()/(double)v_height)*d_currImage.getValue().getImage().rows ;
+//                    int x = ((double)ev->getPosX()/(double)v_width) *d_currImage.getValue().cols,
+//                        y = ((double)ev->getPosY()/(double)v_height)*d_currImage.getValue().rows ;
 //                    m_points.push_back(cv::Point (x*41./40., y));
 ////                    std::cout << "left : " << x << "," << y << std::endl ;
 //                }
@@ -319,8 +319,8 @@ protected:
 //        type::Vector3 Y = d_corners.getValue().getY() ; //d_imagePosition.getValue()[2];
 //*/
 //        double
-//            w = d_currImage.getValue().getImage().cols,
-//            h = d_currImage.getValue().getImage().rows ;
+//            w = d_currImage.getValue().cols,
+//            h = d_currImage.getValue().rows ;
 
 //        /// draw tracked features
 //        if (d_draw_features_out.getValue()) {

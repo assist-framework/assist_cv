@@ -29,7 +29,7 @@ class QImageWidget : public QLabel {
     Q_OBJECT
 public:
 
-    typedef Data<ImageData> MyData;
+    typedef Data<cv::Mat> MyData;
 
     QImageWidget(sofa::gui::qt::DataWidget * parent,const MyData& /*data*/) : QLabel(parent) {
         QLabel::setScaledContents(true);
@@ -37,7 +37,7 @@ public:
     }
 
     void readFromData(const MyData& data) {
-        const cv::Mat & data_img = data.getValue().getImage();
+        const cv::Mat & data_img = data.getValue();
 
         if (data_img.cols*data_img.rows == 0) return;
 

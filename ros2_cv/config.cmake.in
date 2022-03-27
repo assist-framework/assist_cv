@@ -3,7 +3,5 @@
 @PACKAGE_GUARD@
 @PACKAGE_INIT@
 
-find_package(ros2_lib REQUIRED)
-find_package(ros2_plugin REQUIRED)
+find_package(SofaFramework REQUIRED)
 find_package(OpenCV REQUIRED)
-find_package(cv_bridge REQUIRED)

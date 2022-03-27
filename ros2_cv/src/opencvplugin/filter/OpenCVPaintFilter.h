@@ -22,7 +22,7 @@ public:
 
 	Data<TrackBar3> d_color;
 	Data<TrackBar> d_radius;
-	Data<ImageData> d_mask;
+	Data<cv::Mat> d_mask;
 	DataCallback c_mask;
 
 	/**
@@ -45,11 +45,11 @@ public:
 	*/
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
 		copyToRGB(imageFrom,imageDest);
-		const cv::Mat & mask = d_mask.getValue().getImage();
+        const cv::Mat & mask = d_mask.getValue();
 
 		if (mask.empty()) {
-			d_mask.beginEdit()->getImage() = cv::Mat::zeros(imageFrom.rows, imageFrom.cols, CV_MAKETYPE(CV_8U,3));
-//            d_mask.endEdit();
+            *d_mask.beginEdit() = cv::Mat::zeros(imageFrom.rows, imageFrom.cols, CV_MAKETYPE(CV_8U,3));
+             d_mask.endEdit();
 		}
 
 		for(int y=0;y<mask.rows;y++) {
@@ -64,7 +64,7 @@ public:
 	}
 
 	void paint(type::Vec3i color, type::Vec2i pos, int radius)  {
-		cv::Mat & mask = d_mask.beginEdit()->getImage();
+        cv::Mat & mask = *d_mask.beginEdit();
 
 		if (mask.empty()) return;
 

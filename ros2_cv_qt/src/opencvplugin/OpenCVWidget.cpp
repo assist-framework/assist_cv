@@ -15,7 +15,7 @@ namespace sofa {
 
 namespace opencvplugin {
 
-sofa::helper::Creator<sofa::gui::qt::DataWidgetFactory, sofa::gui::qt::GenericDataWidget< Data<ImageData> , QImageWidget > >	DWClass_graphUCImageData("ImageData",true);
+sofa::helper::Creator<sofa::gui::qt::DataWidgetFactory, sofa::gui::qt::GenericDataWidget< Data<cv::Mat> , QImageWidget > >	DWClass_graphUCImageData("ImageData",true);
 
 sofa::helper::Creator<sofa::gui::qt::DataWidgetFactory, sofa::gui::qt::GenericDataWidget< Data<TTrackBar<1> >, QTrackBarWidget<1> > >	DWClass_graphUCTrackBar1("TTrackBar<1>",true);
 sofa::helper::Creator<sofa::gui::qt::DataWidgetFactory, sofa::gui::qt::GenericDataWidget< Data<TTrackBar<2> >, QTrackBarWidget<2> > >	DWClass_graphUCTrackBar2("TTrackBar<2>",true);

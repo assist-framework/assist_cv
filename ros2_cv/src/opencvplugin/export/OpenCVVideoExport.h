@@ -23,7 +23,7 @@ public:
 	
     Data<unsigned> d_scheduler;
     sofa::core::objectmodel::DataFileName d_filename;
-    Data<ImageData> d_image;
+    Data<cv::Mat> d_image;
     Data<double> d_fps;
     Data<unsigned> d_fpv;
     Data<type::Vec2f> d_size;
@@ -87,7 +87,7 @@ public:
 
     //Add new saved value on call back call
     void save() {
-        const cv::Mat & image = d_image.getValue().getImage();
+        const cv::Mat & image = d_image.getValue();
 
         if (image.rows == 0 || image.cols==0) return;
 

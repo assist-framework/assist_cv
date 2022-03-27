@@ -26,7 +26,7 @@ public:
 	Data<type::Vec4i> d_color;
 	Data<type::Vec4i> d_colorReplace;
 
-	Data<ImageData> d_mask;
+	Data<cv::Mat> d_mask;
 	DataCallback c_mask;
 
 	/*!
@@ -48,7 +48,7 @@ public:
 	* \param[out] imageDest : filtered image
 	*/
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
-		const cv::Mat & img = d_mask.getValue().getImage();
+        const cv::Mat & img = d_mask.getValue();
 
 		const cv::Vec4b black(d_colorReplace.getValue()[2],d_colorReplace.getValue()[1],d_colorReplace.getValue()[0],d_colorReplace.getValue()[3]);
 

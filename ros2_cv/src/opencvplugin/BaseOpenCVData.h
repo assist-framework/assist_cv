@@ -13,6 +13,12 @@
 
 namespace sofa {
 
+/// Read from an input stream
+inline std::istream& operator >> ( std::istream& in, cv::Mat & /*v*/ ) { return in; }
+
+/// Write to an output stream
+//inline std::ostream& operator << ( std::ostream& out, const cv::Mat & /*v*/ ) { return out; }
+
 namespace opencvplugin {
 
 using DataCallback  = sofa::core::objectmodel::DataCallback;
@@ -712,33 +718,34 @@ class CornersData {
     type::Vector3 m_origin, m_X, m_Y;
 };
 
-class ImageData {
-   public:
-    friend class QImageWidget;
-    typedef unsigned char T;
+//typedef cv::Mat ImageData;
+//{
+//   public:
+//    friend class QImageWidget;
+//    typedef unsigned char T;
 
-    ImageData() {}
-    ImageData(const cv::Mat& m) : m_image(m) {}
+//    ImageData() {}
+//    ImageData(const cv::Mat& m) : m_image(m) {}
 
-    cv::Mat& getImage() { return m_image; }
+//    cv::Mat& getImage() { return m_image; }
 
-    operator cv::Mat &() { return getImage(); }
+//    operator cv::Mat &() { return getImage(); }
 
-    const cv::Mat& getImage() const { return m_image; }
+//    const cv::Mat& getImage() const { return m_image; }
 
-    operator const cv::Mat &() const { return getImage(); }
+//    operator const cv::Mat &() const { return getImage(); }
 
-    unsigned width() const { return m_image.cols; }
+//    unsigned width() const { return m_image.cols; }
 
-    unsigned height() const { return m_image.rows; }
+//    unsigned height() const { return m_image.rows; }
 
-    friend std::istream& operator>>(std::istream& in, ImageData&) { return in; }
+//    friend std::istream& operator>>(std::istream& in, ImageData&) { return in; }
 
-    friend std::ostream& operator<<(std::ostream& out, const ImageData&) { return out; }
+//    friend std::ostream& operator<<(std::ostream& out, const ImageData&) { return out; }
 
-   protected:
-    cv::Mat m_image;
-};
+//   protected:
+//    cv::Mat m_image;
+//};
 
 template <int C>
 class TTrackBar {
@@ -866,18 +873,5 @@ typedef TTrackBar<2> TrackBar2;
 typedef TTrackBar<3> TrackBar3;
 
 }  // namespace opencvplugin
-
-namespace defaulttype {
-
-//template <>
-//struct DataTypeInfo<opencvplugin::ImageData> : public ImageTypeInfo<opencvplugin::ImageData> {
-//    static std::string name() {
-//        std::ostringstream o;
-//        o << "ImageData";
-//        return o.str();
-//    }
-//};
-
-}  // namespace defaulttype
 
 }  // namespace sofa

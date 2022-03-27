@@ -26,7 +26,7 @@ public:
     Data<type::Vector2> f_LR;
 	
     Data<std::vector<type::Vector2> > d_in;
-	Data<ImageData> d_image ;
+	Data<cv::Mat> d_image ;
 	DataCallback c_inImg;
 	
 	/*!
@@ -48,7 +48,7 @@ public:
 	 */
 	void update () {
 		
-		const cv::Mat & imageFrom = d_image.getValue().getImage() ;
+        const cv::Mat & imageFrom = d_image.getValue();
         const std::vector<type::Vector2> & in = d_in.getValue() ;
         std::vector<type::Vector2> & out = *d_out.beginEdit();
 		

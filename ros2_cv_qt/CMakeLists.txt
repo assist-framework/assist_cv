@@ -21,9 +21,10 @@ file(GLOB_RECURSE SOURCE_FILES
 
 set(CMAKE_AUTOMOC ON)
 find_package(Qt5 COMPONENTS Core Widgets OpenGL REQUIRED)
-find_package(ros2_lib_qt REQUIRED)
+find_package(SofaFramework_qt REQUIRED)
 find_package(ros2_cv REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} ros2_lib_qt ros2_cv Qt5::Core Qt5::Widgets Qt5::OpenGL)
+target_link_libraries(${PROJECT_NAME} SofaFramework_qt ros2_cv Qt5::Core Qt5::Widgets Qt5::OpenGL)
 
+create_package()

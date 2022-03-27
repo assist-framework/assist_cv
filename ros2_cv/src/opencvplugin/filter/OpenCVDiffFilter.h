@@ -22,7 +22,7 @@ class OpenCVDiffFilter : public BaseOpenCVFilter {
 public:
 
 	SOFA_CLASS (OpenCVDiffFilter, BaseOpenCVFilter) ;
-	Data<ImageData> d_diff;
+	Data<cv::Mat> d_diff;
 	DataCallback c_diff;
 
 	/*!
@@ -55,7 +55,7 @@ public:
 	* \param[out] imageDest : filtered image
 	*/
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
-		const cv::Mat & diff = d_diff.getValue().getImage();
+        const cv::Mat & diff = d_diff.getValue();
 
 		if (diff.cols != imageFrom.cols || diff.rows != imageFrom.rows) {
 			std::cerr << "Different size " << diff.cols << " " << imageFrom.cols << " ||| " << diff.rows << " " << imageFrom.rows << std::endl;

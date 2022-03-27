@@ -26,7 +26,7 @@ public:
     DataFileName d_filename;
     Data<unsigned> d_scheduler;
 	Data<bool> d_save;
-    Data<ImageData> d_image;
+    Data<cv::Mat> d_image;
 	Data<type::Vec2i> d_size;
     DataCallback c_callback;
 
@@ -63,7 +63,7 @@ public:
     {
         std::stringstream ss;
         ss << std::string(d_filename.getValue()) + std::to_string(m_it) <<".png";
-        cv::imwrite( ss.str(), d_image.getValue().getImage());
+        cv::imwrite( ss.str(), d_image.getValue());
         std::cout << "Image saved !" << std::endl;
         m_it++;
     }

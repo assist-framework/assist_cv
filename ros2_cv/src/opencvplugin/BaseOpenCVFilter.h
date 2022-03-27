@@ -19,8 +19,8 @@ public:
 
     SOFA_ABSTRACT_CLASS(BaseOpenCVFilter,sofa::core::objectmodel::BaseObject);
 
-    Data<ImageData> d_imageIn;
-	Data<ImageData> d_imageOut;
+    Data<cv::Mat> d_imageIn;
+	Data<cv::Mat> d_imageOut;
     DataCallback c_image;
 
 	/*!

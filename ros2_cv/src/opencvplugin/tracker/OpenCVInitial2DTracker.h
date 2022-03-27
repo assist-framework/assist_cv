@@ -61,14 +61,14 @@ public:
 //    }
 
 //    void notifyImage() {
-//        if (d_image.getValue().getImage().empty()) OpenCVTracker::notifyImage();
+//        if (d_image.getValue().empty()) OpenCVTracker::notifyImage();
 //    }
 
 	SOFA_CLASS (OpenCVInitial2DTracker, BaseOpenCVTracker) ;
 	
 	Data<bool> d_update;
 	Data<std::vector<type::Vector2> > d_in;
-	Data<ImageData> d_image ;
+	Data<cv::Mat> d_image ;
 	DataCallback c_inImg;
 
 	OpenCVInitial2DTracker()
@@ -86,7 +86,7 @@ public:
 	 */
 	void update () {
 		
-		const cv::Mat & imageFrom = d_image.getValue().getImage() ;
+        const cv::Mat & imageFrom = d_image.getValue();
 		const std::vector<type::Vector2> & in = d_in.getValue() ;
 		std::vector<type::Vector2> & out = *d_out.beginEdit();
 		
@@ -109,7 +109,7 @@ public:
 
 //    void handleEvent(Event * e) {
 //        if (MouseEvent* ev = dynamic_cast<MouseLeftPressedEvent*>(e)) {
-////            const cv::Mat & mat = d_image.getValue().getImage();
+////            const cv::Mat & mat = d_image.getValue();
 
 ////            std::cout << "CLIC " << ev->x << " " << ev->y << " Mat: " << mat.cols << " " << mat.rows << std::endl;
 ////            if (mat.empty()) return;

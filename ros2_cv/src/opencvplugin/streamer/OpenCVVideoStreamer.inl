@@ -137,7 +137,7 @@ void OpenCVVideoStreamer::setImage() {
 
     while (m_imageId<userId) grabImage(); // specific case if the user has advanced the video
 
-    m_cap->retrieve(d_image.beginEdit()->getImage());
+    m_cap->retrieve(*d_image.beginEdit());
     d_image.endEdit();
 }
 

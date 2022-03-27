@@ -26,7 +26,7 @@
 //    Data<type::Vector2> d_bboxsize ;
 //    DataCallback c_in ;
 
-//	Data<ImageData> d_image ;
+//	Data<cv::Mat> d_image ;
 //	DataCallback c_inImg;
 
 //    Data<std::string> d_trackertype ;
@@ -81,7 +81,7 @@
 //	 */
 //	void update () {
 		
-//		const cv::Mat & imageFrom = d_image.getValue().getImage() ;
+//		const cv::Mat & imageFrom = d_image.getValue();
 //		const std::vector<type::Vector2> & in = d_in.getValue() ;
 //		std::vector<type::Vector2> & out = *d_out.beginEdit();
 		
@@ -91,7 +91,7 @@
 //	}
 
 //    void setupMultiTracker() {
-//        const cv::Mat & imageFrom = d_image.getValue().getImage() ;
+//        const cv::Mat & imageFrom = d_image.getValue();
 //        const std::vector<type::Vector2> & in = d_in.getValue();
 
 //        // setup bboxes

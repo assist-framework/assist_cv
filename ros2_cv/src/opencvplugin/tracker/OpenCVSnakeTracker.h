@@ -21,7 +21,7 @@
 // 	Data<int> f_iter;
 // 	Data<double> f_threshold;
 // 
-// 	Data<ImageData> d_image;
+// 	Data<cv::Mat> d_image;
 //    Data<std::vector<type::Vector2> > d_in;
 // 
 //    DataCallback c_allcallback;
@@ -48,7 +48,7 @@
 // 		}
 // 
 // 		cv::Mat imageDest;
-// 		copyToGray(d_image.getValue().getImage(),imageDest);
+// 		copyToGray(d_image.getValue(),imageDest);
 // 		IplImage img(imageDest);
 // 
 // 		std::vector<CvPoint> contour_points;

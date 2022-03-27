@@ -96,8 +96,8 @@ public:
         type::Matrix3 fundamentalMat;
         cv2sofa<3, 3>(F, fundamentalMat);
         d_fundamentalMatrix.setValue(fundamentalMat);
-        std::cout << ("OpenCVStereoCalibrator: ") << "Calibration complete:\n\tR = " << R << "\n\tT = " << T << "\n\tF = " << F << "\n\tE = " << E
-                                           << "\n\terror = " << errors << std::endl;;
+//        std::cout << ("OpenCVStereoCalibrator: ") << "Calibration complete:\n\tR = " << R << "\n\tT = " << T << "\n\tF = " << F << "\n\tE = " << E
+//                                           << "\n\terror = " << errors << std::endl;;
     }
 
 };  // OpenCVProjectiveCalibrator

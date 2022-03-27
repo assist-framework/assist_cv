@@ -13,11 +13,11 @@ namespace utils
 class OpenCVTrackerDebug : public sofa::core::objectmodel::BaseObject {
 public:
 
-    Data<ImageData> d_image;
+    Data<cv::Mat> d_image;
     Data<std::vector<type::Vector2> > d_in;
     DataCallback c_update;
 
-    Data<ImageData> d_debudImg;
+    Data<cv::Mat> d_debudImg;
 
     OpenCVTrackerDebug()
     : d_image(initData(&d_image, "image", "Link to the image"))
@@ -32,9 +32,9 @@ public:
 
     void update() {
         const std::vector<type::Vector2> & in = d_in.getValue();
-        const cv::Mat & in_image = d_image.getValue().getImage();
+        const cv::Mat & in_image = d_image.getValue();
 
-        cv::Mat & out_image = d_debudImg.beginEdit()->getImage();
+        cv::Mat & out_image = *d_debudImg.beginEdit();
 
         out_image.resize(in_image.rows,in_image.cols);
 

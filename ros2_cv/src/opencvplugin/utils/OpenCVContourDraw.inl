@@ -36,7 +36,7 @@ void OpenCVContourDraw::drawContour()
         return ;
     }
     cv::Mat outmat ;
-    d_curr_image.getValue().getImage().copyTo(outmat);
+    d_curr_image.getValue().copyTo(outmat);
     for (size_t i = 0 ; i < pts.size() - 1 ; ++i) {
         type::Vector2 pt1 = pts[i], pt2 = pts[i+1] ;
         cv::line(outmat,

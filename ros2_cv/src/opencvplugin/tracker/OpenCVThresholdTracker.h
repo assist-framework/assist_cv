@@ -23,7 +23,7 @@ public:
 	
     SOFA_CLASS(OpenCVThresholdTracker, BaseOpenCVTracker) ;
 	
-    Data<ImageData> d_image;
+    Data<cv::Mat> d_image;
     Data<int> d_threshold_value;
     Data<int> d_threshold_type;
 
@@ -48,12 +48,12 @@ public:
 	 * \brief find the contour in the loaded image
 	 */
 	void update() {
-		if (d_image.getValue().getImage().empty()) return;
+        if (d_image.getValue().empty()) return;
 
 		std::vector<cv::Point> points;
 
 		cv::Mat imageDest;
-		copyToGray(d_image.getValue().getImage(),imageDest);
+        copyToGray(d_image.getValue(),imageDest);
 
         int const max_BINARY_value = 255;
 

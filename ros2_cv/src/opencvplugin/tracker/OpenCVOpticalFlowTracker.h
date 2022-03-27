@@ -40,10 +40,10 @@ public:
     Data<CornersData> d_corners;
 //    Data<ImagePosition> d_imagePosition;
 
-    Data<ImageData> d_currImage;
+    Data<cv::Mat> d_currImage;
     DataCallback c_callbackcurr;
 
-    Data<ImageData> d_initImage;
+    Data<cv::Mat> d_initImage;
     Data<std::vector<type::Vector2> > d_in;
 
     Data<bool> d_draw_features_out ;
@@ -79,11 +79,11 @@ public:
     }
 
     void callback_curr_image() {
-        copyToGray(d_currImage.getValue().getImage(),m_curr_image);
+        copyToGray(d_currImage.getValue(),m_curr_image);
     }
 
     void callback_init_image() {
-        copyToGray(d_initImage.getValue().getImage(),m_first_image);
+        copyToGray(d_initImage.getValue(),m_first_image);
     }
 
     bool parametersChecked () {

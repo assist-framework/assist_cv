@@ -25,11 +25,11 @@ class OpenCVChessboardCalibration : public sofa::core::objectmodel::BaseObject {
     SOFA_CLASS(OpenCVChessboardCalibration, sofa::core::objectmodel::BaseObject);
 
     Data<SchedulerData> d_acquisitionScheduler;
-    Data<ImageData> d_image;
+    Data<cv::Mat> d_image;
     Data<type::Vec2u> d_chessboardDimensions;
     Data<IntrinsicMatrixData> d_intrinsicMatrix;
 
-    Data<ImageData> d_savedImages;
+    Data<cv::Mat> d_savedImages;
     Data<double> d_reprojectionError;
     Data<double> d_squareSize;
     Data<double> d_scale;
@@ -53,7 +53,7 @@ class OpenCVChessboardCalibration : public sofa::core::objectmodel::BaseObject {
 
         c_imageId.addInput(&d_imageId);
         c_imageId.addCallback([=]() {
-            if (d_imageId.getValue() < m_dataset.m_images.size()) d_savedImages.setValue(ImageData(m_dataset.m_images[d_imageId.getValue()]));
+            if (d_imageId.getValue() < m_dataset.m_images.size()) d_savedImages.setValue(cv::Mat(m_dataset.m_images[d_imageId.getValue()]));
         });
     }
 
@@ -73,7 +73,7 @@ class OpenCVChessboardCalibration : public sofa::core::objectmodel::BaseObject {
     }
 
     void acquireImage() {
-        const cv::Mat& img = d_image.getValue().getImage();
+        const cv::Mat& img = d_image.getValue();
         if (img.cols == 0 || img.rows == 0) {
             std::cerr << "[ERROR] calibration requested nut no image was found" << std::endl;
             return;
