@@ -59,7 +59,7 @@ static inline cv::Mat sofa2cv(const Mat3x3 & sofa_src, size_t channels = 1) {
  * @return cv::Mat
  */
 template <Index N, typename T>
-static inline cv::Mat sofa2cv(flow::Vec<N, T> sofa_src) {
+static inline cv::Mat sofa2cv(Vec<N, T> sofa_src) {
     cv::Mat mat(1, N, CV_MAKETYPE(cv::DataType<T>::type, 1));
     memcpy(mat.data, sofa_src.ptr(), N * sizeof(T));
     return mat;
@@ -137,8 +137,8 @@ static inline void cv2sofa(const cv::Mat& cv_src, flow::Mat<L, C, T>& sofa_dst) 
  * @param sofa_dst
  */
 template <Index N, typename T>
-static inline void cv2sofa(const cv::Mat& cv_src, flow::Vec<N, T>& sofa_dst) {
-    sofa_dst = flow::Vec<N, T>((T*)cv_src.data);
+static inline void cv2sofa(const cv::Mat& cv_src, Vec<N, T>& sofa_dst) {
+    sofa_dst = Vec<N, T>((T*)cv_src.data);
 }
 
 /**

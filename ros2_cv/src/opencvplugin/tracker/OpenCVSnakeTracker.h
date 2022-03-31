@@ -8,7 +8,6 @@
 // #include <opencv2/legacy/legacy.hpp>
 // #endif
 // 
-// namespace sofa {
 // 
 // namespace opencvplugin {
 // 

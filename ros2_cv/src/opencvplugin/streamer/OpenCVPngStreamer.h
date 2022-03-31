@@ -109,14 +109,14 @@ public:
         if (posqm == std::string::npos) {
             //No ? in the filename ==> we return the filename
 
-            if (DataRepository.isDirectory(filename)) {
+            if (flow::helper::FileRepository::isDirectory(filename)) {
                 std::vector<std::string> fn;
-                DataRepository.listDirectory(filename,fn);
+                flow::helper::FileRepository::listDirectory(filename,fn);
                 for (unsigned i=0;i<fn.size();i++) {
                     m_path.push_back(filename+"/"+fn[i]);
                 }
             } else {
-                std::string name = DataRepository.getFullPath(filename);
+                std::string name = flow::helper::FileRepository::getFullPath(filename);
                 if (! name.empty()) m_path.push_back(name);
             }
         } else {
@@ -135,7 +135,7 @@ public:
                 std::string padedNumber = std::to_string (id) ; // And append zeros
                 padedNumber = std::string (pad-padedNumber.length(), '0') + padedNumber ;
 
-                std::string name = DataRepository.getFullPath(begin + padedNumber + end);
+                std::string name = flow::helper::FileRepository::getFullPath(begin + padedNumber + end);
                 if (! name.empty()) m_path.push_back(name);
             }
         }

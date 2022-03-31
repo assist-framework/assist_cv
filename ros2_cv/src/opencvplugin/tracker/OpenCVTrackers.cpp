@@ -7,8 +7,6 @@
 
 //#include <ros2/flow/ObjectFactory.h>
 
-//namespace sofa {
-
 //namespace opencvplugin {
 
 //namespace tracker {
