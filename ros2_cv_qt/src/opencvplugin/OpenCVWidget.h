@@ -16,14 +16,12 @@
 #include <QSlider>
 #include <QGroupBox>
 #include <QRadioButton>
-#include <sofa/type/fixed_array.h>
+#include <ros2/flow/type/fixed_array.h>
 #include <memory>
 #include <opencvplugin/BaseOpenCVData.h>
-#include <sofa/gui/qt/DataWidget.h>
+#include <ros2/flow/qt/DataWidget.h>
 
-namespace sofa {
-
-namespace opencvplugin {
+namespace ros2::opencvplugin::qt {
 
 class QImageWidget : public QLabel {
     Q_OBJECT
@@ -31,7 +29,7 @@ public:
 
     typedef Data<cv::Mat> MyData;
 
-    QImageWidget(sofa::gui::qt::DataWidget * parent,const MyData& /*data*/) : QLabel(parent) {
+    QImageWidget(flow::qt::DataWidget * parent,const MyData& /*data*/) : QLabel(parent) {
         QLabel::setScaledContents(true);
         setSizePolicy( QSizePolicy::MinimumExpanding,QSizePolicy::Expanding);
     }
@@ -69,7 +67,7 @@ class QTrackBarWidget : public QWidget {
 public:
     typedef Data<TTrackBar<C> > MyData;
 
-    QTrackBarWidget(sofa::gui::qt::DataWidget * parent,const MyData & /*data*/) : QWidget(parent) {
+    QTrackBarWidget(flow::qt::DataWidget * parent,const MyData & /*data*/) : QWidget(parent) {
         setLayout(new QHBoxLayout(this));
         for (unsigned i=0;i<C;i++) {
             QWidget * slidersNamed = new QWidget(this);
@@ -84,7 +82,7 @@ public:
             slider->setTickInterval(1);
             slider->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Expanding);
 //            QObject::connect(slider , &QSlider::valueChanged, parent, &sofa::gui::qt::DataWidget::setWidgetDirty);
-            QObject::connect(slider , &QSlider::sliderReleased, parent, &sofa::gui::qt::DataWidget::setWidgetDirty);
+            QObject::connect(slider , &QSlider::sliderReleased, parent, &flow::qt::DataWidget::setWidgetDirty);
 
             m_slider.push_back(slider);
             slidersNamed->layout()->addWidget(slider);
@@ -129,7 +127,4 @@ private:
 };
 
 
-} // namespace opencvplugin
-
-} // namespace sofa
-
+}

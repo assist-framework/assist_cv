@@ -1,30 +1,16 @@
 #pragma once
 
-#include <sofa/type/Mat.h>
-#include <sofa/core/objectmodel/BaseObject.h>
+#include <ros2/flow/type/Mat.h>
+#include <ros2/flow/BaseObject.h>
 #include <opencvplugin/BaseOpenCVData.h>
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 
-#if CV_MAJOR_VERSION >= 3
-namespace cv {
-template <typename T>
-using vector = std::vector<T>;
-}
-#endif
+namespace ros2::opencvplugin::utils {
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace utils {
-
-class OpenCVPoseToRigidWrapper : public core::objectmodel::BaseObject {
-   public:
-    SOFA_CLASS(OpenCVPoseToRigidWrapper, core::objectmodel::BaseObject);
-
-    typedef sofa::type::Rigid3dTypes::Coord Rigid;
+class OpenCVPoseToRigidWrapper : public flow::BaseObject {
+public:
 
     Data<unsigned> d_scheduler;
 
@@ -55,8 +41,4 @@ class OpenCVPoseToRigidWrapper : public core::objectmodel::BaseObject {
     }
 };
 
-}  // namespace utils
-
-}  // namespace opencvplugin
-
-}  // namespace sofa
+}

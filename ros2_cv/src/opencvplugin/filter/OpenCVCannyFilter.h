@@ -5,13 +5,9 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVCannyFilter
@@ -19,17 +15,16 @@ namespace filter {
 */
 class OpenCVCannyFilter : public BaseOpenCVFilter {
 public:
-	SOFA_CLASS(OpenCVCannyFilter,BaseOpenCVFilter);
 
 	Data<TrackBar2> d_cannyRangeThreshold;
-    core::objectmodel::DataCallback c_cannyRangeThreshold;
+    DataCallback c_cannyRangeThreshold;
 
 	/*!
 	* \fn OpenCVCannyFilter ()
 	* \brief Constructor
 	*/
 	OpenCVCannyFilter()
-	: d_cannyRangeThreshold(initData(&d_cannyRangeThreshold,TrackBar2(type::Vector2(80,250)), "range", "range of canny filter"))	{
+    : d_cannyRangeThreshold(initData(&d_cannyRangeThreshold,TrackBar2(Vector2(80,250)), "range", "range of canny filter"))	{
         c_cannyRangeThreshold.addInput(&d_cannyRangeThreshold);
         c_cannyRangeThreshold.addCallback(std::bind(&OpenCVCannyFilter::update,this));
 	}
@@ -45,9 +40,5 @@ public:
 		cv::Canny( imageDest, imageDest, d_cannyRangeThreshold.getValue()[0], d_cannyRangeThreshold.getValue()[1]);
 	}
 };
-
-}
-
-}
 
 }

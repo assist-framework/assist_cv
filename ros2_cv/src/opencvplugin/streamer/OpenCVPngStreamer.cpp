@@ -1,19 +1,9 @@
 #include "OpenCVPngStreamer.inl"
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::streamer {
 
-namespace opencvplugin {
-
-namespace streamer {
-
-SOFA_DECL_CLASS(OpenCVPngStreamer)
-
-int OpenCVPngStreamerClass = core::RegisterObject("OpenCVPngStreamer")
+int OpenCVPngStreamerClass = flow::RegisterObject("OpenCVPngStreamer")
 .add<OpenCVPngStreamer>();
-
-}
-
-}
 
 }

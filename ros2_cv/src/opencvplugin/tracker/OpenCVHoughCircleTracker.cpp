@@ -1,18 +1,8 @@
 #include <opencvplugin/tracker/OpenCVHoughCircleTracker.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::tracker {
 
-namespace opencvplugin {
-
-namespace tracker {
-
-SOFA_DECL_CLASS(OpenCVHoughCircleTracker)
-
-int OpenCVHoughCircleTrackerClass = core::RegisterObject("OpenCVHoughCircleTracker")
+int OpenCVHoughCircleTrackerClass = flow::RegisterObject("OpenCVHoughCircleTracker")
 .add<OpenCVHoughCircleTracker>();
-
-}
-
-}
 
 }

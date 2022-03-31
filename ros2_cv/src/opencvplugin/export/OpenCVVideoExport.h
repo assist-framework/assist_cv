@@ -2,33 +2,27 @@
 
 #include <opencvplugin/BaseOpenCVFilter.h>
 #include <opencv2/highgui.hpp>
-#include <sofa/core/objectmodel/DataFileName.h>
+#include <ros2/flow/DataFileName.h>
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace exporter {
+namespace ros2::opencvplugin::exporter {
 
 /*!
  * \class OpenCVVideoExport
  * \brief exports videos
  */
-class OpenCVVideoExport : public sofa::core::objectmodel::BaseObject {
+class OpenCVVideoExport : public flow::BaseObject {
 public:
 
-    SOFA_CLASS(OpenCVVideoExport, sofa::core::objectmodel::BaseObject) ;
-	
     Data<unsigned> d_scheduler;
-    sofa::core::objectmodel::DataFileName d_filename;
+    flow::DataFileName d_filename;
     Data<cv::Mat> d_image;
     Data<double> d_fps;
     Data<unsigned> d_fpv;
-    Data<type::Vec2f> d_size;
+    Data<Vec2f> d_size;
 
-    core::objectmodel::DataCallback c_callback;
+    DataCallback c_callback;
 
 	OpenCVVideoExport()
     : d_scheduler(initData (&d_scheduler, "scheduler", "Scheduler launching the save"))
@@ -36,7 +30,7 @@ public:
     , d_image(initData (&d_image, "image", "Link to the image"))
     , d_fps(initData(&d_fps, 25.0, "fps", "frame rate"))
     , d_fpv(initData(&d_fpv, (unsigned) 18000, "fpv", "frame per video"))
-    , d_size(initData (&d_size, type::Vec2f(1.0,1.0), "size", "image size"))
+    , d_size(initData (&d_size, Vec2f(1.0,1.0), "size", "image size"))
     , frame_count(0), vid_id (0) {
         c_callback.addInputs({&d_scheduler});
         c_callback.addCallback([=](){ save();});
@@ -105,10 +99,5 @@ private:
     size_t frame_count ;
     size_t vid_id ;
 };
-
-
-}
-
-}
 
 }

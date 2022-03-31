@@ -4,11 +4,8 @@
 #include <string>
 #include <stdio.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::streamer {
 
-namespace opencvplugin {
-
-namespace streamer {
 #ifdef NOT_COMPILING
 /*!
 * \fn OpenCVCImgStreamer ()
@@ -16,7 +13,7 @@ namespace streamer {
 */
 OpenCVCImgStreamer::OpenCVCImgStreamer()
 : d_imageId(initData(&d_imageId, TrackBar(0,0,0,1), "imageId","image id"))
-, d_seqImage(initData(&d_seqImage,type::Vec2i(0,1), "seqImage", "image sequence"))
+, d_seqImage(initData(&d_seqImage,Vec2i(0,1), "seqImage", "image sequence"))
 , d_corners(initData(&d_corners, "corners", "Image corners readable by the viewer"))
 , d_cimg(initData(&d_cimg, "cimg", "Input CImage"))
 , d_transform(initData(&d_transform, "transform", "Input Transform"))
@@ -127,26 +124,22 @@ void OpenCVCImgStreamer::decodeImage(cv::Mat & cvimage) {
     double normX = transform.getOffsetT(),
            normY = transform.getScaleT() ;
 
-    type::Vector3
+    Vector3
         X (1, 0, 0),
         Y (0, 1, 0) ;
 
     // reconstruct rotation vectors
-    type::Quat<SReal> q = type::Quat<SReal>::fromEuler(rot[0], rot[1], rot[2]) ;
-    type::Vector3
+    Quat<SReal> q = Quat<SReal>::fromEuler(rot[0], rot[1], rot[2]) ;
+    Vector3
         rx = q.rotate(X) * normX ,
         ry = q.rotate(Y) * normY ;
-    type::Vector3 rz = rx.cross(ry);
+    Vector3 rz = rx.cross(ry);
     auto pos = transform.getTranslation() + (rz*transform.getScale()[2]*d_imageId.getValue()*18e-6) ;
 
-    type::Mat3x3d M (pos, rx, ry) ;
+    Mat3x3d M (pos, rx, ry) ;
     d_corners.setValue(M);
 
 }
 #endif
-
-}
-
-}
 
 }

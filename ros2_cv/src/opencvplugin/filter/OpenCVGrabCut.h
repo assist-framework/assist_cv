@@ -5,15 +5,11 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
 #include <opencvplugin/utils/OpenCVMouseEvents.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVGrabCut
@@ -21,9 +17,8 @@ namespace filter {
 */
 class OpenCVGrabCut : public BaseOpenCVFilter {
 public:
-    SOFA_CLASS(OpenCVGrabCut,BaseOpenCVFilter);
 
-    Data<type::Vec4i> d_rectangle ;
+    Data<Vec4i> d_rectangle ;
     cv::Rect rectangle ;
 
     /*!
@@ -31,10 +26,10 @@ public:
 	* \brief Constructor
 	*/
     OpenCVGrabCut()
-        : d_rectangle (initData(&d_rectangle, "rectangle", "ROI containing a segmented object. (x, y, width, height)"))
+    : d_rectangle (initData(&d_rectangle, "rectangle", "ROI containing a segmented object. (x, y, width, height)"))
     {}
 
-    void rectangleselector (const type::Vec4i & roi) {
+    void rectangleselector (const Vec4i & roi) {
         if (roi[0] == 0 && roi[1] == 0 && roi[2] == 0 && roi[3] == 0) {
             static bool once = false ;
             if (once) { return ; }
@@ -55,7 +50,7 @@ public:
 	*/
     void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
         cv::Mat bgModel,fgModel, mask, maskimg ;
-        type::Vec4i roi = d_rectangle.getValue() ;
+        Vec4i roi = d_rectangle.getValue() ;
         rectangleselector(roi);
         cv::grabCut(
             imageFrom,              // input image
@@ -75,9 +70,5 @@ public:
         //cv::rectangle(imageDest, rectangle, cv::Scalar(0, 255, 0));
     }
 };
-
-}
-
-}
 
 }

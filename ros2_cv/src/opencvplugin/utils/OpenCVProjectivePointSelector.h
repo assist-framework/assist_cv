@@ -1,32 +1,18 @@
 #pragma once
 
-#include <sofa/core/objectmodel/BaseObject.h>
+#include <ros2/flow/BaseObject.h>
 
 #include <Eigen/Eigen>
 #include <fstream>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 
-#if CV_MAJOR_VERSION >= 3
-namespace cv
-{
-template <typename T>
-using vector = std::vector<T>;
-}
-#endif
+namespace ros2::opencvplugin::utils {
 
-namespace sofa
-{
-namespace opencvplugin
-{
-namespace utils
-{
-class OpenCVProjectivePointSelector : public sofa::core::objectmodel::BaseObject
-{
+class OpenCVProjectivePointSelector : public flow::BaseObject {
 public:
-    SOFA_CLASS(OpenCVProjectivePointSelector, sofa::core::objectmodel::BaseObject);
 
-    typedef type::Mat3x3d ImagePosition;
+    typedef Mat3x3d ImagePosition;
 
     Data<bool> d_activated;
     Data<bool> d_draw;
@@ -34,10 +20,10 @@ public:
     Data<CornersData> d_corners;
     Data<std::string> d_pointsFilename;
 
-    Data<sofa::type::Vector4> d_drawcolor;
-    Data<std::vector<type::Vector2> > d_out_markers;
-    Data<std::vector<type::Vector2> > d_out_contour;
-    Data<std::vector<type::Vector2> > d_out_all;
+    Data<Vector4> d_drawcolor;
+    Data<std::vector<Vector2> > d_out_markers;
+    Data<std::vector<Vector2> > d_out_contour;
+    Data<std::vector<Vector2> > d_out_all;
     Data<bool> d_drawIndices;
 
     OpenCVProjectivePointSelector();
@@ -54,8 +40,4 @@ private:
     int v_width, v_height;
 };
 
-}  // namespace utils
-
-}  // namespace opencvplugin
-
-}  // namespace sofa
+}

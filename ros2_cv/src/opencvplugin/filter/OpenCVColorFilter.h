@@ -5,30 +5,23 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVColorFilter
 * \brief Color filtering component
 */
 class OpenCVColorFilter : public BaseOpenCVFilter {
-
 public:
-
-	SOFA_CLASS(OpenCVColorFilter,BaseOpenCVFilter);
 
 	Data<TrackBar3> d_colorMin;
 	Data<TrackBar3> d_colorMax;
 	Data<bool> d_changeInside;
-	Data<type::Vec4i> d_colorInside;
+    Data<Vec4i> d_colorInside;
 	Data<bool> d_changeOutside;
-	Data<type::Vec4i> d_colorOutside;
+    Data<Vec4i> d_colorOutside;
 
 	DataCallback c_update;
 
@@ -37,12 +30,12 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVColorFilter()
-	: d_colorMin(initData(&d_colorMin, TrackBar3(type::Vector3(0,0,0)), "color_min", ""))
-	, d_colorMax(initData(&d_colorMax, TrackBar3(type::Vector3(255,255,255)), "color_max", ""))
+    : d_colorMin(initData(&d_colorMin, TrackBar3(Vector3(0,0,0)), "color_min", ""))
+    , d_colorMax(initData(&d_colorMax, TrackBar3(Vector3(255,255,255)), "color_max", ""))
 	, d_changeInside(initData(&d_changeInside, true, "changeInside", ""))
-	, d_colorInside(initData(&d_colorInside, type::Vec4i(255,255,255,255), "colorInside",  ""))
+    , d_colorInside(initData(&d_colorInside, Vec4i(255,255,255,255), "colorInside",  ""))
 	, d_changeOutside(initData(&d_changeOutside, false, "changeOutside", ""))
-    , d_colorOutside(initData(&d_colorOutside,  type::Vec4i(0,0,0,255), "colorOutside", "")) {
+    , d_colorOutside(initData(&d_colorOutside,  Vec4i(0,0,0,255), "colorOutside", "")) {
         c_update.addInputs({&d_colorMin,&d_colorMax,&d_changeInside,&d_colorInside,&d_changeOutside,&d_colorOutside});
         c_update.addCallback(std::bind(&OpenCVColorFilter::update,this));
 
@@ -125,9 +118,5 @@ public:
                                                              cv::Vec4b(d_colorInside.getValue()[2],d_colorInside.getValue()[1],d_colorInside.getValue()[0],d_colorOutside.getValue()[3]));
 	}
 };
-
-}
-
-}
 
 }

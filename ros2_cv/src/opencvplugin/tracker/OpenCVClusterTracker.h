@@ -5,13 +5,9 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace tracker {
+namespace ros2::opencvplugin::tracker {
 
 /*!
 * \class OpenCVClusterTracker
@@ -20,10 +16,8 @@ namespace tracker {
 class OpenCVClusterTracker : public BaseOpenCVTracker {
 public:
 	
-	SOFA_CLASS (OpenCVClusterTracker, BaseOpenCVTracker) ;
-
 	Data<TrackBar> d_distpoint;
-	Data<std::vector<type::Vector2> > d_in;
+    Data<std::vector<Vector2> > d_in;
 	DataCallback c_in;
 
 	/*!
@@ -38,13 +32,13 @@ public:
 	}
 
 	/*!
-	* \fn void addPoint (type::Vector2 p)
+    * \fn void addPoint (Vector2 p)
 	* \brief adds a point p to the tracked points cloud
 	* \param[in] p : 2-vector as point
 	*/ 
-	void addPoint(type::Vector2 p) {
+    void addPoint(Vector2 p) {
 		for (unsigned i=0;i<pmasterPoints.size();i++) {
-			type::Vector2 pmaster = pmasterPoints[i];
+            Vector2 pmaster = pmasterPoints[i];
 
 			if ((pmaster-p).norm()<d_distpoint.getValue()) {
 				pradiusPoints[i] += p;
@@ -59,11 +53,11 @@ public:
 	}
 
 	/*!
-	* \fn type::Vector2 getAveragePoint(unsigned i)
+    * \fn Vector2 getAveragePoint(unsigned i)
 	* \brief computes the centroid of a points cloud
 	* \param[in] i : id of the concerned cluster
 	*/
-	type::Vector2 getAveragePoint(unsigned i) {
+    Vector2 getAveragePoint(unsigned i) {
 		return pradiusPoints[i] * 1.0/pnumberPoints[i];
 	}
 
@@ -76,8 +70,8 @@ public:
 		pradiusPoints.clear();
 		pnumberPoints.clear();
 
-		const std::vector<type::Vector2> & in = d_in.getValue();
-		std::vector<type::Vector2> & out = *d_out.beginEdit();
+        const std::vector<Vector2> & in = d_in.getValue();
+        std::vector<Vector2> & out = *d_out.beginEdit();
 
 		for (unsigned i=0;i<in.size();i++) addPoint(in[i]);
 
@@ -89,14 +83,10 @@ public:
 		d_out.endEdit();
 	}
 
-	std::vector<type::Vector2 > pmasterPoints;
-	std::vector<type::Vector2 > pradiusPoints;
+    std::vector<Vector2 > pmasterPoints;
+    std::vector<Vector2 > pradiusPoints;
 	std::vector<int > pnumberPoints;
 
 };
-
-}
-
-}
 
 }

@@ -1,17 +1,8 @@
 #include <opencvplugin/filter/OpenCVGaussianFilter.h>
-namespace sofa {
 
-namespace opencvplugin {
+namespace ros2::opencvplugin::filter {
 
-namespace filter {
-
-SOFA_DECL_CLASS(OpenCVGaussianFilter)
-
-int OpenCVGaussianFilterClass = core::RegisterObject("OpenCVGaussianFilter : OpenCV's gaussian blur wrapper")
+int OpenCVGaussianFilterClass = flow::RegisterObject("OpenCVGaussianFilter : OpenCV's gaussian blur wrapper")
 .add<OpenCVGaussianFilter>();
-
-}
-
-}
 
 }

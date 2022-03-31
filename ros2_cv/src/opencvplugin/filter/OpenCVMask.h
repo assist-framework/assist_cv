@@ -5,13 +5,9 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVMask
@@ -19,7 +15,6 @@ namespace filter {
 */
 class OpenCVMask : public BaseOpenCVFilter {    
 public:
-	SOFA_CLASS(OpenCVMask,BaseOpenCVFilter);
 
     Data<uchar> d_threshold ;
     DataCallback c_threshold ;
@@ -52,9 +47,5 @@ public:
         }
 	}
 };
-
-}
-
-}
 
 }

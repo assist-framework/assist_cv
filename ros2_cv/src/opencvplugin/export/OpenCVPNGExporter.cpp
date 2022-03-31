@@ -1,18 +1,8 @@
 #include <opencvplugin/export/OpenCVPNGExporter.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::exporter {
 
-namespace opencvplugin {
-
-namespace exporter {
-
-SOFA_DECL_CLASS(OpenCVPNGExporter)
-
-int OpenCVPNGExporterClass = core::RegisterObject("OpenCVPNGExporter : export PNG on key T pressed")
+int OpenCVPNGExporterClass = flow::RegisterObject("OpenCVPNGExporter : export PNG on key T pressed")
 .add<OpenCVPNGExporter>();
-
-}
-
-}
 
 }

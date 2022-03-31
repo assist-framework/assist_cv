@@ -1,20 +1,11 @@
 #include <opencvplugin/utils/OpenCVChessboardCalibration.h>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace viewer {
+namespace ros2::opencvplugin::viewer {
 
 #ifdef NOT_COMPILING
-SOFA_DECL_CLASS(OpenCVChessboardCalibration)
-int OpenCVChessboardCalibrationClass = core::RegisterObject("OpenCVChessboardCalibration")
+int OpenCVChessboardCalibrationClass = flow::RegisterObject("OpenCVChessboardCalibration")
 .add<OpenCVChessboardCalibration>();
 #endif
-
-}
-
-}
 
 }

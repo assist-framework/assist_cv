@@ -6,16 +6,10 @@
 #include <string.h>
 #include <vector>
 #include <ostream>
-//#include <sofa/core/objectmodel/Link.h>
+//#include <ros2/flow/Link.h>
 #include <opencvplugin/BaseOpenCVData.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace utils {
-
-namespace mouseevents {
+namespace ros2::opencvplugin::utils::mouseevents {
 
 void init () ;
 
@@ -32,10 +26,4 @@ cv::Rect rectangleDrawer (const char* title, cv::Mat frame) ;
 // enables us to interact with the image, depending on mouse callback definition
 void mouseEventLoop (const char* title, cv::MouseCallback mycallback, cv::Mat & frame) ;
 
-} // namespace mouseevents
-
-} // namespace utils
-
-} // namespace opencvplugin
-
-} // namespace sofa
+}

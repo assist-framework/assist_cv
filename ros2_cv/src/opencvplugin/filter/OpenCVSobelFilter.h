@@ -1,17 +1,13 @@
 #pragma once
 
 #include <opencvplugin/BaseOpenCVFilter.h>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVSobelFilter
@@ -19,9 +15,6 @@ namespace filter {
 */
 class OpenCVSobelFilter : public BaseOpenCVFilter {
 public:
-
-
-	SOFA_CLASS (OpenCVSobelFilter, BaseOpenCVFilter) ;
 
 	OpenCVSobelFilter() {
         c_image.addCallback(std::bind(&OpenCVSobelFilter::update,this)) ;
@@ -59,9 +52,5 @@ public:
 		cv::addWeighted( abs_grad_x, 0.5, abs_grad_y, 0.5, 0, imageDest );
 	}
 };
-
-}
-
-}
 
 }

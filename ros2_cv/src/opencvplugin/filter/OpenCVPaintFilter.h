@@ -1,25 +1,15 @@
 #pragma once
 
 #include <opencvplugin/BaseOpenCVFilter.h>
-
 #include <opencv2/highgui.hpp>
-
 #include <opencv2/opencv.hpp>
+#include <ros2/flow/ObjectFactory.h>
 
-#include <sofa/core/ObjectFactory.h>
-
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
-
+namespace ros2::opencvplugin::filter {
 
 class OpenCVPaintFilter : public BaseOpenCVFilter {
 public:
 	
-	SOFA_CLASS (OpenCVPaintFilter, BaseOpenCVFilter) ;
-
 	Data<TrackBar3> d_color;
 	Data<TrackBar> d_radius;
 	Data<cv::Mat> d_mask;
@@ -29,7 +19,7 @@ public:
 	* @brief Constructor
 	*/
 	OpenCVPaintFilter()
-	: d_color(initData(&d_color, TrackBar3(type::Vector3(0,255,0)), "color", "masked color"))
+    : d_color(initData(&d_color, TrackBar3(Vector3(0,255,0)), "color", "masked color"))
 	, d_radius(initData(&d_radius, TrackBar(6), "radius", "radius "))
     , d_mask(initData(&d_mask, "mask", "masked image")){
 		m_state = 0;
@@ -63,14 +53,14 @@ public:
 		}
 	}
 
-	void paint(type::Vec3i color, type::Vec2i pos, int radius)  {
+    void paint(Vec3i color, Vec2i pos, int radius)  {
         cv::Mat & mask = *d_mask.beginEdit();
 
 		if (mask.empty()) return;
 
 		for (int i=-radius;i<radius;i++) {
 			for (int j=-radius;j<radius;j++) {
-				if (type::Vec2i(i,j).norm() > radius) continue;
+                if (Vec2i(i,j).norm() > radius) continue;
 				if (pos[0] + i < 0) continue;
 				if (pos[0] + i >= mask.cols) continue;
 				if (pos[1] + j < 0) continue;
@@ -84,9 +74,5 @@ public:
 
 	int m_state;
 };
-
-}
-
-}
 
 }

@@ -1,28 +1,19 @@
 #pragma once
 
 #include <opencvplugin/BaseOpenCVTracker.h>
-
 #include <opencv2/highgui.hpp>
-
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace tracker {
+namespace ros2::opencvplugin::tracker {
 
 /*!
  * \class OpenCVContourTracker
  * \brief Component for contour detection
  */
 class OpenCVContourTracker : public BaseOpenCVTracker {
-
 public:
-	
-    SOFA_CLASS(OpenCVContourTracker, BaseOpenCVTracker) ;
-	
+
 	Data<int> d_contour;
     Data<cv::Mat> d_image;
 
@@ -54,7 +45,7 @@ public:
 
         cv::findContours( imageDest, contours, cv::RETR_LIST, cv::CHAIN_APPROX_NONE);
 
-        std::vector<type::Vector2> & out = *d_out.beginEdit();
+        std::vector<Vector2> & out = *d_out.beginEdit();
 		out.clear();
 		if (d_contour.getValue() < 0) {
 			for (unsigned c=0;c<contours.size();c++) {
@@ -62,13 +53,13 @@ public:
 
 				for (unsigned i=0;i<contour_c.size();i++) {
 					cv::Point & tp = contour_c[i];
-					out.push_back(type::Vector2(tp.x,tp.y));
+                    out.push_back(Vector2(tp.x,tp.y));
 				}
 			}
         } else if (d_contour.getValue() < (int) contours.size()) {
             for (unsigned i=0;i<contours[d_contour.getValue()].size();i++) {
                 cv::Point & tp = contours[d_contour.getValue()][i];
-                out.push_back(type::Vector2(tp.x,tp.y));
+                out.push_back(Vector2(tp.x,tp.y));
             }
 		}
 
@@ -78,9 +69,5 @@ public:
 
 };
 
-
-}
-
-}
 
 }

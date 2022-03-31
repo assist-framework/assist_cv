@@ -1,18 +1,8 @@
 #include <opencvplugin/filter/OpenCVDilateMask.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::filter {
 
-namespace opencvplugin {
-
-namespace filter {
-
-SOFA_DECL_CLASS(OpenCVDilateMask)
-
-int OpenCVDilateMaskClass = core::RegisterObject("OpenCVDilateMask : wraps openCV's dilation function")
+int OpenCVDilateMaskClass = flow::RegisterObject("OpenCVDilateMask : wraps openCV's dilation function")
 .add<OpenCVDilateMask>();
-
-}
-
-}
 
 }

@@ -5,13 +5,9 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVThresholdFilter
@@ -20,7 +16,6 @@ namespace filter {
 class OpenCVThresholdFilter : public BaseOpenCVFilter {
 public:
 
-	SOFA_CLASS (OpenCVThresholdFilter, BaseOpenCVFilter) ;
 	Data<TrackBar> d_threshold_value;
 	Data<TrackBar> d_threshold_type;
 	DataCallback c_callback;
@@ -51,9 +46,5 @@ public:
 	}
 
 };
-
-}
-
-}
 
 }

@@ -1,18 +1,8 @@
 #include <opencvplugin/tracker/OpenCVNoiseTracker.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::tracker {
 
-namespace opencvplugin {
-
-namespace tracker {
-
-SOFA_DECL_CLASS(OpenCVNoiseTracker)
-
-int OpenCVNoiseTrackerClass = core::RegisterObject("OpenCVNoiseTracker")
+int OpenCVNoiseTrackerClass = flow::RegisterObject("OpenCVNoiseTracker")
 .add<OpenCVNoiseTracker>();
-
-}
-
-}
 
 }

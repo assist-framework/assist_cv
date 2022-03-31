@@ -1,20 +1,13 @@
 #include <opencvplugin/BaseOpenCVData.h>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa
-{
+namespace ros2::opencvplugin::utils {
 
-namespace opencvplugin
-{
-
-namespace utils
-{
-
-class OpenCVTrackerDebug : public sofa::core::objectmodel::BaseObject {
+class OpenCVTrackerDebug : public flow::BaseObject {
 public:
 
     Data<cv::Mat> d_image;
-    Data<std::vector<type::Vector2> > d_in;
+    Data<std::vector<Vector2> > d_in;
     DataCallback c_update;
 
     Data<cv::Mat> d_debudImg;
@@ -31,7 +24,7 @@ public:
     }
 
     void update() {
-        const std::vector<type::Vector2> & in = d_in.getValue();
+        const std::vector<Vector2> & in = d_in.getValue();
         const cv::Mat & in_image = d_image.getValue();
 
         cv::Mat & out_image = *d_debudImg.beginEdit();
@@ -39,7 +32,7 @@ public:
         out_image.resize(in_image.rows,in_image.cols);
 
         for( size_t i = 0; i < in.size(); i++ ) {
-            const type::Vector2 & ini = in[i];
+            const Vector2 & ini = in[i];
             cv::Point2f p(ini[0],ini[1]);
             if (p.x>=0 && p.x<out_image.cols && p.y>=0 && p.y<out_image.rows)
             cv::circle(out_image,p, 2, cv::Scalar(255,0,0));
@@ -49,9 +42,4 @@ public:
     }
 };
 
-} // namespace controller
-
-} // namespace component
-
-} // namespace sofa
-
+}

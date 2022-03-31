@@ -1,18 +1,8 @@
 #include <opencvplugin/tracker/OpenCVCropTracker.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::tracker {
 
-namespace opencvplugin {
-
-namespace tracker {
-
-SOFA_DECL_CLASS(OpenCVCropTracker)
-
-int OpenCVCropTrackerClass = core::RegisterObject("OpenCVCropTracker")
+int OpenCVCropTrackerClass = flow::RegisterObject("OpenCVCropTracker")
 .add<OpenCVCropTracker>();
-
-}
-
-}
 
 }

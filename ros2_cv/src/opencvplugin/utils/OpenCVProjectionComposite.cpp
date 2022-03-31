@@ -1,21 +1,9 @@
 #include <opencvplugin/utils/OpenCVProjectionComposite.h>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::utils {
 
-namespace opencvplugin {
-
-namespace utils {
-
-SOFA_DECL_CLASS( OpenCVProjectionComposite)
-
-int OpenCVProjectionCompositeClass = core::RegisterObject("OpenCVProjectionComposite")
+int OpenCVProjectionCompositeClass = flow::RegisterObject("OpenCVProjectionComposite")
 .add< OpenCVProjectionComposite >();
 
-
-} // namespace controller
-
-} // namespace component
-
-} // namespace sofa
-
+}

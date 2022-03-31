@@ -6,22 +6,18 @@
 #include "opencv2/highgui/highgui.hpp"
 #include "opencv2/imgproc/imgproc.hpp"
 #include "opencv2/opencv.hpp"
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace tracker {
+namespace ros2::opencvplugin::tracker {
 
 class OpenCVInitial2DTracker : public BaseOpenCVTracker {
 public:
 //    virtual void clickDebugParams(int x,int y,int event) {
 //        if  ( event == cv::EVENT_LBUTTONDOWN ) {
-//            sofa::helper::WriteAccessor<sofa::core::objectmodel::Data<std::vector<IN> > > features = this->m_indata.d_infeature;
+//            sofa::helper::WriteAccessor<flow::Data<std::vector<IN> > > features = this->m_indata.d_infeature;
 //            features.push_back(Vector2(x,y));
 //        } else if  ( event == cv::EVENT_RBUTTONDOWN ) {
-//            sofa::helper::WriteAccessor<sofa::core::objectmodel::Data<std::vector<IN> > > features = this->m_indata.d_infeature;
+//            sofa::helper::WriteAccessor<flow::Data<std::vector<IN> > > features = this->m_indata.d_infeature;
 //            Vector2 click(x,y);
 //            std::vector<Vector2> copy;
 //            for (unsigned i=0;i<features.size();i++) {
@@ -64,10 +60,8 @@ public:
 //        if (d_image.getValue().empty()) OpenCVTracker::notifyImage();
 //    }
 
-	SOFA_CLASS (OpenCVInitial2DTracker, BaseOpenCVTracker) ;
-	
 	Data<bool> d_update;
-	Data<std::vector<type::Vector2> > d_in;
+    Data<std::vector<Vector2> > d_in;
 	Data<cv::Mat> d_image ;
 	DataCallback c_inImg;
 
@@ -84,11 +78,10 @@ public:
 	 * \fn void update()
 	 * \brief executes the tracker whenever a component's parameter is changed
 	 */
-	void update () {
-		
+	void update () {		
         const cv::Mat & imageFrom = d_image.getValue();
-		const std::vector<type::Vector2> & in = d_in.getValue() ;
-		std::vector<type::Vector2> & out = *d_out.beginEdit();
+        const std::vector<Vector2> & in = d_in.getValue() ;
+        std::vector<Vector2> & out = *d_out.beginEdit();
 		
 		track (imageFrom, in, out) ;
 		
@@ -96,7 +89,7 @@ public:
 	}
 
 
-	void track(const cv::Mat & imageFrom,const std::vector<type::Vector2> & in,std::vector<type::Vector2> & out) {
+    void track(const cv::Mat & imageFrom,const std::vector<Vector2> & in,std::vector<Vector2> & out) {
 		if (d_update.getValue() || m_image.empty()) imageFrom.copyTo(m_image);
 
 		for (unsigned i=0;i<in.size();i++) 
@@ -125,11 +118,5 @@ public:
 	cv::Mat m_image;
 
 };
-
-
-
-}
-
-}
 
 }

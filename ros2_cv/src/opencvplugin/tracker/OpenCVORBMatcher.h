@@ -4,37 +4,23 @@
 #include <opencvplugin/BaseOpenCVStreamer.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 #include <opencvplugin/utils/OpenCVMouseEvents.h>
 
-#if CV_MAJOR_VERSION >= 3
-namespace cv {
-    template<typename T> using vector=std::vector<T>;
-}
-#endif
-
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace tracker {
+namespace ros2::opencvplugin::tracker {
 
 /*!
 * \class  OpenCVAbstractORBMatcher
 * \brief basic interaface for orb-flann matching
 */
 class OpenCVAbstractORBMatcher : public BaseOpenCVTracker {
-
 public:
-
-    SOFA_CLASS (OpenCVAbstractORBMatcher, BaseOpenCVTracker) ;
-
 
     Data<cv::Mat> d_currImage;
     DataCallback c_callbackcurr;
 
     Data<cv::Mat> d_initImage;
-    Data<std::vector<type::Vector2> > d_in;
+    Data<std::vector<Vector2> > d_in;
 
     DataCallback c_callbackinit;
     DataCallback c_callbackUpdate;
@@ -124,10 +110,10 @@ public:
 
     void update_output(const cv::vector<cv::Point2f> & features_out)
     {
-        std::vector<type::Vector2> & out = *d_out.beginEdit();
+        std::vector<Vector2> & out = *d_out.beginEdit();
         out.clear();
         for (unsigned i=0;i<features_out.size();i++) {
-            out.push_back(type::Vector2(features_out[i].x,features_out[i].y));
+            out.push_back(Vector2(features_out[i].x,features_out[i].y));
         }
         d_out.endEdit();
 
@@ -210,13 +196,10 @@ protected:
 * \brief tracks optical flow. featureSelector is a cv_window used for point selection
 */
 class OpenCVORBMatcher : public OpenCVAbstractORBMatcher {
-
 public:
 
-    SOFA_CLASS (OpenCVORBMatcher, OpenCVAbstractORBMatcher) ;
-
     virtual cv::vector<cv::Point2f> featureSelector() {
-        const std::vector<type::Vector2> & in = d_in.getValue();
+        const std::vector<Vector2> & in = d_in.getValue();
         if (in.empty()) {
             // draw contour points
             cv::namedWindow("pts") ;
@@ -224,10 +207,10 @@ public:
                 "pts", m_curr_image) ;
 
             // set them up to input
-            std::vector<type::Vector2> & ptsout = *d_in.beginEdit();
+            std::vector<Vector2> & ptsout = *d_in.beginEdit();
             ptsout.clear();
             for (auto pt : pts) {
-                ptsout.push_back(type::Vector2(pt.x, pt.y));
+                ptsout.push_back(Vector2(pt.x, pt.y));
             }
             d_in.endEdit() ;
             //return;
@@ -249,12 +232,9 @@ public:
 * projective viewer must be used
 */
 class OpenCVORBMatcher2 : public OpenCVAbstractORBMatcher {
-
 public:
 
-    SOFA_CLASS (OpenCVORBMatcher2, OpenCVAbstractORBMatcher) ;
-
-    typedef type::Mat3x3d ImagePosition;
+    typedef Mat3x3d ImagePosition;
     Data<ImagePosition> d_imagePosition;
 
     Data<bool> d_draw_features_out ;
@@ -279,11 +259,11 @@ public:
     virtual cv::vector<cv::Point2f> featureSelector() {
         const std::vector<cv::Point> & pts = m_points ;
         cv::vector<cv::Point2f> features_in;
-        //std::vector<type::Vector2> & in = *d_in.beginEdit();
+        //std::vector<Vector2> & in = *d_in.beginEdit();
         //in.clear();
         for (auto pt : pts) {
             features_in.push_back(cv::Point(pt.x, pt.y));
-            //in.push_back(type::Vector2(pt.x, pt.y));
+            //in.push_back(Vector2(pt.x, pt.y));
         }
         //d_in.endEdit() ;
 
@@ -291,9 +271,5 @@ public:
     }
 
 };
-
-}
-
-}
 
 }

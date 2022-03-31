@@ -6,13 +6,9 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVPointMaskFilter
@@ -20,14 +16,12 @@ namespace filter {
 class OpenCVPointMaskFilter : public BaseOpenCVFilter {
 public:
 	
-	SOFA_CLASS (OpenCVPointMaskFilter, BaseOpenCVFilter) ;
-	
 	Data<TrackBar> d_dist;
 	Data<TrackBar> d_decrease;
 	Data<TrackBar> d_increase;
 	Data<TrackBar3> d_colorInside;
 	Data<TrackBar3> d_colorOutside;
-    Data<std::vector<type::Vector2>> d_maskPoints;
+    Data<std::vector<Vector2>> d_maskPoints;
 
 	/*!
 	* \fn OpenCVPointMaskFilter () 
@@ -37,8 +31,8 @@ public:
 	: d_dist(initData(&d_dist, (TrackBar)15, "dist", "distance between points"))
 	, d_decrease(initData(&d_decrease,  (TrackBar)0.2, "decrease","decrease fade factor"))
 	, d_increase(initData(&d_increase, (TrackBar)0.5, "increase", "increase fade factor"))
-    , d_colorInside(initData(&d_colorInside, TrackBar3(type::Vector3(0,255,0)), "colorInside", "change color inside mask"))
-    , d_colorOutside(initData(&d_colorOutside, TrackBar3(type::Vector3(255,255,255)), "colorOutside", "change color outsidemask"))
+    , d_colorInside(initData(&d_colorInside, TrackBar3(Vector3(0,255,0)), "colorInside", "change color inside mask"))
+    , d_colorOutside(initData(&d_colorOutside, TrackBar3(Vector3(255,255,255)), "colorOutside", "change color outsidemask"))
 	, d_maskPoints(initData(&d_maskPoints, "points", "list of mask points")) {
         c_image.addCallback(std::bind(&OpenCVPointMaskFilter::update,this));
 	}
@@ -62,14 +56,14 @@ public:
 //                }
 //            }
 //        }
-        const std::vector<type::Vector2> & points = d_maskPoints.getValue();
+        const std::vector<Vector2> & points = d_maskPoints.getValue();
 
 		int dist = d_dist.getValue();
 
 		for (unsigned i=0;i<points.size();i++) {
 			for (int r=-dist;r<dist;r++) {
 				for (int c=-dist;c<dist;c++) {
-                    if (type::Vector2(r,c).norm()>dist) continue;
+                    if (Vector2(r,c).norm()>dist) continue;
 					if (points[i][0]+r<0) continue;
 					if (points[i][0]+r>=imageDest.rows) continue;
 					if (points[i][1]+c<0) continue;
@@ -85,9 +79,5 @@ public:
 		}
 	}
 };
-
-}
-
-}
 
 }

@@ -5,13 +5,9 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVFilter2D
@@ -19,7 +15,6 @@ namespace filter {
 */
 class OpenCVFilter2D : public BaseOpenCVFilter {
 public:
-    SOFA_CLASS(OpenCVFilter2D,BaseOpenCVFilter);
 
     Data<int> d_kernelSize ;
 
@@ -49,9 +44,5 @@ public:
 
 	}
 };
-
-}
-
-}
 
 }

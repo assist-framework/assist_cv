@@ -1,30 +1,22 @@
 #include <opencvplugin/BaseOpenCVData.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
-#include <sofa/type/Mat.h>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/type/Mat.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-
-namespace tracker {
+namespace ros2::opencvplugin::tracker {
 
 /*!
  * \class OpenCV3D2DConverter
  * \brief Tracker to convert 2D positions to 3D
  */
-class OpenCV3D2DConverter : public sofa::core::objectmodel::BaseObject {
-
+class OpenCV3D2DConverter : public flow::BaseObject {
 public:
 
-    SOFA_CLASS (OpenCV3D2DConverter, sofa::core::objectmodel::BaseObject) ;
+    typedef Mat3x3d ImagePosition;
 
-    typedef type::Mat3x3d ImagePosition;
-
-    Data<std::vector<type::Vector3> > d_input;
-    Data<std::vector<type::Vector2> > d_output;
+    Data<std::vector<Vector3> > d_input;
+    Data<std::vector<Vector2> > d_output;
     Data<ProjectionMatrixData> d_projectionMatrix;
 
     DataCallback c_callback;
@@ -42,8 +34,8 @@ public:
     }
 
     void update() {
-        const std::vector<type::Vector3> & in = d_input.getValue();
-        std::vector<type::Vector2> & out = *d_output.beginEdit();
+        const std::vector<Vector3> & in = d_input.getValue();
+        std::vector<Vector2> & out = *d_output.beginEdit();
         const ProjectionMatrixData & P = d_projectionMatrix.getValue();
 
 
@@ -84,9 +76,5 @@ public:
 //        }
 //    }
 //};
-
-}
-
-}
 
 }

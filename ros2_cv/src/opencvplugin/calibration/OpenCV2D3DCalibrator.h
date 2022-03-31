@@ -1,51 +1,32 @@
 #pragma once
 
-#include <sofa/type/Mat.h>
-#include <sofa/type/RigidTypes.h>
-#include <sofa/core/objectmodel/BaseObject.h>
-#include <sofa/core/objectmodel/DataCallback.h>
+#include <ros2/flow/type/Mat.h>
+#include <ros2/flow/type/RigidTypes.h>
+#include <ros2/flow/BaseObject.h>
+#include <ros2/flow/DataCallback.h>
 #include <opencvplugin/BaseOpenCVData.h>
 
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 
-#if CV_MAJOR_VERSION >= 3
-namespace cv
-{
-template <typename T>
-using vector = std::vector<T>;
-}
-#endif
+namespace ros2::opencvplugin::utils {
 
-namespace sofa
-{
-namespace opencvplugin
-{
-namespace utils
-{
-class OpenCV2D3DCalibrator : public sofa::core::objectmodel::BaseObject
-{
+class OpenCV2D3DCalibrator : public flow::BaseObject {
 public:
-    SOFA_CLASS(OpenCV2D3DCalibrator, sofa::core::objectmodel::BaseObject);
 
-    Data<std::vector<type::Vector3> > d_markers3d;
-    Data<std::vector<type::Vector2> > d_markers2d;
-    //    Data<ModelMatrixData> d_modelMatrix;
+    Data<std::vector<Vector3> > d_markers3d;
+    Data<std::vector<Vector2> > d_markers2d;
     Data<IntrinsicMatrixData> d_intrinsicMatrix;
     Data<ExtrinsicMatrixData> d_extrinsicMatrix;
-    //    Data<bool> d_calibrationLinear;
 
     DataCallback c_callback;
 
     OpenCV2D3DCalibrator()
-        : d_markers3d(initData(&d_markers3d, "markers3D", "list of 3D points to match to 2D points"))
-        , d_markers2d(initData(&d_markers2d, "markers2D", "list of 2D points to match to 3D points"))
-        //    , d_modelMatrix(initData(&d_modelMatrix, "modelMatrix", "model matrix"))
-        , d_intrinsicMatrix(initData(&d_intrinsicMatrix, "intrinsicMatrix", "camera matrix calibration"))
-        , d_extrinsicMatrix(initData(&d_extrinsicMatrix, "extrinsicMatrix", "view matrix"))
-    //    , d_calibrationLinear(initData(&d_calibrationLinear, false, "calibrationLinear", "activate CalibrationLinear algorithm"))
-    {
+    : d_markers3d(initData(&d_markers3d, "markers3D", "list of 3D points to match to 2D points"))
+    , d_markers2d(initData(&d_markers2d, "markers2D", "list of 2D points to match to 3D points"))
+    , d_intrinsicMatrix(initData(&d_intrinsicMatrix, "intrinsicMatrix", "camera matrix calibration"))
+    , d_extrinsicMatrix(initData(&d_extrinsicMatrix, "extrinsicMatrix", "view matrix")) {
         c_callback.addInputs({&d_markers3d, &d_markers2d, &d_intrinsicMatrix});
         c_callback.addCallback(std::bind(&OpenCV2D3DCalibrator::calibrate, this));
     }
@@ -57,8 +38,8 @@ public:
 
     void calibrate()
     {
-        const std::vector<type::Vector3>& p3d = d_markers3d.getValue();
-        const std::vector<type::Vector2>& p2d = d_markers2d.getValue();
+        const std::vector<Vector3>& p3d = d_markers3d.getValue();
+        const std::vector<Vector2>& p2d = d_markers2d.getValue();
 
         if (p3d.empty()) return;
         if (p2d.empty()) return;
@@ -74,7 +55,7 @@ public:
         calibrationOpenCV(p3d, p2d);
     }
 
-    void calibrationOpenCV(const std::vector<type::Vector3>& p3d, const std::vector<type::Vector2>& p2d)
+    void calibrationOpenCV(const std::vector<Vector3>& p3d, const std::vector<Vector2>& p2d)
     {
         cv::vector<cv::Point3d> pos3d;
         cv::vector<cv::Point2d> pos2d;
@@ -124,8 +105,8 @@ public:
         d_extrinsicMatrix.setValue(extrinsicsCV2GL(cvCameraMatrix, rvec, tvec));
     }
 
-    //    bool calibrationLinear(const std::vector<type::Vector3> & /*p3d*/,const std::vector<type::Vector2> & /*p2d*/) {
-    //        type::Mat3x4d & M
+    //    bool calibrationLinear(const std::vector<Vector3> & /*p3d*/,const std::vector<Vector2> & /*p2d*/) {
+    //        Mat3x4d & M
     //        cv::vector<cv::Point3d> pos3d;
     //        cv::vector<cv::Point2d> pos2d;
     //        remapVectors(p3d,p2d,pos3d,pos2d);
@@ -168,15 +149,15 @@ public:
     //        Eigen::Matrix3d e = solver.pseudoEigenvalueMatrix();
 
     //        //sort according to the eigen values
-    //        type::Vec3i order;
+    //        Vec3i order;
     //        if (e(1,1)<e(2,2)) {
-    //            if (e(0,0)<e(1,1)) order = type::Vec3i(0,1,2);
-    //            else if (e(0,0)<e(2,2)) order = type::Vec3i(1,0,2);
-    //            else order = type::Vec3i(1,2,0);
+    //            if (e(0,0)<e(1,1)) order = Vec3i(0,1,2);
+    //            else if (e(0,0)<e(2,2)) order = Vec3i(1,0,2);
+    //            else order = Vec3i(1,2,0);
     //        } else {
-    //            if (e(0,0)<e(2,2)) order = type::Vec3i(0,2,1);
-    //            else if (e(0,0)<e(1,1)) order = type::Vec3i(2,0,1);
-    //            else order = type::Vec3i(2,1,0);
+    //            if (e(0,0)<e(2,2)) order = Vec3i(0,2,1);
+    //            else if (e(0,0)<e(1,1)) order = Vec3i(2,0,1);
+    //            else order = Vec3i(2,1,0);
     //        }
 
     //        Eigen::VectorXd x3(3);
@@ -187,10 +168,10 @@ public:
     //        Eigen::MatrixXd A = BtBi * BtC;
     //        Eigen::VectorXd x9=-A * x3;
 
-    //        M = type::Mat3x4d (
-    //            sofa::type::RGBAColor(x9(0), x9(1), x9(2), x9(6)),
-    //            sofa::type::RGBAColor(x9(3), x9(4), x9(5), x9(7)),
-    //            sofa::type::RGBAColor(x3(0), x3(1), x3(2), x9(8))
+    //        M = Mat3x4d (
+    //            RGBAColor(x9(0), x9(1), x9(2), x9(6)),
+    //            RGBAColor(x9(3), x9(4), x9(5), x9(7)),
+    //            RGBAColor(x3(0), x3(1), x3(2), x9(8))
     //        ) ;
 
     //        return true;
@@ -198,8 +179,4 @@ public:
 
 };  // OpenCVProjectiveCalibrator
 
-}  // namespace utils
-
-}  // namespace opencvplugin
-
-}  // namespace sofa
+}

@@ -4,34 +4,21 @@
 #include <opencvplugin/BaseOpenCVStreamer.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 #include <opencvplugin/utils/OpenCVMouseEvents.h>
-
 #include <GL/glew.h>
 
-#if CV_MAJOR_VERSION >= 3
-namespace cv {
-    template<typename T> using vector=std::vector<T>;
-}
-#endif
-
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace tracker {
+namespace ros2::opencvplugin::tracker {
 
 /*!
 * \class  OpenCVAbstractOpticalFlowTracker
 * \brief basic interaface for optical flow tracking
 */
 class OpenCVOpticalFlowTracker : public BaseOpenCVTracker {
-
 public:
 
-    SOFA_CLASS (OpenCVOpticalFlowTracker, BaseOpenCVTracker) ;
 
-    typedef type::Mat3x3d ImagePosition;
+    typedef Mat3x3d ImagePosition;
 
     Data<TrackBar2> f_opticalsize;
     Data<int> f_opticaliter;
@@ -44,7 +31,7 @@ public:
     DataCallback c_callbackcurr;
 
     Data<cv::Mat> d_initImage;
-    Data<std::vector<type::Vector2> > d_in;
+    Data<std::vector<Vector2> > d_in;
 
     Data<bool> d_draw_features_out ;
 
@@ -56,15 +43,15 @@ public:
     * \brief component constructor
     */
     OpenCVOpticalFlowTracker()
-        : f_opticalsize( initData(&f_opticalsize, TrackBar2(type::Vector2(64,64)), "winsize", "this"))
-        , f_opticaliter( initData(&f_opticaliter, 100, "iter", "this"))
-        , f_opticallevel( initData(&f_opticallevel, 3, "level", "this"))
-        , d_corners(initData(&d_corners, "corners", "data link to corners"))
+    : f_opticalsize( initData(&f_opticalsize, TrackBar2(Vector2(64,64)), "winsize", "this"))
+    , f_opticaliter( initData(&f_opticaliter, 100, "iter", "this"))
+    , f_opticallevel( initData(&f_opticallevel, 3, "level", "this"))
+    , d_corners(initData(&d_corners, "corners", "data link to corners"))
 //        , d_imagePosition(initData(&d_imagePosition,"imagePosition", "Image position"))
-        , d_currImage(initData(&d_currImage, "imageCurr", "Current image"))
-        , d_initImage(initData(&d_initImage, "imagePrev", "Initial image"))
-        , d_in(initData(&d_in, "in", "input position"))
-        , d_draw_features_out (initData(&d_draw_features_out, "draw_pts", "draw tracked points"))
+    , d_currImage(initData(&d_currImage, "imageCurr", "Current image"))
+    , d_initImage(initData(&d_initImage, "imagePrev", "Initial image"))
+    , d_in(initData(&d_in, "in", "input position"))
+    , d_draw_features_out (initData(&d_draw_features_out, "draw_pts", "draw tracked points"))
     {
         c_callbackcurr.addInput(&d_currImage);
         c_callbackcurr.addCallback(std::bind(&OpenCVOpticalFlowTracker::callback_curr_image,this));
@@ -164,10 +151,10 @@ public:
         );
 
         //push results to out vector
-        std::vector<type::Vector2> & out = *d_out.beginEdit();
+        std::vector<Vector2> & out = *d_out.beginEdit();
         out.clear();
         for (unsigned i=0;i<features_out.size();i++) {
-            out.push_back(type::Vector2(features_out[i].x,features_out[i].y));
+            out.push_back(Vector2(features_out[i].x,features_out[i].y));
         }
         d_out.endEdit();
     }
@@ -185,10 +172,8 @@ protected:
 
 //public:
 
-//    SOFA_CLASS (OpenCVOpticalFlowTracker, OpenCVAbstractOpticalFlowTracker) ;
-
 //    virtual cv::vector<cv::Point2f> featureSelector() {
-//        const std::vector<type::Vector2> & in = d_in.getValue();
+//        const std::vector<Vector2> & in = d_in.getValue();
 //        if (in.empty()) {
 ////            // draw contour points
 ////            cv::namedWindow("pts") ;
@@ -196,10 +181,10 @@ protected:
 ////                "pts", m_curr_image) ;
 
 ////            // set them up to input
-////            std::vector<type::Vector2> & ptsout = *d_in.beginEdit();
+////            std::vector<Vector2> & ptsout = *d_in.beginEdit();
 ////            ptsout.clear();
 ////            for (auto pt : pts) {
-////                ptsout.push_back(type::Vector2(pt.x, pt.y));
+////                ptsout.push_back(Vector2(pt.x, pt.y));
 ////            }
 ////            d_in.endEdit() ;
 ////            //return;
@@ -225,9 +210,7 @@ protected:
 //    bool locked ;
 //public:
 
-//    SOFA_CLASS (OpenCVOpticalFlowTracker2, OpenCVAbstractOpticalFlowTracker) ;
-
-//    typedef type::Mat3x3d ImagePosition;
+//    typedef Mat3x3d ImagePosition;
 //    Data<ImagePosition> d_imagePosition;
 //    Data<CornersData> d_corners ;
 
@@ -258,19 +241,19 @@ protected:
 //    virtual cv::vector<cv::Point2f> featureSelector() {
 //        const std::vector<cv::Point> & pts = m_points ;
 //        cv::vector<cv::Point2f> features_in;
-//        //std::vector<type::Vector2> & in = *d_in.beginEdit();
+//        //std::vector<Vector2> & in = *d_in.beginEdit();
 //        //in.clear();
 //        for (auto pt : pts) {
 //            features_in.push_back(cv::Point(pt.x, pt.y));
-//            //in.push_back(type::Vector2(pt.x, pt.y));
+//            //in.push_back(Vector2(pt.x, pt.y));
 //        }
 //        //d_in.endEdit() ;
 
 //        return features_in;
 //    }
 
-//    void handleEvent(sofa::core::objectmodel::Event *event) {
-//        if (sofa::core::objectmodel::KeypressedEvent * ev = dynamic_cast<sofa::core::objectmodel::KeypressedEvent*>(event)){
+//    void handleEvent(flow::Event *event) {
+//        if (flow::KeypressedEvent * ev = dynamic_cast<flow::KeypressedEvent*>(event)){
 //            if (ev->getKey() == 'b' || ev->getKey() == 'B') {
 //                locked = !locked ;
 //                m_curr_image.copyTo(m_first_image);
@@ -281,16 +264,16 @@ protected:
 //            }
 //        }
 //        if (locked) return ;
-//        if (sofa::core::objectmodel::MouseEvent * ev = dynamic_cast<sofa::core::objectmodel::MouseEvent*>(event)){
+//        if (flow::MouseEvent * ev = dynamic_cast<flow::MouseEvent*>(event)){
 //            static bool rdown = false ;
 //            static int num = 0 ;
-//            if (ev->getState() == sofa::core::objectmodel::MouseEvent::LeftPressed) {
+//            if (ev->getState() == flow::MouseEvent::LeftPressed) {
 //            // save point coordinates
 //                int x = ((double)ev->getPosX()/(double)v_width) *m_curr_image.cols,
 //                    y = ((double)ev->getPosY()/(double)v_height)*m_curr_image.rows ;
 //                m_points.push_back(cv::Point (x*41./40., y));
 ////                std::cout << "left : " << x << "," << y << std::endl ;
-//            } else if (ev->getState() == sofa::core::objectmodel::MouseEvent::Move) {
+//            } else if (ev->getState() == flow::MouseEvent::Move) {
 //            // mouse moved
 //                if (rdown && num++ % 5 == 0) {
 //                // save point coordinates
@@ -298,9 +281,9 @@ protected:
 //                        y = ((double)ev->getPosY()/(double)v_height)*m_curr_image.rows ;
 //                    m_points.push_back(cv::Point (x*41./40., y));
 //                }
-//            } else if (ev->getState() == sofa::core::objectmodel::MouseEvent::RightPressed) {
+//            } else if (ev->getState() == flow::MouseEvent::RightPressed) {
 //                rdown = !rdown ;
-//            } else if (ev->getState() == sofa::core::objectmodel::MouseEvent::RightReleased) {
+//            } else if (ev->getState() == flow::MouseEvent::RightReleased) {
 //                num = 0 ;
 //                rdown = !rdown ;
 //            }
@@ -309,13 +292,13 @@ protected:
 
 //    void draw(const core::visual::VisualParams* vparams) {
 
-//        type::Vector3 C = d_imagePosition.getValue()[0];
-//        type::Vector3 X = d_imagePosition.getValue()[1];
-//        type::Vector3 Y = d_imagePosition.getValue()[2];
+//        Vector3 C = d_imagePosition.getValue()[0];
+//        Vector3 X = d_imagePosition.getValue()[1];
+//        Vector3 Y = d_imagePosition.getValue()[2];
 ///*
-//        type::Vector3 C = d_corners.getValue().getOrigin() ; //d_imagePosition.getValue()[0];
-//        type::Vector3 X = d_corners.getValue().getX() ; //d_imagePosition.getValue()[1];
-//        type::Vector3 Y = d_corners.getValue().getY() ; //d_imagePosition.getValue()[2];
+//        Vector3 C = d_corners.getValue().getOrigin() ; //d_imagePosition.getValue()[0];
+//        Vector3 X = d_corners.getValue().getX() ; //d_imagePosition.getValue()[1];
+//        Vector3 Y = d_corners.getValue().getY() ; //d_imagePosition.getValue()[2];
 //*/
 //        double
 //            w = m_curr_image.cols,
@@ -323,9 +306,9 @@ protected:
 
 //        /// draw tracked features
 //        if (d_draw_features_out.getValue()) {
-//            std::vector<type::Vector2> out = d_out.getValue() ;
+//            std::vector<Vector2> out = d_out.getValue() ;
 //            for (auto & pt : out) {
-//                type::Vector3 point = C + X * (pt[0]/w) + Y * (pt[1]/h) ;
+//                Vector3 point = C + X * (pt[0]/w) + Y * (pt[1]/h) ;
 //                vparams->drawTool()->drawSphere(point, 0.004);
 //                //cv::circle(m_curr_image, pt, 4, cv::Scalar(255,0,0)) ;
 //            }
@@ -333,17 +316,13 @@ protected:
 //        /// draw init points
 //        if (!locked) {
 //            for (cv::Point pt : m_points) {
-//                type::Vector3 point = C + X * (pt.x/w) + Y * (pt.y/h) ;
-//                // vparams->drawTool()->drawPoint(point, sofa::type::RGBAColor(0, 0, 255, 1));
+//                Vector3 point = C + X * (pt.x/w) + Y * (pt.y/h) ;
+//                // vparams->drawTool()->drawPoint(point, RGBAColor(0, 0, 255, 1));
 //                vparams->drawTool()->drawSphere(point, 0.003);
 //            }
 //            // d_currImage.setValue(m_curr_image);
 //        }
 //    }
 //};
-
-}
-
-}
 
 }

@@ -1,17 +1,8 @@
 #include <opencvplugin/filter/OpenCVBoxFilter.h>
-namespace sofa {
 
-namespace opencvplugin {
+namespace ros2::opencvplugin::filter {
 
-namespace filter {
-
-SOFA_DECL_CLASS(OpenCVBoxFilter)
-
-int OpenCVBoxFilterClass = core::RegisterObject("OpenCVBoxFilter")
+int OpenCVBoxFilterClass = flow::RegisterObject("OpenCVBoxFilter")
 .add<OpenCVBoxFilter>();
-
-}
-
-}
 
 }

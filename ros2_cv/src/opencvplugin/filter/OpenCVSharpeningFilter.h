@@ -1,17 +1,13 @@
 #pragma once
 
 #include <opencvplugin/BaseOpenCVFilter.h>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVSharpeningFilter
@@ -19,8 +15,6 @@ namespace filter {
 */
 class OpenCVSharpeningFilter : public BaseOpenCVFilter {
 public:
-
-	SOFA_CLASS (OpenCVSharpeningFilter, BaseOpenCVFilter) ;
 
 	Data<TrackBar > d_kernel;
 
@@ -82,9 +76,5 @@ public:
 		imageDest.convertTo(imageDest, CV_8U);
 	}
 };
-
-}
-
-}
 
 }

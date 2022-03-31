@@ -1,35 +1,23 @@
 #pragma once
 
-#include <sofa/core/objectmodel/BaseObject.h>
+#include <ros2/flow/BaseObject.h>
 #include <opencvplugin/BaseOpenCVData.h>
-#include <sofa/core/objectmodel/DataCallback.h>
+#include <ros2/flow/DataCallback.h>
 
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 
-#if CV_MAJOR_VERSION >= 3
-namespace cv {
-template <typename T>
-using vector = std::vector<T>;
-}
-#endif
+namespace ros2::opencvplugin::viewer {
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace viewer {
-
-class OpenCVDefaultIntrinsicMatrix : public sofa::core::objectmodel::BaseObject {
-   public:
-    SOFA_CLASS(OpenCVDefaultIntrinsicMatrix, sofa::core::objectmodel::BaseObject);
+class OpenCVDefaultIntrinsicMatrix : public flow::BaseObject {
+public:
 
     Data<IntrinsicMatrixData> d_intrinsicMatrix;
-    Data<type::Vec2u> d_resolution;
+    Data<Vec2u> d_resolution;
 
-    sofa::core::objectmodel::DataCallback c_resolution;
-    sofa::core::objectmodel::DataCallback c_intrinsics;
+    DataCallback c_resolution;
+    DataCallback c_intrinsics;
 
     OpenCVDefaultIntrinsicMatrix()
         : d_intrinsicMatrix(initData(&d_intrinsicMatrix, "intrinsicMatrix", "vector of intrinsic parameters (fx, s, fy, ppx, ppy, distCoeffs"))
@@ -64,12 +52,8 @@ class OpenCVDefaultIntrinsicMatrix : public sofa::core::objectmodel::BaseObject 
         const IntrinsicMatrixData& intrinsics = d_intrinsicMatrix.getValue();
         if (intrinsics.isDefined()) return;
 
-        d_resolution.setValue(type::Vec2u(intrinsics.getX0(), intrinsics.getY0()));
+        d_resolution.setValue(Vec2u(intrinsics.getX0(), intrinsics.getY0()));
     }
 };
 
-}  // namespace viewer
-
-}  // namespace opencvplugin
-
-}  // namespace sofa
+}

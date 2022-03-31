@@ -5,25 +5,18 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
  * \class OpenCVScalingFilter
  * \brief Class for rescaling images
  */
 class OpenCVScalingFilter : public BaseOpenCVFilter {
-
 public:
 	
-	SOFA_CLASS (OpenCVScalingFilter, BaseOpenCVFilter) ;
-	
-	Data<type::Vec2i> d_size;
+    Data<Vec2i> d_size;
 	DataCallback c_size;
 
 	/*!
@@ -31,7 +24,7 @@ public:
 	 * \brief Constructor
 	 */
 	OpenCVScalingFilter()
-    : d_size(initData(&d_size, type::Vec2i(1, 1), "size", "this")) {
+    : d_size(initData(&d_size, Vec2i(1, 1), "size", "this")) {
         c_size.addInput(&d_size);
         c_size.addCallback(std::bind(&OpenCVScalingFilter::update,this));
 	}
@@ -53,9 +46,5 @@ public:
 		);
 	}
 };
-
-}
-
-}
 
 }

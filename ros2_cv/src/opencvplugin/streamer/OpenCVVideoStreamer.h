@@ -3,14 +3,10 @@
 #include <opencvplugin/BaseOpenCVStreamer.h>
 #include <stdio.h>
 #include <string>
-#include <sofa/core/objectmodel/DataFileName.h>
+#include <ros2/flow/DataFileName.h>
 #include <thread>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace streamer {
+namespace ros2::opencvplugin::streamer {
 
 /*!
 * \class OpenCVVideoStreamer
@@ -18,10 +14,9 @@ namespace streamer {
 */
 class OpenCVVideoStreamer : public BaseOpenCVStreamer {
 public:
-	SOFA_CLASS(OpenCVVideoStreamer,BaseOpenCVStreamer);
 
     Data<TrackBar> d_imageId;
-	sofa::core::objectmodel::DataFileName d_filename;
+    flow::DataFileName d_filename;
     DataCallback c_setImage;
     DataCallback c_changeFile;
 
@@ -54,9 +49,5 @@ protected:
     std::string m_filename;
 
 };
-
-}
-
-}
 
 }

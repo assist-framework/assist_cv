@@ -6,13 +6,9 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVImageMaskFilter
@@ -21,10 +17,8 @@ namespace filter {
 class OpenCVImageMaskFilter : public BaseOpenCVFilter {
 public:
 	
-	SOFA_CLASS (OpenCVImageMaskFilter, BaseOpenCVFilter) ;
-
-	Data<type::Vec4i> d_color;
-	Data<type::Vec4i> d_colorReplace;
+    Data<Vec4i> d_color;
+    Data<Vec4i> d_colorReplace;
 
 	Data<cv::Mat> d_mask;
 	DataCallback c_mask;
@@ -34,8 +28,8 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVImageMaskFilter()
-	: d_color(initData(&d_color, type::Vec4i(255,255,255,255), "color", "color of the mask"))
-	, d_colorReplace( initData(&d_colorReplace, type::Vec4i(0,0,0,255), "colorReplace", "color replaced"))
+    : d_color(initData(&d_color, Vec4i(255,255,255,255), "color", "color of the mask"))
+    , d_colorReplace( initData(&d_colorReplace, Vec4i(0,0,0,255), "colorReplace", "color replaced"))
 	, d_mask(initData(&d_mask, "mask", "masked image"))	{
         c_mask.addInput(&d_mask);
         c_mask.addCallback(std::bind(&OpenCVImageMaskFilter::update,this));
@@ -69,9 +63,5 @@ public:
 		}
 	}
 };
-
-}
-
-}
 
 }

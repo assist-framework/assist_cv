@@ -10,22 +10,16 @@
 
 #include "opencv2/opencv.hpp"
 
-namespace sofa {
+namespace ros2::opencvplugin::streamer {
 
-namespace opencvplugin {
-
-namespace streamer {
-
-// class EvHandler : public core::objectmodel::BaseObject {
+// class EvHandler : public flow::BaseObject {
 // public:
-
-//     SOFA_CLASS(EvHandler,core::objectmodel::BaseObject);
 
 //     EvHandler() {
 //         this->f_listening.setValue(true);
 //     }
 
-//     void handleEvent(sofa::core::objectmodel::Event *event) {
+//     void handleEvent(flow::Event *event) {
 //         // std::cout << "Event " << std::endl;
 //     }
 
@@ -36,8 +30,7 @@ namespace streamer {
  * \brief a class that streams images from camera
  */
 class OpenCVCameraStreamer : public BaseOpenCVStreamer {
-   public:
-    SOFA_CLASS(OpenCVCameraStreamer, BaseOpenCVStreamer);
+public:
 
     Data<int> d_cameraId;
     Data<bool> d_autofocusOff;
@@ -120,8 +113,4 @@ class OpenCVCameraStreamer : public BaseOpenCVStreamer {
     cv::VideoCapture *m_cap_thread;
 };
 
-}  // namespace streamer
-
-}  // namespace opencvplugin
-
-}  // namespace sofa
+}

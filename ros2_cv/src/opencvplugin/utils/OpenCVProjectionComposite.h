@@ -3,19 +3,13 @@
 #include <opencv2/opencv.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencvplugin/BaseOpenCVStreamer.h>
-#include <sofa/core/objectmodel/BaseObject.h>
+#include <ros2/flow/BaseObject.h>
 #include <opencvplugin/BaseOpenCVData.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::utils {
 
-namespace opencvplugin {
-
-namespace utils {
-
-class OpenCVProjectionComposite : public sofa::core::objectmodel::BaseObject {
+class OpenCVProjectionComposite : public flow::BaseObject {
 public:
-
-    SOFA_CLASS(OpenCVProjectionComposite,sofa::core::objectmodel::BaseObject);
 
     Data <IntrinsicMatrixData>   d_intrinsicMatrix;
     Data <ExtrinsicMatrixData>   d_extrinsicMatrix;
@@ -42,15 +36,6 @@ public:
         d_projectionMatrix.setValue(P);
     }
 
-
-
-
-
 };
 
-
-} // namespace controller
-
-} // namespace component
-
-} // namespace sofa
+}

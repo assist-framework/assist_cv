@@ -1,18 +1,8 @@
 #include <opencvplugin/filter/OpenCVSharpeningFilter.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::filter {
 
-namespace opencvplugin {
-
-namespace filter {
-
-SOFA_DECL_CLASS(OpenCVSharpeningFilter)
-
-int OpenCVSharpeningFilterClass = core::RegisterObject("OpenCVSharpeningFilter")
+int OpenCVSharpeningFilterClass = flow::RegisterObject("OpenCVSharpeningFilter")
 .add<OpenCVSharpeningFilter>();
-
-}
-
-}
 
 }

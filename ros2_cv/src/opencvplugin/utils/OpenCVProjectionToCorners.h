@@ -1,32 +1,19 @@
 #pragma once
 
-#include <sofa/core/objectmodel/BaseObject.h>
+#include <ros2/flow/BaseObject.h>
 #include <opencvplugin/BaseOpenCVData.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 #include <Eigen/Eigen>
 
-#if CV_MAJOR_VERSION >= 3
-namespace cv
-{
-  template<typename T> using vector=std::vector<T>;
-}
-#endif
+namespace ros2::opencvplugin::viewer {
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace viewer {
-
-class OpenCVProjectionToCorners : public sofa::core::objectmodel::BaseObject {
+class OpenCVProjectionToCorners : public flow::BaseObject {
 public:
-
-    SOFA_CLASS(OpenCVProjectionToCorners,sofa::core::objectmodel::BaseObject);
 
     Data<double> d_depth;
     Data<ProjectionMatrixData> d_projectionMatrix;
-    Data<type::Vec2u> d_resolution;
+    Data<Vec2u> d_resolution;
     Data<CornersData> d_corners;
     Data<bool> d_drawCamera;
 
@@ -54,18 +41,14 @@ public:
         unsigned width = d_resolution.getValue()[0];
         unsigned height = d_resolution.getValue()[1];
 
-        type::Vector3 C = M.get3DFrom2DPosition(0,0,d_depth.getValue());
-        type::Vector3 X = M.get3DFrom2DPosition(width,0,d_depth.getValue()) - C;
-        type::Vector3 Y = M.get3DFrom2DPosition(0,height,d_depth.getValue()) - C;
+        Vector3 C = M.get3DFrom2DPosition(0,0,d_depth.getValue());
+        Vector3 X = M.get3DFrom2DPosition(width,0,d_depth.getValue()) - C;
+        Vector3 Y = M.get3DFrom2DPosition(0,height,d_depth.getValue()) - C;
 
         d_corners.setValue(CornersData(C,X,Y));
     }
 
 
 };
-
-}
-
-}
 
 }

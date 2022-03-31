@@ -4,20 +4,14 @@
 
 #include <opencv2/highgui.hpp>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class BaseOpenCVFilter
 * \brief an abstract class that should be inherited by any filter we wish to implement
 */
-class BaseOpenCVFilter : public sofa::core::objectmodel::BaseObject {
+class BaseOpenCVFilter : public flow::BaseObject {
 public:
-
-    SOFA_ABSTRACT_CLASS(BaseOpenCVFilter,sofa::core::objectmodel::BaseObject);
 
     Data<cv::Mat> d_imageIn;
 	Data<cv::Mat> d_imageOut;
@@ -28,8 +22,11 @@ public:
 	* \brief default class constructor
 	*/
 	BaseOpenCVFilter()
-    : d_imageIn(initData(&d_imageIn, "in", "ImageFiltered",sofa::core::objectmodel::IN))
-    , d_imageOut(initData(&d_imageOut, "out", "ImageFiltered",sofa::core::objectmodel::OUT)) {
+    : d_imageIn(initData(&d_imageIn, "in", "ImageFiltered"))
+    , d_imageOut(initData(&d_imageOut, "out", "ImageFiltered")) {
+        d_imageIn.setOption(flow::DataOption::IN);
+        d_imageOut.setOption(flow::DataOption::OUT);
+
         c_image.addInput(&d_imageIn);
         c_image.addCallback(std::bind(&BaseOpenCVFilter::update,this));
 	}
@@ -54,9 +51,5 @@ protected:
 	*/
 	virtual void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) = 0;
 };
-
-}
-
-}
 
 }

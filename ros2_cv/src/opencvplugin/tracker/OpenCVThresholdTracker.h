@@ -5,23 +5,16 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace tracker {
+namespace ros2::opencvplugin::tracker {
 
 /*!
  * \class OpenCVThresholdTracker
  * \brief Component for contour detection
  */
 class OpenCVThresholdTracker : public BaseOpenCVTracker {
-
 public:
-	
-    SOFA_CLASS(OpenCVThresholdTracker, BaseOpenCVTracker) ;
 	
     Data<cv::Mat> d_image;
     Data<int> d_threshold_value;
@@ -60,12 +53,11 @@ public:
         cv::threshold( imageDest, imageDest, d_threshold_value.getValue(), max_BINARY_value,d_threshold_type.getValue() );
         cv::findNonZero(imageDest, points);
 
-        std::vector<type::Vector2> & out = *d_out.beginEdit();
+        std::vector<Vector2> & out = *d_out.beginEdit();
 		out.clear();
 
-		for(auto pt : points)
-        {
-            out.push_back(type::Vector2(pt.x, pt.y));
+        for(auto pt : points) {
+            out.push_back(Vector2(pt.x, pt.y));
         }
 
 
@@ -75,9 +67,5 @@ public:
 
 };
 
-
 }
 
-}
-
-}

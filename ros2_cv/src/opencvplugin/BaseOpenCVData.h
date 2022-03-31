@@ -1,55 +1,50 @@
 #pragma once
 
-#include <sofa/core/objectmodel/BaseObject.h>
-#include <sofa/core/objectmodel/DataCallback.h>
-#include <sofa/type/Mat.h>
+#include <ros2/flow/BaseObject.h>
+#include <ros2/flow/DataCallback.h>
+#include <ros2/flow/type/Mat.h>
 #include <Eigen/Core>
 #include <opencv2/core/eigen.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 #include <vector>
-#include <sofa/type/RigidTypes.h>
-#include <sofa/helper/logging/Messaging.h>
+#include <ros2/flow/type/RigidTypes.h>
+#include <ros2/flow/helper/Messaging.h>
 
-namespace sofa {
+#if CV_MAJOR_VERSION >= 3
+namespace cv {
+template <typename T>
+using vector = std::vector<T>;
+}
+#endif
+
+namespace cv {
+
+/// Read from an input stream
+    inline std::istream& operator >> ( std::istream& in, cv::Mat & /*v*/ ) { return in; }
+}
+
+namespace ros2::opencvplugin {
 
 /// Read from an input stream
 inline std::istream& operator >> ( std::istream& in, cv::Mat & /*v*/ ) { return in; }
 
-/// Write to an output stream
-//inline std::ostream& operator << ( std::ostream& out, const cv::Mat & /*v*/ ) { return out; }
-
-namespace opencvplugin {
-
-using DataCallback  = sofa::core::objectmodel::DataCallback;
-
 using Index = unsigned;
 
-/**
- * @brief Convert SOFA matrix to OpenCV matrix type.
- *
- * @tparam L : lines template extracted from SOFA type
- * @tparam C : column template extracted from SOFA type
- * @tparam T : datatype template extracted from SOFA type
- * @param sofa_src : SOFA matrix source
- * @param channels : number of channels to encode the matrix (untested for channels != 1)
- * @return cv::Mat : OpenCV matrix copied from sofa_src data
- */
 //template <Index L, Index C, typename T>
-//static inline cv::Mat sofa2cv(const sofa::type::Mat<L, C, T> & sofa_src, size_t channels = 1) {
+//static inline cv::Mat sofa2cv(const Mat<L, C, T> & sofa_src, size_t channels = 1) {
 //    cv::Mat mat(L, C, CV_MAKETYPE(cv::DataType<T>::type, channels));
 //    memcpy(mat.data, sofa_src.ptr(), L * C * channels * sizeof(T));
 //    return mat;
 //}
 
-
-static inline cv::Mat sofa2cv(const sofa::type::Mat3x4 & sofa_src, size_t channels = 1) {
+static inline cv::Mat sofa2cv(const Mat3x4 & sofa_src, size_t channels = 1) {
     cv::Mat mat(3, 4, CV_MAKETYPE(cv::DataType<double>::type, channels));
     memcpy(mat.data, sofa_src.ptr(), 3 * 4 * channels * sizeof(double));
     return mat;
 }
 
-static inline cv::Mat sofa2cv(const sofa::type::Mat3x3 & sofa_src, size_t channels = 1) {
+static inline cv::Mat sofa2cv(const Mat3x3 & sofa_src, size_t channels = 1) {
     cv::Mat mat(3, 3, CV_MAKETYPE(cv::DataType<double>::type, channels));
     memcpy(mat.data, sofa_src.ptr(), 3 * 3 * channels * sizeof(double));
     return mat;
@@ -64,7 +59,7 @@ static inline cv::Mat sofa2cv(const sofa::type::Mat3x3 & sofa_src, size_t channe
  * @return cv::Mat
  */
 template <Index N, typename T>
-static inline cv::Mat sofa2cv(sofa::type::Vec<N, T> sofa_src) {
+static inline cv::Mat sofa2cv(flow::Vec<N, T> sofa_src) {
     cv::Mat mat(1, N, CV_MAKETYPE(cv::DataType<T>::type, 1));
     memcpy(mat.data, sofa_src.ptr(), N * sizeof(T));
     return mat;
@@ -85,7 +80,7 @@ static inline cv::Mat sofa2cv(std::vector<T> sofa_src, size_t channels = 1) {
     return mat;
 }
 
-static inline std::vector<cv::Point2f> sofa2cv_points2f(std::vector<type::Vector2> sofa_src) {
+static inline std::vector<cv::Point2f> sofa2cv_points2f(std::vector<Vector2> sofa_src) {
     std::vector<cv::Point2f> points;
     for (const auto& point : sofa_src) {
         points.push_back(cv::Point2f(point[0], point[1]));
@@ -93,7 +88,7 @@ static inline std::vector<cv::Point2f> sofa2cv_points2f(std::vector<type::Vector
     return points;
 }
 
-static inline std::vector<cv::Point3f> sofa2cv_points3f(std::vector<type::Vector3> sofa_src) {
+static inline std::vector<cv::Point3f> sofa2cv_points3f(std::vector<Vector3> sofa_src) {
     std::vector<cv::Point3f> points;
     for (const auto& point : sofa_src) {
         points.push_back(cv::Point3f(point[0], point[1], point[2]));
@@ -103,7 +98,7 @@ static inline std::vector<cv::Point3f> sofa2cv_points3f(std::vector<type::Vector
 
 
 template <Index L, Index C, typename T>
-static inline cv::Mat cv2sofa(sofa::type::Mat<L, C, T>& sofa_src, size_t channels = 1) {
+static inline cv::Mat cv2sofa(flow::Mat<L, C, T>& sofa_src, size_t channels = 1) {
     cv::Mat mat(sofa_src.size(), 1, CV_MAKETYPE(cv::DataType<T>::type, channels));
     memcpy(mat.data, sofa_src.data(), sofa_src.size() * sizeof(T));
     return mat;
@@ -124,8 +119,8 @@ static inline cv::Mat cv2sofa(sofa::type::Mat<L, C, T>& sofa_src, size_t channel
  * @param sofa_dst : SOFA matrix destination
  */
 template <Index L, Index C, typename T>
-static inline void cv2sofa(const cv::Mat& cv_src, sofa::type::Mat<L, C, T>& sofa_dst) {
-    sofa_dst = sofa::type::Mat<L, C, T>((T*)cv_src.data);
+static inline void cv2sofa(const cv::Mat& cv_src, flow::Mat<L, C, T>& sofa_dst) {
+    sofa_dst = flow::Mat<L, C, T>((T*)cv_src.data);
 }
 
 /**
@@ -142,8 +137,8 @@ static inline void cv2sofa(const cv::Mat& cv_src, sofa::type::Mat<L, C, T>& sofa
  * @param sofa_dst
  */
 template <Index N, typename T>
-static inline void cv2sofa(const cv::Mat& cv_src, sofa::type::Vec<N, T>& sofa_dst) {
-    sofa_dst = sofa::type::Vec<N, T>((T*)cv_src.data);
+static inline void cv2sofa(const cv::Mat& cv_src, flow::Vec<N, T>& sofa_dst) {
+    sofa_dst = flow::Vec<N, T>((T*)cv_src.data);
 }
 
 /**
@@ -168,7 +163,7 @@ static inline void cv2sofa(const cv::Mat& cv_src, std::vector<T>& sofa_dst) {
 }
 
 /*!
- * \class sofa::core::objectmodel::BaseObject
+ * \class flow::BaseObject
  * \brief Base class for opencv sofa component
  */
 inline void copyToGray(const cv::Mat& imgFrom, cv::Mat& imgDest) {
@@ -197,7 +192,7 @@ inline void copyToRGB(const cv::Mat& imgFrom, cv::Mat& imgDest) {
  */
 class PoseData {
    public:
-    typedef sofa::type::Rigid3dTypes::Coord Rigid;
+    typedef Rigid3dTypes::Coord Rigid;
 
     PoseData() {}
 
@@ -207,7 +202,7 @@ class PoseData {
     }
 
     PoseData(Rigid pose) {
-        sofa::type::Mat3x3 sofa_rot;
+        Mat3x3 sofa_rot;
         pose.getOrientation().toMatrix(sofa_rot);
 
         std::vector<double> v ;
@@ -313,7 +308,7 @@ class PoseData {
         if (!isDefined()) return Rigid();  //< if pose is not defined, return empty matrix
         cv::Mat cv_pose = getTransformMatrix();
         // copy to matrix
-        sofa::type::Mat4x4 h_pose;
+        Mat4x4 h_pose;
         cv2sofa<4,4>(cv_pose, h_pose);
         // copy to pose
         Rigid pose;
@@ -385,9 +380,9 @@ class IntrinsicMatrixData {
 
     IntrinsicMatrixData(double fx, double s, double x0, double fy, double y0) : m_fx(fx), m_s(s), m_x0(x0), m_fy(fy), m_y0(y0) {}
 
-    IntrinsicMatrixData(const type::Mat3x3& M) : m_fx(M[0][0]), m_s(M[0][1]), m_x0(M[0][2]), m_fy(M[1][1]), m_y0(M[1][2]) {}
+    IntrinsicMatrixData(const Mat3x3& M) : m_fx(M[0][0]), m_s(M[0][1]), m_x0(M[0][2]), m_fy(M[1][1]), m_y0(M[1][2]) {}
 
-    IntrinsicMatrixData(const type::Mat3x3& M, const std::vector<double>& distCoeff) : IntrinsicMatrixData(M) { m_distCoeff = distCoeff; }
+    IntrinsicMatrixData(const Mat3x3& M, const std::vector<double>& distCoeff) : IntrinsicMatrixData(M) { m_distCoeff = distCoeff; }
 
     friend std::istream& operator>>(std::istream& in, IntrinsicMatrixData& d) {
         in >> d.m_fx >> d.m_s >> d.m_x0 >> d.m_fy >> d.m_y0 >> d.m_distCoeff;
@@ -399,8 +394,8 @@ class IntrinsicMatrixData {
         return out;
     }
 
-    type::Mat3x3d getCameraMatrix() const {
-        type::Mat3x3d K;
+    Mat3x3d getCameraMatrix() const {
+        Mat3x3d K;
 
         K[0][0] = m_fx;
         K[0][1] = m_s;
@@ -420,8 +415,8 @@ class IntrinsicMatrixData {
     std::vector<double> getDistortionCoefficients() const { return m_distCoeff; }
 
     // // see https://strawlab.org/2011/11/05/augmented-reality-with-OpenGL
-    // type::Mat4x4d toMatrix(double n, double f) const {
-    //     type::Mat4x4d MP;
+    // Mat4x4d toMatrix(double n, double f) const {
+    //     Mat4x4d MP;
 
     // Isn't it transposed?
 
@@ -471,7 +466,7 @@ class IntrinsicMatrixData {
     std::vector<double> m_distCoeff;
 };
 
-typedef sofa::type::Rigid3dTypes::Coord ExtrinsicMatrixData;
+typedef Rigid3dTypes::Coord ExtrinsicMatrixData;
 
 inline ExtrinsicMatrixData extrinsicsCV2GL(cv::Mat K, cv::Mat R, cv::Mat T) {
     // get 3d rot mat
@@ -489,8 +484,8 @@ inline ExtrinsicMatrixData extrinsicsCV2GL(cv::Mat K, cv::Mat R, cv::Mat T) {
     // transpose back, and multiply
     cv::Mat cvM = K * rotMT.t();
 
-    type::Mat3x3d C;
-    type::Vector3 translation;
+    Mat3x3d C;
+    Vector3 translation;
     for (unsigned j=0;j<3;j++) {
         for (unsigned i=0;i<3;i++) {
             C[j][i] = cvM.at<double>(j,i);
@@ -498,17 +493,17 @@ inline ExtrinsicMatrixData extrinsicsCV2GL(cv::Mat K, cv::Mat R, cv::Mat T) {
         translation[j] = cvM.at<double>(j,3);
     }
 
-    type::Mat3x3d iC;
+    Mat3x3d iC;
     if (! iC.invert(C)) std::cerr << "Non invertible matrix in IntrinsicMatrixData::extrinsicsCV2GL" << std::endl;
 
-    type::Vector3 camera_pos = -iC * translation;
-    type::Matrix3 sofaM;
+    Vector3 camera_pos = -iC * translation;
+    Matrix3 sofaM;
     for (unsigned j=0;j<3;j++) {
         for (unsigned i=0;i<3;i++) {
             sofaM[i][j] = rotM.at<double>(j,i);
         }
     }
-    type::Quatd camera_ori;
+    Quatd camera_ori;
     camera_ori.fromMatrix(sofaM);
 
     return ExtrinsicMatrixData(camera_pos,camera_ori);
@@ -527,27 +522,27 @@ class ProjectionMatrixData {
         return out;
     }
 
-    ProjectionMatrixData() : m_projectionMatrix(type::Mat3x4d(sofa::type::Vec4d(1.0, 0.0, 0.0, 0.0), sofa::type::Vec4d(0.0, 1.0, 0.0, 0.0), sofa::type::Vec4d(0.0, 0.0, 1.0, 0.0))) {}
+    ProjectionMatrixData() : m_projectionMatrix(Mat3x4d(Vec4d(1.0, 0.0, 0.0, 0.0), Vec4d(0.0, 1.0, 0.0, 0.0), Vec4d(0.0, 0.0, 1.0, 0.0))) {}
 
-    ProjectionMatrixData(const type::Mat3x4d& M) : m_projectionMatrix(M) {}
+    ProjectionMatrixData(const Mat3x4d& M) : m_projectionMatrix(M) {}
 
-    ProjectionMatrixData(const type::Mat4x4d& P) : ProjectionMatrixData(type::Mat3x4d(P[0], P[1], P[2])) {}
+    ProjectionMatrixData(const Mat4x4d& P) : ProjectionMatrixData(Mat3x4d(P[0], P[1], P[2])) {}
 
     ProjectionMatrixData(const IntrinsicMatrixData& intrinsicMatrix, const ExtrinsicMatrixData& extrinsicMatrix) {
-        type::Mat3x3d K;
+        Mat3x3d K;
         K = intrinsicMatrix.getCameraMatrix();
 
-        type::Quatd camera_ori    = extrinsicMatrix.getOrientation();
-        type::Vector3 camera_pos = extrinsicMatrix.getCenter();
+        Quatd camera_ori    = extrinsicMatrix.getOrientation();
+        Vector3 camera_pos = extrinsicMatrix.getCenter();
 
-        type::Quatd Orig = camera_ori;  // * type::Quat(type::Vector3(0,0,1),M_PI) *  type::Quat(type::Vector3(0,1,0),M_PI);
-        type::Mat3x3d Rq;
+        Quatd Orig = camera_ori;  // * Quat(Vector3(0,0,1),M_PI) *  Quat(Vector3(0,1,0),M_PI);
+        Mat3x3d Rq;
         Orig.toMatrix(Rq);
 
-        type::Mat3x3d C = K * Rq.transposed();
-        type::Vector3 T = -C * camera_pos;
+        Mat3x3d C = K * Rq.transposed();
+        Vector3 T = -C * camera_pos;
 
-        type::Mat3x4d M;
+        Mat3x4d M;
 
         for (unsigned j = 0; j < 3; j++) {
             for (unsigned i = 0; i < 3; i++) {
@@ -559,9 +554,9 @@ class ProjectionMatrixData {
         m_projectionMatrix = M;
     }
 
-    type::Vector3 get3DFrom2DPosition(double x, double y, double depth) const {
-        type::Mat3x3d C;
-        type::Vector3 T;
+    Vector3 get3DFrom2DPosition(double x, double y, double depth) const {
+        Mat3x3d C;
+        Vector3 T;
 
         for (unsigned j = 0; j < 3; j++) {
             for (unsigned i = 0; i < 3; i++) {
@@ -570,34 +565,34 @@ class ProjectionMatrixData {
             T[j] = m_projectionMatrix[j][3];
         }
 
-        if (oneNorm(C) == 0) return type::Vector3();
+        if (oneNorm(C) == 0) return Vector3();
 
-        type::Mat3x3d iC;
+        Mat3x3d iC;
         if (!iC.invert(C)) std::cerr << "Error non invertible matrix in ProjectionMatrixData::get3DFrom2DPosition" << std::endl;
 
-        type::Vector3 camera_pos = -iC * T;
+        Vector3 camera_pos = -iC * T;
 
-        return iC * type::Vector3(x, y, 1) * depth + camera_pos;
+        return iC * Vector3(x, y, 1) * depth + camera_pos;
     }
 
-    type::Vector2 get2DFrom3DPosition(const type::Vector3& p) const {
-        const type::Mat3x4d& P = m_projectionMatrix;
+    Vector2 get2DFrom3DPosition(const Vector3& p) const {
+        const Mat3x4d& P = m_projectionMatrix;
 
         double rx = P[0][0] * p[0] + P[0][1] * p[1] + P[0][2] * p[2] + P[0][3];
         double ry = P[1][0] * p[0] + P[1][1] * p[1] + P[1][2] * p[2] + P[1][3];
         double rz = P[2][0] * p[0] + P[2][1] * p[1] + P[2][2] * p[2] + P[2][3];
 
-        return type::Vector2(rx, ry) * 1.0 / rz;
+        return Vector2(rx, ry) * 1.0 / rz;
     }
 
-    const type::Mat3x4d& getMatrix() const { return m_projectionMatrix; }
+    const Mat3x4d& getMatrix() const { return m_projectionMatrix; }
 
-    void decompose(type::Mat4x4d& MP, type::Mat4x4d& MM, type::Vec2u resolution, double zNear = 1.0, double zFar = 1000.0) const {
+    void decompose(Mat4x4d& MP, Mat4x4d& MM, Vec2u resolution, double zNear = 1.0, double zFar = 1000.0) const {
         decompose(MP, MM, resolution[0], resolution[1], zNear, zFar);
     }
 
-    void decompose(type::Mat4x4d& MP, type::Mat4x4d& MM, unsigned width, unsigned height, double zNear = 1.0, double zFar = 1000.0) const {
-        const type::Mat3x4d& M = m_projectionMatrix;
+    void decompose(Mat4x4d& MP, Mat4x4d& MM, unsigned width, unsigned height, double zNear = 1.0, double zFar = 1000.0) const {
+        const Mat3x4d& M = m_projectionMatrix;
 
         if (width == 0) return;
         if (height == 0) return;
@@ -614,23 +609,23 @@ class ProjectionMatrixData {
         cv::decomposeProjectionMatrix(cvM, cvK, cvR, cvT);
 
         //Extrinsic
-        type::Vector3 camera_pos = type::Vector3(cvT.at<float>(0, 0), cvT.at<float>(1, 0), cvT.at<float>(2, 0)) * 1.0 / cvT.at<float>(3, 0);
+        Vector3 camera_pos = Vector3(cvT.at<float>(0, 0), cvT.at<float>(1, 0), cvT.at<float>(2, 0)) * 1.0 / cvT.at<float>(3, 0);
 
-        type::Mat3x3d R;
+        Mat3x3d R;
         for (unsigned j = 0; j < 3; j++) {
             for (unsigned i = 0; i < 3; i++) {
                 R[i][j] = cvR.at<float>(j, i);
             }
         }
-        type::Quatd camera_ori;
+        Quatd camera_ori;
         camera_ori.fromMatrix(R);
-        camera_ori *= type::Quat(type::Vector3(0, 1, 0), -M_PI) * type::Quat(type::Vector3(0, 0, 1), -M_PI);
+        camera_ori *= Quat(Vector3(0, 1, 0), -M_PI) * Quat(Vector3(0, 0, 1), -M_PI);
 
-        type::Mat3x3d Rcam;
+        Mat3x3d Rcam;
         camera_ori.toMatrix(Rcam);
-        type::Mat3x3d iRcam = Rcam.transposed();
+        Mat3x3d iRcam = Rcam.transposed();
 
-        type::Vector3 Pcam = -iRcam * camera_pos;
+        Vector3 Pcam = -iRcam * camera_pos;
 
         for (unsigned int j = 0; j < 3; j++) {
             for (unsigned int i = 0; i < 3; i++) {
@@ -689,14 +684,14 @@ class ProjectionMatrixData {
 
 
    private:
-    type::Mat3x4d m_projectionMatrix;
+    Mat3x4d m_projectionMatrix;
 };
 
 class CornersData {
    public:
     CornersData() {}
 
-    CornersData(type::Vector3 O, type::Vector3 X, type::Vector3 Y) : m_origin(O), m_X(X), m_Y(Y) {}
+    CornersData(Vector3 O, Vector3 X, Vector3 Y) : m_origin(O), m_X(X), m_Y(Y) {}
 
     friend std::istream& operator>>(std::istream& in, CornersData& d) {
         in >> d.m_origin >> d.m_X >> d.m_Y;
@@ -708,49 +703,20 @@ class CornersData {
         return out;
     }
 
-    const type::Vector3& getOrigin() const { return m_origin; }
+    const Vector3& getOrigin() const { return m_origin; }
 
-    const type::Vector3& getX() const { return m_X; }
+    const Vector3& getX() const { return m_X; }
 
-    const type::Vector3& getY() const { return m_Y; }
+    const Vector3& getY() const { return m_Y; }
 
    private:
-    type::Vector3 m_origin, m_X, m_Y;
+    Vector3 m_origin, m_X, m_Y;
 };
-
-//typedef cv::Mat ImageData;
-//{
-//   public:
-//    friend class QImageWidget;
-//    typedef unsigned char T;
-
-//    ImageData() {}
-//    ImageData(const cv::Mat& m) : m_image(m) {}
-
-//    cv::Mat& getImage() { return m_image; }
-
-//    operator cv::Mat &() { return getImage(); }
-
-//    const cv::Mat& getImage() const { return m_image; }
-
-//    operator const cv::Mat &() const { return getImage(); }
-
-//    unsigned width() const { return m_image.cols; }
-
-//    unsigned height() const { return m_image.rows; }
-
-//    friend std::istream& operator>>(std::istream& in, ImageData&) { return in; }
-
-//    friend std::ostream& operator<<(std::ostream& out, const ImageData&) { return out; }
-
-//   protected:
-//    cv::Mat m_image;
-//};
 
 template <int C>
 class TTrackBar {
    public:
-    TTrackBar(const type::fixed_array<double, C>& val = type::fixed_array<double, C>(), double max = 255, double min = 0, int interval = 1)
+    TTrackBar(const fixed_array<double, C>& val = fixed_array<double, C>(), double max = 255, double min = 0, int interval = 1)
         : m_max(max), m_min(min), m_val(val), m_interval(interval) {}
 
     friend std::istream& operator>>(std::istream& in, TTrackBar& t) {
@@ -789,7 +755,7 @@ class TTrackBar {
 
    protected:
     double m_max, m_min;
-    type::fixed_array<double, C> m_val;
+    fixed_array<double, C> m_val;
     int m_interval;
 };
 
@@ -873,5 +839,3 @@ typedef TTrackBar<2> TrackBar2;
 typedef TTrackBar<3> TrackBar3;
 
 }  // namespace opencvplugin
-
-}  // namespace sofa

@@ -1,18 +1,8 @@
 #include <opencvplugin/filter/OpenCVUpdateFilter.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::filter {
 
-namespace opencvplugin {
-
-namespace filter {
-
-SOFA_DECL_CLASS(OpenCVUpdateFilter)
-
-int OpenCVUpdateFilterClass = core::RegisterObject("OpenCVUpdateFilter")
+int OpenCVUpdateFilterClass = flow::RegisterObject("OpenCVUpdateFilter")
 .add<OpenCVUpdateFilter>();
-
-}
-
-}
 
 }

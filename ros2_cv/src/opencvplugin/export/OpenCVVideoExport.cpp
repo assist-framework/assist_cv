@@ -1,18 +1,8 @@
 #include <opencvplugin/export/OpenCVVideoExport.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::exporter {
 
-namespace opencvplugin {
-
-namespace exporter {
-
-SOFA_DECL_CLASS(OpenCVVideoExport)
-
-int OpenCVVideoExportClass = core::RegisterObject("OpenCVVideoExport")
+int OpenCVVideoExportClass = flow::RegisterObject("OpenCVVideoExport")
 .add<OpenCVVideoExport>();
-
-}
-
-}
 
 }

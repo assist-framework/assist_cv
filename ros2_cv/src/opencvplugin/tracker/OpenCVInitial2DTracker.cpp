@@ -1,18 +1,9 @@
 #include <opencvplugin/tracker/OpenCVInitial2DTracker.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::tracker {
 
-namespace opencvplugin {
-
-namespace tracker {
-
-SOFA_DECL_CLASS(OpenCVInitial2DTracker)
-
-int OpenCVInitial2DTrackerClass = core::RegisterObject("OpenCVInitial2DTracker")
+int OpenCVInitial2DTrackerClass = flow::RegisterObject("OpenCVInitial2DTracker")
 .add<OpenCVInitial2DTracker>();
 
 }
 
-}
-
-}

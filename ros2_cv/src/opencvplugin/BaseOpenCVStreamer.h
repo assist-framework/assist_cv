@@ -2,23 +2,17 @@
 #include <opencvplugin/BaseOpenCVData.h>
 #include <opencvplugin/BaseOpenCVFilter.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace streamer {
+namespace ros2::opencvplugin::streamer {
 
 /*!
  * \class BaseOpenCVStreamer
  * \brief Abstract class for streaming images from different sources
  */
-class BaseOpenCVStreamer : public sofa::core::objectmodel::BaseObject {
+class BaseOpenCVStreamer : public flow::BaseObject {
 public:
-    SOFA_CLASS(BaseOpenCVStreamer,sofa::core::objectmodel::BaseObject);
-
     Data<unsigned> d_scheduler;
     Data<cv::Mat> d_image;
-    Data<type::Vec2i> d_resolution;
+    Data<Vec2i> d_resolution;
 
     DataCallback c_callback;
 
@@ -27,9 +21,12 @@ public:
 	 * \brief Basic constructor
 	 */
 	BaseOpenCVStreamer()
-    : d_scheduler(initData(&d_scheduler, "scheduler", "Scheduler",sofa::core::objectmodel::IN))
-    , d_image(initData(&d_image, "image", "CV image wrapper",sofa::core::objectmodel::OUT))
+    : d_scheduler(initData(&d_scheduler, "scheduler", "Scheduler"))
+    , d_image(initData(&d_image, "image", "CV image wrapper"))
     , d_resolution(initData(&d_resolution, "resolution", "Image resolution"))  {
+        d_scheduler.setOption(flow::DataOption::IN);
+        d_image.setOption(flow::DataOption::OUT);
+
         c_callback.addInputs({&d_scheduler});
         c_callback.addCallback([=](){ scheduleEvent(); });
     }
@@ -58,7 +55,7 @@ public:
 
         if (d_resolution.getValue()[0] != imgData.cols ||
             d_resolution.getValue()[1] != imgData.rows)
-            d_resolution.setValue(type::Vec2u(imgData.cols,imgData.rows));
+            d_resolution.setValue(Vec2u(imgData.cols,imgData.rows));
 
         d_image.endEdit();
 	}
@@ -67,9 +64,5 @@ protected:
 	virtual void decodeImage(cv::Mat & /*img*/) = 0;
 
 };
-
-}
-
-}
 
 }

@@ -3,31 +3,23 @@
 #include <opencvplugin/BaseOpenCVFilter.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
-#include <sofa/core/objectmodel/DataFileName.h>
+#include <ros2/flow/ObjectFactory.h>
+#include <ros2/flow/DataFileName.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace exporter {
-
-using sofa::core::objectmodel::DataFileName ;
+namespace ros2::opencvplugin::exporter {
 
 /*!
  * \class OpenCVPNGExporter
  * \brief exports png image on (t|T).pressed
  */
-class OpenCVPNGExporter : public sofa::core::objectmodel::BaseObject {
+class OpenCVPNGExporter : public flow::BaseObject {
 public:
 
-    SOFA_CLASS(OpenCVPNGExporter, sofa::core::objectmodel::BaseObject) ;
-
-    DataFileName d_filename;
+    flow::DataFileName d_filename;
     Data<unsigned> d_scheduler;
 	Data<bool> d_save;
     Data<cv::Mat> d_image;
-	Data<type::Vec2i> d_size;
+    Data<Vec2i> d_size;
     DataCallback c_callback;
 
 	OpenCVPNGExporter()
@@ -35,7 +27,7 @@ public:
     , d_scheduler(initData (&d_scheduler, "scheduler", "scheduler"))
 	, d_save(initData (&d_save, false, "save", "save"))
     , d_image(initData (&d_image, "image", "image"))
-    , d_size(initData (&d_size, type::Vec2i(1,1), "size", "imarge size")) {
+    , d_size(initData (&d_size, Vec2i(1,1), "size", "imarge size")) {
 
         c_callback.addInput(&d_scheduler);
         c_callback.addCallback(std::bind(&OpenCVPNGExporter::savePNG,this));
@@ -84,9 +76,5 @@ private:
 
 
 };
-
-}
-
-}
 
 }

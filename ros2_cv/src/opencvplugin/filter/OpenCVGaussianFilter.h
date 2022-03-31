@@ -5,13 +5,9 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVGaussianFilter
@@ -19,8 +15,6 @@ namespace filter {
 */
 class OpenCVGaussianFilter : public BaseOpenCVFilter {
 public:
-	
-	SOFA_CLASS (OpenCVGaussianFilter, BaseOpenCVFilter) ;
 	
 	Data<TrackBar2> d_gaussianSize;
 	DataCallback c_gaussianSize;
@@ -30,7 +24,7 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVGaussianFilter()
-    : d_gaussianSize( initData(&d_gaussianSize, TrackBar2(type::Vector2(3,3)), "winsize", "window size of the filter")) {
+    : d_gaussianSize( initData(&d_gaussianSize, TrackBar2(Vector2(3,3)), "winsize", "window size of the filter")) {
         c_gaussianSize.addInput(&d_gaussianSize);
         c_gaussianSize.addCallback(std::bind(&OpenCVGaussianFilter::update,this));
 	}
@@ -51,9 +45,5 @@ public:
 		cv::GaussianBlur( imageFrom, imageDest, size, 0);
 	}
 };
-
-}
-
-}
 
 }

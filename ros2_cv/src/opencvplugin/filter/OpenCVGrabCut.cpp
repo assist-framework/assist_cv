@@ -1,18 +1,8 @@
 #include <opencvplugin/filter/OpenCVGrabCut.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::filter {
 
-namespace opencvplugin {
-
-namespace filter {
-
-SOFA_DECL_CLASS(OpenCVGrabCut)
-
-int OpenCVGrabCutClass = core::RegisterObject("OpenCVGrabCut wrapper as a sofa component")
+int OpenCVGrabCutClass = flow::RegisterObject("OpenCVGrabCut wrapper as a sofa component")
 .add<OpenCVGrabCut>();
-
-}
-
-}
 
 }

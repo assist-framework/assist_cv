@@ -4,4 +4,4 @@
 @PACKAGE_INIT@
 
 find_package(ros2_cv REQUIRED)
-find_package(SofaFramework_gl REQUIRED)
+find_package(ros2_flow_gl REQUIRED)

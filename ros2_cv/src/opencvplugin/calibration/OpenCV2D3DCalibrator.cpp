@@ -1,19 +1,9 @@
 #include "OpenCV2D3DCalibrator.h"
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::utils {
 
-namespace opencvplugin {
-
-namespace utils {
-
-SOFA_DECL_CLASS(OpenCV2D3DCalibrator)
-
-int OpenCV2D3DCalibratorClass = core::RegisterObject("OpenCV2D3DCalibrator")
+int OpenCV2D3DCalibratorClass = flow::RegisterObject("OpenCV2D3DCalibrator")
 .add<OpenCV2D3DCalibrator>();
-
-}
-
-}
 
 }

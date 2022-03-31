@@ -1,30 +1,16 @@
 #pragma once
 
-#include <sofa/type/Mat.h>
-#include <sofa/core/objectmodel/BaseObject.h>
+#include <ros2/flow/type/Mat.h>
+#include <ros2/flow/BaseObject.h>
 #include <opencvplugin/BaseOpenCVData.h>
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 
-#if CV_MAJOR_VERSION >= 3
-namespace cv {
-template <typename T>
-using vector = std::vector<T>;
-}
-#endif
+namespace ros2::opencvplugin::utils {
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace utils {
-
-class OpenCVRigidToPoseWrapper : public core::objectmodel::BaseObject {
-   public:
-    SOFA_CLASS(OpenCVRigidToPoseWrapper, core::objectmodel::BaseObject);
-
-    typedef sofa::type::Rigid3dTypes::Coord Rigid;
+class OpenCVRigidToPoseWrapper : public flow::BaseObject {
+public:
 
     Data<unsigned> d_scheduler;
 
@@ -34,9 +20,9 @@ class OpenCVRigidToPoseWrapper : public core::objectmodel::BaseObject {
     DataCallback c_callback;
 
     OpenCVRigidToPoseWrapper()
-        : d_scheduler(initData(&d_scheduler, "scheduler", "Scheduler to run the update method"))
-        , d_input(initData(&d_input, "input", "Input Rigid type"))
-        , d_output(initData(&d_output, "output", "Output PoseData type")) {
+    : d_scheduler(initData(&d_scheduler, "scheduler", "Scheduler to run the update method"))
+    , d_input(initData(&d_input, "input", "Input Rigid type"))
+    , d_output(initData(&d_output, "output", "Output PoseData type")) {
         c_callback.addInputs({&d_scheduler});
         c_callback.addCallback(std::bind(&OpenCVRigidToPoseWrapper::update, this));
     }
@@ -55,8 +41,4 @@ class OpenCVRigidToPoseWrapper : public core::objectmodel::BaseObject {
     }
 };
 
-}  // namespace utils
-
-}  // namespace opencvplugin
-
-}  // namespace sofa
+}

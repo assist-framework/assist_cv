@@ -4,13 +4,9 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVErodeMask
@@ -18,10 +14,9 @@ namespace filter {
 */
 class OpenCVErodeMask : public BaseOpenCVFilter {
 public:
-    SOFA_CLASS(OpenCVErodeMask,BaseOpenCVFilter);
 
     Data<size_t> d_kernel_size;
-    core::objectmodel::DataCallback c_kernel_size;
+    DataCallback c_kernel_size;
 
     /*!
     * \fn OpenCVErodeMask ()
@@ -49,9 +44,5 @@ public:
         cv::erode( imageFrom, imageDest, element );
     }
 };
-
-}
-
-}
 
 }

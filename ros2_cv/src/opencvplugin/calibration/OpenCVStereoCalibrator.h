@@ -1,38 +1,32 @@
 #pragma once
 
-#include <sofa/type/RigidTypes.h>
-//#include <sofa/type/SolidTypes.h>
-#include <sofa/core/objectmodel/BaseObject.h>
+#include <ros2/flow/type/RigidTypes.h>
+//#include <ros2/flow/type/SolidTypes.h>
+#include <ros2/flow/BaseObject.h>
 #include <opencvplugin/BaseOpenCVData.h>
-#include <sofa/type/Mat.h>
+#include <ros2/flow/type/Mat.h>
 
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 
-namespace sofa
-{
-namespace opencvplugin
-{
-namespace utils
-{
-class OpenCVStereoCalibrator : public sofa::core::objectmodel::BaseObject
-{
-public:
-    SOFA_CLASS(OpenCVStereoCalibrator, sofa::core::objectmodel::BaseObject);
+namespace ros2::opencvplugin::utils {
 
-    Data<std::vector<type::Vector3>> d_obj_points;
-    Data<std::vector<type::Vector2>> d_cam1_points;
-    Data<std::vector<type::Vector2>> d_cam2_points;
+class OpenCVStereoCalibrator : public flow::BaseObject {
+public:
+
+    Data<std::vector<Vector3>> d_obj_points;
+    Data<std::vector<Vector2>> d_cam1_points;
+    Data<std::vector<Vector2>> d_cam2_points;
     Data<IntrinsicMatrixData> d_cam1_intrinsicMatrix;
     Data<IntrinsicMatrixData> d_cam2_intrinsicMatrix;
     Data<std::vector<double>> d_cam1_distortionCoefficients;
     Data<std::vector<double>> d_cam2_distortionCoefficients;
-    Data<type::Vec2u> d_resolution;
+    Data<Vec2u> d_resolution;
 
     Data<PoseData> d_T_12;
-    Data<type::Matrix3> d_fundamentalMatrix;
-    Data<type::Matrix3> d_essentialMatrix;
+    Data<Matrix3> d_fundamentalMatrix;
+    Data<Matrix3> d_essentialMatrix;
 
     DataCallback c_callback;
 
@@ -60,8 +54,8 @@ public:
 
     void calibrate()
     {
-        const std::vector<type::Vector2>& cam1_pts = d_cam1_points.getValue();
-        const std::vector<type::Vector2>& cam2_pts = d_cam2_points.getValue();
+        const std::vector<Vector2>& cam1_pts = d_cam1_points.getValue();
+        const std::vector<Vector2>& cam2_pts = d_cam2_points.getValue();
 
         if (cam1_pts.empty() || cam2_pts.empty()) return;
 
@@ -90,10 +84,10 @@ public:
         cv::stereoCalibrate(obj_points, cam1_points, cam2_points, K1, D1, K2, D2, size, R, T, E, F, errors);
 
         d_T_12.setValue(PoseData(R, T));
-        type::Matrix3 essentialMat;
+        Matrix3 essentialMat;
         cv2sofa<3, 3>(E, essentialMat);
         d_essentialMatrix.setValue(essentialMat);
-        type::Matrix3 fundamentalMat;
+        Matrix3 fundamentalMat;
         cv2sofa<3, 3>(F, fundamentalMat);
         d_fundamentalMatrix.setValue(fundamentalMat);
 //        std::cout << ("OpenCVStereoCalibrator: ") << "Calibration complete:\n\tR = " << R << "\n\tT = " << T << "\n\tF = " << F << "\n\tE = " << E
@@ -102,8 +96,4 @@ public:
 
 };  // OpenCVProjectiveCalibrator
 
-}  // namespace utils
-
-}  // namespace opencvplugin
-
-}  // namespace sofa
+}

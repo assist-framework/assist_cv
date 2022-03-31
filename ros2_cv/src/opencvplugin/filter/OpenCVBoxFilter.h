@@ -5,25 +5,18 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
  * \class OpenCVBoxFilter
  * \brief Class for filetering pixels in defined boxes
  */
 class OpenCVBoxFilter : public BaseOpenCVFilter {
-
 public:
 	
-	SOFA_CLASS (OpenCVBoxFilter, BaseOpenCVFilter) ;
-	
-    Data<std::vector<type::Vec4i> > d_boxes;
+    Data<std::vector<Vec4i> > d_boxes;
 	DataCallback c_boxes;
 
 	/*!
@@ -55,9 +48,5 @@ public:
 		}
 	}
 };
-
-}
-
-}
 
 }

@@ -1,32 +1,25 @@
 #pragma once
 
 #include <opencvplugin/BaseOpenCVStreamer.h>
-#include <sofa/core/objectmodel/DataFileName.h>
-#include <sofa/helper/system/FileRepository.h>
+#include <ros2/flow/DataFileName.h>
+#include <ros2/flow/helper/FileRepository.h>
 
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace streamer {
+namespace ros2::opencvplugin::streamer {
 
 /*!
 * \class OpenCVPngStreamer
 * \brief Streams PNG files. inherits from OpenCVPngStreamer, a generic class for image streaming
 */
 class OpenCVPngStreamer : public BaseOpenCVStreamer {
-
 public:
-
-    SOFA_CLASS(OpenCVPngStreamer,BaseOpenCVStreamer);
 
     Data<std::string> d_filename;
     Data<TrackBar> d_imageId;
-    Data<type::Vec2i> d_seqImage;
+    Data<Vec2i> d_seqImage;
     Data<std::string> d_file;
     DataCallback c_init;
     DataCallback c_imageId;
@@ -38,7 +31,7 @@ public:
     OpenCVPngStreamer()
     : d_filename(initData(&d_filename, "filename","filename"))
     , d_imageId(initData(&d_imageId,"imageId","image id"))
-    , d_seqImage(initData(&d_seqImage,type::Vec2i(0,1), "seqImage", "image sequence"))
+    , d_seqImage(initData(&d_seqImage,Vec2i(0,1), "seqImage", "image sequence"))
     , d_file(initData(&d_file,"file", "Current Filename ")) {
         c_init.addInputs({&d_filename,&d_seqImage});
         c_init.addCallback(std::bind(&OpenCVPngStreamer::computeImagePath,this));
@@ -116,14 +109,14 @@ public:
         if (posqm == std::string::npos) {
             //No ? in the filename ==> we return the filename
 
-            if (sofa::helper::system::DataRepository.isDirectory(filename)) {
+            if (DataRepository.isDirectory(filename)) {
                 std::vector<std::string> fn;
-                sofa::helper::system::DataRepository.listDirectory(filename,fn);
+                DataRepository.listDirectory(filename,fn);
                 for (unsigned i=0;i<fn.size();i++) {
                     m_path.push_back(filename+"/"+fn[i]);
                 }
             } else {
-                std::string name = sofa::helper::system::DataRepository.getFullPath(filename);
+                std::string name = DataRepository.getFullPath(filename);
                 if (! name.empty()) m_path.push_back(name);
             }
         } else {
@@ -142,7 +135,7 @@ public:
                 std::string padedNumber = std::to_string (id) ; // And append zeros
                 padedNumber = std::string (pad-padedNumber.length(), '0') + padedNumber ;
 
-                std::string name = sofa::helper::system::DataRepository.getFullPath(begin + padedNumber + end);
+                std::string name = DataRepository.getFullPath(begin + padedNumber + end);
                 if (! name.empty()) m_path.push_back(name);
             }
         }
@@ -157,9 +150,5 @@ protected:
 
 
 };
-
-}
-
-}
 
 }

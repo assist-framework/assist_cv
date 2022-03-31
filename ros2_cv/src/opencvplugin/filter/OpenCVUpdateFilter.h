@@ -1,17 +1,13 @@
 #pragma once
 
 #include <opencvplugin/BaseOpenCVFilter.h>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 // note : check filter's usability
 /*!
@@ -20,7 +16,6 @@ namespace filter {
 */
 class OpenCVUpdateFilter : public BaseOpenCVFilter {
 public:
-	SOFA_CLASS (OpenCVUpdateFilter, BaseOpenCVFilter) ;
 	
 	Data<bool> d_update;
 
@@ -46,9 +41,5 @@ public:
     void apply(const cv::Mat & /*imageFrom*/,cv::Mat & /*imageDest*/) override {}
 
 };
-
-}
-
-}
 
 }

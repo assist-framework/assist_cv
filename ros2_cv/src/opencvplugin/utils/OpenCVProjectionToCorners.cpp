@@ -1,18 +1,9 @@
 #include <opencvplugin/utils/OpenCVProjectionToCorners.h>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::viewer {
 
-namespace opencvplugin {
-
-namespace viewer {
-
-SOFA_DECL_CLASS(OpenCVProjectionToCorners)
-int OpenCVProjectionToCornersClass = core::RegisterObject("OpenCVProjectionToCorners")
+int OpenCVProjectionToCornersClass = flow::RegisterObject("OpenCVProjectionToCorners")
 .add<OpenCVProjectionToCorners>();
-
-}
-
-}
 
 }

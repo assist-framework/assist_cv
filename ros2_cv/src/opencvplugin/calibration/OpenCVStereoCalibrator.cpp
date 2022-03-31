@@ -1,19 +1,9 @@
 #include "OpenCVStereoCalibrator.h"
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::utils {
 
-namespace opencvplugin {
-
-namespace utils {
-
-SOFA_DECL_CLASS(OpenCVStereoCalibrator)
-
-int OpenCVStereoCalibratorClass = core::RegisterObject("OpenCVStereoCalibrator")
+int OpenCVStereoCalibratorClass = flow::RegisterObject("OpenCVStereoCalibrator")
 .add<OpenCVStereoCalibrator>();
-
-}
-
-}
 
 }

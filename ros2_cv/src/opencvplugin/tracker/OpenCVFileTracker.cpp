@@ -1,17 +1,8 @@
 #include <opencvplugin/tracker/OpenCVFileTracker.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::tracker {
 
-namespace opencvplugin {
-
-namespace tracker {
-
-SOFA_DECL_CLASS(OpenCVFileTracker)
-int OpenCVFileTrackerClass = core::RegisterObject("OpenCVFileTracker")
+int OpenCVFileTrackerClass = flow::RegisterObject("OpenCVFileTracker")
 .add<OpenCVFileTracker>();
-
-}
-
-}
 
 }

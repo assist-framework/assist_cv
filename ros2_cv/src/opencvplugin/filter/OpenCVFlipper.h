@@ -5,13 +5,9 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVFlipper
@@ -19,10 +15,9 @@ namespace filter {
 */
 class OpenCVFlipper : public BaseOpenCVFilter {
 public:
-    SOFA_CLASS(OpenCVFlipper,BaseOpenCVFilter);
 
     Data<int> d_axis;
-    core::objectmodel::DataCallback c_axis;
+    DataCallback c_axis;
 
 	/*!
     * \fn OpenCVFlipper ()
@@ -44,9 +39,5 @@ public:
         cv::flip(imageFrom, imageDest, d_axis.getValue()) ;
 	}
 };
-
-}
-
-}
 
 }

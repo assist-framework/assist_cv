@@ -1,32 +1,20 @@
 #pragma once
 
-#include <sofa/type/Mat.h>
-#include <sofa/core/objectmodel/BaseObject.h>
+#include <ros2/flow/type/Mat.h>
+#include <ros2/flow/BaseObject.h>
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 
-#if CV_MAJOR_VERSION >= 3
-namespace cv {
-template <typename T>
-using vector = std::vector<T>;
-}
-#endif
-
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace viewer {
+namespace ros2::opencvplugin::viewer {
 
 #ifdef NOT_COMPILING
-class OpenCVChessboardCalibration : public sofa::core::objectmodel::BaseObject {
+class OpenCVChessboardCalibration : public flow::BaseObject {
    public:
-    SOFA_CLASS(OpenCVChessboardCalibration, sofa::core::objectmodel::BaseObject);
 
     Data<SchedulerData> d_acquisitionScheduler;
     Data<cv::Mat> d_image;
-    Data<type::Vec2u> d_chessboardDimensions;
+    Data<Vec2u> d_chessboardDimensions;
     Data<IntrinsicMatrixData> d_intrinsicMatrix;
 
     Data<cv::Mat> d_savedImages;
@@ -41,7 +29,7 @@ class OpenCVChessboardCalibration : public sofa::core::objectmodel::BaseObject {
     OpenCVChessboardCalibration()
         : d_acquisitionScheduler(initData(&d_acquisitionScheduler, "scheduler", "Link to scheduler"))
         , d_image(initData(&d_image, "image", "Link to image"))
-        , d_chessboardDimensions(initData(&d_chessboardDimensions, type::Vec2u(0, 0), "chessboardDimensions", "chessboardDimensions in widith and height"))
+        , d_chessboardDimensions(initData(&d_chessboardDimensions, Vec2u(0, 0), "chessboardDimensions", "chessboardDimensions in widith and height"))
         , d_intrinsicMatrix(initData(&d_intrinsicMatrix, "intrinsicMatrix", "Intrinsic matrix ouput"))
         , d_savedImages(initData(&d_savedImages, "savedImages", "Saved images"))
         , d_reprojectionError(initData(&d_reprojectionError, 0.0, "reprojectionError", "Reprojection RMS error output of the camera calibration"))
@@ -129,7 +117,7 @@ class OpenCVChessboardCalibration : public sofa::core::objectmodel::BaseObject {
 
         cv::Size imgSize = cv::Size(d_image.getValue().height(), d_image.getValue().width());
 
-        type::Mat3x3 cameraMatrix  = d_intrinsicMatrix.getValue().getCameraMatrix();
+        Mat3x3 cameraMatrix  = d_intrinsicMatrix.getValue().getCameraMatrix();
         std::vector<double> distCoeffs = d_intrinsicMatrix.getValue().getDistortionCoefficients();
 
         cv::Mat cvCameraMatrix, cvDistCoeffs, R, T;
@@ -165,8 +153,5 @@ class OpenCVChessboardCalibration : public sofa::core::objectmodel::BaseObject {
     cv::Size m_chessboard_dims;
 };
 #endif
-}  // namespace viewer
 
-}  // namespace opencvplugin
-
-}  // namespace sofa
+}

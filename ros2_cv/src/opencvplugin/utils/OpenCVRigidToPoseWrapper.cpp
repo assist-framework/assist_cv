@@ -1,17 +1,9 @@
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 #include <opencvplugin/utils/OpenCVRigidToPoseWrapper.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::utils {
 
-namespace opencvplugin {
+int OpenCVRigidToPoseWrapperClass = flow::RegisterObject("OpenCVRigidToPoseWrapper")
+.add<OpenCVRigidToPoseWrapper>();
 
-namespace utils {
-
-SOFA_DECL_CLASS(OpenCVRigidToPoseWrapper)
-int OpenCVRigidToPoseWrapperClass = core::RegisterObject("OpenCVRigidToPoseWrapper").add<OpenCVRigidToPoseWrapper>();
-
-}  // namespace utils
-
-}  // namespace opencvplugin
-
-}  // namespace sofa
+}

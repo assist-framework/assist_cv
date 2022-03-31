@@ -1,18 +1,8 @@
 #include <opencvplugin/filter/OpenCVPaintFilter.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::filter {
 
-namespace opencvplugin {
-
-namespace filter {
-
-SOFA_DECL_CLASS(OpenCVPaintFilter)
-
-int OpenCVPaintFilterClass = core::RegisterObject("OpenCVPaintFilter")
+int OpenCVPaintFilterClass = flow::RegisterObject("OpenCVPaintFilter")
 .add<OpenCVPaintFilter>();
-
-}
-
-}
 
 }

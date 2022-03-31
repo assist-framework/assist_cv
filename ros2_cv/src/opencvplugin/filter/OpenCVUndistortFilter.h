@@ -1,28 +1,22 @@
 #include <GL/gl.h>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 #include <opencvplugin/BaseOpenCVData.h>
 #include <opencvplugin/BaseOpenCVFilter.h>
-#include <sofa/type/Mat.h>
+#include <ros2/flow/type/Mat.h>
 
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 
-namespace sofa
-{
-namespace opencvplugin
-{
-namespace filter
-{
+namespace ros2::opencvplugin::filter {
+
 /*!
  * \class OpenCVUndistortFilter
  * \brief Tracker to convert 2D positions to 3D
  */
-class OpenCVUndistortFilter : public BaseOpenCVFilter
-{
+class OpenCVUndistortFilter : public BaseOpenCVFilter {
 public:
-    SOFA_CLASS(OpenCVUndistortFilter, BaseOpenCVFilter);
 
-    typedef type::Mat3x3d ImagePosition;
+    typedef Mat3x3d ImagePosition;
 
     Data<std::vector<double> > d_distortionCoefficients;
     Data<ProjectionMatrixData> d_projectionMatrix;
@@ -77,6 +71,4 @@ public:
     }
 };
 
-}  // namespace filter
-}  // namespace opencvplugin
-}  // namespace sofa
+}

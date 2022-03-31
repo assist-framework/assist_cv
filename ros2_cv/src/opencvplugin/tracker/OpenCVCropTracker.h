@@ -5,13 +5,9 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace tracker {
+namespace ros2::opencvplugin::tracker {
 
 /*!
 * \class OpenCVCropTracker
@@ -19,13 +15,11 @@ namespace tracker {
 */
 class OpenCVCropTracker : public BaseOpenCVTracker  {
 public:
+
+    Data<Vector2> f_XY;
+    Data<Vector2> f_LR;
 	
-	SOFA_CLASS (OpenCVCropTracker, BaseOpenCVTracker) ;
-	
-    Data<type::Vector2> f_XY;
-    Data<type::Vector2> f_LR;
-	
-    Data<std::vector<type::Vector2> > d_in;
+    Data<std::vector<Vector2> > d_in;
 	Data<cv::Mat> d_image ;
 	DataCallback c_inImg;
 	
@@ -34,8 +28,8 @@ public:
 	* \brief component's constructor
 	*/
 	OpenCVCropTracker()
-    : f_XY( initData(&f_XY ,type::Vector2(0,100), "XY", "this"))
-    , f_LR( initData(&f_LR ,type::Vector2(0,100), "f_LR", "this"))
+    : f_XY( initData(&f_XY ,Vector2(0,100), "XY", "this"))
+    , f_LR( initData(&f_LR ,Vector2(0,100), "f_LR", "this"))
     , d_in(initData(&d_in ,"input", "this"))
     , d_image (initData(&d_image, "image", "this")) {
         c_inImg.addInputs({&d_in,&d_image,&f_LR,&f_XY});
@@ -46,19 +40,18 @@ public:
 	 * \fn void update()
 	 * \brief executes the tracker whenever a component's parameter is changed
 	 */
-	void update () {
-		
+	void update () {		
         const cv::Mat & imageFrom = d_image.getValue();
-        const std::vector<type::Vector2> & in = d_in.getValue() ;
-        std::vector<type::Vector2> & out = *d_out.beginEdit();
+        const std::vector<Vector2> & in = d_in.getValue() ;
+        std::vector<Vector2> & out = *d_out.beginEdit();
 		
 		track (imageFrom, in, out) ;
 		
 		d_out.endEdit();
 	}
 
-    void track(const cv::Mat & imageFrom,const std::vector<type::Vector2> & in, std::vector<type::Vector2> & out) {
-        sofa::type::Vector4 bbox;
+    void track(const cv::Mat & imageFrom,const std::vector<Vector2> & in, std::vector<Vector2> & out) {
+        Vector4 bbox;
 
 		bbox[0] = f_XY.getValue()[0] * imageFrom.rows / 100.0;
 		bbox[1] = f_XY.getValue()[1] * imageFrom.rows / 100.0;
@@ -73,9 +66,5 @@ public:
 		}
 	}
 };
-
-}
-
-}
 
 }

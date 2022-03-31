@@ -5,13 +5,9 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVDilateMask
@@ -19,10 +15,9 @@ namespace filter {
 */
 class OpenCVDilateMask : public BaseOpenCVFilter {
 public:
-    SOFA_CLASS(OpenCVDilateMask,BaseOpenCVFilter);
 
     Data<size_t> d_kernel_size;
-    core::objectmodel::DataCallback c_kernel_size;
+    DataCallback c_kernel_size;
 
 	/*!
     * \fn OpenCVDilateMask ()
@@ -50,9 +45,5 @@ public:
         cv::dilate( imageFrom, imageDest, element );
 	}
 };
-
-}
-
-}
 
 }

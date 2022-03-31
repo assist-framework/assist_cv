@@ -1,17 +1,8 @@
 #include <opencvplugin/tracker/OpenCVContourTracker.h>
-namespace sofa {
 
-namespace opencvplugin {
+namespace ros2::opencvplugin::tracker {
 
-namespace tracker {
-
-SOFA_DECL_CLASS(OpenCVContourTracker)
-
-int OpenCVContourTrackerClass = core::RegisterObject("OpenCVContourTracker")
+int OpenCVContourTrackerClass = flow::RegisterObject("OpenCVContourTracker")
 .add<OpenCVContourTracker>();
-
-}
-
-}
 
 }

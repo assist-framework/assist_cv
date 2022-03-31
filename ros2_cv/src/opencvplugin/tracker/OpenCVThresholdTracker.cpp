@@ -1,17 +1,8 @@
 #include <opencvplugin/tracker/OpenCVThresholdTracker.h>
-namespace sofa {
 
-namespace opencvplugin {
+namespace ros2::opencvplugin::tracker {
 
-namespace tracker {
-
-SOFA_DECL_CLASS(OpenCVThresholdTracker)
-
-int OpenCVThresholdTrackerClass = core::RegisterObject("OpenCVThresholdTracker")
+int OpenCVThresholdTrackerClass = flow::RegisterObject("OpenCVThresholdTracker")
 .add<OpenCVThresholdTracker>();
-
-}
-
-}
 
 }

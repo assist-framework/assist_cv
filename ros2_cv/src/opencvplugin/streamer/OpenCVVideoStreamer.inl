@@ -7,12 +7,7 @@
 #include <iostream>
 #include <fstream>
 
-
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace streamer {
+namespace ros2::opencvplugin::streamer {
 
 /*!
 * \fn OpenCVVideoStreamer ()
@@ -51,7 +46,7 @@ static void parallel_thread(OpenCVVideoStreamer * streamer) {
 }
 
 void OpenCVVideoStreamer::setSize(unsigned size) {
-    msg_info("OpenCVVideoStreamer") << "Set video size to " << size;
+    sout << "Set video size to " << size << sendl;
     d_imageId.getValue().setInterval(0, size, 1);
 }
 
@@ -161,10 +156,6 @@ void OpenCVVideoStreamer::resetVideo() {
 		m_cap = NULL;
 		return;
     }
-}
-
-}
-
 }
 
 }

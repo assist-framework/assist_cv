@@ -1,19 +1,8 @@
 #include <opencvplugin/tracker/OpenCVBlobTracker.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::tracker {
 
-namespace opencvplugin {
-
-namespace tracker {
-
-SOFA_DECL_CLASS(OpenCVBlobTracker)
-
-int OpenCVBlobTrackerClass = core::RegisterObject("OpenCVBlobTracker")
+int OpenCVBlobTrackerClass = flow::RegisterObject("OpenCVBlobTracker")
 .add<OpenCVBlobTracker>();
 
 }
-
-}
-
-}
-

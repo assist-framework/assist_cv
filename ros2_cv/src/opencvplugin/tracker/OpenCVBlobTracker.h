@@ -8,13 +8,9 @@
 #include <opencv2/highgui/highgui.hpp>
 #include <opencv2/imgproc/imgproc.hpp>
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace tracker {
+namespace ros2::opencvplugin::tracker {
 
 /*!
  * \class OpenCVBlobTracker
@@ -23,10 +19,8 @@ namespace tracker {
 class OpenCVBlobTracker : public BaseOpenCVTracker {
 public:
 
-    SOFA_CLASS (OpenCVBlobTracker, BaseOpenCVTracker) ;
-
     Data<float> d_thresholdStep;
-    Data<type::Vector2> d_threshold;
+    Data<Vector2> d_threshold;
     Data<unsigned> d_minRepeatability;
     Data<float> d_minDistBetweenBlobs;
 
@@ -34,16 +28,16 @@ public:
     Data<int> d_blobColor;
 
     Data<bool> d_filterByArea;
-    Data<type::Vector2> d_area;
+    Data<Vector2> d_area;
 
     Data<bool> d_filterByCircularity;
-    Data<type::Vector2> d_circularity;
+    Data<Vector2> d_circularity;
 
     Data<bool> d_filterByInertia;
-    Data<type::Vector2> d_inertiaRatio;
+    Data<Vector2> d_inertiaRatio;
 
     Data<bool> d_filterByConvexity;
-    Data<type::Vector2> d_convexity;
+    Data<Vector2> d_convexity;
 
 
     Data<cv::Mat> d_image;
@@ -54,7 +48,7 @@ public:
 //http://www.learnopencv.com/wp-content/uploads/2015/02/BlobTest.jpg
     OpenCVBlobTracker()
     : d_thresholdStep(initData(&d_thresholdStep , (float) 10.0, "thresholdStep",  "this"))
-    , d_threshold(initData(&d_threshold , type::Vector2(50.0,255), "tThreshold",  "this"))
+    , d_threshold(initData(&d_threshold , Vector2(50.0,255), "tThreshold",  "this"))
 
     , d_minRepeatability(initData(&d_minRepeatability , (unsigned) 2, "minRepeatability", "this"))
     , d_minDistBetweenBlobs(initData(&d_minDistBetweenBlobs , (float)  10.0,"minDistBetweenBlobs", "this"))
@@ -63,16 +57,16 @@ public:
     , d_blobColor(initData(&d_blobColor ,  100, "blobColor","this"))
 
     , d_filterByArea(initData(&d_filterByArea ,false,  "filterByArea", "this"))
-    , d_area(initData(&d_area ,type::Vector2(25.0,255),  "area", "this"))
+    , d_area(initData(&d_area ,Vector2(25.0,255),  "area", "this"))
 
     , d_filterByCircularity(initData(&d_filterByCircularity , false, "filterByCircularity", "this"))
-    , d_circularity(initData(&d_circularity , type::Vector2(0.8,255),"circularity",  "this"))
+    , d_circularity(initData(&d_circularity , Vector2(0.8,255),"circularity",  "this"))
 
     , d_filterByInertia(initData(&d_filterByInertia , false, "filterByInertia", "this"))
-    , d_inertiaRatio(initData(&d_inertiaRatio , type::Vector2(0.1,255), "inertiaRatio", "this"))
+    , d_inertiaRatio(initData(&d_inertiaRatio , Vector2(0.1,255), "inertiaRatio", "this"))
 
     , d_filterByConvexity(initData(&d_filterByConvexity , false, "filterByConvexity", "this"))
-    , d_convexity(initData(&d_convexity , type::Vector2(0.95,255), "convexity", "this"))
+    , d_convexity(initData(&d_convexity , Vector2(0.95,255), "convexity", "this"))
 
     , d_image (initData(&d_image, "image", "this"))
     , d_imageout (initData(&d_imageout, "imgblob", "image with blobs on it")) {
@@ -101,7 +95,7 @@ public:
         if (d_image.getValue().empty()) return;
 
         const cv::Mat & imageFrom = d_image.getValue();
-        std::vector<type::Vector2> & out = *d_out.beginEdit();
+        std::vector<Vector2> & out = *d_out.beginEdit();
         out.clear();
 
         track (imageFrom, out) ;
@@ -109,7 +103,7 @@ public:
         d_out.endEdit();
     }
 
-    void track(const cv::Mat & /*imageFrom*/, std::vector<type::Vector2> & out) {
+    void track(const cv::Mat & /*imageFrom*/, std::vector<Vector2> & out) {
         cv::Mat imageDest;
 //        cv::cvtColor(imageFrom, imageDest, CV_RGBA2GRAY);
         copyToGray(d_image.getValue(),imageDest);
@@ -166,7 +160,7 @@ public:
         for( size_t i = 0; i < keypoints.size(); i++ ) {
             cv::Point2f & p = keypoints[i].pt;
             if (p.x>=0 && p.x<imageDest.cols && p.y>=0 && p.y<imageDest.rows)
-            out.push_back(type::Vector2(p.x,p.y));
+            out.push_back(Vector2(p.x,p.y));
         }
         cv::Mat im_with_keypoints ;
         cv::drawKeypoints(
@@ -182,10 +176,6 @@ public:
 //private:
 //    cv::Mat m_grey_image;
 };
-
-}
-
-}
 
 }
 

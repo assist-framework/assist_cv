@@ -4,11 +4,7 @@
 #include <string>
 #include <stdio.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace streamer {
+namespace ros2::opencvplugin::streamer {
 
 /*!
 * \fn void decodeImage(cv::Mat & img)
@@ -18,10 +14,6 @@ namespace streamer {
 void OpenCVPngStreamer::decodeImage(cv::Mat & img) {
 	img = cv::imread(d_file.getValue());
 //    d_image.getValue().setImage(image,cv::COLOR_RGB2RGBA);
-}
-
-}
-
 }
 
 }

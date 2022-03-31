@@ -1,39 +1,25 @@
 #pragma once
 
-#include <sofa/type/Mat.h>
-#include <sofa/type/RigidTypes.h>
-#include <sofa/core/objectmodel/BaseObject.h>
-#include <sofa/core/objectmodel/DataCallback.h>
+#include <ros2/flow/type/Mat.h>
+#include <ros2/flow/type/RigidTypes.h>
+#include <ros2/flow/BaseObject.h>
+#include <ros2/flow/DataCallback.h>
 #include <opencvplugin/BaseOpenCVData.h>
 
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 
-#if CV_MAJOR_VERSION >= 3
-namespace cv
-{
-template <typename T>
-using vector = std::vector<T>;
-}
-#endif
+namespace ros2::opencvplugin::utils {
 
-namespace sofa
-{
-namespace opencvplugin
-{
-namespace utils
-{
-class OpenCVFindFundamentalMatrix : public core::objectmodel::BaseObject
-{
+class OpenCVFindFundamentalMatrix : public flow::BaseObject {
 public:
-    SOFA_CLASS(OpenCVFindFundamentalMatrix, core::objectmodel::BaseObject);
 
-    Data<std::vector<type::Vector2>> d_cam1_points;
-    Data<std::vector<type::Vector2>> d_cam2_points;
+    Data<std::vector<Vector2>> d_cam1_points;
+    Data<std::vector<Vector2>> d_cam2_points;
 
-    Data<type::Matrix3> d_fundamentalMatrix;
-    sofa::core::objectmodel::DataCallback c_callback;
+    Data<Matrix3> d_fundamentalMatrix;
+    DataCallback c_callback;
 
     OpenCVFindFundamentalMatrix()
         : d_cam1_points(initData(&d_cam1_points, "cam1_points", "list of 2D points from camera 1"))
@@ -51,8 +37,8 @@ public:
 
     void calibrate()
     {
-        const std::vector<type::Vector2>& cam1_pts = d_cam1_points.getValue();
-        const std::vector<type::Vector2>& cam2_pts = d_cam2_points.getValue();
+        const std::vector<Vector2>& cam1_pts = d_cam1_points.getValue();
+        const std::vector<Vector2>& cam2_pts = d_cam2_points.getValue();
 
         if (cam1_pts.empty() || cam2_pts.empty()) return;
 
@@ -67,7 +53,7 @@ public:
 
         cv::Mat F = cv::findFundamentalMat(cam1_points, cam2_points);
 
-        type::Matrix3 fundamentalMat;
+        Matrix3 fundamentalMat;
         cv2sofa<3, 3>(F, fundamentalMat);
         d_fundamentalMatrix.setValue(fundamentalMat);
 //        std::cout << "OpenCVFindFundamentalMatrix: " << "Fundamental Matrix found:\n\tF = " << F;
@@ -75,8 +61,4 @@ public:
 
 };  // OpenCVProjectiveCalibrator
 
-}  // namespace utils
-
-}  // namespace opencvplugin
-
-}  // namespace sofa
+}

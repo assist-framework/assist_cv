@@ -1,18 +1,8 @@
 #include <opencvplugin/filter/OpenCVThresholdFilter.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::filter {
 
-namespace opencvplugin {
-
-namespace filter {
-
-SOFA_DECL_CLASS(OpenCVThresholdFilter)
-
-int OpenCVThresholdFilterClass = core::RegisterObject("OpenCVThresholdFilter : binarizes image")
+int OpenCVThresholdFilterClass = flow::RegisterObject("OpenCVThresholdFilter : binarizes image")
 .add<OpenCVThresholdFilter>();
-
-}
-
-}
 
 }

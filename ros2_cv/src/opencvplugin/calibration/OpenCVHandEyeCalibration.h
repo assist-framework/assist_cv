@@ -1,33 +1,18 @@
 #pragma once
 
-#include <sofa/type/Mat.h>
-#include <sofa/type/RigidTypes.h>
+#include <ros2/flow/type/Mat.h>
+#include <ros2/flow/type/RigidTypes.h>
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
-#include <sofa/core/objectmodel/BaseObject.h>
-#include <sofa/core/objectmodel/DataCallback.h>
+#include <ros2/flow/BaseObject.h>
+#include <ros2/flow/DataCallback.h>
 #include <opencvplugin/BaseOpenCVData.h>
 
-#if CV_MAJOR_VERSION >= 3
-namespace cv {
-template <typename T>
-using vector = std::vector<T>;
-}
-#endif
+namespace ros2::opencvplugin::utils {
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace utils {
-
-class OpenCVHandEyeCalibration : public sofa::core::objectmodel::BaseObject {
+class OpenCVHandEyeCalibration : public flow::BaseObject {
    public:
-    SOFA_CLASS(OpenCVHandEyeCalibration, sofa::core::objectmodel::BaseObject);
-
-    typedef sofa::type::Vec3f Vec3f;
-    typedef sofa::type::Rigid3dTypes::Coord Rigid;
 
     Data<unsigned> d_acquisitionScheduler;
     Data<unsigned> d_calibrationScheduler;
@@ -134,8 +119,4 @@ class OpenCVHandEyeCalibration : public sofa::core::objectmodel::BaseObject {
     cv::Size m_chessboard_dims;
 };
 
-}  // namespace utils
-
-}  // namespace opencvplugin
-
-}  // namespace sofa
+}

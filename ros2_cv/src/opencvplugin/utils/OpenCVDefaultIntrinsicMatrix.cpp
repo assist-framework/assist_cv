@@ -1,18 +1,10 @@
 #include <opencvplugin/utils/OpenCVDefaultIntrinsicMatrix.h>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::viewer {
 
-namespace opencvplugin {
-
-namespace viewer {
-
-SOFA_DECL_CLASS(OpenCVDefaultIntrinsicMatrix)
-int OpenCVDefaultIntrinsicMatrixClass = core::RegisterObject("OpenCVDefaultIntrinsicMatrix")
+int OpenCVDefaultIntrinsicMatrixClass = flow::RegisterObject("OpenCVDefaultIntrinsicMatrix")
 .add<OpenCVDefaultIntrinsicMatrix>();
 
 }
 
-}
-
-}

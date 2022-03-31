@@ -1,18 +1,9 @@
 #include <opencvplugin/utils/OpenCVProjectivePointSelector.inl>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::utils {
 
-namespace opencvplugin {
-
-namespace utils {
-
-SOFA_DECL_CLASS(OpenCVProjectivePointSelector)
-int OpenCVProjectivePointSelectorClass = core::RegisterObject("OpenCVProjectivePointSelector")
+int OpenCVProjectivePointSelectorClass = flow::RegisterObject("OpenCVProjectivePointSelector")
 .add<OpenCVProjectivePointSelector>();
-
-}
-
-}
 
 }

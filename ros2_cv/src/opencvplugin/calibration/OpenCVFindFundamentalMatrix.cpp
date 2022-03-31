@@ -1,18 +1,9 @@
 #include "OpenCVFindFundamentalMatrix.h"
+#include <ros2/flow/ObjectFactory.h>
 
-#include <sofa/core/ObjectFactory.h>
+namespace ros2::opencvplugin::utils {
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace utils {
-
-int OpenCVFindFundamentalMatrixClass = core::RegisterObject("OpenCVFindFundamentalMatrix")
+int OpenCVFindFundamentalMatrixClass = flow::RegisterObject("OpenCVFindFundamentalMatrix")
 .add<OpenCVFindFundamentalMatrix>();
-
-}
-
-}
 
 }

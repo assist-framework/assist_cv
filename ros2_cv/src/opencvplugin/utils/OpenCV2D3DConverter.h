@@ -1,34 +1,27 @@
 #include <opencvplugin/BaseOpenCVData.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
-#include <sofa/type/Mat.h>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/type/Mat.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace tracker {
+namespace ros2::opencvplugin::tracker {
 
 /*!
  * \class OpenCV2D3DConverter
  * \brief Tracker to convert 2D positions to 3D
  */
-class OpenCV2D3DConverter : public sofa::core::objectmodel::BaseObject {
-
+class OpenCV2D3DConverter : public flow::BaseObject {
 public:
-	
-	SOFA_CLASS (OpenCV2D3DConverter, sofa::core::objectmodel::BaseObject) ;
-	
-	typedef type::Mat3x3d ImagePosition;
 
-	Data<std::vector<type::Vector2> > d_input;
-	Data<std::vector<type::Vector3> > d_output;
+    typedef Mat3x3d ImagePosition;
+
+    Data<std::vector<Vector2> > d_input;
+    Data<std::vector<Vector3> > d_output;
 	Data<cv::Mat> d_image;
     Data<CornersData > d_corners;
 
 	Data<double>   d_drawRadius;
-    Data<sofa::type::Vector4>  d_drawColor;
+    Data<Vector4>  d_drawColor;
 
 	DataCallback c_callback;
 	
@@ -36,27 +29,27 @@ public:
 	 * \fn OpenCV2D3DConverter()
 	 * \brief component constructor
 	 */
-        OpenCV2D3DConverter()
+    OpenCV2D3DConverter()
 	: d_input(initData(&d_input, "input", "input 2D position"))
 	, d_output(initData(&d_output, "output", "output 3D position"))
 	, d_image(initData(&d_image, "image", "Image"))
     , d_corners(initData(&d_corners, "corners", "data link to corners"))
 	, d_drawRadius(initData(&d_drawRadius, "drawRadius", "size of drawing (debug)"))
-    , d_drawColor(initData(&d_drawColor, sofa::type::Vector4(1,1,0,1), "drawColor", "color of drawing (debug)")) {
+    , d_drawColor(initData(&d_drawColor, Vector4(1,1,0,1), "drawColor", "color of drawing (debug)")) {
         c_callback.addInputs({&d_input,&d_corners,&d_image});
         c_callback.addCallback(std::bind(&OpenCV2D3DConverter::update,this));
 	}
 
 	void update() {
-        type::Vector3 C = d_corners.getValue().getOrigin() ;
-        type::Vector3 X = d_corners.getValue().getX() ;
-        type::Vector3 Y = d_corners.getValue().getY() ;
+        Vector3 C = d_corners.getValue().getOrigin() ;
+        Vector3 X = d_corners.getValue().getX() ;
+        Vector3 Y = d_corners.getValue().getY() ;
 
         double w = d_image.getValue().cols;
         double h = d_image.getValue().rows;
 
-		const std::vector<type::Vector2> & in = d_input.getValue();
-		std::vector<type::Vector3> & out = *d_output.beginEdit();
+        const std::vector<Vector2> & in = d_input.getValue();
+        std::vector<Vector3> & out = *d_output.beginEdit();
 
 		out.clear();
 		for (unsigned i=0;i<in.size();i++) {
@@ -96,9 +89,5 @@ public:
 //        }
 //    }
 //};
-
-}
-
-}
 
 }

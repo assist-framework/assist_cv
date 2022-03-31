@@ -5,7 +5,7 @@
 //#include <opencv2/core/ocl.hpp>
 //#include <opencv2/highgui.hpp>
 
-//#include <sofa/core/ObjectFactory.h>
+//#include <ros2/flow/ObjectFactory.h>
 
 //namespace sofa {
 
@@ -20,10 +20,8 @@
 //class OpenCVTrackers : public BaseOpenCVTracker  {
 //public:
 	
-//    SOFA_CLASS (OpenCVTrackers, BaseOpenCVTracker) ;
-
-//	Data<std::vector<type::Vector2> > d_in;
-//    Data<type::Vector2> d_bboxsize ;
+//	Data<std::vector<Vector2> > d_in;
+//    Data<Vector2> d_bboxsize ;
 //    DataCallback c_in ;
 
 //	Data<cv::Mat> d_image ;
@@ -40,7 +38,7 @@
 //	*/
 //    OpenCVTrackers()
 //        : d_in(initData(&d_in ,"input", "this"))
-//        , d_bboxsize(initData(&d_bboxsize, type::Vector2(16, 16), "size", "Vec2 patch size"))
+//        , d_bboxsize(initData(&d_bboxsize, Vector2(16, 16), "size", "Vec2 patch size"))
 //        , d_image (initData(&d_image, "image", "this"))
 //        , d_trackertype(initData(&d_trackertype, std::string("KCF"), "type", "tracker type"))
 //        , tracker(cv::MultiTracker::create())
@@ -82,8 +80,8 @@
 //	void update () {
 		
 //		const cv::Mat & imageFrom = d_image.getValue();
-//		const std::vector<type::Vector2> & in = d_in.getValue() ;
-//		std::vector<type::Vector2> & out = *d_out.beginEdit();
+//		const std::vector<Vector2> & in = d_in.getValue() ;
+//		std::vector<Vector2> & out = *d_out.beginEdit();
 		
 //        track (imageFrom, out) ;
 		
@@ -92,7 +90,7 @@
 
 //    void setupMultiTracker() {
 //        const cv::Mat & imageFrom = d_image.getValue();
-//        const std::vector<type::Vector2> & in = d_in.getValue();
+//        const std::vector<Vector2> & in = d_in.getValue();
 
 //        // setup bboxes
 //        //std::vector<cv::Rect> bboxes ;
@@ -104,12 +102,12 @@
 //        }
 //    }
 
-//    void track(const cv::Mat & imageFrom, std::vector<type::Vector2> & out) {
+//    void track(const cv::Mat & imageFrom, std::vector<Vector2> & out) {
 //        tracker->update(imageFrom) ;
 //        out.clear() ;
 //        for (auto && result : tracker->getObjects()) {
 //            out.push_back(
-//                type::Vector2(
+//                Vector2(
 //                    result.x + (int)(result.width/2.),
 //                    result.y + (int)(result.height/2.)
 //                )
@@ -118,9 +116,7 @@
 //	}
 //};
 
-//SOFA_DECL_CLASS(OpenCVTrackers)
-
-//int OpenCVTrackersClass = core::RegisterObject("OpenCVTrackers")
+//int OpenCVTrackersClass = flow::RegisterObject("OpenCVTrackers")
 //.add<OpenCVTrackers>();
 
 //}

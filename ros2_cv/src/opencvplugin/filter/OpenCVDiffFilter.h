@@ -6,13 +6,9 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVDiffFilter
@@ -21,7 +17,6 @@ namespace filter {
 class OpenCVDiffFilter : public BaseOpenCVFilter {
 public:
 
-	SOFA_CLASS (OpenCVDiffFilter, BaseOpenCVFilter) ;
 	Data<cv::Mat> d_diff;
 	DataCallback c_diff;
 
@@ -71,9 +66,5 @@ public:
 		cv::absdiff(ref1, ref2, imageDest);
 	}
 };
-
-}
-
-}
 
 }

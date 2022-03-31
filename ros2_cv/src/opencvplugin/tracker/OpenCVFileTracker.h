@@ -1,17 +1,13 @@
 #include <opencvplugin/BaseOpenCVTracker.h>
-#include <sofa/core/objectmodel/DataFileName.h>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/DataFileName.h>
+#include <ros2/flow/ObjectFactory.h>
 #include <fstream>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace tracker {
+namespace ros2::opencvplugin::tracker {
 
 class OpenCVFileTracker : public BaseOpenCVTracker {
 public:
-    sofa::core::objectmodel::DataFileName d_file;
+    flow::DataFileName d_file;
     Data<TrackBar> d_imageId;
     Data<int> d_shift;
     DataCallback c_update;
@@ -33,7 +29,7 @@ public:
         infile.open(path.c_str());
 
         if (! infile) {
-            msg_error("OpenCVFileTracker") << "Error cannot find the file " << path;
+            serr << "Error cannot find the file " << path << sendl;
             return;
         }
 
@@ -44,7 +40,7 @@ public:
             std::string tokenX,tokenY;
             std::stringstream ss(line);
 
-            std::vector<type::Vector2> pos_i;
+            std::vector<Vector2> pos_i;
 
             while (ss >> tokenX >> tokenY) {
                 std::istringstream dataX(tokenX);
@@ -55,7 +51,7 @@ public:
                 dataX >> x;
                 dataY >> y;
 
-                pos_i.push_back(type::Vector2(x,y));
+                pos_i.push_back(Vector2(x,y));
             }
 
             m_positions.push_back(pos_i);
@@ -68,17 +64,13 @@ public:
 
     void update() {
         int index = d_imageId.getValue() + d_shift.getValue();
-        if (index < 0 || index >= (int) m_positions.size()) d_out.setValue(std::vector<type::Vector2>());
+        if (index < 0 || index >= (int) m_positions.size()) d_out.setValue(std::vector<Vector2>());
         else d_out.setValue(m_positions[index]);
     }
 
 private:
-    std::vector< std::vector< type::Vector2 > > m_positions;
+    std::vector< std::vector< Vector2 > > m_positions;
 
 };
-
-}
-
-}
 
 }

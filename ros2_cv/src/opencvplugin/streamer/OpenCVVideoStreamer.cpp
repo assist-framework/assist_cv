@@ -1,19 +1,9 @@
 #include <opencvplugin/streamer/OpenCVVideoStreamer.inl>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::streamer {
 
-namespace opencvplugin {
-
-namespace streamer {
-
-SOFA_DECL_CLASS(OpenCVVideoStreamer)
-
-int OpenCVVideoStreamerClass = core::RegisterObject("OpenCVVideoStreamer")
+int OpenCVVideoStreamerClass = flow::RegisterObject("OpenCVVideoStreamer")
 .add<OpenCVVideoStreamer>();
-
-}
-
-}
 
 }

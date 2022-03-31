@@ -4,15 +4,11 @@
 #include <opencv2/opencv.hpp>
 #include <string>
 #include <stdio.h>
-#include <sofa/type/Quat.h>
+#include <ros2/flow/type/Quat.h>
 #include <opencvplugin/utils/OpenCVContourDraw.h>
 #include <opencvplugin/utils/OpenCVMouseEvents.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace utils {
+namespace ros2::opencvplugin::utils {
 
 OpenCVContourDraw::OpenCVContourDraw()
 : d_draw( initData(&d_draw,true, "draw","boolean for drawing selected points"))
@@ -31,14 +27,14 @@ OpenCVContourDraw::OpenCVContourDraw()
 
 void OpenCVContourDraw::drawContour()
 {
-    std::vector<type::Vector2> pts = d_out_points.getValue() ;
+    std::vector<Vector2> pts = d_out_points.getValue() ;
     if (pts.size() <= 2) {
         return ;
     }
     cv::Mat outmat ;
     d_curr_image.getValue().copyTo(outmat);
     for (size_t i = 0 ; i < pts.size() - 1 ; ++i) {
-        type::Vector2 pt1 = pts[i], pt2 = pts[i+1] ;
+        Vector2 pt1 = pts[i], pt2 = pts[i+1] ;
         cv::line(outmat,
                  cv::Point(pt1[1], pt1[0]),
                  cv::Point(pt2[1], pt2[0]),
@@ -49,10 +45,6 @@ void OpenCVContourDraw::drawContour()
              cv::Point(pts.back()[1], pts.back()[0]),
              cv::Scalar(94, 206, 165, 255), 2) ;
     d_curr_image.setValue(outmat);
-}
-
-}
-
 }
 
 }

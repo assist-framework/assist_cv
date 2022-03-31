@@ -6,13 +6,9 @@
 
 #include <opencv2/opencv.hpp>
 #include <opencv2/core/saturate.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVLinearTransform
@@ -20,11 +16,10 @@ namespace filter {
 */
 class OpenCVLinearTransform : public BaseOpenCVFilter {
 public:
-    SOFA_CLASS(OpenCVLinearTransform,BaseOpenCVFilter);
 
     Data<TrackBar1> d_contrast;
     Data<TrackBar1> d_brightness;
-    core::objectmodel::DataCallback c_contrast_brightness;
+    DataCallback c_contrast_brightness;
 
 	/*!
     * \fn OpenCVLinearTransform ()
@@ -49,9 +44,5 @@ public:
         image.convertTo(new_image, -1, alpha, beta);
 	}
 };
-
-}
-
-}
 
 }

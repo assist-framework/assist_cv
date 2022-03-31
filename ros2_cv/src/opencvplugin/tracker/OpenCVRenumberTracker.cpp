@@ -1,18 +1,8 @@
 #include <opencvplugin/tracker/OpenCVRenumberTracker.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::tracker {
 
-namespace opencvplugin {
-
-namespace tracker {
-
-SOFA_DECL_CLASS(OpenCVRenumberTracker)
-
-int OpenCVRenumberTrackerClass = core::RegisterObject("OpenCVRenumberTracker")
+int OpenCVRenumberTrackerClass = flow::RegisterObject("OpenCVRenumberTracker")
 .add<OpenCVRenumberTracker>();
-
-}
-
-}
 
 }

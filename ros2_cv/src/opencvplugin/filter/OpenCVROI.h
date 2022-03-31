@@ -1,13 +1,9 @@
 #pragma once
 #include <opencvplugin/BaseOpenCVFilter.h>
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace filter {
+namespace ros2::opencvplugin::filter {
 
 /*!
 * \class OpenCVROI
@@ -15,7 +11,7 @@ namespace filter {
 */
 class OpenCVROI : public BaseOpenCVFilter {
 public:
-    SOFA_CLASS(OpenCVROI,BaseOpenCVFilter);
+
     Data<std::vector<int>> d_ROI;
     DataCallback c_ROI ;
 
@@ -47,9 +43,5 @@ public:
 
     }
 };
-
-}
-
-}
 
 }

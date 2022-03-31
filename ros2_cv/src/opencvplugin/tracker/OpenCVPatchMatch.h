@@ -7,13 +7,9 @@
 #include <opencv2/highgui/highgui.hpp>
 #include <opencv2/imgproc/imgproc.hpp>
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace tracker {
+namespace ros2::opencvplugin::tracker {
 
 /*!
  * \class OpenCVPatchMatch
@@ -28,8 +24,6 @@ namespace tracker {
  */
 class OpenCVPatchMatch : public BaseOpenCVTracker {
 public:
-
-    SOFA_CLASS (OpenCVPatchMatch, BaseOpenCVTracker) ;
 
     Data<cv::Mat> d_image ;
     Data<std::string> d_templatesPath ;
@@ -72,7 +66,7 @@ public:
         if (d_image.getValue().empty()) return;
 
         const cv::Mat & imageFrom = d_image.getValue();
-        std::vector<type::Vector2> & out = *d_out.beginEdit();
+        std::vector<Vector2> & out = *d_out.beginEdit();
         out.clear();
 
         track (imageFrom, out) ;
@@ -80,7 +74,7 @@ public:
         d_out.endEdit();
     }
 
-    void track(const cv::Mat & imageFrom, std::vector<type::Vector2> & out) {
+    void track(const cv::Mat & imageFrom, std::vector<Vector2> & out) {
         out.clear () ;
         // Source image to display
         cv::Mat img_display ;
@@ -110,7 +104,7 @@ public:
                     // can't beat threshold
                     break ;
                 } // then save result
-                out.push_back(type::Vector2(minLoc.x,minLoc.y));
+                out.push_back(Vector2(minLoc.x,minLoc.y));
 
                 //set and shrink template-mask size to avoid boundary violation
                 int x=matchLoc.x-templ.cols/2;
@@ -140,10 +134,4 @@ public:
 //    cv::Mat m_grey_image;
 };
 
-
 }
-
-}
-
-}
-

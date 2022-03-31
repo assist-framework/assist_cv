@@ -1,13 +1,7 @@
 #include <opencvplugin/utils/OpenCVMouseEvents.h>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace utils {
-
-namespace mouseevents {
+namespace ros2::opencvplugin::utils::mouseevents {
 
 bool destroy;
 cv::Rect box;
@@ -135,11 +129,4 @@ void draw_box(cv::Mat & _img, cv::Rect rect) {
     //cvSetImageROI(image, rect2);   //here I wanted to set the drawn rect as ROI
 }
 
-
-} // namespace opencvmousevents
-
-} // namespace utils
-
-} // namespace opencvplugin
-
-} // namespace sofa
+}

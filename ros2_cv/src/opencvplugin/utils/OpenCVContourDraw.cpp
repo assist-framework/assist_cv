@@ -1,18 +1,10 @@
 #include <opencvplugin/utils/OpenCVContourDraw.inl>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::utils {
 
-namespace opencvplugin {
-
-namespace utils {
-
-SOFA_DECL_CLASS(OpenCVContourDraw)
-int OpenCVContourDrawClass = core::RegisterObject("OpenCVContourDraw")
+int OpenCVContourDrawClass = flow::RegisterObject("OpenCVContourDraw")
 .add<OpenCVContourDraw>();
 
 }
 
-}
-
-}

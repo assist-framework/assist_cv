@@ -1,18 +1,8 @@
 #include <opencvplugin/filter/OpenCVMaskFilter.h>
 
-namespace sofa {
+namespace ros2::opencvplugin::filter {
 
-namespace opencvplugin {
-
-namespace filter {
-
-SOFA_DECL_CLASS(OpenCVImageMaskFilter)
-
-int OpenCVImageMaskFilterClass = core::RegisterObject("OpenCVImageMaskFilter")
+int OpenCVImageMaskFilterClass = flow::RegisterObject("OpenCVImageMaskFilter")
 .add<OpenCVImageMaskFilter>();
-
-}
-
-}
 
 }

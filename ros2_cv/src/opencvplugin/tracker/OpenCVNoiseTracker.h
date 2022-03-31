@@ -5,23 +5,16 @@
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace tracker {
+namespace ros2::opencvplugin::tracker {
 
 class OpenCVNoiseTracker : public BaseOpenCVTracker {
-
 public:
-	
-	SOFA_CLASS (OpenCVNoiseTracker, BaseOpenCVTracker) ;
-	
+
 	Data<TrackBar> f_range;
 
-	Data<std::vector<type::Vector2> > d_in;
+    Data<std::vector<Vector2> > d_in;
 	
 	DataCallback c_inOutRange ;
 	
@@ -34,8 +27,8 @@ public:
 	}
 	
 	void update () {
-		const std::vector<type::Vector2> & in = d_in.getValue() ;
-		std::vector<type::Vector2> & out = *d_out.beginEdit();
+        const std::vector<Vector2> & in = d_in.getValue() ;
+        std::vector<Vector2> & out = *d_out.beginEdit();
 		track (in, out) ;		
 		d_out.endEdit();		
 	}
@@ -64,11 +57,11 @@ public:
 		return X * f_range.getValue();
 	}
 
-	void track(const std::vector<type::Vector2> & in,std::vector<type::Vector2> & out) {
+    void track(const std::vector<Vector2> & in,std::vector<Vector2> & out) {
 		// find the contours in both the loaded image and the canny filtered image
 		for (unsigned i=0;i<in.size();i++) {
 			out.push_back(
-				type::Vector2(
+                Vector2(
 					in[i][0] + gaussianNoise(),
 					in[i][1] + gaussianNoise()
 				)
@@ -76,9 +69,5 @@ public:
 		}
 	}
 };
-
-}
-
-}
 
 }

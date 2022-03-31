@@ -1,26 +1,13 @@
 #pragma once
 
 #include <opencvplugin/BaseOpenCVTracker.h>
-
 #include <opencv2/highgui.hpp>
-
 #include <opencv2/opencv.hpp>
 #include <opencv2/highgui/highgui.hpp>
 #include <opencv2/imgproc/imgproc.hpp>
-#include <sofa/core/ObjectFactory.h>
+#include <ros2/flow/ObjectFactory.h>
 
-#if CV_MAJOR_VERSION >= 3
-namespace cv
-{
-template<typename T> using vector=std::vector<T>;
-}
-#endif
-
-namespace sofa {
-
-namespace opencvplugin {
-
-namespace tracker {
+namespace ros2::opencvplugin::tracker {
 
 /*!
  * \class OpenCVHoughCircleTracker
@@ -29,8 +16,6 @@ namespace tracker {
 class OpenCVHoughCircleTracker : public BaseOpenCVTracker {
 public:
 
-	SOFA_CLASS (OpenCVHoughCircleTracker, BaseOpenCVTracker) ;
-	
 	Data<double> f_distpoint;
 	Data<double> f_cany;
 	Data<double> f_center;
@@ -63,14 +48,14 @@ public:
 	void update () {
 		
         const cv::Mat & imageFrom = d_image.getValue();
-		std::vector<type::Vector2> & out = *d_out.beginEdit();
+        std::vector<Vector2> & out = *d_out.beginEdit();
 		
 		track(imageFrom, out);
 		
 		d_out.endEdit();
 	}
 	
-	void track(const cv::Mat & imageFrom, std::vector<type::Vector2> & out) {
+    void track(const cv::Mat & imageFrom, std::vector<Vector2> & out) {
 		// find the contours in both the loaded image and the canny filtered image
 		cv::Mat imageDest;
 		copyToGray(imageFrom,imageDest);
@@ -87,7 +72,7 @@ public:
         );
 
 		for( size_t i = 0; i < circles.size(); i++ ) {
-			out.push_back(type::Vector2(circles[i][0], circles[i][1]));
+            out.push_back(Vector2(circles[i][0], circles[i][1]));
 		}
 
         // draw houghcircles
@@ -106,9 +91,5 @@ public:
 
 };
 
-
 }
 
-}
-
-}
