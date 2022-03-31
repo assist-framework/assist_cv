@@ -15,7 +15,7 @@ namespace ros2::opencvplugin::exporter {
 class OpenCVPNGExporter : public flow::BaseObject {
 public:
 
-    flow::DataFileName d_filename;
+    Data<flow::Filename> d_filename;
     Data<unsigned> d_scheduler;
 	Data<bool> d_save;
     Data<cv::Mat> d_image;

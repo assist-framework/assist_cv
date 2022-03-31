@@ -7,7 +7,7 @@ namespace ros2::opencvplugin::tracker {
 
 class OpenCVFileTracker : public BaseOpenCVTracker {
 public:
-    flow::DataFileName d_file;
+    Data<flow::Filename> d_file;
     Data<TrackBar> d_imageId;
     Data<int> d_shift;
     DataCallback c_update;
@@ -22,7 +22,7 @@ public:
 
     /// BaseObject initialization method.
     void init() {
-        std::string path = d_file.getFullPath();
+        std::string path = d_file.getValue().getPath();
 
 		//open file
         std::ifstream infile;

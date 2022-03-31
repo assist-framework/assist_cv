@@ -59,7 +59,7 @@ void OpenCVVideoStreamer::deleteThread() {
 }
 
 void OpenCVVideoStreamer::changeFile() {
-    m_filename = d_filename.getFullPath();
+    m_filename = d_filename.getValue().getPath();
 
     if (m_filename.empty()) return;
 

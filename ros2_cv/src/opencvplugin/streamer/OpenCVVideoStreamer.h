@@ -16,7 +16,7 @@ class OpenCVVideoStreamer : public BaseOpenCVStreamer {
 public:
 
     Data<TrackBar> d_imageId;
-    flow::DataFileName d_filename;
+    Data<flow::Filename> d_filename;
     DataCallback c_setImage;
     DataCallback c_changeFile;
 

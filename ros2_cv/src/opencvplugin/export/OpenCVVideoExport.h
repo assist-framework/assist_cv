@@ -16,7 +16,7 @@ class OpenCVVideoExport : public flow::BaseObject {
 public:
 
     Data<unsigned> d_scheduler;
-    flow::DataFileName d_filename;
+    Data<flow::Filename> d_filename;
     Data<cv::Mat> d_image;
     Data<double> d_fps;
     Data<unsigned> d_fpv;
