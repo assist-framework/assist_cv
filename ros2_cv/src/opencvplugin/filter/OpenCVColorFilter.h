@@ -38,13 +38,6 @@ public:
     , d_colorOutside(initData(&d_colorOutside,  Vec4i(0,0,0,255), "colorOutside", "")) {
         c_update.addInputs({&d_colorMin,&d_colorMax,&d_changeInside,&d_colorInside,&d_changeOutside,&d_colorOutside});
         c_update.addCallback(std::bind(&OpenCVColorFilter::update,this));
-
-        d_colorMin.setGroup("Filter");
-        d_colorMax.setGroup("Filter");
-        d_changeInside.setGroup("Filter");
-        d_colorInside.setGroup("Filter");
-        d_changeOutside.setGroup("Filter");
-        d_colorOutside.setGroup("Filter");
 	}
 
 	/*!

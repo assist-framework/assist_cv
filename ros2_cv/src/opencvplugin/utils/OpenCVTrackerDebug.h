@@ -18,9 +18,6 @@ public:
     , d_debudImg(initData(&d_debudImg, "debugImage", "Link to the image")) {
         c_update.addInputs({&d_image, &d_in});
         c_update.addCallback(std::bind(&OpenCVTrackerDebug::update,this));
-
-        d_image.setGroup("Input");
-        d_in.setGroup("Input");
     }
 
     void update() {
