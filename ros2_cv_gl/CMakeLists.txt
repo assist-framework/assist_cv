@@ -24,3 +24,4 @@ find_package(ros2_flow_gl REQUIRED)
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} ros2_cv ros2_flow_gl)
 
+create_package()

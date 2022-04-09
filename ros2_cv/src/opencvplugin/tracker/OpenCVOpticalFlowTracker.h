@@ -24,9 +24,6 @@ public:
     Data<int> f_opticaliter;
     Data<int> f_opticallevel;
 
-    Data<CornersData> d_corners;
-//    Data<ImagePosition> d_imagePosition;
-
     Data<cv::Mat> d_currImage;
     DataCallback c_callbackcurr;
 
@@ -46,8 +43,6 @@ public:
     : f_opticalsize( initData(&f_opticalsize, TrackBar2(Vector2(64,64)), "winsize", "this"))
     , f_opticaliter( initData(&f_opticaliter, 100, "iter", "this"))
     , f_opticallevel( initData(&f_opticallevel, 3, "level", "this"))
-    , d_corners(initData(&d_corners, "corners", "data link to corners"))
-//        , d_imagePosition(initData(&d_imagePosition,"imagePosition", "Image position"))
     , d_currImage(initData(&d_currImage, "imageCurr", "Current image"))
     , d_initImage(initData(&d_initImage, "imagePrev", "Initial image"))
     , d_in(initData(&d_in, "in", "input position"))

@@ -8,6 +8,7 @@
 
 namespace ros2::opencvplugin::viewer {
 
+#ifdef NOT_COMPILING
 class OpenCVProjectionToCorners : public flow::BaseObject {
 public:
 
@@ -50,5 +51,5 @@ public:
 
 
 };
-
+#endif
 }

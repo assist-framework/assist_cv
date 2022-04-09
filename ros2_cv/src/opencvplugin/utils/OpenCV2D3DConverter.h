@@ -6,6 +6,7 @@
 
 namespace ros2::opencvplugin::tracker {
 
+#ifdef NOT_COMPILING
 /*!
  * \class OpenCV2D3DConverter
  * \brief Tracker to convert 2D positions to 3D
@@ -90,4 +91,5 @@ public:
 //    }
 //};
 
+#endif
 }
