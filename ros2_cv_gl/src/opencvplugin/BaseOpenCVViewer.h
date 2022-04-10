@@ -75,17 +75,17 @@ public:
 
     virtual Corners getCorners() = 0;
 
-    void computeBBox(flow::gl::BoundingBox & bbox) {
+    void computeBBox(flow::gl::BoundingBox * bbox) {
         auto corners = getCorners();
 
         const Vector3 & C = corners.getOrigin();
         const Vector3 & X = corners.getX();
         const Vector3 & Y = corners.getY();
 
-        bbox.include(C);
-        bbox.include(C+X);
-        bbox.include(C+X+Y);
-        bbox.include(C+Y);
+        bbox->include(C);
+        bbox->include(C+X);
+        bbox->include(C+X+Y);
+        bbox->include(C+Y);
     }
 
     void draw(const flow::gl::VisualParams * /*flag*/) override {
