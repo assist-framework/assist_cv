@@ -75,41 +75,43 @@ public:
         }
 
 
+//        int numTriangles = 2 * n * (n - 3) + 2 * n;
+//        int indices[3 * numTriangles];
+//
+//        /** top part of the sphere **/
+//        int idx = 0, s = 1;
+//        for (int i = 0; i < n; ++i, idx += 3)
+//        {
+//          indices[idx] = s + i;
+//          indices[idx + 1] = (i < n - 1) ? (s + i + 1) : s;
+//          indices[idx + 2] = 0;
+//        }
+//        /** bottom part of the sphere **/
+//        s = n * (n - 3) + 1;
+//        for (int i = 0; i < n; ++i, idx += 3)
+//        {
+//          indices[idx] = (i < n - 1) ? (s + i + 1) : s;
+//          indices[idx + 1] = s + i;
+//          indices[idx + 2] = n * (n - 2) + 1;
+//        }
 
-        //        /** top part of the sphere **/
-        //        int idx = 0, s = 1;
-        //        for (int i = 0; i < n; ++i, idx += 3)
-        //        {
-        //          indices[idx] = s + i;
-        //          indices[idx + 1] = (i < n - 1) ? (s + i + 1) : s;
-        //          indices[idx + 2] = 0;
-        //        }
-        //        /** bottom part of the sphere **/
-        //        s = n * (n - 3) + 1;
-        //        for (int i = 0; i < n; ++i, idx += 3)
-        //        {
-        //          indices[idx] = (i < n - 1) ? (s + i + 1) : s;
-        //          indices[idx + 1] = s + i;
-        //          indices[idx + 2] = n * (n - 2) + 1;
-        //        }
-
-        //        /** levels in between **/
-        //        for (int j = 1; j < n - 2; ++j)
-        //        {
-        //          s = (j - 1) * n + 1;
-        //          for (int i = 0; i < n; ++i)
-        //          {
-        //            indices[idx] = s + i;
-        //            indices[idx + 1] = s + i + n;
-        //            indices[idx + 2] = (i < n - 1) ? (s + i + 1) : s;
-        //            idx += 3;
-        //            indices[idx] = s + n + i;
-        //            indices[idx + 1] = (i < n - 1) ? (s + n + i + 1) : s + n;
-        //            indices[idx + 2] = (i < n - 1) ? (s + i + 1) : s;
-        //            idx += 3;
-        //          }
-        //        }
-        //        assert(idx == 3 * numTriangles);
+//        /** levels in between **/
+//        for (int j = 1; j < n - 2; ++j)
+//        {
+//          s = (j - 1) * n + 1;
+//          for (int i = 0; i < n; ++i)
+//          {
+//            indices[idx] = s + i;
+//            indices[idx + 1] = s + i + n;
+//            indices[idx + 2] = (i < n - 1) ? (s + i + 1) : s;
+//            idx += 3;
+//            indices[idx] = s + n + i;
+//            indices[idx + 1] = (i < n - 1) ? (s + n + i + 1) : s + n;
+//            indices[idx + 2] = (i < n - 1) ? (s + i + 1) : s;
+//            idx += 3;
+//          }
+//        }
+//        assert(idx == 3 * numTriangles);
 
     }
 
