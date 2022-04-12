@@ -17,12 +17,16 @@ public:
 
     typedef Mat3x3d ImagePosition;
 
-    Data<unsigned> d_step;
+    Data<unsigned> d_stepPos;
+    Data<unsigned> d_stepAngle;
     DataCallback c_step;
 
+//    Data<IntrinsicMatrixData> d_intrinsic;
+
     PnPCalibration()
-    : d_step(initData(&d_step, (unsigned) 1, "step", "Step of drawing sphere")) {
-        c_step.addInput(&d_step);
+    : d_stepPos(initData(&d_stepPos, (unsigned) 5, "stepPos", "Step of drawing sphere"))
+    , d_stepAngle(initData(&d_stepAngle, (unsigned) 3, "stepAngle", "Step angle for drawing sphere")) {
+        c_step.addInputs({&d_stepPos,&d_stepAngle});
         c_step.addCallback(std::bind(&PnPCalibration::init,this));
     }
 
@@ -32,7 +36,7 @@ public:
     }
 
     void init() {
-        unsigned n = d_step.getValue();
+        unsigned n = d_stepPos.getValue();
         float radius = 1.0;
 
         uint32_t numVertices = n * (n - 2) + 2;
@@ -58,7 +62,9 @@ public:
         m_vertices[n * (n - 2) + 1] = Vector3(0, 0, -radius);
 
 
-        m_orientation.resize(m_vertices.size());
+        double step_angle=2*M_PI/d_stepAngle.getValue();
+
+        m_cameraPos.clear();
         for (unsigned i=0;i<m_vertices.size();i++) {
             Vector3 Z = - m_vertices[i];
             Z.normalize();
@@ -71,9 +77,17 @@ public:
             Vector3 Y = cross(Z,X);
             Y.normalize();
 
-            m_orientation[i].fromFrame(X,Y,Z);
+            Quat orientation;
+            orientation.fromFrame(X,Y,Z);
+
+            for (unsigned j=0;j<=d_stepAngle.getValue();j++) {
+                Quat camera_ori = orientation * Quat(Vector3(0,0,1),j*step_angle);
+
+                m_cameraPos.push_back(Rigid(m_vertices[i],camera_ori));
+            }
         }
 
+        std::cout << "NUMBER OF PNP = " << m_cameraPos.size() << std::endl;
 
 //        int numTriangles = 2 * n * (n - 3) + 2 * n;
 //        int indices[3 * numTriangles];
@@ -117,22 +131,27 @@ public:
 
 
     void draw(const flow::gl::VisualParams * params) override {
-        for (unsigned i=0;i<m_vertices.size();i++) {
-            params->drawTool()->drawSphere(m_vertices[i],0.01);
+        for (unsigned i=0;i<m_cameraPos.size();i++) {
+            const Vector3 & pos = m_cameraPos[i].getCenter();
+            const Quat & ori = m_cameraPos[i].getOrientation();
+
+            params->drawTool()->drawSphere(pos,0.01);
 
             Vector3 X(1,0,0);
             Vector3 Y(0,1,0);
             Vector3 Z(0,0,1);
 
-            params->drawTool()->drawArrow(m_vertices[i],m_vertices[i] + m_orientation[i].rotate(X)*0.1,0.01,Vector4(1,0,0,1));
-            params->drawTool()->drawArrow(m_vertices[i],m_vertices[i] + m_orientation[i].rotate(Y)*0.1,0.01,Vector4(0,1,0,1));
-            params->drawTool()->drawArrow(m_vertices[i],m_vertices[i] + m_orientation[i].rotate(Z)*0.1,0.01,Vector4(0,0,1,1));
+            params->drawTool()->drawArrow(pos,pos + ori.rotate(X)*0.1,0.01,Vector4(1,0,0,1));
+            params->drawTool()->drawArrow(pos,pos + ori.rotate(Y)*0.1,0.01,Vector4(0,1,0,1));
+            params->drawTool()->drawArrow(pos,pos + ori.rotate(Z)*0.1,0.01,Vector4(0,0,1,1));
         }
     }
 
 private:
     std::vector<Vector3> m_vertices;
-    std::vector<Quat> m_orientation;
+    std::vector<Rigid> m_cameraPos;
+
+
 };
 
 }
