@@ -102,7 +102,7 @@ public:
 //        cv::waitKey(1); // Wait for a keystroke in the window
     }
 
-    static void CallBackFunc(int event, int x, int y, int flags, void* userdata) {
+    static void CallBackFunc(int event, int x, int y, int /*flags*/, void* /*userdata*/) {
 
 
          if  ( event == cv::EVENT_LBUTTONDOWN )
