@@ -9,7 +9,6 @@
 #include <opencv2/opencv.hpp>
 #include <vector>
 #include <ros2/flow/type/RigidTypes.h>
-#include <ros2/flow/helper/Messaging.h>
 
 #if CV_MAJOR_VERSION >= 3
 namespace cv {
