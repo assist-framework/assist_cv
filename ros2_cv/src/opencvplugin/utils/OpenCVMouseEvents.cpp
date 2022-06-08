@@ -43,8 +43,8 @@ void my_mouse_point_callback( int event, int x, int y, int /*flags*/, void* para
     cv::Mat* frame = (cv::Mat*) param;
 
     cv::Point pt = cv::Point (x, y) ;
-    static bool rbuttondown = false ;
-    static int num = 0 ;
+    bool rbuttondown = false ;
+    int num = 0 ;
     switch( event ) {
         case cv::EVENT_MOUSEMOVE:
             if (rbuttondown && num++ % 5 == 0) {

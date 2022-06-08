@@ -260,8 +260,8 @@ protected:
 //        }
 //        if (locked) return ;
 //        if (flow::MouseEvent * ev = dynamic_cast<flow::MouseEvent*>(event)){
-//            static bool rdown = false ;
-//            static int num = 0 ;
+//            bool rdown = false ;
+//            int num = 0 ;
 //            if (ev->getState() == flow::MouseEvent::LeftPressed) {
 //            // save point coordinates
 //                int x = ((double)ev->getPosX()/(double)v_width) *m_curr_image.cols,
