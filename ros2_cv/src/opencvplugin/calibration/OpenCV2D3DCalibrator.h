@@ -3,7 +3,7 @@
 #include <ros2/flow/type/Mat.h>
 #include <ros2/flow/type/RigidTypes.h>
 #include <ros2/flow/BaseObject.h>
-#include <ros2/flow/DataCallback.h>
+#include <ros2/flow/data/DataCallback.h>
 #include <opencvplugin/BaseOpenCVData.h>
 
 #include <Eigen/Eigen>

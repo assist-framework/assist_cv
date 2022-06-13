@@ -1,7 +1,7 @@
 #pragma once
 
 #include <opencvplugin/BaseOpenCVStreamer.h>
-#include <ros2/flow/DataFileName.h>
+#include <ros2/flow/data/DataFileName.h>
 #include <ros2/flow/helper/FileRepository.h>
 
 #include <opencv2/highgui.hpp>

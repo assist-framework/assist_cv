@@ -2,7 +2,7 @@
 
 #include <opencvplugin/BaseOpenCVFilter.h>
 #include <opencv2/highgui.hpp>
-#include <ros2/flow/DataFileName.h>
+#include <ros2/flow/data/DataFileName.h>
 #include <opencv2/opencv.hpp>
 #include <ros2/flow/ObjectFactory.h>
 

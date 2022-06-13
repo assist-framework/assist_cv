@@ -5,8 +5,8 @@
 
 #include <opencv2/opencv.hpp>
 #include <QLabel>
-#include <ros2/flow/BaseData.h>
-#include <ros2/flow/Data.h>
+#include <ros2/flow/data/BaseData.h>
+#include <ros2/flow/data/Data.h>
 #include <ros2/flow/qt/DataWidgetFactory.h>
 #include <ros2/flow/qt/SimpleDataWidget.h>
 #include <ros2/flow/qt/GenericWidget.h>

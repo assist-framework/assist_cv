@@ -3,7 +3,7 @@
 #include <opencvplugin/BaseOpenCVViewer.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
-#include <ros2/flow/DataCallback.h>
+#include <ros2/flow/data/DataCallback.h>
 
 namespace ros2::opencvplugin::viewer {
 

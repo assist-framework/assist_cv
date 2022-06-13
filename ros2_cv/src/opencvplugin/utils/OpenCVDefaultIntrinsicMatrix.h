@@ -2,7 +2,7 @@
 
 #include <ros2/flow/BaseObject.h>
 #include <opencvplugin/BaseOpenCVData.h>
-#include <ros2/flow/DataCallback.h>
+#include <ros2/flow/data/DataCallback.h>
 
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>

@@ -6,7 +6,7 @@
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 #include <ros2/flow/BaseObject.h>
-#include <ros2/flow/DataCallback.h>
+#include <ros2/flow/data/DataCallback.h>
 #include <opencvplugin/BaseOpenCVData.h>
 
 namespace ros2::opencvplugin::utils {

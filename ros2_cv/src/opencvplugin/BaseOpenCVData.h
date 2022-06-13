@@ -1,7 +1,7 @@
 #pragma once
 
 #include <ros2/flow/BaseObject.h>
-#include <ros2/flow/DataCallback.h>
+#include <ros2/flow/data/DataCallback.h>
 #include <ros2/flow/type/Mat.h>
 #include <Eigen/Core>
 #include <opencv2/core/eigen.hpp>
