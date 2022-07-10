@@ -40,8 +40,8 @@ public:
     Data<Vector2> d_convexity;
 
 
-    Data<cv::Mat> d_image;
-    Data<cv::Mat> d_imageout;
+    Data<image::ImageData> d_image;
+    Data<image::ImageData> d_imageout;
 
     DataCallback c_track;
 
@@ -94,7 +94,7 @@ public:
     void update () {
         if (d_image.getValue().empty()) return;
 
-        const cv::Mat & imageFrom = d_image.getValue();
+        const cv::Mat & imageFrom = d_image.getValue().cget<cv::Mat>();
         std::vector<Vector2> & out = *d_out.beginEdit();
         out.clear();
 
@@ -106,7 +106,8 @@ public:
     void track(const cv::Mat & /*imageFrom*/, std::vector<Vector2> & out) {
         cv::Mat imageDest;
 //        cv::cvtColor(imageFrom, imageDest, CV_RGBA2GRAY);
-        copyToGray(d_image.getValue(),imageDest);
+        copyToGray(d_image.getValue().cget<cv::Mat>(),
+                   imageDest);
 
         // Setup SimpleBlobDetector parameters.
         cv::SimpleBlobDetector::Params params;
@@ -170,7 +171,9 @@ public:
             cv::Scalar(0,0,255),
             cv::DrawMatchesFlags::DRAW_RICH_KEYPOINTS
         );
-        d_imageout.setValue (cv::Mat(im_with_keypoints)) ;
+
+        d_imageout.beginEdit()->get<cv::Mat>() = cv::Mat(im_with_keypoints);
+        d_imageout.endEdit();
     }
 
 //private:

@@ -20,7 +20,7 @@ public:
     Data<Vector2> f_LR;
 	
     Data<std::vector<Vector2> > d_in;
-	Data<cv::Mat> d_image ;
+    Data<image::ImageData> d_image ;
 	DataCallback c_inImg;
 	
 	/*!
@@ -41,7 +41,7 @@ public:
 	 * \brief executes the tracker whenever a component's parameter is changed
 	 */
 	void update () {		
-        const cv::Mat & imageFrom = d_image.getValue();
+        const cv::Mat & imageFrom = d_image.getValue().cget<cv::Mat>();
         const std::vector<Vector2> & in = d_in.getValue() ;
         std::vector<Vector2> & out = *d_out.beginEdit();
 		

@@ -6,11 +6,11 @@ namespace ros2::opencvplugin::utils {
 class OpenCVTrackerDebug : public flow::BaseObject {
 public:
 
-    Data<cv::Mat> d_image;
+    Data<image::ImageData> d_image;
     Data<std::vector<Vector2> > d_in;
     DataCallback c_update;
 
-    Data<cv::Mat> d_debudImg;
+    Data<image::ImageData> d_debudImg;
 
     OpenCVTrackerDebug()
     : d_image(initData(&d_image, "image", "Link to the image"))
@@ -22,9 +22,9 @@ public:
 
     void update() {
         const std::vector<Vector2> & in = d_in.getValue();
-        const cv::Mat & in_image = d_image.getValue();
+        const cv::Mat & in_image = d_image.getValue().cget<cv::Mat>();
 
-        cv::Mat & out_image = *d_debudImg.beginEdit();
+        cv::Mat & out_image = d_debudImg.beginEdit()->get<cv::Mat>();
 
         out_image.resize(in_image.rows,in_image.cols);
 

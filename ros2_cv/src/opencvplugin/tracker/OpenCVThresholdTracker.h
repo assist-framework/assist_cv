@@ -16,7 +16,7 @@ namespace ros2::opencvplugin::tracker {
 class OpenCVThresholdTracker : public BaseOpenCVTracker {
 public:
 	
-    Data<cv::Mat> d_image;
+    Data<image::ImageData> d_image;
     Data<int> d_threshold_value;
     Data<int> d_threshold_type;
 
@@ -46,7 +46,7 @@ public:
 		std::vector<cv::Point> points;
 
 		cv::Mat imageDest;
-        copyToGray(d_image.getValue(),imageDest);
+        copyToGray(d_image.getValue().cget<cv::Mat>(),imageDest);
 
         int const max_BINARY_value = 255;
 

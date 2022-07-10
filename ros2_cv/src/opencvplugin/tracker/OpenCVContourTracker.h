@@ -15,7 +15,7 @@ class OpenCVContourTracker : public BaseOpenCVTracker {
 public:
 
 	Data<int> d_contour;
-    Data<cv::Mat> d_image;
+    Data<image::ImageData> d_image;
 
     DataCallback c_callback;
 
@@ -41,7 +41,7 @@ public:
 		std::vector<std::vector<cv::Point> > contours;
 
 		cv::Mat imageDest;
-        copyToGray(d_image.getValue(),imageDest);
+        copyToGray(d_image.getValue().cget<cv::Mat>(),imageDest);
 
         cv::findContours( imageDest, contours, cv::RETR_LIST, cv::CHAIN_APPROX_NONE);
 

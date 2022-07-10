@@ -13,11 +13,11 @@ class OpenCVChessboardCalibration : public flow::BaseObject {
    public:
 
     Data<SchedulerData> d_acquisitionScheduler;
-    Data<cv::Mat> d_image;
+    Data<image::ImageData> d_image;
     Data<Vec2u> d_chessboardDimensions;
     Data<IntrinsicMatrixData> d_intrinsicMatrix;
 
-    Data<cv::Mat> d_savedImages;
+    Data<image::ImageData> d_savedImages;
     Data<double> d_reprojectionError;
     Data<double> d_squareSize;
     Data<double> d_scale;

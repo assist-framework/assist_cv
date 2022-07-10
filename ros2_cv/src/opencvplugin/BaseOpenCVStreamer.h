@@ -49,7 +49,7 @@ public:
 	 */
     virtual void update() {
 //        std::cout << "UPDATE" << std::endl;
-        cv::Mat & imgData = *d_image.beginEdit();
+        cv::Mat & imgData = d_image.beginEdit()->get<cv::Mat>();
         decodeImage(imgData);
 
         if (d_resolution.getValue()[0] != imgData.cols ||

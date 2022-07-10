@@ -22,8 +22,8 @@ public:
 	Data<double> f_minradius;
 	Data<double> f_maxradius;
 	
-	Data<cv::Mat> d_image ;
-    Data<cv::Mat> d_imageout;
+    Data<image::ImageData> d_image ;
+    Data<image::ImageData> d_imageout;
 
 	DataCallback c_callback ;
 	
@@ -47,7 +47,7 @@ public:
 
 	void update () {
 		
-        const cv::Mat & imageFrom = d_image.getValue();
+        const cv::Mat & imageFrom = d_image.getValue().cget<cv::Mat>();
         std::vector<Vector2> & out = *d_out.beginEdit();
 		
 		track(imageFrom, out);
@@ -86,7 +86,9 @@ public:
             int radius = c[2];
             cv::circle( src, center, radius, cv::Scalar(255,0,255), 3, cv::LINE_AA);
         }
-        d_imageout.setValue (cv::Mat(src)) ;
+
+        d_imageout.beginEdit()->get<cv::Mat>() = cv::Mat(src);
+        d_imageout.endEdit();
 	}
 
 };

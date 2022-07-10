@@ -18,7 +18,7 @@ public:
     Data<flow::Filename> d_filename;
     Data<unsigned> d_scheduler;
 	Data<bool> d_save;
-    Data<cv::Mat> d_image;
+    Data<image::ImageData> d_image;
     Data<Vec2i> d_size;
     DataCallback c_callback;
 
@@ -55,7 +55,7 @@ public:
     {
         std::stringstream ss;
         ss << std::string(d_filename.getValue()) + std::to_string(m_it) <<".png";
-        cv::imwrite( ss.str(), d_image.getValue());
+        cv::imwrite( ss.str(), d_image.getValue().cget<cv::Mat>());
         std::cout << "Image saved !" << std::endl;
         m_it++;
     }

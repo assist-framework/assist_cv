@@ -25,11 +25,11 @@ namespace ros2::opencvplugin::tracker {
 class OpenCVPatchMatch : public BaseOpenCVTracker {
 public:
 
-    Data<cv::Mat> d_image ;
+    Data<image::ImageData> d_image ;
     Data<std::string> d_templatesPath ;
     Data<double> d_threshold ;
     Data<int> d_nMatches;
-    Data<cv::Mat> d_output ;
+    Data<image::ImageData> d_output ;
 
     DataCallback c_image ;
 
@@ -65,7 +65,7 @@ public:
     void update () {
         if (d_image.getValue().empty()) return;
 
-        const cv::Mat & imageFrom = d_image.getValue();
+        const cv::Mat & imageFrom = d_image.getValue().cget<cv::Mat>();
         std::vector<Vector2> & out = *d_out.beginEdit();
         out.clear();
 
@@ -126,7 +126,8 @@ public:
                     cv::Scalar::all(1), 2, 8, 0 );
             }
 
-            d_output.setValue(img_display) ;
+            d_output.beginEdit()->get<cv::Mat>() = img_display;
+            d_output.endEdit();
         }
     }
 

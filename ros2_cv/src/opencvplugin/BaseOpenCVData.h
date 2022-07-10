@@ -18,12 +18,6 @@ using vector = std::vector<T>;
 }
 #endif
 
-namespace cv {
-
-/// Read from an input stream
-    inline std::istream& operator >> ( std::istream& in, cv::Mat & /*v*/ ) { return in; }
-}
-
 namespace ros2::image {
 
 //This class will neve be instantiated
@@ -36,13 +30,20 @@ public:
 
     typedef std::shared_ptr<TInternalImageData<cv::Mat> > SPtr;
 
-    TInternalImageData(const T & d) { set(d); }
-
     TInternalImageData(InternalImageData::SPtr d) {
-        m_data_cv = cv::Mat(d->width(),d->height(),d->spectrum());
+        if (d->spectrum()==1)
+            m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC1);
+        else if (d->spectrum()==2)
+            m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC2);
+        else if (d->spectrum()==3)
+            m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC3);
+        else if (d->spectrum()==4)
+            m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC4);
+
         memcpy(m_data_cv.data,
                d->data(),
                d->width()*d->height()*d->spectrum()*sizeof(unsigned char));
+
     }
 
     unsigned width() const override { return m_data_cv.cols; }
@@ -53,9 +54,9 @@ public:
 
     const unsigned char * data() const override { return m_data_cv.data; }
 
-    inline void set(const T & d) { m_data_cv = d; }
+    const T & cget() const { return m_data_cv; }
 
-    inline T & get() { return m_data_cv; }
+    T & get() { return m_data_cv; }
 
 private:
     T m_data_cv;

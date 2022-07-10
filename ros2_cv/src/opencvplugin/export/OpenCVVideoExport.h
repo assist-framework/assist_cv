@@ -17,7 +17,7 @@ public:
 
     Data<unsigned> d_scheduler;
     Data<flow::Filename> d_filename;
-    Data<cv::Mat> d_image;
+    Data<image::ImageData> d_image;
     Data<double> d_fps;
     Data<unsigned> d_fpv;
     Data<Vec2f> d_size;
@@ -81,7 +81,7 @@ public:
 
     //Add new saved value on call back call
     void save() {
-        const cv::Mat & image = d_image.getValue();
+        const cv::Mat & image = d_image.getValue().cget<cv::Mat>();
 
         if (image.rows == 0 || image.cols==0) return;
 

@@ -31,8 +31,8 @@ void OpenCVContourDraw::drawContour()
     if (pts.size() <= 2) {
         return ;
     }
-    cv::Mat outmat ;
-    d_curr_image.getValue().copyTo(outmat);
+    cv::Mat outmat = d_curr_image.getValue().cget<cv::Mat>();
+
     for (size_t i = 0 ; i < pts.size() - 1 ; ++i) {
         Vector2 pt1 = pts[i], pt2 = pts[i+1] ;
         cv::line(outmat,
@@ -44,7 +44,9 @@ void OpenCVContourDraw::drawContour()
              cv::Point(pts[0][1], pts[0][0]),
              cv::Point(pts.back()[1], pts.back()[0]),
              cv::Scalar(94, 206, 165, 255), 2) ;
-    d_curr_image.setValue(outmat);
+
+    d_curr_image.beginEdit()->get<cv::Mat>() = outmat;
+    d_curr_image.endEdit();
 }
 
 }

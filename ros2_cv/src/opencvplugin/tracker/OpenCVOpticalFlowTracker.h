@@ -24,10 +24,10 @@ public:
     Data<int> f_opticaliter;
     Data<int> f_opticallevel;
 
-    Data<cv::Mat> d_currImage;
+    Data<image::ImageData> d_currImage;
     DataCallback c_callbackcurr;
 
-    Data<cv::Mat> d_initImage;
+    Data<image::ImageData> d_initImage;
     Data<std::vector<Vector2> > d_in;
 
     Data<bool> d_draw_features_out ;
@@ -61,11 +61,11 @@ public:
     }
 
     void callback_curr_image() {
-        copyToGray(d_currImage.getValue(),m_curr_image);
+        copyToGray(d_currImage.getValue().cget<cv::Mat>(),m_curr_image);
     }
 
     void callback_init_image() {
-        copyToGray(d_initImage.getValue(),m_first_image);
+        copyToGray(d_initImage.getValue().cget<cv::Mat>(),m_first_image);
     }
 
     bool parametersChecked () {

@@ -18,7 +18,7 @@ public:
 
     Data<std::vector<Vector2> > d_input;
     Data<std::vector<Vector3> > d_output;
-	Data<cv::Mat> d_image;
+    Data<image::ImageData> d_image;
     Data<CornersData > d_corners;
 
 	Data<double>   d_drawRadius;

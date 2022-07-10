@@ -21,7 +21,7 @@ public:
 
     typedef Mat3x3d ImagePosition;
 
-	Data<cv::Mat> d_image;
+    Data<image::ImageData> d_image;
 
 //	Data<double>   d_drawRadius;
 
