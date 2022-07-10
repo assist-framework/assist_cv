@@ -5,6 +5,8 @@
 #include <string>
 #include <ros2/flow/data/DataFileName.h>
 #include <thread>
+#define cimg_use_opencv //To be able to use capture from camera in cimg
+#include <ros2/cimg/CimgData.h>
 
 namespace ros2::opencvplugin::streamer {
 

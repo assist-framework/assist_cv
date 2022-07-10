@@ -4,4 +4,5 @@
 @PACKAGE_INIT@
 
 find_package(ros2_flow REQUIRED)
+find_package(ros2_cimg REQUIRED)
 find_package(OpenCV REQUIRED)
