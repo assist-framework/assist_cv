@@ -103,7 +103,7 @@ public:
      * \brief decode streamed image
      * \param[out] img : decoded image
      */
-    void decodeImage(cv::Mat &img) override {
+    void decodeImage(cv::Mat & img) override {
         m_cap_thread->retrieve(img);
     }
 

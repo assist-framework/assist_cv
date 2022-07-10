@@ -18,11 +18,10 @@ file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
 
-find_package(ros2_flow REQUIRED)
-find_package(ros2_cimg REQUIRED)
+find_package(ros2_image REQUIRED)
 find_package(OpenCV REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} ros2_flow ros2_cimg ${OpenCV_LIBS})
+target_link_libraries(${PROJECT_NAME} ros2_image ${OpenCV_LIBS})
 
 create_package()

@@ -9,6 +9,7 @@
 #include <opencv2/opencv.hpp>
 #include <vector>
 #include <ros2/flow/type/RigidTypes.h>
+#include <ros2/image/ImageData.h>
 
 #if CV_MAJOR_VERSION >= 3
 namespace cv {
@@ -23,19 +24,48 @@ namespace cv {
     inline std::istream& operator >> ( std::istream& in, cv::Mat & /*v*/ ) { return in; }
 }
 
+namespace ros2::image {
+
+//This class will neve be instantiated
+//It must be defined in each plugin according to the desired type of image
+template<>
+class TInternalImageData<cv::Mat> : public InternalImageData {
+public:
+
+    typedef cv::Mat T;
+
+    typedef std::shared_ptr<TInternalImageData<cv::Mat> > SPtr;
+
+    TInternalImageData(const T & d) { set(d); }
+
+    TInternalImageData(InternalImageData::SPtr d) {
+        m_data_cv = cv::Mat(d->width(),d->height(),d->spectrum());
+        memcpy(m_data_cv.data,
+               d->data(),
+               d->width()*d->height()*d->spectrum()*sizeof(unsigned char));
+    }
+
+    unsigned width() const override { return m_data_cv.cols; }
+
+    unsigned height() const override { return m_data_cv.rows; }
+
+    unsigned spectrum() const override { return m_data_cv.channels(); }
+
+    const unsigned char * data() const override { return m_data_cv.data; }
+
+    inline void set(const T & d) { m_data_cv = d; }
+
+    inline T & get() { return m_data_cv; }
+
+private:
+    T m_data_cv;
+};
+
+}
+
 namespace ros2::opencvplugin {
 
-/// Read from an input stream
-inline std::istream& operator >> ( std::istream& in, cv::Mat & /*v*/ ) { return in; }
-
 using Index = unsigned;
-
-//template <Index L, Index C, typename T>
-//static inline cv::Mat sofa2cv(const Mat<L, C, T> & sofa_src, size_t channels = 1) {
-//    cv::Mat mat(L, C, CV_MAKETYPE(cv::DataType<T>::type, channels));
-//    memcpy(mat.data, sofa_src.ptr(), L * C * channels * sizeof(T));
-//    return mat;
-//}
 
 static inline cv::Mat sofa2cv(const Mat3x4 & sofa_src, size_t channels = 1) {
     cv::Mat mat(3, 4, CV_MAKETYPE(cv::DataType<double>::type, channels));

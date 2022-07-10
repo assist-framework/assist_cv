@@ -11,7 +11,7 @@ namespace ros2::opencvplugin::streamer {
 class BaseOpenCVStreamer : public flow::BaseObject {
 public:
     Data<unsigned> d_scheduler;
-    Data<cv::Mat> d_image;
+    Data<image::ImageData> d_image;
     Data<Vec2i> d_resolution;
 
     DataCallback c_callback;
@@ -50,18 +50,17 @@ public:
     virtual void update() {
 //        std::cout << "UPDATE" << std::endl;
         cv::Mat & imgData = *d_image.beginEdit();
-
         decodeImage(imgData);
 
         if (d_resolution.getValue()[0] != imgData.cols ||
             d_resolution.getValue()[1] != imgData.rows)
-            d_resolution.setValue(Vec2u(imgData.cols,imgData.rows));
+            d_resolution.setValue(Vec2i(imgData.cols,imgData.rows));
 
         d_image.endEdit();
 	}
 
 protected:
-	virtual void decodeImage(cv::Mat & /*img*/) = 0;
+    virtual void decodeImage(cv::Mat & /*img*/) = 0;
 
 };
 

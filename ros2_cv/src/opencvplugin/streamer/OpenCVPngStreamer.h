@@ -50,7 +50,8 @@ public:
         if (d_imageId.getValue() >= m_path.size()) return;
 
         d_file.setValue(m_path[d_imageId.getValue()]);
-        decodeImage(*d_image.beginEdit());
+        cv::Mat & image = *d_image.beginEdit();
+        decodeImage(image);
         d_image.endEdit();
     }
 
@@ -64,20 +65,20 @@ public:
     }
 
 
-    /*!
-    * \fn void getImageAt ()
-    * \brief get an image at the i-th index (without changing d_imageId)
-    */
-    void getImageAt(const unsigned int& i, cv::Mat& image) {
-        const std::string& previousFile = d_file.getValue();
-        if(i < m_path.size())
-        {
-            d_file.setValue(m_path[i]);
-            decodeImage(image);
-            d_image.endEdit();
-        }
-        d_file.setValue(previousFile);
-    }
+//    /*!
+//    * \fn void getImageAt ()
+//    * \brief get an image at the i-th index (without changing d_imageId)
+//    */
+//    void getImageAt(const unsigned int& i, cv::Mat & image) {
+//        const std::string& previousFile = d_file.getValue();
+//        if(i < m_path.size())
+//        {
+//            d_file.setValue(m_path[i]);
+//            decodeImage(image);
+//            d_image.endEdit();
+//        }
+//        d_file.setValue(previousFile);
+//    }
 
     /*!
     * \fn void getImageAt ()

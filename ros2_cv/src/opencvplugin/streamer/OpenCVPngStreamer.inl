@@ -12,7 +12,7 @@ namespace ros2::opencvplugin::streamer {
 * \param[out] img : contains decoded image
 */
 void OpenCVPngStreamer::decodeImage(cv::Mat & img) {
-	img = cv::imread(d_file.getValue());
+    img = cv::imread(d_file.getValue());
 //    d_image.getValue().setImage(image,cv::COLOR_RGB2RGBA);
 }
 
