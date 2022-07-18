@@ -31,18 +31,18 @@ public:
     typedef std::shared_ptr<TInternalImageData<cv::Mat> > SPtr;
 
     TInternalImageData(InternalImageData::SPtr d) {
-        if (d->spectrum()==1)
+        if (d->channels()==1)
             m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC1);
-        else if (d->spectrum()==2)
+        else if (d->channels()==2)
             m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC2);
-        else if (d->spectrum()==3)
+        else if (d->channels()==3)
             m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC3);
-        else if (d->spectrum()==4)
+        else if (d->channels()==4)
             m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC4);
 
         memcpy(m_data_cv.data,
                d->data(),
-               d->width()*d->height()*d->spectrum()*sizeof(unsigned char));
+               d->width()*d->height()*d->channels()*sizeof(unsigned char));
 
     }
 
@@ -50,7 +50,7 @@ public:
 
     unsigned height() const override { return m_data_cv.rows; }
 
-    unsigned spectrum() const override { return m_data_cv.channels(); }
+    unsigned channels() const override { return m_data_cv.channels(); }
 
     const unsigned char * data() const override { return m_data_cv.data; }
 

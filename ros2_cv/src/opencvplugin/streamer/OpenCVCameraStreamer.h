@@ -104,7 +104,8 @@ public:
      * \param[out] img : decoded image
      */
     void decodeImage(cv::Mat & img) override {
-        m_cap_thread->retrieve(img);
+        if (m_cap_thread)
+            m_cap_thread->retrieve(img);
     }
 
    public:
