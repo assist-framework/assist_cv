@@ -17,7 +17,7 @@ public:
 
     Data<unsigned> d_scheduler;
     Data<flow::Filename> d_filename;
-    Data<image::ImageData> d_image;
+    image::DataImage d_image;
     Data<double> d_fps;
     Data<unsigned> d_fpv;
     Data<Vec2f> d_size;
@@ -27,7 +27,7 @@ public:
 	OpenCVVideoExport()
     : d_scheduler(initData (&d_scheduler, "scheduler", "Scheduler launching the save"))
     , d_filename(initData (&d_filename, "filename", "Path to the saved file"))
-    , d_image(initData (&d_image, "image", "Link to the image"))
+    , d_image("image", "Link to the image",this)
     , d_fps(initData(&d_fps, 25.0, "fps", "frame rate"))
     , d_fpv(initData(&d_fpv, (unsigned) 18000, "fpv", "frame per video"))
     , d_size(initData (&d_size, Vec2f(1.0,1.0), "size", "image size"))
@@ -81,7 +81,7 @@ public:
 
     //Add new saved value on call back call
     void save() {
-        const cv::Mat & image = d_image.getValue().cget<cv::Mat>();
+        const cv::Mat & image = d_image.getValue<cv::Mat>();
 
         if (image.rows == 0 || image.cols==0) return;
 

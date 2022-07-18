@@ -35,7 +35,7 @@ public:
             if (once) { return ; }
             cv::namedWindow("rect") ;
             rectangle = opencvplugin::utils::mouseevents::rectangleDrawer(
-                "rect", d_imageIn.getValue().cget<cv::Mat>()) ;
+                "rect", d_imageIn.getValue<cv::Mat>()) ;
             once = true ;
         } else {
             rectangle = cv::Rect(roi[0],roi[1],roi[2],roi[3]) ;

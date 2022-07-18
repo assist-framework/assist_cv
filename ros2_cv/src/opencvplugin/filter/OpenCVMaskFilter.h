@@ -20,7 +20,7 @@ public:
     Data<Vec4i> d_color;
     Data<Vec4i> d_colorReplace;
 
-    Data<image::ImageData> d_mask;
+    image::DataImage d_mask;
 	DataCallback c_mask;
 
 	/*!
@@ -30,7 +30,7 @@ public:
 	OpenCVImageMaskFilter()
     : d_color(initData(&d_color, Vec4i(255,255,255,255), "color", "color of the mask"))
     , d_colorReplace( initData(&d_colorReplace, Vec4i(0,0,0,255), "colorReplace", "color replaced"))
-	, d_mask(initData(&d_mask, "mask", "masked image"))	{
+    , d_mask("mask", "masked image",this)	{
         c_mask.addInput(&d_mask);
         c_mask.addCallback(std::bind(&OpenCVImageMaskFilter::update,this));
 	}
@@ -42,7 +42,7 @@ public:
 	* \param[out] imageDest : filtered image
 	*/
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
-        const cv::Mat & img = d_mask.getValue().cget<cv::Mat>();
+        const cv::Mat & img = d_mask.getValue<cv::Mat>();
 
 		const cv::Vec4b black(d_colorReplace.getValue()[2],d_colorReplace.getValue()[1],d_colorReplace.getValue()[0],d_colorReplace.getValue()[3]);
 

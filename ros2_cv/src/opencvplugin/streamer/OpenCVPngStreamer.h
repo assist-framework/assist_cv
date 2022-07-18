@@ -50,7 +50,7 @@ public:
         if (d_imageId.getValue() >= m_path.size()) return;
 
         d_file.setValue(m_path[d_imageId.getValue()]);
-        cv::Mat & image = d_image.beginEdit()->get<cv::Mat>();
+        cv::Mat & image = d_image.beginEdit<cv::Mat>();
         decodeImage(image);
         d_image.endEdit();
     }

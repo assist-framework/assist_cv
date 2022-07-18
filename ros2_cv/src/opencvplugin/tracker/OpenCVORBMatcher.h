@@ -16,10 +16,10 @@ namespace ros2::opencvplugin::tracker {
 class OpenCVAbstractORBMatcher : public BaseOpenCVTracker {
 public:
 
-    Data<image::ImageData> d_currImage;
+    image::DataImage d_currImage;
     DataCallback c_callbackcurr;
 
-    Data<image::ImageData> d_initImage;
+    image::DataImage d_initImage;
     Data<std::vector<Vector2> > d_in;
 
     DataCallback c_callbackinit;
@@ -30,8 +30,8 @@ public:
     * \brief component constructor
     */
     OpenCVAbstractORBMatcher()
-    : d_currImage(initData(&d_currImage, "imageCurr", "Current image"))
-    , d_initImage(initData(&d_initImage, "imagePrev", "Initial image"))
+    : d_currImage("imageCurr", "Current image",this)
+    , d_initImage("imagePrev", "Initial image",this)
     , d_in(initData(&d_in, "in", "input position")) {
         c_callbackcurr.addInput(&d_currImage);
         c_callbackcurr.addCallback(std::bind(&OpenCVAbstractORBMatcher::callback_curr_image,this));
@@ -43,12 +43,12 @@ public:
     }
 
     void callback_curr_image() {
-        copyToGray(d_currImage.getValue().cget<cv::Mat>(),
+        copyToGray(d_currImage.getValue<cv::Mat>(),
                    m_curr_image);
     }
 
     void callback_init_image() {
-        copyToGray(d_initImage.getValue().cget<cv::Mat>(),
+        copyToGray(d_initImage.getValue<cv::Mat>(),
                    m_first_image);
     }
 

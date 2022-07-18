@@ -24,7 +24,7 @@
 //    Data<Vector2> d_bboxsize ;
 //    DataCallback c_in ;
 
-//	Data<image::ImageData> d_image ;
+//	image::DataImage d_image ;
 //	DataCallback c_inImg;
 
 //    Data<std::string> d_trackertype ;

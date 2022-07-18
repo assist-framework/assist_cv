@@ -30,15 +30,19 @@ public:
 
     typedef std::shared_ptr<TInternalImageData<cv::Mat> > SPtr;
 
+    TInternalImageData() {}
+
     TInternalImageData(InternalImageData::SPtr d) {
         if (d->channels()==1)
-            m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC1);
+            m_data_cv = cv::Mat(d->height(),d->width(),CV_8UC1);
         else if (d->channels()==2)
-            m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC2);
+            m_data_cv = cv::Mat(d->height(),d->width(),CV_8UC2);
         else if (d->channels()==3)
-            m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC3);
+            m_data_cv = cv::Mat(d->height(),d->width(),CV_8UC3);
         else if (d->channels()==4)
-            m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC4);
+            m_data_cv = cv::Mat(d->height(),d->width(),CV_8UC4);
+
+        std::cout << "COPY FROM OTHER POINTER c=" << d->channels() << " w=" << d->width() << " h=" << d->height() << std::endl;
 
         memcpy(m_data_cv.data,
                d->data(),
@@ -57,6 +61,12 @@ public:
     const T & cget() const { return m_data_cv; }
 
     T & get() { return m_data_cv; }
+
+    InternalImageData::SPtr copy() const override {
+        TInternalImageData<cv::Mat> * img = new TInternalImageData<cv::Mat>();
+        img->m_data_cv = m_data_cv;
+        return InternalImageData::SPtr(img);
+    }
 
 private:
     T m_data_cv;

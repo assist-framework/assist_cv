@@ -13,8 +13,8 @@ namespace ros2::opencvplugin::filter {
 class BaseOpenCVFilter : public flow::BaseObject {
 public:
 
-    Data<image::ImageData> d_imageIn;
-    Data<image::ImageData> d_imageOut;
+    image::DataImage d_imageIn;
+    image::DataImage d_imageOut;
     DataCallback c_image;
 
 	/*!
@@ -22,8 +22,8 @@ public:
 	* \brief default class constructor
 	*/
 	BaseOpenCVFilter()
-    : d_imageIn(initData(&d_imageIn, "in", "ImageFiltered"))
-    , d_imageOut(initData(&d_imageOut, "out", "ImageFiltered")) {
+    : d_imageIn("in", "ImageFiltered",this)
+    , d_imageOut("out", "ImageFiltered",this) {
         d_imageIn.setOption(flow::DataOption::IN);
         d_imageOut.setOption(flow::DataOption::OUT);
 
@@ -36,9 +36,9 @@ public:
 	* \brief function update is called whenever filtering should be applied on the current image
 	*/
 	virtual void update () {
-        const cv::Mat & imgFrom = d_imageIn.getValue().cget<cv::Mat>();
+        const cv::Mat & imgFrom = d_imageIn.getValue<cv::Mat>();
         if (imgFrom.empty()) return;
-        apply(imgFrom,d_imageOut.beginEdit()->get<cv::Mat>());
+        apply(imgFrom,d_imageOut.beginEdit<cv::Mat>());
         d_imageOut.endEdit();
 	}
 

@@ -16,7 +16,7 @@ namespace ros2::opencvplugin::tracker {
 class OpenCVThresholdTracker : public BaseOpenCVTracker {
 public:
 	
-    Data<image::ImageData> d_image;
+    image::DataImage d_image;
     Data<int> d_threshold_value;
     Data<int> d_threshold_type;
 
@@ -27,7 +27,7 @@ public:
 	 * \brief Component constructor
 	 */
 	OpenCVThresholdTracker()
-	: d_image(initData(&d_image, "image", "this"))
+    : d_image("image", "this",this)
 	, d_threshold_value( initData(&d_threshold_value,0, "value", "threshold value"))
 	, d_threshold_type( initData(&d_threshold_type,0, "threshold_type", "threshold type"))
     {
@@ -41,12 +41,12 @@ public:
 	 * \brief find the contour in the loaded image
 	 */
 	void update() {
-        if (d_image.getValue().empty()) return;
+        if (d_image.getBaseValue()->empty()) return;
 
 		std::vector<cv::Point> points;
 
 		cv::Mat imageDest;
-        copyToGray(d_image.getValue().cget<cv::Mat>(),imageDest);
+        copyToGray(d_image.getValue<cv::Mat>(),imageDest);
 
         int const max_BINARY_value = 255;
 

@@ -25,11 +25,11 @@ namespace ros2::opencvplugin::tracker {
 class OpenCVPatchMatch : public BaseOpenCVTracker {
 public:
 
-    Data<image::ImageData> d_image ;
+    image::DataImage d_image ;
     Data<std::string> d_templatesPath ;
     Data<double> d_threshold ;
     Data<int> d_nMatches;
-    Data<image::ImageData> d_output ;
+    image::DataImage d_output ;
 
     DataCallback c_image ;
 
@@ -37,11 +37,11 @@ public:
 
     OpenCVPatchMatch()
         : BaseOpenCVTracker()
-        , d_image(initData(&d_image, "image", "input image"))
+        , d_image("image", "input image",this)
         , d_templatesPath(initData(&d_templatesPath, std::string(""), "templates", "path to templates directory"))
         , d_threshold(initData(&d_threshold, 0.001, "threshold", "accuracy in [0, 1]"))
         , d_nMatches (initData(&d_nMatches, 3, "nmatches", "number of matches to search for"))
-        , d_output (initData(&d_output, "output", "output image"))
+        , d_output ("output", "output image",this)
     {
         c_image.addInput(&d_image);
         c_image.addCallback(std::bind(&OpenCVPatchMatch::update, this));
@@ -63,9 +63,9 @@ public:
     }
 #endif
     void update () {
-        if (d_image.getValue().empty()) return;
+        if (d_image.getBaseValue()->empty()) return;
 
-        const cv::Mat & imageFrom = d_image.getValue().cget<cv::Mat>();
+        const cv::Mat & imageFrom = d_image.getValue<cv::Mat>();
         std::vector<Vector2> & out = *d_out.beginEdit();
         out.clear();
 
@@ -126,7 +126,7 @@ public:
                     cv::Scalar::all(1), 2, 8, 0 );
             }
 
-            d_output.beginEdit()->get<cv::Mat>() = img_display;
+            d_output.beginEdit<cv::Mat>() = img_display;
             d_output.endEdit();
         }
     }

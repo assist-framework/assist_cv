@@ -17,7 +17,7 @@ namespace ros2::opencvplugin::filter {
 class OpenCVDiffFilter : public BaseOpenCVFilter {
 public:
 
-    Data<image::ImageData> d_diff;
+    image::DataImage d_diff;
 	DataCallback c_diff;
 
 	/*!
@@ -25,7 +25,7 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVDiffFilter()
-    : d_diff(initData(&d_diff, "image2", "second image"))	{
+    : d_diff("image2", "second image",this)	{
         c_diff.addInput(&d_diff);
         c_diff.addCallback(std::bind(&OpenCVDiffFilter::update,this));
 	}
@@ -50,7 +50,7 @@ public:
 	* \param[out] imageDest : filtered image
 	*/
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
-        const cv::Mat & diff = d_diff.getValue().cget<cv::Mat>();
+        const cv::Mat & diff = d_diff.getValue<cv::Mat>();
 
 		if (diff.cols != imageFrom.cols || diff.rows != imageFrom.rows) {
 			std::cerr << "Different size " << diff.cols << " " << imageFrom.cols << " ||| " << diff.rows << " " << imageFrom.rows << std::endl;

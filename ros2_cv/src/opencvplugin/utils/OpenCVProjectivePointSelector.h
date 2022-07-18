@@ -16,7 +16,7 @@ public:
 
     Data<bool> d_activated;
     Data<bool> d_draw;
-    Data<image::ImageData> d_curr_image;
+    image::DataImage d_curr_image;
     Data<std::string> d_pointsFilename;
 
     Data<Vector4> d_drawcolor;
