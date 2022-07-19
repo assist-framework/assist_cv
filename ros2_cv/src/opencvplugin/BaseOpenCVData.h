@@ -56,6 +56,8 @@ public:
 
     unsigned channels() const override { return m_data_cv.channels(); }
 
+    unsigned depth() const override { return 1; }
+
     const unsigned char * data() const override { return m_data_cv.data; }
 
     const T & cget() const { return m_data_cv; }
