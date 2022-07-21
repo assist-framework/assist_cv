@@ -8,13 +8,12 @@
 
 namespace ros2::opencvplugin::viewer {
 
-#ifdef NOT_COMPILING
 class OpenCVProjectionToCorners : public flow::BaseObject {
 public:
 
     Data<double> d_depth;
     Data<ProjectionMatrixData> d_projectionMatrix;
-    Data<Vec2u> d_resolution;
+    Data<Vec3u> d_resolution;
     Data<CornersData> d_corners;
     Data<bool> d_drawCamera;
 
@@ -51,5 +50,5 @@ public:
 
 
 };
-#endif
+
 }

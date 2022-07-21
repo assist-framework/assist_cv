@@ -28,7 +28,7 @@ public:
     DataCallback c_callbackcurr;
 
     image::DataImage d_initImage;
-    Data<std::vector<Vector2> > d_in;
+    Data<std::vector<Vec2i> > d_in;
 
     Data<bool> d_draw_features_out ;
 

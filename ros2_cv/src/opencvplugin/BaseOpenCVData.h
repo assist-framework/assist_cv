@@ -551,6 +551,31 @@ inline ExtrinsicMatrixData extrinsicsCV2GL(cv::Mat K, cv::Mat R, cv::Mat T) {
     return ExtrinsicMatrixData(camera_pos,camera_ori);
 }
 
+class CornersData {
+public:
+    CornersData() {}
+
+    CornersData(Vector3 O, Vector3 X, Vector3 Y) : m_origin(O), m_X(X), m_Y(Y) {}
+
+    friend std::istream& operator>>(std::istream& in, CornersData& d) {
+        in >> d.m_origin >> d.m_X >> d.m_Y;
+        return in;
+    }
+
+    friend std::ostream& operator<<(std::ostream& out, const CornersData& d) {
+        out << d.m_origin << " " << d.m_X << " " << d.m_Y;
+        return out;
+    }
+
+    const Vector3& getOrigin() const { return m_origin; }
+
+    const Vector3& getX() const { return m_X; }
+
+    const Vector3& getY() const { return m_Y; }
+
+private:
+    Vector3 m_origin, m_X, m_Y;
+};
 
 class ProjectionMatrixData {
    public:
