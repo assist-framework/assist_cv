@@ -16,7 +16,7 @@ class OpenCV2D3DCalibrator : public flow::BaseObject {
 public:
 
     Data<std::vector<Vector3> > d_markers3d;
-    Data<std::vector<Vector2> > d_markers2d;
+    Data<std::vector<Vec2i> > d_markers2d;
     Data<IntrinsicMatrixData> d_intrinsicMatrix;
     Data<ExtrinsicMatrixData> d_extrinsicMatrix;
 
@@ -27,6 +27,12 @@ public:
     , d_markers2d(initData(&d_markers2d, "markers2D", "list of 2D points to match to 3D points"))
     , d_intrinsicMatrix(initData(&d_intrinsicMatrix, "intrinsicMatrix", "camera matrix calibration"))
     , d_extrinsicMatrix(initData(&d_extrinsicMatrix, "extrinsicMatrix", "view matrix")) {
+
+        d_intrinsicMatrix.setOption(flow::DataOption::IN);
+        d_markers2d.setOption(flow::DataOption::IN);
+        d_markers3d.setOption(flow::DataOption::IN);
+        d_extrinsicMatrix.setOption(flow::DataOption::OUT);
+
         c_callback.addInputs({&d_markers3d, &d_markers2d, &d_intrinsicMatrix});
         c_callback.addCallback(std::bind(&OpenCV2D3DCalibrator::calibrate, this));
     }
@@ -39,7 +45,7 @@ public:
     void calibrate()
     {
         const std::vector<Vector3>& p3d = d_markers3d.getValue();
-        const std::vector<Vector2>& p2d = d_markers2d.getValue();
+        const std::vector<Vec2i>& p2d = d_markers2d.getValue();
 
         if (p3d.empty()) return;
         if (p2d.empty()) return;
@@ -55,7 +61,7 @@ public:
         calibrationOpenCV(p3d, p2d);
     }
 
-    void calibrationOpenCV(const std::vector<Vector3>& p3d, const std::vector<Vector2>& p2d)
+    void calibrationOpenCV(const std::vector<Vector3>& p3d, const std::vector<Vec2i>& p2d)
     {
         cv::vector<cv::Point3d> pos3d;
         cv::vector<cv::Point2d> pos2d;
