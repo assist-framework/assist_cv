@@ -62,13 +62,13 @@ public:
 
 	Data<bool> d_update;
     Data<std::vector<Vector2> > d_in;
-    Data<image::ImageData> d_image ;
+    image::DataImage d_image ;
 	DataCallback c_inImg;
 
 	OpenCVInitial2DTracker()
 	: d_update(initData(&d_update, true , "update", "this")) 
 	, d_in(initData(&d_in ,"input", "this"))
-    , d_image (initData(&d_image, "image", "this")) {
+    , d_image ("image", "this",this) {
 
         c_inImg.addInputs({&d_in,&d_image,&d_update});
         c_inImg.addCallback (std::bind(&OpenCVInitial2DTracker::update,this));
@@ -79,7 +79,7 @@ public:
 	 * \brief executes the tracker whenever a component's parameter is changed
 	 */
 	void update () {		
-        const cv::Mat & imageFrom = d_image.getValue().cget<cv::Mat>();
+        const cv::Mat & imageFrom = d_image.getValue<cv::Mat>();
         const std::vector<Vector2> & in = d_in.getValue() ;
         std::vector<Vector2> & out = *d_out.beginEdit();
 		

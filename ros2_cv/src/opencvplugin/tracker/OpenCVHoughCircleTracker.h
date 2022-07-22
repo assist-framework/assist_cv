@@ -22,8 +22,8 @@ public:
 	Data<double> f_minradius;
 	Data<double> f_maxradius;
 	
-    Data<image::ImageData> d_image ;
-    Data<image::ImageData> d_imageout;
+    image::DataImage d_image ;
+    image::DataImage d_imageout;
 
 	DataCallback c_callback ;
 	
@@ -33,8 +33,8 @@ public:
         , f_center(initData(&f_center, 100.0, "center", "Threshold for center detection."))
         , f_minradius(initData(&f_minradius, 1.0, "minradius", "Minimum radio to be detected. If unknown, put 1.0 as default."))
         , f_maxradius(initData(&f_maxradius, 10.0, "maxradius", "Maximum radius to be detected. If unknown, put 10.0 as default"))
-        , d_image (initData(&d_image, "image", "image on which circles shoud be tracked"))
-        , d_imageout (initData(&d_imageout, "circimg", "image with hough circles on it"))
+        , d_image ("image", "image on which circles shoud be tracked",this)
+        , d_imageout ("circimg", "image with hough circles on it",this)
     {
         c_callback.addInputs({&f_distpoint,&f_cany,&f_center,&f_minradius,&f_maxradius,&d_image});
         c_callback.addCallback(std::bind(&OpenCVHoughCircleTracker::update,this));
@@ -47,7 +47,7 @@ public:
 
 	void update () {
 		
-        const cv::Mat & imageFrom = d_image.getValue().cget<cv::Mat>();
+        const cv::Mat & imageFrom = d_image.getValue<cv::Mat>();
         std::vector<Vector2> & out = *d_out.beginEdit();
 		
 		track(imageFrom, out);
@@ -87,7 +87,7 @@ public:
             cv::circle( src, center, radius, cv::Scalar(255,0,255), 3, cv::LINE_AA);
         }
 
-        d_imageout.beginEdit()->get<cv::Mat>() = cv::Mat(src);
+        d_imageout.beginEdit<cv::Mat>() = cv::Mat(src);
         d_imageout.endEdit();
 	}
 

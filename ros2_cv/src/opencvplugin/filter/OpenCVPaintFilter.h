@@ -12,7 +12,7 @@ public:
 	
 	Data<TrackBar3> d_color;
 	Data<TrackBar> d_radius;
-    Data<image::ImageData> d_mask;
+    image::DataImage d_mask;
 	DataCallback c_mask;
 
 	/**
@@ -21,7 +21,7 @@ public:
 	OpenCVPaintFilter()
     : d_color(initData(&d_color, TrackBar3(Vector3(0,255,0)), "color", "masked color"))
 	, d_radius(initData(&d_radius, TrackBar(6), "radius", "radius "))
-    , d_mask(initData(&d_mask, "mask", "masked image")){
+    , d_mask("mask", "masked image",this){
 		m_state = 0;
 
         c_mask.addInput(&d_mask);
@@ -35,10 +35,10 @@ public:
 	*/
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
 		copyToRGB(imageFrom,imageDest);
-        const cv::Mat & mask = d_mask.getValue().cget<cv::Mat>();
+        const cv::Mat & mask = d_mask.getValue<cv::Mat>();
 
 		if (mask.empty()) {
-             d_mask.beginEdit()->get<cv::Mat>() = cv::Mat::zeros(imageFrom.rows, imageFrom.cols, CV_MAKETYPE(CV_8U,3));
+             d_mask.beginEdit<cv::Mat>() = cv::Mat::zeros(imageFrom.rows, imageFrom.cols, CV_MAKETYPE(CV_8U,3));
              d_mask.endEdit();
 		}
 
@@ -54,7 +54,7 @@ public:
 	}
 
     void paint(Vec3i color, Vec2i pos, int radius)  {
-        cv::Mat & mask = d_mask.beginEdit()->get<cv::Mat>();
+        cv::Mat & mask = d_mask.beginEdit<cv::Mat>();
 
 		if (mask.empty()) return;
 

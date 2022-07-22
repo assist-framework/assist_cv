@@ -21,7 +21,7 @@
 //	Data<int> f_iter;
 //	Data<double> f_threshold;
 
-//	Data<image::ImageData> d_image;
+//	image::DataImage d_image;
 //    Data<std::vector<Vector2> > d_in;
 
 //    DataCallback c_allcallback;

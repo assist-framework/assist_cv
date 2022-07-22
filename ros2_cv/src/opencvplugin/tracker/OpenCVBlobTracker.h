@@ -40,8 +40,8 @@ public:
     Data<Vector2> d_convexity;
 
 
-    Data<image::ImageData> d_image;
-    Data<image::ImageData> d_imageout;
+    image::DataImage d_image;
+    image::DataImage d_imageout;
 
     DataCallback c_track;
 
@@ -68,8 +68,8 @@ public:
     , d_filterByConvexity(initData(&d_filterByConvexity , false, "filterByConvexity", "this"))
     , d_convexity(initData(&d_convexity , Vector2(0.95,255), "convexity", "this"))
 
-    , d_image (initData(&d_image, "image", "this"))
-    , d_imageout (initData(&d_imageout, "imgblob", "image with blobs on it")) {
+    , d_image ("image", "this",this)
+    , d_imageout ("imgblob", "image with blobs on it",this) {
         c_track.addInputs({&d_image,&d_thresholdStep,&d_threshold,&d_minRepeatability,&d_minDistBetweenBlobs,&d_filterByColor,&d_blobColor,&d_filterByArea,&d_area,&d_filterByCircularity,&d_circularity,&d_filterByInertia,&d_inertiaRatio,&d_filterByConvexity,&d_convexity});
         c_track.addCallback (std::bind(&OpenCVBlobTracker::update,this));
 //        d_image.getValue().addDebugTrackbar(d_thresholdStep,255,1);
@@ -92,9 +92,9 @@ public:
     }
 
     void update () {
-        if (d_image.getValue().empty()) return;
+        if (d_image.getBaseValue()->empty()) return;
 
-        const cv::Mat & imageFrom = d_image.getValue().cget<cv::Mat>();
+        const cv::Mat & imageFrom = d_image.getValue<cv::Mat>();
         std::vector<Vector2> & out = *d_out.beginEdit();
         out.clear();
 
@@ -106,7 +106,7 @@ public:
     void track(const cv::Mat & /*imageFrom*/, std::vector<Vector2> & out) {
         cv::Mat imageDest;
 //        cv::cvtColor(imageFrom, imageDest, CV_RGBA2GRAY);
-        copyToGray(d_image.getValue().cget<cv::Mat>(),
+        copyToGray(d_image.getValue<cv::Mat>(),
                    imageDest);
 
         // Setup SimpleBlobDetector parameters.
@@ -172,7 +172,7 @@ public:
             cv::DrawMatchesFlags::DRAW_RICH_KEYPOINTS
         );
 
-        d_imageout.beginEdit()->get<cv::Mat>() = cv::Mat(im_with_keypoints);
+        d_imageout.beginEdit<cv::Mat>() = cv::Mat(im_with_keypoints);
         d_imageout.endEdit();
     }
 

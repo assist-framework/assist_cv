@@ -14,7 +14,7 @@ namespace ros2::opencvplugin::utils {
 OpenCVProjectivePointSelector::OpenCVProjectivePointSelector()
     : d_activated(initData(&d_activated, true, "activated", "boolean for activating or not event handling in this component"))
     , d_draw(initData(&d_draw, true, "draw", "boolean for drawing selected points"))
-    , d_curr_image(initData(&d_curr_image, "image", "Current image"))
+    , d_curr_image("image", "Current image",this)
     , d_pointsFilename(initData(&d_pointsFilename, "pointsFile", "Filename to read/write selected points"))
     , d_drawcolor(initData(&d_drawcolor, Vector4(1.0f, 1.0f, 1.0f, 1.0f), "drawcolor", "output color for the image"))
     , d_out_markers(initData(&d_out_markers, "markers", "output selected markers"))

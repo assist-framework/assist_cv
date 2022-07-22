@@ -6,7 +6,7 @@
 
 namespace ros2::opencvplugin::tracker {
 
-#ifdef NOT_COMPILING
+
 /*!
  * \class OpenCV2D3DConverter
  * \brief Tracker to convert 2D positions to 3D
@@ -16,9 +16,9 @@ public:
 
     typedef Mat3x3d ImagePosition;
 
-    Data<std::vector<Vector2> > d_input;
+    Data<std::vector<Vec2i> > d_input;
     Data<std::vector<Vector3> > d_output;
-    Data<image::ImageData> d_image;
+    Data<Vec3u> d_resolution;
     Data<CornersData > d_corners;
 
 	Data<double>   d_drawRadius;
@@ -33,11 +33,12 @@ public:
     OpenCV2D3DConverter()
 	: d_input(initData(&d_input, "input", "input 2D position"))
 	, d_output(initData(&d_output, "output", "output 3D position"))
-	, d_image(initData(&d_image, "image", "Image"))
+	, d_resolution(initData(&d_resolution, "resolution", "Image"))
     , d_corners(initData(&d_corners, "corners", "data link to corners"))
 	, d_drawRadius(initData(&d_drawRadius, "drawRadius", "size of drawing (debug)"))
-    , d_drawColor(initData(&d_drawColor, Vector4(1,1,0,1), "drawColor", "color of drawing (debug)")) {
-        c_callback.addInputs({&d_input,&d_corners,&d_image});
+    , d_drawColor(initData(&d_drawColor, Vector4(1,1,0,1), "drawColor", "color of drawing (debug)"))
+    {
+        c_callback.addInputs({&d_input,&d_corners,&d_resolution});
         c_callback.addCallback(std::bind(&OpenCV2D3DConverter::update,this));
 	}
 
@@ -46,10 +47,10 @@ public:
         Vector3 X = d_corners.getValue().getX() ;
         Vector3 Y = d_corners.getValue().getY() ;
 
-        double w = d_image.getValue().cols;
-        double h = d_image.getValue().rows;
+        double w = d_resolution.getValue()[0];
+        double h = d_resolution.getValue()[1];
 
-        const std::vector<Vector2> & in = d_input.getValue();
+        const std::vector<Vec2i> & in = d_input.getValue();
         std::vector<Vector3> & out = *d_output.beginEdit();
 
 		out.clear();
@@ -91,5 +92,5 @@ public:
 //    }
 //};
 
-#endif
+
 }

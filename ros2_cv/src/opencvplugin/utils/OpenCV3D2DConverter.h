@@ -16,7 +16,7 @@ public:
     typedef Mat3x3d ImagePosition;
 
     Data<std::vector<Vector3> > d_input;
-    Data<std::vector<Vector2> > d_output;
+    Data<std::vector<Vec2i> > d_output;
     Data<ProjectionMatrixData> d_projectionMatrix;
 
     DataCallback c_callback;
@@ -35,7 +35,7 @@ public:
 
     void update() {
         const std::vector<Vector3> & in = d_input.getValue();
-        std::vector<Vector2> & out = *d_output.beginEdit();
+        std::vector<Vec2i> & out = *d_output.beginEdit();
         const ProjectionMatrixData & P = d_projectionMatrix.getValue();
 
 

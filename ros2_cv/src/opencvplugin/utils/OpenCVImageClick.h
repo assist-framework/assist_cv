@@ -21,7 +21,7 @@ public:
 
     typedef Mat3x3d ImagePosition;
 
-    Data<image::ImageData> d_image;
+    image::DataImage d_image;
 
 //	Data<double>   d_drawRadius;
 
@@ -32,7 +32,7 @@ public:
 	 * \brief component constructor
 	 */
     OpenCVImageClick()
-    : d_image(initData(&d_image, "image", "Image")) {
+    : d_image("image", "Image",this) {
         c_callback.addInputs({&d_image});
         c_callback.addCallback(std::bind(&OpenCVImageClick::opencv,this));
 	}

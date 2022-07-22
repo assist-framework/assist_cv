@@ -24,11 +24,11 @@ public:
     Data<int> f_opticaliter;
     Data<int> f_opticallevel;
 
-    Data<image::ImageData> d_currImage;
+    image::DataImage d_currImage;
     DataCallback c_callbackcurr;
 
-    Data<image::ImageData> d_initImage;
-    Data<std::vector<Vector2> > d_in;
+    image::DataImage d_initImage;
+    Data<std::vector<Vec2i> > d_in;
 
     Data<bool> d_draw_features_out ;
 
@@ -43,8 +43,8 @@ public:
     : f_opticalsize( initData(&f_opticalsize, TrackBar2(Vector2(64,64)), "winsize", "this"))
     , f_opticaliter( initData(&f_opticaliter, 100, "iter", "this"))
     , f_opticallevel( initData(&f_opticallevel, 3, "level", "this"))
-    , d_currImage(initData(&d_currImage, "imageCurr", "Current image"))
-    , d_initImage(initData(&d_initImage, "imagePrev", "Initial image"))
+    , d_currImage("imageCurr", "Current image",this)
+    , d_initImage("imagePrev", "Initial image",this)
     , d_in(initData(&d_in, "in", "input position"))
     , d_draw_features_out (initData(&d_draw_features_out, "draw_pts", "draw tracked points"))
     {
@@ -61,11 +61,11 @@ public:
     }
 
     void callback_curr_image() {
-        copyToGray(d_currImage.getValue().cget<cv::Mat>(),m_curr_image);
+        copyToGray(d_currImage.getValue<cv::Mat>(),m_curr_image);
     }
 
     void callback_init_image() {
-        copyToGray(d_initImage.getValue().cget<cv::Mat>(),m_first_image);
+        copyToGray(d_initImage.getValue<cv::Mat>(),m_first_image);
     }
 
     bool parametersChecked () {

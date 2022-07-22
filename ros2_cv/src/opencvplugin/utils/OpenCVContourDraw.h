@@ -15,7 +15,7 @@ public:
 
     Data<bool>  d_draw;
     Data<ImagePosition> d_imagePosition;
-    Data<image::ImageData> d_curr_image;
+    image::DataImage d_curr_image;
     DataCallback c_curr_image ;
 
     Data<std::vector<Vector2> > d_out_points ;

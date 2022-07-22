@@ -30,19 +30,23 @@ public:
 
     typedef std::shared_ptr<TInternalImageData<cv::Mat> > SPtr;
 
+    TInternalImageData() {}
+
     TInternalImageData(InternalImageData::SPtr d) {
-        if (d->spectrum()==1)
-            m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC1);
-        else if (d->spectrum()==2)
-            m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC2);
-        else if (d->spectrum()==3)
-            m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC3);
-        else if (d->spectrum()==4)
-            m_data_cv = cv::Mat(d->width(),d->height(),CV_8UC4);
+        if (d->channels()==1)
+            m_data_cv = cv::Mat(d->height(),d->width(),CV_8UC1);
+        else if (d->channels()==2)
+            m_data_cv = cv::Mat(d->height(),d->width(),CV_8UC2);
+        else if (d->channels()==3)
+            m_data_cv = cv::Mat(d->height(),d->width(),CV_8UC3);
+        else if (d->channels()==4)
+            m_data_cv = cv::Mat(d->height(),d->width(),CV_8UC4);
+
+        std::cout << "COPY FROM OTHER POINTER c=" << d->channels() << " w=" << d->width() << " h=" << d->height() << std::endl;
 
         memcpy(m_data_cv.data,
                d->data(),
-               d->width()*d->height()*d->spectrum()*sizeof(unsigned char));
+               d->width()*d->height()*d->channels()*sizeof(unsigned char));
 
     }
 
@@ -50,13 +54,21 @@ public:
 
     unsigned height() const override { return m_data_cv.rows; }
 
-    unsigned spectrum() const override { return m_data_cv.channels(); }
+    unsigned channels() const override { return m_data_cv.channels(); }
+
+    unsigned depth() const override { return 1; }
 
     const unsigned char * data() const override { return m_data_cv.data; }
 
     const T & cget() const { return m_data_cv; }
 
     T & get() { return m_data_cv; }
+
+    InternalImageData::SPtr copy() const override {
+        TInternalImageData<cv::Mat> * img = new TInternalImageData<cv::Mat>();
+        img->m_data_cv = m_data_cv;
+        return InternalImageData::SPtr(img);
+    }
 
 private:
     T m_data_cv;
@@ -539,6 +551,31 @@ inline ExtrinsicMatrixData extrinsicsCV2GL(cv::Mat K, cv::Mat R, cv::Mat T) {
     return ExtrinsicMatrixData(camera_pos,camera_ori);
 }
 
+class CornersData {
+public:
+    CornersData() {}
+
+    CornersData(Vector3 O, Vector3 X, Vector3 Y) : m_origin(O), m_X(X), m_Y(Y) {}
+
+    friend std::istream& operator>>(std::istream& in, CornersData& d) {
+        in >> d.m_origin >> d.m_X >> d.m_Y;
+        return in;
+    }
+
+    friend std::ostream& operator<<(std::ostream& out, const CornersData& d) {
+        out << d.m_origin << " " << d.m_X << " " << d.m_Y;
+        return out;
+    }
+
+    const Vector3& getOrigin() const { return m_origin; }
+
+    const Vector3& getX() const { return m_X; }
+
+    const Vector3& getY() const { return m_Y; }
+
+private:
+    Vector3 m_origin, m_X, m_Y;
+};
 
 class ProjectionMatrixData {
    public:
