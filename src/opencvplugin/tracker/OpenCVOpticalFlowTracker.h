@@ -4,6 +4,7 @@
 #include <opencvplugin/BaseOpenCVStreamer.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
+#include <ros2/flow/data/RangeData.h>
 #include <ros2/flow/ObjectFactory.h>
 #include <opencvplugin/utils/OpenCVMouseEvents.h>
 #include <GL/glew.h>
@@ -20,7 +21,7 @@ public:
 
     typedef Mat3x3d ImagePosition;
 
-    Data<TrackBar2> f_opticalsize;
+    Data<flow::intRange2> f_opticalsize;
     Data<int> f_opticaliter;
     Data<int> f_opticallevel;
 
@@ -40,7 +41,7 @@ public:
     * \brief component constructor
     */
     OpenCVOpticalFlowTracker()
-    : f_opticalsize( initData(&f_opticalsize, TrackBar2(Vector2(64,64)), "winsize", "this"))
+    : f_opticalsize( initData(&f_opticalsize, flow::intRange2({64,64}), "winsize", "this"))
     , f_opticaliter( initData(&f_opticaliter, 100, "iter", "this"))
     , f_opticallevel( initData(&f_opticallevel, 3, "level", "this"))
     , d_currImage("imageCurr", "Current image",this)

@@ -9,7 +9,9 @@ namespace ros2::opencvplugin::tracker {
 class BaseOpenCVTracker : public flow::BaseObject {
 public:
 
-    Data<std::vector<Vector2> > d_out;
+    typedef Vec2i Vector2;
+
+    Data<std::vector<Vec2i> > d_out;
 
     BaseOpenCVTracker()
     : d_out(initData(&d_out, "out", "Output 2D positions of the tracker")){}
