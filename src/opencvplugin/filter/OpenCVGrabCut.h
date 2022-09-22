@@ -49,11 +49,12 @@ public:
 	* \param[out] imageDest : filtered image
 	*/
     void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
-        cv::Mat bgModel,fgModel, mask, maskimg ;
+        cv::Mat bgModel,fgModel, mask, maskimg, rgbImg ;
+        copyToRGB(imageFrom,rgbImg);
         Vec4i roi = d_rectangle.getValue() ;
         rectangleselector(roi);
         cv::grabCut(
-            imageFrom,              // input image
+                rgbImg,              // input image
             mask,                   // segmentation result
             rectangle,              // rectangle containing foreground
             bgModel,fgModel,        // models

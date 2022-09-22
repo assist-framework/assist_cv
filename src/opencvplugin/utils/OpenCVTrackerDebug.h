@@ -7,7 +7,7 @@ class OpenCVTrackerDebug : public flow::BaseObject {
 public:
 
     image::DataImage d_image;
-    Data<std::vector<Vector2> > d_in;
+    Data<std::vector<Vec2i> > d_in;
     DataCallback c_update;
 
     image::DataImage d_debudImg;
@@ -21,16 +21,12 @@ public:
     }
 
     void update() {
-        const std::vector<Vector2> & in = d_in.getValue();
+        const std::vector<Vec2i> & in = d_in.getValue();
         const cv::Mat & in_image = d_image.getValue<cv::Mat>();
-
         cv::Mat & out_image = d_debudImg.beginEdit<cv::Mat>();
-
-        out_image.resize(in_image.rows,in_image.cols);
-
+        in_image.copyTo(out_image);
         for( size_t i = 0; i < in.size(); i++ ) {
-            const Vector2 & ini = in[i];
-            cv::Point2f p(ini[0],ini[1]);
+            cv::Point2f p(in[i][0],in[i][1]);
             if (p.x>=0 && p.x<out_image.cols && p.y>=0 && p.y<out_image.rows)
             cv::circle(out_image,p, 2, cv::Scalar(255,0,0));
         }

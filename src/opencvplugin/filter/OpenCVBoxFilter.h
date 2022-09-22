@@ -36,17 +36,30 @@ public:
 	 * \param[out] imageDest : filtered image
 	 */
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
-		const cv::Vec4b black(0,0,0,255);
+        int nbChannels = imageFrom.channels();
 
 		imageFrom.copyTo(imageDest);
-		for(int y=0;y<imageFrom.rows;y++) {
-			for(int x=0;x<imageFrom.cols;x++) {
-				for (unsigned b=0;b<d_boxes.getValue().size();b++) {
-					if (x<d_boxes.getValue()[b][0] || x>d_boxes.getValue()[b][1] || y<d_boxes.getValue()[b][2] || y>d_boxes.getValue()[b][3]) imageDest.at<cv::Vec4b>(cv::Point(x,y)) = black;
+		for(int y=0;y<imageFrom.rows;y++)
+        {
+			for(int x=0;x<imageFrom.cols;x++)
+            {
+                bool pointIsInBox = true;
+				for (auto box : d_boxes.getValue()) {
+                    pointIsInBox &= inBox(Vec2i(x,y),box);
 				}
-			}
+                if (!pointIsInBox)
+                {
+                    imageDest.col(x).row(y) *= 0;
+                }
+            }
 		}
 	}
+
+
+    static bool inBox(Vec2i p , Vec4i box)
+    {
+        return ((p[0]>=box[0]) && (p[0]<=box[1]) && (p[1]>=box[2]) && (p[1]<=box[3]) );
+    }
 };
 
 }
