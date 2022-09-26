@@ -43,9 +43,9 @@ public:
         {
 			for(int x=0;x<imageFrom.cols;x++)
             {
-                bool pointIsInBox = true;
+                bool pointIsInBox = false;
 				for (auto box : d_boxes.getValue()) {
-                    pointIsInBox &= inBox(Vec2i(x,y),box);
+                    pointIsInBox |= inBox(Vec2i(x,y),box);
 				}
                 if (!pointIsInBox)
                 {

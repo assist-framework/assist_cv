@@ -94,7 +94,7 @@ public:
             std::endl ;
             return false;
         }
-        if (f_opticallevel.getValue() <= 0) {
+        if (f_opticallevel.getValue() < 0) {
             std::cerr << "optical level is invalid " << f_opticallevel.getValue() << std::endl ;
             return false;
         }
@@ -125,7 +125,7 @@ public:
 
         cv::Size size(f_opticalsize.getValue()[0],f_opticalsize.getValue()[1]);
         cv::TermCriteria criteria (
-            cv::TermCriteria::MAX_ITER,
+            cv::TermCriteria::COUNT + cv::TermCriteria::EPS,
             f_opticaliter.getValue(),
             std::numeric_limits<double>::epsilon()
         ) ;

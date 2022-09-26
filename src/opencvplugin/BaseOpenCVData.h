@@ -4,6 +4,7 @@
 #include <ros2/flow/data/DataCallback.h>
 #include <ros2/flow/type/Mat.h>
 #include <Eigen/Core>
+#include <Eigen/QR>
 #include <opencv2/core/eigen.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
@@ -42,7 +43,7 @@ public:
         else if (d->channels()==4)
             m_data_cv = cv::Mat(d->height(),d->width(),CV_8UC4);
 
-        std::cout << "COPY FROM OTHER POINTER c=" << d->channels() << " w=" << d->width() << " h=" << d->height() << std::endl;
+//        std::cout << "COPY FROM OTHER POINTER c=" << d->channels() << " w=" << d->width() << " h=" << d->height() << std::endl;
 
         memcpy(m_data_cv.data,
                d->data(),
@@ -581,6 +582,16 @@ class ProjectionMatrixData {
    public:
     friend std::istream& operator>>(std::istream& in, ProjectionMatrixData& d) {
         in >> d.m_projectionMatrix;
+
+        Mat4x4d MP;
+        Mat4x4d MM;
+        d.decompose( MP, MM, 512, 512);
+
+        std::cout<<"OLD METHOD : \n\t MP = "<<MP<<"\n\t MM = "<<MM<<std::endl<<std::endl;
+        d.decompose2( MP, MM, 512, 512);
+
+        std::cout<<"New METHOD : \n\t MP = "<<MP<<"\n\t MM = "<<MM<<std::endl<<std::endl;
+
         return in;
     }
 
@@ -743,10 +754,103 @@ class ProjectionMatrixData {
         cvK.release();
         cvR.release();
         cvT.release();
+
+
     }
 
 
 
+    void decompose2(Mat4x4d& MP, Mat4x4d& MM, unsigned width, unsigned height, double zNear = 1.0, double zFar = 1000.0) const {
+        const Mat3x4d& M = m_projectionMatrix;
+
+        if (width == 0) return;
+        if (height == 0) return;
+        if (M[0].norm() + M[1].norm() + M[2].norm() == 0.0) return;
+
+        Eigen::Matrix<double,3,4> cvM;
+        Eigen::Matrix3d cvK;
+        Eigen::Matrix3d cvR;
+        Eigen::Vector3d cvT;
+
+        for (unsigned j = 0; j < 3; j++) {
+            for (unsigned i = 0; i < 4; i++) {
+                cvM(j, i) = M[j][i];
+            }
+        }
+
+//        auto cvM3x3 = cvM.block<3,3>(0,0);
+//
+
+
+        Eigen::Matrix3d P = Eigen::Matrix3d::Identity().colwise().reverse();
+        Eigen::LLT < Eigen::Matrix<double, 3, 3> > LLTSolver(P*cvM.block<3, 3>(0, 0)*cvM.block<3, 3>(0, 0).transpose()*P);
+
+        cvK = P*LLTSolver.matrixL()*P;
+
+        cvR = cvK.ldlt().solve(cvM.block<3, 3>(0, 0));
+        cvT = cvK.ldlt().solve(cvM.block<3,1>(0,3));
+        //Extrinsic
+        Vector3 camera_pos = Vector3(cvT(0, 0), cvT(1, 0), cvT(2, 0)) * 1.0 ;
+
+        Mat3x3d R;
+        for (unsigned j = 0; j < 3; j++) {
+            for (unsigned i = 0; i < 3; i++) {
+                R[i][j] = cvR(j, i);
+            }
+        }
+        Quatd camera_ori;
+        camera_ori.fromMatrix(R);
+        camera_ori *= Quat(Vector3(0, 1, 0), -M_PI) * Quat(Vector3(0, 0, 1), -M_PI);
+
+        Mat3x3d Rcam;
+        camera_ori.toMatrix(Rcam);
+        Mat3x3d iRcam = Rcam.transposed();
+
+        Vector3 Pcam = -iRcam * camera_pos;
+
+        for (unsigned int j = 0; j < 3; j++) {
+            for (unsigned int i = 0; i < 3; i++) {
+                MM[j][i] = Rcam[j][i];
+            }
+
+            MM[3][j] = Pcam[j];
+            MM[j][3] = 0;
+        }
+        MM[3][3] = 1.0;
+
+
+        //Intrinsic
+        // see https://strawlab.org/2011/11/05/augmented-reality-with-OpenGL
+        double fx = 2.0 * cvK(0, 0) / width;
+        double s  = -2.0 * cvK(0, 1) / width;
+        double x0 = (width - 2.0 * cvK(0, 2) /*+ 2.0*d_oglCenter.getValue()[0]*/) / width;
+
+        double fy = 2.0 * cvK(1, 1) / height;
+        double y0 = (-1.0 * height + 2.0 * cvK(1, 2) /*+ 2.0*d_oglCenter.getValue()[1]*/) / height;
+
+        double n = zNear;
+        double f = zFar;
+
+        MP[0][0] = fx;
+        MP[1][0] = s;
+        MP[2][0] = x0;
+        MP[3][0] = 0;
+
+        MP[0][1] = 0;
+        MP[1][1] = fy;
+        MP[2][1] = y0;
+        MP[3][1] = 0;
+
+        MP[0][2] = 0;
+        MP[1][2] = 0;
+        MP[2][2] = -(f + n) / (f - n);
+        MP[3][2] = (-2.0 * n * f) / (f - n);
+
+        MP[0][3] = 0;
+        MP[1][3] = 0;
+        MP[2][3] = -1;
+        MP[3][3] = 0;
+    }
 
 
 
