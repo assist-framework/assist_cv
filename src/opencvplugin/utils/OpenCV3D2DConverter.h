@@ -29,7 +29,7 @@ public:
     : d_input(initData(&d_input, "input", "input 2D position"))
     , d_output(initData(&d_output, "output", "output 3D position"))
     , d_projectionMatrix(initData(&d_projectionMatrix,"projectionMatrix","projection Matrix")) {
-        c_callback.addInputs({&d_input});
+        c_callback.addInputs({&d_input,&d_projectionMatrix});
         c_callback.addCallback(std::bind(&OpenCV3D2DConverter::update,this));
     }
 
