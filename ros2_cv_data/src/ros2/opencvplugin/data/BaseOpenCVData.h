@@ -1,7 +1,6 @@
 #pragma once
 
-#include <ros2/flow/BaseObject.h>
-#include <ros2/flow/data/DataCallback.h>
+#include <ros2/flow/model/Base.h>
 #include <ros2/flow/type/Mat.h>
 #include <Eigen/Core>
 #include <Eigen/QR>
@@ -10,8 +9,7 @@
 #include <opencv2/opencv.hpp>
 #include <vector>
 #include <ros2/flow/type/RigidTypes.h>
-#include <ros2/flow/type/ProjectionTypes.h>
-#include <ros2/image/ImageData.h>
+#include <ros2/opencvplugin/data/ProjectionTypes.h>
 #include <Eigen/Dense>
 
 #if CV_MAJOR_VERSION >= 3
@@ -22,63 +20,6 @@ using vector = std::vector<T>;
 #endif
 using namespace ros2::flow;
 
-namespace ros2::image {
-
-//This class will neve be instantiated
-//It must be defined in each plugin according to the desired type of image
-template<>
-class TInternalImageData<cv::Mat> : public InternalImageData {
-public:
-
-    typedef cv::Mat T;
-
-    typedef std::shared_ptr<TInternalImageData<cv::Mat> > SPtr;
-
-    TInternalImageData() {}
-
-    TInternalImageData(InternalImageData::SPtr d) {
-        if (d->channels()==1)
-            m_data_cv = cv::Mat(d->height(),d->width(),CV_8UC1);
-        else if (d->channels()==2)
-            m_data_cv = cv::Mat(d->height(),d->width(),CV_8UC2);
-        else if (d->channels()==3)
-            m_data_cv = cv::Mat(d->height(),d->width(),CV_8UC3);
-        else if (d->channels()==4)
-            m_data_cv = cv::Mat(d->height(),d->width(),CV_8UC4);
-
-//        std::cout << "COPY FROM OTHER POINTER c=" << d->channels() << " w=" << d->width() << " h=" << d->height() << std::endl;
-
-        memcpy(m_data_cv.data,
-               d->data(),
-               d->width()*d->height()*d->channels()*sizeof(unsigned char));
-
-    }
-
-    unsigned width() const override { return m_data_cv.cols; }
-
-    unsigned height() const override { return m_data_cv.rows; }
-
-    unsigned channels() const override { return m_data_cv.channels(); }
-
-    unsigned depth() const override { return 1; }
-
-    const unsigned char * data() const override { return m_data_cv.data; }
-
-    const T & cget() const { return m_data_cv; }
-
-    T & get() { return m_data_cv; }
-
-    InternalImageData::SPtr copy() const override {
-        TInternalImageData<cv::Mat> * img = new TInternalImageData<cv::Mat>();
-        img->m_data_cv = m_data_cv;
-        return InternalImageData::SPtr(img);
-    }
-
-private:
-    T m_data_cv;
-};
-
-}
 
 namespace ros2::opencvplugin {
 
