@@ -19,10 +19,11 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 find_package(ros2_image_data REQUIRED)
+find_package(ros2_image_widget REQUIRED)
 find_package(ros2_cv_data REQUIRED)
 find_package(OpenCV REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} ros2_image_data ros2_cv_data ${OpenCV_LIBS})
+target_link_libraries(${PROJECT_NAME} ros2_image_data ros2_image_widget ros2_cv_data ${OpenCV_LIBS})
 
 create_package()

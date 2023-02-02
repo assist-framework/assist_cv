@@ -2,6 +2,7 @@
 
 #include <ros2/opencvplugin/data/ProjectionTypes.h>
 #include <ros2/flow/ObjectFactory.h>
+#include <ros2/flow/model/DataNode.h>
 
 namespace ros2::opencvplugin {
 

@@ -8,45 +8,40 @@ namespace ros2::image
 class OpenCVImageData : public BaseImageData {
 public:
 
+
+
     OpenCVImageData() {}
 
-    OpenCVImageData(const OpenCVImageData& d) {
-        if (d.channels()==1)
-            m_data_cv = cv::Mat(d.height(),d.width(),CV_8UC1);
-        else if (d.channels()==2)
-            m_data_cv = cv::Mat(d.height(),d.width(),CV_8UC2);
-        else if (d.channels()==3)
-            m_data_cv = cv::Mat(d.height(),d.width(),CV_8UC3);
-        else if (d.channels()==4)
-            m_data_cv = cv::Mat(d.height(),d.width(),CV_8UC4);
-
-//        std::cout << "COPY FROM OTHER POINTER c=" << d->channels() << " w=" << d->width() << " h=" << d->height() << std::endl;
-
-        memcpy(m_data_cv.data,
-               d.data(),
-               d.width()*d.height()*d.channels()*sizeof(unsigned char));
-
-    }
+    OpenCVImageData(const OpenCVImageData& d)
+	{
+		m_data_cv = d.m_data_cv;
+	}
 
     OpenCVImageData(unsigned width,unsigned height,unsigned channel,unsigned depth,const unsigned char *  data)
-    {
-        if (channel==1)
-            m_data_cv = cv::Mat(height,width,CV_8UC1);
-        else if (channel==2)
-            m_data_cv = cv::Mat(height,width,CV_8UC2);
-        else if (channel==3)
-            m_data_cv = cv::Mat(height,width,CV_8UC3);
-        else if (channel==4)
-            m_data_cv = cv::Mat(height,width,CV_8UC4);
-
-        memcpy(m_data_cv.data,
-               data,
-               width*height*channel*sizeof(unsigned char));
+	{
+		copyFrom(width,height,channel,depth,data);
     }
 
-    OpenCVImageData(const BufferImageData & in) : OpenCVImageData(in.width(),in.height(),in.channels(),in.depth(),in.data())
-    {}
+    OpenCVImageData(const BufferImageData & in)
+    {
+		copyFrom(in.width(),in.height(),in.channels(),in.depth(),in.data());
+	}
 
+	virtual inline void copyFrom(unsigned width,unsigned height,unsigned channel,unsigned depth,const unsigned char *  data ) override
+	{
+		if (channel==1)
+			m_data_cv = cv::Mat(height,width,CV_8UC1);
+		else if (channel==2)
+			m_data_cv = cv::Mat(height,width,CV_8UC2);
+		else if (channel==3)
+			m_data_cv = cv::Mat(height,width,CV_8UC3);
+		else if (channel==4)
+			m_data_cv = cv::Mat(height,width,CV_8UC4);
+
+		memcpy(m_data_cv.data,
+			   data,
+			   width*height*channel*sizeof(unsigned char));
+	}
 
     unsigned width() const override { return m_data_cv.cols; }
 
@@ -59,6 +54,7 @@ public:
     const unsigned char * data() const override { return m_data_cv.data; }
 
     const unsigned char * data(unsigned i) const { return BaseImageData::data(i); }
+
 
 
     inline OpenCVImageData& operator = (const OpenCVImageData& in)
