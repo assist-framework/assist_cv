@@ -1,8 +1,8 @@
-#include <opencvplugin/utils/OpenCVProjectionToCorners.h>
-#include <ros2/flow/ObjectFactory.h>
-
-namespace ros2::opencvplugin::viewer {
-int OpenCVProjectionToCornersClass = flow::RegisterObject("OpenCVProjectionToCorners")
-.add<OpenCVProjectionToCorners>();
-
-}
+//#include <opencvplugin/utils/OpenCVProjectionToCorners.h>
+//#include <ros2/flow/ObjectFactory.h>
+//
+//namespace ros2::opencvplugin::viewer {
+//int OpenCVProjectionToCornersClass = flow::RegisterObject("OpenCVProjectionToCorners")
+//.add<OpenCVProjectionToCorners>();
+//
+//}

@@ -1,12 +1,10 @@
 #pragma once
 
-#include <opencvplugin/BaseOpenCVTracker.h>
-#include <opencvplugin/BaseOpenCVStreamer.h>
+#include <ros2/opencvplugin/task/BaseOpenCVTracker.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 #include <ros2/flow/data/RangeData.h>
 #include <ros2/flow/ObjectFactory.h>
-#include <opencvplugin/utils/OpenCVMouseEvents.h>
 #include <GL/glew.h>
 
 namespace ros2::opencvplugin::tracker {

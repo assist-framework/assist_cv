@@ -17,12 +17,19 @@ file(GLOB_RECURSE HEADER_FILES
 file(GLOB_RECURSE SOURCE_FILES
     "src/*.cpp"
 )
+file(GLOB_RECURSE TODO_FILES
+        "todo/*.h"
+        "todo/*.inl"
+        "todo/*.cpp"
+        )
+set_source_files_properties(${TODO_FILES} PROPERTIES HEADER_FILE_ONLY TRUE)
+
 
 find_package(ros2_image_data REQUIRED)
 find_package(ros2_cv_data REQUIRED)
 find_package(OpenCV REQUIRED)
 
-add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
+add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${TODO_FILES})
 target_link_libraries(${PROJECT_NAME} ros2_image_data ros2_cv_data ${OpenCV_LIBS})
 
 create_package()
