@@ -1,12 +1,14 @@
 #pragma once
 
-#include <opencvplugin/BaseOpenCVStreamer.h>
-#include <opencvplugin/BaseOpenCVFilter.h>
+#include <ros2/opencvplugin/task/BaseOpenCVFilter.h>
 
-#include <opencv2/highgui.hpp>
-
-#include <opencv2/opencv.hpp>
+#include <ros2/opencvplugin/data/OpenCVImageData.h>
+#include <ros2/flow/model/TaskNode.h>
+#include <ros2/flow/type/Vec.h>
+#include <ros2/flow/type/RangeData.h>
 #include <ros2/flow/ObjectFactory.h>
+#include <opencv2/highgui.hpp>
+#include <opencv2/opencv.hpp>
 
 namespace ros2::opencvplugin::filter {
 
@@ -18,17 +20,16 @@ class OpenCVApplyMaskFilter : public BaseOpenCVFilter {
 public:
 
 
-    image::DataImage d_mask;
-	DataCallback c_mask;
+	flow::DataLinkIn<OpenCVImageData> d_mask;
 
 	/*!
 	* \fn OpenCVApplyMaskFilter () 
 	* \brief Constructor
 	*/
 	OpenCVApplyMaskFilter()
-    :  d_mask("mask", "masked image",this)	{
-        c_mask.addInput(&d_mask);
-        c_mask.addCallback(std::bind(&OpenCVApplyMaskFilter::update,this));
+    :  d_mask( initLink(&d_mask,"mask", "masked image"))
+	{
+		d_mask.addOption(flow::LinkOption::REQUIRED);
 	}
 
 	/**
@@ -39,7 +40,7 @@ public:
 	*/
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)
     {
-        const cv::Mat & mask = d_mask.getValue<cv::Mat>();
+        const cv::Mat & mask = d_mask->getValue().asCVMat();
 
         if((mask.rows != imageFrom.rows) || (mask.cols != imageFrom.cols))
             return;

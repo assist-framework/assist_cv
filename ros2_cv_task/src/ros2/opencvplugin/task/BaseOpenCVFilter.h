@@ -1,8 +1,14 @@
 #pragma once
 
-#include <opencvplugin/BaseOpenCVStreamer.h>
 
+#include <ros2/flow/model/TaskNode.h>
+#include <ros2/flow/type/Vec.h>
 #include <opencv2/highgui.hpp>
+#include <opencv2/opencv.hpp>
+#include <ros2/opencvplugin/data/OpenCVImageData.h>
+
+
+
 
 namespace ros2::opencvplugin::filter {
 
@@ -10,36 +16,33 @@ namespace ros2::opencvplugin::filter {
 * \class BaseOpenCVFilter
 * \brief an abstract class that should be inherited by any filter we wish to implement
 */
-class BaseOpenCVFilter : public flow::BaseObject {
+class BaseOpenCVFilter : public flow::TaskNode {
 public:
 
-    image::DataImage d_imageIn;
-    image::DataImage d_imageOut;
-    DataCallback c_image;
+    flow::DataLinkIn<OpenCVImageData> d_imageIn;
+    flow::DataLinkOut<OpenCVImageData> d_imageOut;
 
 	/*!
 	* \fn BaseOpenCVFilter
 	* \brief default class constructor
 	*/
 	BaseOpenCVFilter()
-    : d_imageIn("in", "ImageFiltered",this)
-    , d_imageOut("out", "ImageFiltered",this) {
-        d_imageIn.setOption(flow::DataOption::IN);
-        d_imageOut.setOption(flow::DataOption::OUT);
+    : d_imageIn(initLink(&d_imageIn,"in", "ImageFiltered"))
+    , d_imageOut(initLink(&d_imageOut,"out", "ImageFiltered")) {
+        d_imageIn.setOption(flow::LinkOption::REQUIRED);
+        d_imageOut.setOption(flow::LinkOption::REQUIRED);
 
-        c_image.addInput(&d_imageIn);
-        c_image.addCallback(std::bind(&BaseOpenCVFilter::update,this));
 	}
 
 	/*!
 	* \fn virtual void update ()
 	* \brief function update is called whenever filtering should be applied on the current image
 	*/
-	virtual void update () {
-        const cv::Mat & imgFrom = d_imageIn.getValue<cv::Mat>();
+	virtual void execute () override {
+        const cv::Mat & imgFrom = d_imageIn->getValue().asCVMat();
         if (imgFrom.empty()) return;
-        apply(imgFrom,d_imageOut.beginEdit<cv::Mat>());
-        d_imageOut.endEdit();
+        apply(imgFrom,d_imageOut->beginEdit().asCVMat());
+        d_imageOut->endEdit();
 	}
 
 protected:

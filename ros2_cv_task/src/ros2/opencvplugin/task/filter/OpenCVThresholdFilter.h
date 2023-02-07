@@ -1,11 +1,15 @@
 #pragma once
 
-#include <opencvplugin/BaseOpenCVFilter.h>
 
-#include <opencv2/highgui.hpp>
+#include <ros2/opencvplugin/task/BaseOpenCVFilter.h>
 
-#include <opencv2/opencv.hpp>
+#include <ros2/opencvplugin/data/OpenCVImageData.h>
+#include <ros2/flow/model/TaskNode.h>
+#include <ros2/flow/type/Vec.h>
+#include <ros2/flow/type/RangeData.h>
 #include <ros2/flow/ObjectFactory.h>
+#include <opencv2/highgui.hpp>
+#include <opencv2/opencv.hpp>
 
 namespace ros2::opencvplugin::filter {
 
@@ -16,19 +20,18 @@ namespace ros2::opencvplugin::filter {
 class OpenCVThresholdFilter : public BaseOpenCVFilter {
 public:
 
-	Data<TrackBar> d_threshold_value;
-	Data<TrackBar> d_threshold_type;
-	DataCallback c_callback;
+	flow::Params<TrackBar> p_threshold_value;
+	flow::Params<TrackBar> p_threshold_type;
 
 	/*!
 	* \fn OpenCVThresholdFilter () 
 	* \brief Constructor
 	*/
 	OpenCVThresholdFilter()
-    : d_threshold_value( initData(&d_threshold_value,TrackBar(0), "value", "threshold value"))
-    , d_threshold_type( initData(&d_threshold_type,TrackBar(3,4), "threshold_type", "threshold type")) {
-        c_callback.addInputs({&d_threshold_value,&d_threshold_type});
-        c_callback.addCallback(std::bind(&OpenCVThresholdFilter::update,this));
+    : p_threshold_value( initParams(&p_threshold_value,TrackBar(0), "value", "threshold value"))
+    , p_threshold_type( initParams(&p_threshold_type,TrackBar(3,4), "threshold_type", "threshold type")) {
+		p_threshold_value.addCallback([=](){ notify_link();});
+		p_threshold_type.addCallback([=](){ notify_link();});
 	}
 
 	/*!
@@ -42,7 +45,7 @@ public:
 
 		int const max_BINARY_value = 255;
 
-		cv::threshold( imageDest, imageDest, d_threshold_value.getValue(), max_BINARY_value,d_threshold_type.getValue() );
+		cv::threshold( imageDest, imageDest, p_threshold_value.getValue(), max_BINARY_value,p_threshold_type.getValue() );
 	}
 
 };

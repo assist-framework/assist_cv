@@ -1,11 +1,15 @@
 #pragma once
 
-#include <opencvplugin/BaseOpenCVFilter.h>
 
-#include <opencv2/highgui.hpp>
+#include <ros2/opencvplugin/task/BaseOpenCVFilter.h>
 
-#include <opencv2/opencv.hpp>
+#include <ros2/opencvplugin/data/OpenCVImageData.h>
+#include <ros2/flow/model/TaskNode.h>
+#include <ros2/flow/type/Vec.h>
+#include <ros2/flow/type/RangeData.h>
 #include <ros2/flow/ObjectFactory.h>
+#include <opencv2/highgui.hpp>
+#include <opencv2/opencv.hpp>
 
 namespace ros2::opencvplugin::filter {
 
@@ -16,17 +20,15 @@ namespace ros2::opencvplugin::filter {
 class OpenCVDilateMask : public BaseOpenCVFilter {
 public:
 
-    Data<size_t> d_kernel_size;
-    DataCallback c_kernel_size;
+	flow::Params<size_t> p_kernel_size;
 
 	/*!
     * \fn OpenCVDilateMask ()
 	* \brief Constructor
 	*/
     OpenCVDilateMask()
-    : d_kernel_size(initData(&d_kernel_size, "kernel", "kernel size"))	{
-        c_kernel_size.addInput(&d_kernel_size);
-        c_kernel_size.addCallback(std::bind(&OpenCVDilateMask::update,this));
+    : p_kernel_size(initParams(&p_kernel_size, "kernel", "kernel size"))	{
+		p_kernel_size.addCallback([=](){ notify_link();});
 	}
 
 	/*!
@@ -36,7 +38,7 @@ public:
 	* \param[out] imageDest : filtered image
 	*/
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
-        size_t k_size = d_kernel_size.getValue() ;
+        size_t k_size = p_kernel_size.getValue() ;
         cv::Mat element = cv::getStructuringElement(
             cv::MORPH_ELLIPSE,
             cv::Size( 2*k_size + 1, 2*k_size+1 ),

@@ -1,11 +1,15 @@
 #pragma once
 
-#include <opencvplugin/BaseOpenCVFilter.h>
 
-#include <opencv2/highgui.hpp>
+#include <ros2/opencvplugin/task/BaseOpenCVFilter.h>
 
-#include <opencv2/opencv.hpp>
+#include <ros2/opencvplugin/data/OpenCVImageData.h>
+#include <ros2/flow/model/TaskNode.h>
+#include <ros2/flow/type/Vec.h>
+#include <ros2/flow/type/RangeData.h>
 #include <ros2/flow/ObjectFactory.h>
+#include <opencv2/highgui.hpp>
+#include <opencv2/opencv.hpp>
 
 namespace ros2::opencvplugin::filter {
 
@@ -15,18 +19,17 @@ namespace ros2::opencvplugin::filter {
  */
 class OpenCVBoxFilter : public BaseOpenCVFilter {
 public:
-	
-    Data<std::vector<Vec4i> > d_boxes;
-	DataCallback c_boxes;
+
+	flow::DataLinkIn<std::vector<Vec4i> > d_boxes;
 
 	/*!
 	 * \fn OpenCVBoxFilter ()
 	 * \brief Constructor
 	 */
 	OpenCVBoxFilter()
-    : d_boxes(initData(&d_boxes, "boxes", "boxes coordinates")) {
-        c_boxes.addInput(&d_boxes);
-        c_boxes.addCallback(std::bind(&OpenCVBoxFilter::update,this));
+    : d_boxes(initLink(&d_boxes, "boxes", "boxes coordinates"))
+	{
+		d_boxes.addOption(flow::LinkOption::REQUIRED);
 	}
 
 	/*!

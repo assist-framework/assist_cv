@@ -6,7 +6,7 @@
 namespace ros2::flow::visual {
 
 int CImgDataWidgets = WidgetFactory::RegisterClass()
-                           .add<flow::DataNode<ros2::image::OpenCVImageData>, ImageDataWidget<ros2::image::OpenCVImageData> >()
+                           .add<flow::DataNode<ros2::opencvplugin::OpenCVImageData>, ImageDataWidget<ros2::opencvplugin::OpenCVImageData> >()
 ;
 
 }

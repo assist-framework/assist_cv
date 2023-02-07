@@ -1,9 +1,11 @@
 #pragma once
 
 #include <ros2/opencvplugin/task/BaseOpenCVTracker.h>
+
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
-#include <ros2/flow/data/RangeData.h>
+#include <ros2/opencvplugin/data/OpenCVImageData.h>
+#include <ros2/flow/type/RangeData.h>
 #include <ros2/flow/ObjectFactory.h>
 #include <GL/glew.h>
 
@@ -16,55 +18,47 @@ namespace ros2::opencvplugin::tracker {
 class OpenCVOpticalFlowTracker : public BaseOpenCVTracker {
 public:
 
+    flow::Params<flow::intRange2> p_opticalsize;
+	flow::Params<int> p_opticaliter;
+	flow::Params<int> p_opticallevel;
 
-    typedef Mat3x3d ImagePosition;
+    flow::DataLinkIn<OpenCVImageData> d_currImage;
 
-    Data<flow::intRange2> f_opticalsize;
-    Data<int> f_opticaliter;
-    Data<int> f_opticallevel;
+	flow::DataLinkIn<OpenCVImageData> d_initImage;
+	flow::DataLinkIn<std::vector<Vec2i> > d_in;
 
-    image::DataImage d_currImage;
-    DataCallback c_callbackcurr;
-
-    image::DataImage d_initImage;
-    Data<std::vector<Vec2i> > d_in;
-
-    Data<bool> d_draw_features_out ;
-
-    DataCallback c_callbackinit;
-    DataCallback c_callbackUpdate;
+	flow::Params<bool> p_draw_features_out ;
 
     /*!
     * \fn OpenCVOpticalFlowTracker()
     * \brief component constructor
     */
     OpenCVOpticalFlowTracker()
-    : f_opticalsize( initData(&f_opticalsize, flow::intRange2({64,64}), "winsize", "this"))
-    , f_opticaliter( initData(&f_opticaliter, 100, "iter", "this"))
-    , f_opticallevel( initData(&f_opticallevel, 3, "level", "this"))
-    , d_currImage("imageCurr", "Current image",this)
-    , d_initImage("imagePrev", "Initial image",this)
-    , d_in(initData(&d_in, "in", "input position"))
-    , d_draw_features_out (initData(&d_draw_features_out, "draw_pts", "draw tracked points"))
+    : d_currImage(initLink(&d_currImage,"imageCurr", "Current image"))
+    , d_initImage(initLink(&d_initImage,"imagePrev", "Initial image"))
+    , d_in(initLink(&d_in, "in", "input position"))
+    , p_opticalsize( initParams(&p_opticalsize, flow::intRange2({64,64}), "winsize", "this"))
+	, p_opticaliter( initParams(&p_opticaliter, 100, "iter", "this"))
+	, p_opticallevel( initParams(&p_opticallevel, 3, "level", "this"))
+	, p_draw_features_out (initParams(&p_draw_features_out, "draw_pts", "draw tracked points"))
+	, m_curr_imageChanges(0)
+	, m_init_imageChanges(0)
     {
-        c_callbackcurr.addInput(&d_currImage);
-        c_callbackcurr.addCallback(std::bind(&OpenCVOpticalFlowTracker::callback_curr_image,this));
-        c_callbackcurr.addCallback(std::bind(&OpenCVOpticalFlowTracker::update,this));
+		d_initImage.addOption(flow::LinkOption::REQUIRED);
+		d_currImage.addOption(flow::LinkOption::REQUIRED);
+		d_in.addOption(flow::LinkOption::REQUIRED);
 
-        c_callbackinit.addInput(&d_initImage);
-        c_callbackinit.addCallback(std::bind(&OpenCVOpticalFlowTracker::callback_init_image,this));
-        c_callbackinit.addCallback(std::bind(&OpenCVOpticalFlowTracker::update,this));
-
-        c_callbackUpdate.addInputs({&d_in,&f_opticalsize,&f_opticaliter,&f_opticallevel});
-        c_callbackUpdate.addCallback(std::bind(&OpenCVOpticalFlowTracker::update,this));
-    }
+		p_opticalsize.addCallback([=](){notify_link();});
+		p_opticallevel.addCallback([=](){notify_link();});
+		p_opticaliter.addCallback([=](){notify_link();});
+	}
 
     void callback_curr_image() {
-        copyToGray(d_currImage.getValue<cv::Mat>(),m_curr_image);
+        copyToGray(d_currImage->getValue().asCVMat(),m_curr_image);
     }
 
     void callback_init_image() {
-        copyToGray(d_initImage.getValue<cv::Mat>(),m_first_image);
+        copyToGray(d_initImage->getValue().asCVMat(),m_first_image);
     }
 
     bool parametersChecked () {
@@ -85,25 +79,37 @@ public:
             std::cerr << "Number of columns is different in images" << std::endl ;
             return false ;
         }
-        if (f_opticalsize.getValue()[0] <= 0 || f_opticalsize.getValue()[1] <= 0) {
+        if (p_opticalsize.getValue()[0] <= 0 || p_opticalsize.getValue()[1] <= 0) {
             std::cerr << "Optical size is invalid " <<
-                f_opticalsize.getValue()[0] << ":" <<
-                f_opticalsize.getValue()[1] <<
+                p_opticalsize.getValue()[0] << ":" <<
+                p_opticalsize.getValue()[1] <<
             std::endl ;
             return false;
         }
-        if (f_opticallevel.getValue() < 0) {
-            std::cerr << "optical level is invalid " << f_opticallevel.getValue() << std::endl ;
+        if (p_opticallevel.getValue() < 0) {
+            std::cerr << "optical level is invalid " << p_opticallevel.getValue() << std::endl ;
             return false;
         }
         return true ;
     }
 
-    void update() {
+    virtual void execute() override
+	{
         //check for illegal values
         if (!parametersChecked ()) {
             return ;
         }
+		if(d_initImage.getNumberOfModification() != m_init_imageChanges)
+		{
+			m_init_imageChanges = d_initImage.getNumberOfModification();
+			callback_init_image();
+		}
+
+		if(d_currImage.getNumberOfModification() != m_curr_imageChanges)
+		{
+			m_curr_imageChanges = d_currImage.getNumberOfModification();
+			callback_curr_image();
+		}
 
         //get points to track
         auto input = d_in.getValue() ;
@@ -121,14 +127,14 @@ public:
         status.resize(features_in.size());
         error.resize(features_in.size());
 
-        cv::Size size(f_opticalsize.getValue()[0],f_opticalsize.getValue()[1]);
+        cv::Size size(p_opticalsize.getValue()[0],p_opticalsize.getValue()[1]);
         cv::TermCriteria criteria (
             cv::TermCriteria::COUNT + cv::TermCriteria::EPS,
-            f_opticaliter.getValue(),
+            p_opticaliter.getValue(),
             std::numeric_limits<double>::epsilon()
         ) ;
 
-        unsigned level = f_opticallevel.getValue();
+        unsigned level = p_opticallevel.getValue();
         cv::vector<cv::Point2f> features_out = features_in;
 
         //actual optical tracking
@@ -145,17 +151,20 @@ public:
         );
 
         //push results to out vector
-        std::vector<Vector2> & out = *d_out.beginEdit();
+        std::vector<Vector2> & out = d_out->beginEdit();
         out.clear();
         for (unsigned i=0;i<features_out.size();i++) {
             out.push_back(Vector2(features_out[i].x,features_out[i].y));
         }
-        d_out.endEdit();
+        d_out->endEdit();
     }
 
 protected:
     cv::Mat m_curr_image;
     cv::Mat m_first_image;
+
+	unsigned m_curr_imageChanges;
+	unsigned m_init_imageChanges;
 };
 
 ///*!

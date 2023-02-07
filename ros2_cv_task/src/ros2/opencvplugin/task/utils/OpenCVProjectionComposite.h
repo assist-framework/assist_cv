@@ -1,42 +1,37 @@
 #pragma once
 
-#include <opencv2/opencv.hpp>
+#include <ros2/opencvplugin/task/BaseOpenCVTracker.h>
+
 #include <opencv2/highgui.hpp>
-#include <opencvplugin/BaseOpenCVStreamer.h>
-#include <ros2/flow/BaseObject.h>
-#include <opencvplugin/BaseOpenCVData.h>
+#include <opencv2/opencv.hpp>
+#include <ros2/opencvplugin/data/OpenCVImageData.h>
+#include <ros2/flow/type/RangeData.h>
+#include <ros2/flow/ObjectFactory.h>
+#include <ros2/flow/model/TaskNode.h>
 
 namespace ros2::opencvplugin::utils {
 
-class OpenCVProjectionComposite : public flow::BaseObject {
+class OpenCVProjectionComposite : public flow::TaskNode {
 public:
 
-    Data <IntrinsicMatrixData>   d_intrinsicMatrix;
-    Data <ExtrinsicMatrixData>   d_extrinsicMatrix;
-    Data <ProjectionMatrixData> d_projectionMatrix;
-    DataCallback c_callback;
+	flow::DataLinkIn <IntrinsicMatrixData>   d_intrinsicMatrix;
+	flow::DataLinkIn <ExtrinsicMatrixData>   d_extrinsicMatrix;
+	flow::DataLinkOut <ProjectionMatrixData> d_projectionMatrix;
 
     OpenCVProjectionComposite()
-    : d_intrinsicMatrix(initData(&d_intrinsicMatrix,"intrinsicMatrix", "Position of the camera"))
-    , d_extrinsicMatrix(initData(&d_extrinsicMatrix,"extrinsicMatrix", "Projection matrix"))
-    , d_projectionMatrix(initData(&d_projectionMatrix,"projectionMatrix", "Model view matrix (2D/3D projection)")) {
-        d_intrinsicMatrix.setOption(flow::DataOption::IN);
-        d_extrinsicMatrix.setOption(flow::DataOption::IN);
-        d_projectionMatrix.setOption(flow::DataOption::OUT);
-        c_callback.addInputs({&d_intrinsicMatrix,&d_extrinsicMatrix});
-        c_callback.addCallback(std::bind(&OpenCVProjectionComposite::callback,this));
+    : d_intrinsicMatrix(initLink(&d_intrinsicMatrix,"intrinsicMatrix", "Position of the camera"))
+    , d_extrinsicMatrix(initLink(&d_extrinsicMatrix,"extrinsicMatrix", "Projection matrix"))
+    , d_projectionMatrix(initLink(&d_projectionMatrix,"projectionMatrix", "Model view matrix (2D/3D projection)")) {
+        d_intrinsicMatrix.addOption(flow::LinkOption::REQUIRED);
+        d_extrinsicMatrix.addOption(flow::LinkOption::REQUIRED);
+        d_projectionMatrix.addOption(flow::LinkOption::REQUIRED);
 
-//        d_modelMatrix.setGroup("Input");
-//        d_viewMatrix.setGroup("Input");
-//        d_zNear.setGroup("Input");
-//        d_zFar.setGroup("Input");
-
-//        d_modelViewMatrix.setGroup("Output");
     }
 
-    void callback() {
+	void execute() override
+	{
         ProjectionMatrixData P(d_intrinsicMatrix.getValue(), d_extrinsicMatrix.getValue());
-        d_projectionMatrix.setValue(P);
+        d_projectionMatrix->setValue(P);
     }
 
 };

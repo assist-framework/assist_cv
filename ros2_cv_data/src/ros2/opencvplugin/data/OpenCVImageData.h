@@ -2,10 +2,10 @@
 #include <ros2/image/ImageData.h>
 #include <ros2/opencvplugin/data/BaseOpenCVData.h>
 
-namespace ros2::image
+namespace ros2::opencvplugin
 {
 
-class OpenCVImageData : public BaseImageData {
+class OpenCVImageData : public image::BaseImageData {
 public:
 
 
@@ -22,7 +22,7 @@ public:
 		copyFrom(width,height,channel,depth,data);
     }
 
-    OpenCVImageData(const BufferImageData & in)
+    OpenCVImageData(const image::BufferImageData & in)
     {
 		copyFrom(in.width(),in.height(),in.channels(),in.depth(),in.data());
 	}
@@ -55,7 +55,9 @@ public:
 
     const unsigned char * data(unsigned i) const { return BaseImageData::data(i); }
 
+	const cv::Mat & asCVMat() const {return m_data_cv;}
 
+	cv::Mat & asCVMat() {return m_data_cv;}
 
     inline OpenCVImageData& operator = (const OpenCVImageData& in)
     {

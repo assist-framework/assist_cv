@@ -2,9 +2,10 @@
 
 #include <ros2/flow/type/Mat.h>
 #include <ros2/flow/type/RigidTypes.h>
-#include <ros2/flow/BaseObject.h>
-#include <ros2/flow/data/DataCallback.h>
-#include <opencvplugin/BaseOpenCVData.h>
+#include <ros2/flow/model/TaskNode.h>
+#include <ros2/flow/type/Vec.h>
+#include <ros2/opencvplugin/data/OpenCVImageData.h>
+
 
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
@@ -12,37 +13,32 @@
 
 namespace ros2::opencvplugin::utils {
 
-class OpenCV2D3DCalibrator : public flow::BaseObject {
+class OpenCV2D3DCalibrator : public flow::TaskNode {
 public:
 
-    Data<std::vector<Vector3> > d_markers3d;
-    Data<std::vector<Vec2i> > d_markers2d;
-    Data<IntrinsicMatrixData> d_intrinsicMatrix;
-    Data<ExtrinsicMatrixData> d_extrinsicMatrix;
-
-    DataCallback c_callback;
+	flow::DataLinkIn<std::vector<Vector3> > d_markers3d;
+	flow::DataLinkIn<std::vector<Vec2i> > d_markers2d;
+	flow::DataLinkIn<IntrinsicMatrixData> d_intrinsicMatrix;
+	flow::DataLinkOut<ExtrinsicMatrixData> d_extrinsicMatrix;
 
     OpenCV2D3DCalibrator()
-    : d_markers3d(initData(&d_markers3d, "markers3D", "list of 3D points to match to 2D points"))
-    , d_markers2d(initData(&d_markers2d, "markers2D", "list of 2D points to match to 3D points"))
-    , d_intrinsicMatrix(initData(&d_intrinsicMatrix, "intrinsicMatrix", "camera matrix calibration"))
-    , d_extrinsicMatrix(initData(&d_extrinsicMatrix, "extrinsicMatrix", "view matrix")) {
+    : d_markers3d(initLink(&d_markers3d, "markers3D", "list of 3D points to match to 2D points"))
+    , d_markers2d(initLink(&d_markers2d, "markers2D", "list of 2D points to match to 3D points"))
+    , d_intrinsicMatrix(initLink(&d_intrinsicMatrix, "intrinsicMatrix", "camera matrix calibration"))
+    , d_extrinsicMatrix(initLink(&d_extrinsicMatrix, "extrinsicMatrix", "view matrix")) {
 
-        d_intrinsicMatrix.setOption(flow::DataOption::IN);
-        d_markers2d.setOption(flow::DataOption::IN);
-        d_markers3d.setOption(flow::DataOption::IN);
-        d_extrinsicMatrix.setOption(flow::DataOption::OUT);
-
-        c_callback.addInputs({&d_markers3d, &d_markers2d, &d_intrinsicMatrix});
-        c_callback.addCallback(std::bind(&OpenCV2D3DCalibrator::calibrate, this));
+        d_intrinsicMatrix.addOption(flow::LinkOption::REQUIRED);
+        d_markers2d.addOption(flow::LinkOption::REQUIRED);
+        d_markers3d.addOption(flow::LinkOption::REQUIRED);
+        d_extrinsicMatrix.addOption(flow::LinkOption::REQUIRED);
     }
 
     void init() override
     {
-        calibrate();  // if everything is set on the first timestamp
+		execute();  // if everything is set on the first timestamp
     }
 
-    void calibrate()
+    void execute() override
     {
         const std::vector<Vector3>& p3d = d_markers3d.getValue();
         const std::vector<Vec2i>& p2d = d_markers2d.getValue();
@@ -108,7 +104,7 @@ public:
         PoseData camera_pose(rvec, tvec);
 
 
-        d_extrinsicMatrix.setValue(extrinsicsCV2GL(cvCameraMatrix, rvec, tvec));
+        d_extrinsicMatrix->setValue(extrinsicsCV2GL(cvCameraMatrix, rvec, tvec));
     }
 
     //    bool calibrationLinear(const std::vector<Vector3> & /*p3d*/,const std::vector<Vector2> & /*p2d*/) {

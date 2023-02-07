@@ -1,10 +1,14 @@
 #pragma once
 
-#include <opencvplugin/BaseOpenCVFilter.h>
+
+#include <ros2/opencvplugin/task/BaseOpenCVFilter.h>
+
+#include <ros2/opencvplugin/data/OpenCVImageData.h>
+#include <ros2/flow/model/TaskNode.h>
+#include <ros2/flow/type/Vec.h>
+#include <ros2/flow/type/RangeData.h>
 #include <ros2/flow/ObjectFactory.h>
-
 #include <opencv2/highgui.hpp>
-
 #include <opencv2/opencv.hpp>
 
 namespace ros2::opencvplugin::filter {
@@ -16,16 +20,14 @@ namespace ros2::opencvplugin::filter {
 class OpenCVSharpeningFilter : public BaseOpenCVFilter {
 public:
 
-	Data<TrackBar > d_kernel;
+	flow::Params<TrackBar > p_kernel;
 
 	/*!
 	* \fn OpenCVSharpeningFilter ()
 	* \brief Constructor
 	*/
 	OpenCVSharpeningFilter()
-	: d_kernel(initData(&d_kernel, TrackBar(1,2,1), "kernel", "this")) {
-        c_image.addCallback (std::bind(&OpenCVSharpeningFilter::update,this)) ;
-	}
+	: p_kernel(initParams(&p_kernel, TrackBar(1,2,1), "kernel", "this")) {}
 
 	/*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)
@@ -36,11 +38,11 @@ public:
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
 		copyToGray(imageFrom, imageDest);
 
-		if (d_kernel.getValue() == 0) return;
+		if (p_kernel.getValue() == 0) return;
 
 		// ok, now try different kernel
 		cv::Mat imgLaplacian,imgResult;
-		cv::Mat kernel = (d_kernel.getValue() == 1) ?
+		cv::Mat kernel = (p_kernel.getValue() == 1) ?
 		(cv::Mat_<float>(3,3) <<
 			1,  1, 1,
 			1, -8, 1,
