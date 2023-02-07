@@ -12,7 +12,7 @@
 
 #include <Eigen/Eigen>
 
-namespace ros2::opencvplugin::viewer {
+namespace ros2::opencvplugin {
 
 class OpenCVProjectionToCorners : public flow::TaskNode {
 public:

@@ -7,7 +7,7 @@
 #include <ros2/flow/ObjectFactory.h>
 #include <ros2/flow/model/TaskNode.h>
 
-namespace ros2::opencvplugin::utils {
+namespace ros2::opencvplugin {
 
 class OpenCVTrackerDebug : public flow::TaskNode {
 public:

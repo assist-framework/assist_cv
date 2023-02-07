@@ -10,7 +10,7 @@
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 
-namespace ros2::opencvplugin::filter {
+namespace ros2::opencvplugin {
 
 /*!
 * \class OpenCVApplyMaskFilter

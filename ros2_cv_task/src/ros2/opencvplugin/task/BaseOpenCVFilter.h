@@ -10,7 +10,7 @@
 
 
 
-namespace ros2::opencvplugin::filter {
+namespace ros2::opencvplugin {
 
 /*!
 * \class BaseOpenCVFilter

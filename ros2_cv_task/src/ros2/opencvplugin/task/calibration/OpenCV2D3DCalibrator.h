@@ -11,7 +11,7 @@
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 
-namespace ros2::opencvplugin::utils {
+namespace ros2::opencvplugin {
 
 class OpenCV2D3DCalibrator : public flow::TaskNode {
 public:
@@ -35,7 +35,7 @@ public:
 
     void init() override
     {
-		execute();  // if everything is set on the first timestamp
+		notify_link();  // if everything is set on the first timestamp
     }
 
     void execute() override

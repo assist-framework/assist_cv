@@ -9,7 +9,7 @@
 #include <ros2/flow/ObjectFactory.h>
 #include <GL/glew.h>
 
-namespace ros2::opencvplugin::tracker {
+namespace ros2::opencvplugin {
 
 /*!
 * \class  OpenCVAbstractOpticalFlowTracker

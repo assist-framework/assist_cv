@@ -10,7 +10,7 @@ public:
 
 
 
-    OpenCVImageData() {}
+    OpenCVImageData() {m_data_cv = cv::Mat();}
 
     OpenCVImageData(const OpenCVImageData& d)
 	{
@@ -38,22 +38,24 @@ public:
 		else if (channel==4)
 			m_data_cv = cv::Mat(height,width,CV_8UC4);
 
+		m_data_cv.resize(width*height*channel*depth);
+
 		memcpy(m_data_cv.data,
 			   data,
-			   width*height*channel*sizeof(unsigned char));
+			   width*height*channel*depth*sizeof(unsigned char));
 	}
 
-    unsigned width() const override { return m_data_cv.cols; }
+    virtual unsigned width() const override { return m_data_cv.cols; }
 
-    unsigned height() const override { return m_data_cv.rows; }
+    virtual unsigned height() const override { return m_data_cv.rows; }
 
-    unsigned channels() const override { return m_data_cv.channels(); }
+    virtual unsigned channels() const override { return m_data_cv.channels(); }
 
-    unsigned depth() const override { return 1; }
+	virtual unsigned depth() const override { return 1; }
 
-    const unsigned char * data() const override { return m_data_cv.data; }
+    virtual const unsigned char * data() const override { return m_data_cv.data; }
 
-    const unsigned char * data(unsigned i) const { return BaseImageData::data(i); }
+    virtual const unsigned char * data(unsigned i) const { return BaseImageData::data(i); }
 
 	const cv::Mat & asCVMat() const {return m_data_cv;}
 

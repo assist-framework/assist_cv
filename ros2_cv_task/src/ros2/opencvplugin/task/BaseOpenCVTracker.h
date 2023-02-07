@@ -8,7 +8,7 @@
 
 
 
-namespace ros2::opencvplugin::tracker {
+namespace ros2::opencvplugin {
 
 class BaseOpenCVTracker : public flow::TaskNode {
 public:

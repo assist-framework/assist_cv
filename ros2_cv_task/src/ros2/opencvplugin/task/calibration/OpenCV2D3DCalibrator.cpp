@@ -1,7 +1,7 @@
 #include "OpenCV2D3DCalibrator.h"
 #include <ros2/flow/ObjectFactory.h>
 
-namespace ros2::opencvplugin::utils
+namespace ros2::opencvplugin
 {
 
 int OpenCV2D3DCalibratorClass = flow::RegisterObject("OpenCV2D3DCalibrator")

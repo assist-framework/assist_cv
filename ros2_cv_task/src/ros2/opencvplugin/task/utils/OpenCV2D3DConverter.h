@@ -5,7 +5,7 @@
 #include <ros2/flow/ObjectFactory.h>
 #include <ros2/flow/model/TaskNode.h>
 
-namespace ros2::opencvplugin::tracker {
+namespace ros2::opencvplugin {
 
 
 /*!
