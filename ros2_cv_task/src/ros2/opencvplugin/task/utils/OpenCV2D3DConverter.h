@@ -22,8 +22,6 @@ public:
 	flow::DataLinkIn<Vec3u> d_resolution;
 	flow::DataLinkIn<CornersData > d_corners;
 
-	flow::Params<double>   d_drawRadius;
-	flow::Params<Vector4>  d_drawColor;
 
 	/*!
 	 * \fn OpenCV2D3DConverter()
@@ -34,10 +32,9 @@ public:
 	, d_output(initLink(&d_output, "output", "output 3D position"))
 	, d_resolution(initLink(&d_resolution, "resolution", "Image"))
     , d_corners(initLink(&d_corners, "corners", "data link to corners"))
-	, d_drawRadius(initParams(&d_drawRadius, "drawRadius", "size of drawing (debug)"))
-    , d_drawColor(initParams(&d_drawColor, Vector4(1,1,0,1), "drawColor", "color of drawing (debug)"))
     {
         d_input.addOption(flow::LinkOption::REQUIRED);
+		d_output.addOption(flow::LinkOption::REQUIRED);
 		d_corners.addOption(flow::LinkOption::REQUIRED);
 		d_resolution.addOption(flow::LinkOption::REQUIRED);
 	}
