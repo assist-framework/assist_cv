@@ -30,15 +30,21 @@ public:
 	virtual inline void copyFrom(unsigned width,unsigned height,unsigned channel,unsigned depth,const unsigned char *  data ) override
 	{
 		if (channel==1)
-			m_data_cv = cv::Mat(height,width,CV_8UC1);
+			m_data_cv = cv::Mat(height*depth,width,CV_8UC1);
 		else if (channel==2)
-			m_data_cv = cv::Mat(height,width,CV_8UC2);
+			m_data_cv = cv::Mat(height*depth,width,CV_8UC2);
 		else if (channel==3)
-			m_data_cv = cv::Mat(height,width,CV_8UC3);
+			m_data_cv = cv::Mat(height*depth,width,CV_8UC3);
 		else if (channel==4)
-			m_data_cv = cv::Mat(height,width,CV_8UC4);
+			m_data_cv = cv::Mat(height*depth,width,CV_8UC4);
 
-		m_data_cv.resize(width*height*channel*depth);
+//        std::cout<<"height : "<<height;
+//        std::cout<<" width : "  <<width ;
+//        std::cout<<" channel : "<<channel;
+//        std::cout<<" depth : "  <<depth <<std::endl;
+
+//        m_data_cv.resize(width*height*channel*depth);
+//        std::cout<<"TOTO" <<std::endl;
 
 		memcpy(m_data_cv.data,
 			   data,
