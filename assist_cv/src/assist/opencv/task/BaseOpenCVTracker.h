@@ -1,0 +1,30 @@
+#pragma once
+
+#include <assist/core/model/TaskNode.h>
+#include <assist/core/type/Vec.h>
+#include <opencv2/highgui.hpp>
+#include <opencv2/opencv.hpp>
+
+
+
+
+namespace assist::opencv {
+
+class BaseOpenCVTracker : public core::TaskNode {
+public:
+
+    typedef Vec2i Vector2;
+
+    core::DataLinkOut<std::vector<Vec2i> > d_out;
+
+    BaseOpenCVTracker()
+    : d_out(initLink(&d_out, "out", "Output 2D positions of the tracker"))
+	{
+		d_out.addOption(core::LinkOption::REQUIRED);
+	}
+
+    virtual void execute() = 0;
+
+};
+
+}

@@ -1,0 +1,8 @@
+#include <assist/opencv/task/filter/OpenCVDilateMask.h>
+
+namespace assist::opencv {
+
+int OpenCVDilateMaskClass = core::RegisterObject("OpenCVDilateMask : wraps openCV's dilation function")
+.add<OpenCVDilateMask>();
+
+}

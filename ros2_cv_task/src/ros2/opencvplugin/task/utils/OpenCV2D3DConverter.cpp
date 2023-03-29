@@ -1,8 +1,0 @@
-#include <ros2/opencvplugin/task/utils/OpenCV2D3DConverter.h>
-
-namespace ros2::opencvplugin {
-
-int OpenCV2D3DConverterClass = flow::RegisterObject("OpenCV2D3DConverter")
-.add<OpenCV2D3DConverter>();
-
-}
