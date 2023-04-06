@@ -20,7 +20,10 @@ public:
     BaseOpenCVTracker()
     : d_out(initLink(&d_out, "out", "Output 2D positions of the tracker"))
 	{
-		d_out.addOption(core::LinkOption::REQUIRED);
+//        installTask({ &d_out}, std::bind(&BaseOpenCVTracker::execute,this));
+//                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_imageOut});
+
+//        d_out.addOption(core::LinkOption::REQUIRED);
 	}
 
     virtual void execute() = 0;

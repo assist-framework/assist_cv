@@ -4,6 +4,7 @@
 #include <assist/core/type/Mat.h>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/model/TaskNode.h>
+#include <assist/core/model/TaskPolicy.h>
 
 namespace assist::opencv {
 
@@ -33,13 +34,13 @@ public:
 	, d_resolution(initLink(&d_resolution, "resolution", "Image"))
     , d_corners(initLink(&d_corners, "corners", "data link to corners"))
     {
-        d_input.addOption(core::LinkOption::REQUIRED);
-		d_output.addOption(core::LinkOption::REQUIRED);
-		d_corners.addOption(core::LinkOption::REQUIRED);
-		d_resolution.addOption(core::LinkOption::REQUIRED);
+
+        installTask({ &d_input,&d_resolution,&d_corners }, std::bind(&OpenCV2D3DConverter::execute,this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_output,&d_input,&d_resolution,&d_corners});
+
 	}
 
-	void execute() override
+	void execute()
 	{
 		Vector3 C = d_corners.getValue().getOrigin() ;
         Vector3 X = d_corners.getValue().getX() ;

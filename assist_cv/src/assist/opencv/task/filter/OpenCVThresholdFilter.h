@@ -29,9 +29,13 @@ public:
 	*/
 	OpenCVThresholdFilter()
     : p_threshold_value( initParams(&p_threshold_value,TrackBar(0), "value", "threshold value"))
-    , p_threshold_type( initParams(&p_threshold_type,TrackBar(3,4), "threshold_type", "threshold type")) {
-		p_threshold_value.addCallback([=](){ notify_link();});
-		p_threshold_type.addCallback([=](){ notify_link();});
+    , p_threshold_type( initParams(&p_threshold_type,TrackBar(3,4), "threshold_type", "threshold type"))
+    {
+        m_task = installTask({ &d_imageIn,}, std::bind(&BaseOpenCVFilter::execute,this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_imageOut});
+
+		p_threshold_value.addCallback([=](){ m_task.execute();});
+		p_threshold_type.addCallback([=](){ m_task.execute();});
 	}
 
 	/*!
@@ -47,6 +51,7 @@ public:
 
 		cv::threshold( imageDest, imageDest, p_threshold_value.getValue(), max_BINARY_value,p_threshold_type.getValue() );
 	}
+    core::TaskNode::LocalTask::SPtr m_task;
 
 };
 

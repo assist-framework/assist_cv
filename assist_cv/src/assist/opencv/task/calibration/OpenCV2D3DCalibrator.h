@@ -10,6 +10,7 @@
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
+#include <assist/core/model/TaskPolicy.h>
 
 namespace assist::opencv {
 
@@ -25,20 +26,16 @@ public:
     : d_markers3d(initLink(&d_markers3d, "markers3D", "list of 3D points to match to 2D points"))
     , d_markers2d(initLink(&d_markers2d, "markers2D", "list of 2D points to match to 3D points"))
     , d_intrinsicMatrix(initLink(&d_intrinsicMatrix, "intrinsicMatrix", "camera matrix calibration"))
-    , d_extrinsicMatrix(initLink(&d_extrinsicMatrix, "extrinsicMatrix", "view matrix")) {
-
-        d_intrinsicMatrix.addOption(core::LinkOption::REQUIRED);
-        d_markers2d.addOption(core::LinkOption::REQUIRED);
-        d_markers3d.addOption(core::LinkOption::REQUIRED);
-        d_extrinsicMatrix.addOption(core::LinkOption::REQUIRED);
-    }
-
-    void init() override
+    , d_extrinsicMatrix(initLink(&d_extrinsicMatrix, "extrinsicMatrix", "view matrix"))
     {
-		notify_link();  // if everything is set on the first timestamp
+        installTask({ &d_markers3d,&d_markers2d,&d_intrinsicMatrix}, std::bind(&OpenCV2D3DCalibrator::execute,this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_markers3d,&d_markers2d,&d_extrinsicMatrix});
+
     }
 
-    void execute() override
+
+
+    void execute()
     {
         const std::vector<Vector3>& p3d = d_markers3d.getValue();
         const std::vector<Vec2i>& p2d = d_markers2d.getValue();

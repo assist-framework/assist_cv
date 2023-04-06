@@ -11,6 +11,7 @@
 
 
 #include <Eigen/Eigen>
+#include <assist/core/model/TaskPolicy.h>
 
 namespace assist::opencv {
 
@@ -30,14 +31,14 @@ public:
     , d_resolution(initLink(&d_resolution,"resolution","Resolution of the image"))
     , d_corners(initLink(&d_corners,"corners", "Image position corners"))
     , d_drawCamera(initParams(&d_drawCamera,false, "drawCamera", "Draw camera")){
-		d_projectionMatrix.addOption(core::LinkOption::REQUIRED);
-		d_resolution.addOption(core::LinkOption::REQUIRED);
-		d_corners.addOption(core::LinkOption::REQUIRED);
 
-		d_depth.addCallback([=](){ notify_link();});
+        m_task = installTask({ &d_projectionMatrix,&d_resolution}, std::bind(&OpenCVProjectionToCorners::execute,this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_corners,&d_projectionMatrix,&d_resolution});
+
+		d_depth.addCallback([=](){ m_task.execute();});
     }
 
-	void execute() override
+	void execute()
 	{
         const ProjectionMatrixData & M = d_projectionMatrix.getValue();
 
@@ -51,6 +52,7 @@ public:
         d_corners->setValue(CornersData(C,X,Y));
     }
 
+    core::TaskNode::LocalTask::SPtr m_task;
 
 };
 

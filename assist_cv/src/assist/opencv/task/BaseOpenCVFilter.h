@@ -6,6 +6,7 @@
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 #include <assist/opencv/data/OpenCVImageData.h>
+#include <assist/core/model/TaskPolicy.h>
 
 
 
@@ -29,8 +30,6 @@ public:
 	BaseOpenCVFilter()
     : d_imageIn(initLink(&d_imageIn,"in", "ImageFiltered"))
     , d_imageOut(initLink(&d_imageOut,"out", "ImageFiltered")) {
-        d_imageIn.setOption(core::LinkOption::REQUIRED);
-        d_imageOut.setOption(core::LinkOption::REQUIRED);
 
 	}
 
@@ -38,7 +37,7 @@ public:
 	* \fn virtual void update ()
 	* \brief function update is called whenever filtering should be applied on the current image
 	*/
-	virtual void execute () override {
+	virtual void execute () {
         const cv::Mat & imgFrom = d_imageIn->getValue().asCVMat();
         if (imgFrom.empty()) return;
         apply(imgFrom,d_imageOut->beginEdit().asCVMat());
@@ -53,6 +52,7 @@ protected:
 	* \param[out] imageDest : type cv::Mat, is the filtered image
 	*/
 	virtual void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) = 0;
+
 };
 
 }

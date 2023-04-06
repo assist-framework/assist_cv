@@ -4,6 +4,7 @@
 #include <assist/core/type/Mat.h>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/model/TaskNode.h>
+#include <assist/core/model/TaskPolicy.h>
 
 namespace assist::opencv
 {
@@ -31,12 +32,13 @@ namespace assist::opencv
 		, d_output(initLink(&d_output, "output", "output 3D position"))
 		, d_projectionMatrix(initLink(&d_projectionMatrix,"projectionMatrix","projection Matrix"))
 		{
-			d_input.addOption(LinkOption::REQUIRED);
-			d_projectionMatrix.addOption(LinkOption::REQUIRED);
-			d_output.addOption(LinkOption::REQUIRED);
+
+            installTask({ &d_input,&d_projectionMatrix }, std::bind(&OpenCV3D2DConverter::execute,this))
+                    .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_output,&d_input,&d_projectionMatrix});
+
 		}
 
-		virtual void execute() override
+		virtual void execute()
 		{
 			const std::vector<Vector3> & in = d_input->getValue();
 			std::vector<Vec2i> & out = d_output->beginEdit();

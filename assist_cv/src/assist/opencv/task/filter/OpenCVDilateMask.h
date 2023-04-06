@@ -28,7 +28,11 @@ public:
 	*/
     OpenCVDilateMask()
     : p_kernel_size(initParams(&p_kernel_size, "kernel", "kernel size"))	{
-		p_kernel_size.addCallback([=](){ notify_link();});
+
+        m_task = installTask({ &d_imageIn,}, std::bind(&BaseOpenCVFilter::execute,this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_imageOut});
+
+        p_kernel_size.addCallback([=](){ m_task.execute();});
 	}
 
 	/*!
@@ -46,6 +50,8 @@ public:
         );
         cv::dilate( imageFrom, imageDest, element );
 	}
+
+    core::TaskNode::LocalTask::SPtr m_task;
 };
 
 }

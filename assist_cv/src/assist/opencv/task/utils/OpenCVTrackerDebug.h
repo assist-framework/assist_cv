@@ -6,6 +6,7 @@
 #include <assist/core/type/RangeData.h>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/model/TaskNode.h>
+#include <assist/core/model/TaskPolicy.h>
 
 namespace assist::opencv {
 
@@ -22,11 +23,13 @@ public:
 	, d_imageOut(initLink(&d_imageOut,"debugImage", "Link to the image"))
 	, d_in(initLink(&d_in, "in", "Output position of the tracker"))
 	{
-		d_imageIn.addOption(core::LinkOption::REQUIRED);
-		d_in.addOption(core::LinkOption::REQUIRED);
+
+        installTask({ &d_imageIn,&d_in }, std::bind(&OpenCVTrackerDebug::execute,this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_imageOut,&d_imageIn,&d_in});
+
 	}
 
-	void execute() override
+	void execute()
 	{
 		const std::vector<Vec2i> & in = d_in->getValue();
         const cv::Mat & in_image = d_imageIn->getValue().asCVMat();

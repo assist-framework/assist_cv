@@ -27,7 +27,11 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVSharpeningFilter()
-	: p_kernel(initParams(&p_kernel, TrackBar(1,2,1), "kernel", "this")) {}
+	: p_kernel(initParams(&p_kernel, TrackBar(1,2,1), "kernel", "this"))
+    {
+        installTask({ &d_imageIn,}, std::bind(&BaseOpenCVFilter::execute,this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_imageOut});
+    }
 
 	/*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)

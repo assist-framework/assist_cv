@@ -8,6 +8,7 @@
 #include <assist/core/type/RangeData.h>
 #include <assist/core/ObjectFactory.h>
 #include <GL/glew.h>
+#include <assist/core/model/TaskPolicy.h>
 
 namespace assist::opencv {
 
@@ -44,13 +45,11 @@ public:
 	, m_curr_imageChanges(0)
 	, m_init_imageChanges(0)
     {
-		d_initImage.addOption(core::LinkOption::REQUIRED);
-		d_currImage.addOption(core::LinkOption::REQUIRED);
-		d_in.addOption(core::LinkOption::REQUIRED);
-
-		p_opticalsize.addCallback([=](){notify_link();});
-		p_opticallevel.addCallback([=](){notify_link();});
-		p_opticaliter.addCallback([=](){notify_link();});
+        m_task = installTask({ &d_in,&d_initImage,&d_currImage}, std::bind(&OpenCVOpticalFlowTracker::execute,this))
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_out,&d_in,&d_initImage,&d_currImage});
+		p_opticalsize.addCallback([=](){m_task.execute();});
+		p_opticallevel.addCallback([=](){m_task.execute();});
+		p_opticaliter.addCallback([=](){m_task.execute();});
 	}
 
     void callback_curr_image() {
@@ -62,6 +61,8 @@ public:
     }
 
     bool parametersChecked () {
+        if((!d_in.isConnected()) || (!d_initImage.isConnected()) || (!d_currImage.isConnected()) || (!d_out.isConnected()))
+            return false;
         if (m_curr_image.empty()) {
             std::cerr << "Current image is empty" << std::endl ;
             return false ;
@@ -93,10 +94,11 @@ public:
         return true ;
     }
 
-    virtual void execute() override
+    virtual void execute()
 	{
         //check for illegal values
-        if (!parametersChecked ()) {
+        if (!parametersChecked ())
+        {
             return ;
         }
 		if(d_initImage.getNumberOfModification() != m_init_imageChanges)
@@ -165,6 +167,8 @@ protected:
 
 	unsigned m_curr_imageChanges;
 	unsigned m_init_imageChanges;
+
+    core::TaskNode::LocalTask::SPtr m_task;
 };
 
 ///*!
