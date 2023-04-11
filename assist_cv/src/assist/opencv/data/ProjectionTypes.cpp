@@ -1,5 +1,3 @@
-#pragma once
-
 #include <assist/opencv/data/ProjectionTypes.h>
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/model/DataNode.h>

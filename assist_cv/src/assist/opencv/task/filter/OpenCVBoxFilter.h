@@ -41,7 +41,7 @@ public:
 	 * \param[out] imageDest : filtered image
 	 */
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
-        int nbChannels = imageFrom.channels();
+//        int nbChannels = imageFrom.channels();
 
 		imageFrom.copyTo(imageDest);
 		for(int y=0;y<imageFrom.rows;y++)

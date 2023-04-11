@@ -19,8 +19,8 @@ namespace assist::opencv
 		typedef Mat3x3d ImagePosition;
 
 		core::DataLinkIn<std::vector<Vector3> > d_input;
+        core::DataLinkOut<std::vector<Vec2i> > d_output;
 		core::DataLinkIn<ProjectionMatrixData> d_projectionMatrix;
-		core::DataLinkOut<std::vector<Vec2i> > d_output;
 
 
 		/*!

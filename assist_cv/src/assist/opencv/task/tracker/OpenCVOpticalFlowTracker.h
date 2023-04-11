@@ -19,14 +19,13 @@ namespace assist::opencv {
 class OpenCVOpticalFlowTracker : public BaseOpenCVTracker {
 public:
 
-    core::Params<core::intRange2> p_opticalsize;
-	core::Params<int> p_opticaliter;
-	core::Params<int> p_opticallevel;
-
     core::DataLinkIn<OpenCVImageData> d_currImage;
-
 	core::DataLinkIn<OpenCVImageData> d_initImage;
 	core::DataLinkIn<std::vector<Vec2i> > d_in;
+
+    core::Params<core::intRange2> p_opticalsize;
+    core::Params<int> p_opticaliter;
+    core::Params<int> p_opticallevel;
 
 	core::Params<bool> p_draw_features_out ;
 
