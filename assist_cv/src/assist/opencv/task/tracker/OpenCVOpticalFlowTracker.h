@@ -45,7 +45,7 @@ public:
 	, m_init_imageChanges(0)
     {
         m_task = installTask({ &d_in,&d_initImage,&d_currImage}, std::bind(&OpenCVOpticalFlowTracker::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_out,&d_in,&d_initImage,&d_currImage});
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_out,&d_in,&d_initImage,&d_currImage});
 		p_opticalsize.addCallback([=](){m_task.execute();});
 		p_opticallevel.addCallback([=](){m_task.execute();});
 		p_opticaliter.addCallback([=](){m_task.execute();});

@@ -34,7 +34,7 @@ namespace assist::opencv
 		{
 
             installTask({ &d_input,&d_projectionMatrix }, std::bind(&OpenCV3D2DConverter::execute,this))
-                    .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_output,&d_input,&d_projectionMatrix});
+                    .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_output,&d_input,&d_projectionMatrix});
 
 		}
 

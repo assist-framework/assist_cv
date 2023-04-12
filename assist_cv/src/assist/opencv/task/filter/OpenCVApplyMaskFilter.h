@@ -30,7 +30,7 @@ public:
     :  d_mask( initLink(&d_mask,"mask", "masked image"))
 	{
         installTask({ &d_imageIn,&d_mask}, std::bind(&BaseOpenCVFilter::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_imageIn,&d_mask,&d_imageOut});
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_imageIn,&d_mask,&d_imageOut});
 
 	}
 

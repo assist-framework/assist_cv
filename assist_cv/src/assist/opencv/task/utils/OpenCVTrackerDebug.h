@@ -25,7 +25,7 @@ public:
 	{
 
         installTask({ &d_imageIn,&d_in }, std::bind(&OpenCVTrackerDebug::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_imageOut,&d_imageIn,&d_in});
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_imageOut,&d_imageIn,&d_in});
 
 	}
 

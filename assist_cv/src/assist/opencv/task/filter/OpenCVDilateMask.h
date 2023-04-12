@@ -30,7 +30,7 @@ public:
     : p_kernel_size(initParams(&p_kernel_size, "kernel", "kernel size"))	{
 
         m_task = installTask({ &d_imageIn,}, std::bind(&BaseOpenCVFilter::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_imageOut});
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_imageOut});
 
         p_kernel_size.addCallback([=](){ m_task.execute();});
 	}

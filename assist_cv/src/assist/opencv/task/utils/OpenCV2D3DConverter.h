@@ -36,7 +36,7 @@ public:
     {
 
         installTask({ &d_input,&d_resolution,&d_corners }, std::bind(&OpenCV2D3DConverter::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseDataLink*>{&d_output,&d_input,&d_resolution,&d_corners});
+                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_output,&d_input,&d_resolution,&d_corners});
 
 	}
 
