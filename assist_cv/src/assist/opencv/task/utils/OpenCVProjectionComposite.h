@@ -25,7 +25,7 @@ public:
     , d_projectionMatrix(initLink(&d_projectionMatrix,"projectionMatrix", "Model view matrix (2D/3D projection)"))
     {
         installTask({ &d_intrinsicMatrix,&d_extrinsicMatrix }, std::bind(&OpenCVProjectionComposite::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_projectionMatrix,&d_intrinsicMatrix,&d_extrinsicMatrix});
+                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_projectionMatrix,&d_intrinsicMatrix,&d_extrinsicMatrix});
 
     }
 

@@ -30,7 +30,7 @@ public:
 	: p_kernel(initParams(&p_kernel, TrackBar(1,2,1), "kernel", "this"))
     {
         installTask({ &d_imageIn,}, std::bind(&BaseOpenCVFilter::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_imageOut});
+                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_imageOut});
     }
 
 	/*!

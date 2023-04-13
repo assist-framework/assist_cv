@@ -30,7 +30,7 @@ public:
     : d_boxes(initLink(&d_boxes, "boxes", "boxes coordinates"))
 	{
         installTask({ &d_imageIn,&d_boxes}, std::bind(&BaseOpenCVFilter::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_imageIn,&d_boxes,&d_imageOut});
+                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_imageIn,&d_boxes,&d_imageOut});
 
 	}
 

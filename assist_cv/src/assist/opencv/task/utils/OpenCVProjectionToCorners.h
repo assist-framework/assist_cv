@@ -33,7 +33,7 @@ public:
     , d_drawCamera(initParams(&d_drawCamera,false, "drawCamera", "Draw camera")){
 
         m_task = installTask({ &d_projectionMatrix,&d_resolution}, std::bind(&OpenCVProjectionToCorners::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_corners,&d_projectionMatrix,&d_resolution});
+                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_corners,&d_projectionMatrix,&d_resolution});
 
 		d_depth.addCallback([=](){ m_task.execute();});
     }

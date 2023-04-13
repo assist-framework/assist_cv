@@ -29,7 +29,7 @@ public:
     , d_extrinsicMatrix(initLink(&d_extrinsicMatrix, "extrinsicMatrix", "view matrix"))
     {
         installTask({ &d_markers3d,&d_markers2d,&d_intrinsicMatrix}, std::bind(&OpenCV2D3DCalibrator::execute,this))
-                .setPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_markers3d,&d_markers2d,&d_extrinsicMatrix});
+                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_markers3d,&d_markers2d,&d_extrinsicMatrix});
 
     }
 
