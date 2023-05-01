@@ -5,10 +5,10 @@
 namespace assist::opencv {
 
 int OpenCVImageDataClass = core::RegisterObject("OpenCVImageData")
-                                   .add<core::DataNode<OpenCVImageData> >();
+.add_data<OpenCVImageData>();
 
 int OpenCVImageDataFactory = image::FactoryImage::RegisterClass()
-		.add<OpenCVImageData>("OpenCVImageData");
+.add<OpenCVImageData>("OpenCVImageData");
 
 
 }

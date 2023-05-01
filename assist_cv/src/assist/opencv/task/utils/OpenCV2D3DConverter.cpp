@@ -3,6 +3,6 @@
 namespace assist::opencv {
 
 int OpenCV2D3DConverterClass = core::RegisterObject("OpenCV2D3DConverter")
-.add<OpenCV2D3DConverter>();
+.add_task<OpenCV2D3DConverter>();
 
 }

@@ -3,6 +3,6 @@
 namespace assist::opencv {
 
 int OpenCVTrackerDebugClass = core::RegisterObject("OpenCVTrackerDebug")
-.add< OpenCVTrackerDebug >();
+.add_task< OpenCVTrackerDebug >();
 
 }

@@ -3,6 +3,6 @@
 namespace assist::opencv {
 
 int OpenCVDilateMaskClass = core::RegisterObject("OpenCVDilateMask : wraps openCV's dilation function")
-.add<OpenCVDilateMask>();
+.add_task<OpenCVDilateMask>();
 
 }

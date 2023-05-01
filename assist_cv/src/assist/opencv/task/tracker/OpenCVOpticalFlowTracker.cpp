@@ -4,6 +4,6 @@
 namespace assist::opencv {
 
 int OpenCVOpticalFlowTrackerClass = core::RegisterObject("OpenCVOpticalFlowTracker")
-.add<OpenCVOpticalFlowTracker >();
+.add_task<OpenCVOpticalFlowTracker >();
 
 }

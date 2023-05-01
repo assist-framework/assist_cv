@@ -6,9 +6,9 @@ namespace assist::opencv {
 
 
 int OpenProjectionDataClass = core::RegisterObject("ProjectionData")
-                                   .add<core::DataNode<IntrinsicMatrixData> >()
-                                   .add<core::DataNode<CornersData> >()
-                                   .add<core::DataNode<ProjectionMatrixData> >();
+.add_data<IntrinsicMatrixData >()
+.add_data<CornersData >()
+.add_data<ProjectionMatrixData >();
 
 
 }

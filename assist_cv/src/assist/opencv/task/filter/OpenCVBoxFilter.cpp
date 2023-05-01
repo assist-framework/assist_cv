@@ -3,6 +3,6 @@
 namespace assist::opencv {
 
 int OpenCVBoxFilterClass = core::RegisterObject("OpenCVBoxFilter")
-.add<OpenCVBoxFilter>();
+.add_task<OpenCVBoxFilter>();
 
 }

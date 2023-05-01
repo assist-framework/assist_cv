@@ -4,6 +4,6 @@
 namespace assist::opencv {
 
 int OpenCVProjectionCompositeClass = core::RegisterObject("OpenCVProjectionComposite")
-.add< OpenCVProjectionComposite >();
+.add_task<OpenCVProjectionComposite>();
 
 }

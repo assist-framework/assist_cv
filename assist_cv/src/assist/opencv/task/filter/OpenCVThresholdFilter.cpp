@@ -3,6 +3,6 @@
 namespace assist::opencv {
 
 int OpenCVThresholdFilterClass = core::RegisterObject("OpenCVThresholdFilter : binarizes image")
-.add<OpenCVThresholdFilter>();
+.add_task<OpenCVThresholdFilter>();
 
 }

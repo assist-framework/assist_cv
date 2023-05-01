@@ -3,6 +3,6 @@
 namespace assist::opencv {
 
 int OpenCVSharpeningFilterClass = core::RegisterObject("OpenCVSharpeningFilter")
-.add<OpenCVSharpeningFilter>();
+.add_task<OpenCVSharpeningFilter>();
 
 }

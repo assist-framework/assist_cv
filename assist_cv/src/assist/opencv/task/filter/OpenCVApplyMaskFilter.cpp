@@ -3,6 +3,6 @@
 namespace assist::opencv {
 
 int OpenCVApplyMaskFilterClass = core::RegisterObject("OpenCVApplyMaskFilter")
-.add<OpenCVApplyMaskFilter>();
+.add_task<OpenCVApplyMaskFilter>();
 
 }

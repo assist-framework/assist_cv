@@ -3,6 +3,6 @@
 
 namespace assist::opencv {
 int OpenCVProjectionToCornersClass = core::RegisterObject("OpenCVProjectionToCorners")
-.add<OpenCVProjectionToCorners>();
+.add_task<OpenCVProjectionToCorners>();
 
 }
