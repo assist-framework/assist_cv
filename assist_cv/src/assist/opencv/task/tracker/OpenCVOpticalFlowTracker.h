@@ -52,11 +52,11 @@ public:
 	}
 
     void callback_curr_image() {
-        copyToGray(d_currImage->getValue().asCVMat(),m_curr_image);
+        copyToGray(d_currImage.getValue().asCVMat(),m_curr_image);
     }
 
     void callback_init_image() {
-        copyToGray(d_initImage->getValue().asCVMat(),m_first_image);
+        copyToGray(d_initImage.getValue().asCVMat(),m_first_image);
     }
 
     bool parametersChecked () {
@@ -152,12 +152,12 @@ public:
         );
 
         //push results to out vector
-        std::vector<Vector2> & out = d_out->beginEdit();
+        std::vector<Vector2> & out = d_out.beginEdit();
         out.clear();
         for (unsigned i=0;i<features_out.size();i++) {
             out.push_back(Vector2(features_out[i].x,features_out[i].y));
         }
-        d_out->endEdit();
+        d_out.endEdit();
     }
 
 protected:

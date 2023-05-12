@@ -42,7 +42,7 @@ public:
 	*/
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)
     {
-        const cv::Mat & mask = d_mask->getValue().asCVMat();
+        const cv::Mat & mask = d_mask.getValue().asCVMat();
 
         if((mask.rows != imageFrom.rows) || (mask.cols != imageFrom.cols))
             return;

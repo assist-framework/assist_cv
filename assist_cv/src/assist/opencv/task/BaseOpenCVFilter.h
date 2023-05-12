@@ -38,10 +38,10 @@ public:
 	* \brief function update is called whenever filtering should be applied on the current image
 	*/
 	virtual void execute () {
-        const cv::Mat & imgFrom = d_imageIn->getValue().asCVMat();
+        const cv::Mat & imgFrom = d_imageIn.getValue().asCVMat();
         if (imgFrom.empty()) return;
-        apply(imgFrom,d_imageOut->beginEdit().asCVMat());
-        d_imageOut->endEdit();
+        apply(imgFrom,d_imageOut.beginEdit().asCVMat());
+        d_imageOut.endEdit();
 	}
 
 protected:

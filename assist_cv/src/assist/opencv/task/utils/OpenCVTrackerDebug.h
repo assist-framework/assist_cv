@@ -31,9 +31,9 @@ public:
 
 	void execute()
 	{
-		const std::vector<Vec2i> & in = d_in->getValue();
-        const cv::Mat & in_image = d_imageIn->getValue().asCVMat();
-        cv::Mat & out_image = d_imageOut->beginEdit().asCVMat();
+		const std::vector<Vec2i> & in = d_in.getValue();
+        const cv::Mat & in_image = d_imageIn.getValue().asCVMat();
+        cv::Mat & out_image = d_imageOut.beginEdit().asCVMat();
         in_image.copyTo(out_image);
         for( size_t i = 0; i < in.size(); i++ ) {
             cv::Point2f p(in[i][0],in[i][1]);
@@ -41,7 +41,7 @@ public:
             cv::circle(out_image,p, 2, cv::Scalar(255,0,0));
         }
 
-		d_imageOut->endEdit();
+        d_imageOut.endEdit();
     }
 };
 
