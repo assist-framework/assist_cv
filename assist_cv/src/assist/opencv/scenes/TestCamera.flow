@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<Node>
+    <RequiredPlugin plugin="assist_cv" />
+    <RequiredPlugin plugin="assist_image" />
+    <DataNode name="DataNode93845292166840" saveValue="1" template="assist::core::DataRTScheduler" value="4986" />
+    <DataNode name="DataNode93845292517000" saveValue="1" template="assist::opencv::OpenCVImageData" value="" />
+    <OpenCVCameraStreamer name="OpenCVCameraStreamer93845292153552" printLog="1" cameraID="0" autofocusOff="1">
+        <OutputLink name="image" linked="DataNode93845292517000" />
+        <OutputLink name="resolution" linked="~" />
+        <InOutLink name="scheduler" linked="DataNode93845292166840" />
+    </OpenCVCameraStreamer>
+    <RTScheduler ellapsed="25" name="RTScheduler93845299195960" printLog="1">
+        <OutputLink name="scheduler" linked="DataNode93845292166840" />
+    </RTScheduler>
+</Node>
