@@ -49,8 +49,8 @@ public:
         double w = d_resolution.getValue()[0];
         double h = d_resolution.getValue()[1];
 
-        const std::vector<Vec2i> & in = d_input->getValue();
-        std::vector<Vector3> & out = d_output->beginEdit();
+        const std::vector<Vec2i> & in = d_input.getValue();
+        std::vector<Vector3> & out = d_output.beginEdit();
 
 		out.clear();
 		for (unsigned i=0;i<in.size();i++) {
@@ -58,7 +58,7 @@ public:
 			double y = in[i][1];
 			out.push_back(C + X * (x/w) + Y * (y/h));
 		}
-		d_output->endEdit();
+        d_output.endEdit();
 	}
 
 };

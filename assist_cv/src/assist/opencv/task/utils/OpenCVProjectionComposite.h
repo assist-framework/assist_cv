@@ -32,7 +32,7 @@ public:
 	void execute()
 	{
         ProjectionMatrixData P(d_intrinsicMatrix.getValue(), d_extrinsicMatrix.getValue());
-        d_projectionMatrix->setValue(P);
+        d_projectionMatrix.setValue(P);
     }
 
 };

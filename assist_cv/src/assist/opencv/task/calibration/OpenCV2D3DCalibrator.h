@@ -101,7 +101,7 @@ public:
         PoseData camera_pose(rvec, tvec);
 
 
-        d_extrinsicMatrix->setValue(extrinsicsCV2GL(cvCameraMatrix, rvec, tvec));
+        d_extrinsicMatrix.setValue(extrinsicsCV2GL(cvCameraMatrix, rvec, tvec));
     }
 
     //    bool calibrationLinear(const std::vector<Vector3> & /*p3d*/,const std::vector<Vector2> & /*p2d*/) {

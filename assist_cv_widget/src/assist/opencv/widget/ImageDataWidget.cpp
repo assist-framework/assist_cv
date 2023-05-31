@@ -6,7 +6,7 @@
 namespace assist::opencv {
 
 int CImgDataWidgets = visual::WidgetFactory::RegisterClass()
-                           .add<core::DataNode<assist::opencv::OpenCVImageData>, image::ImageDataWidget<assist::opencv::OpenCVImageData> >()
+                           .add_widget<core::DataNode<assist::opencv::OpenCVImageData>, image::ImageDataWidget<assist::opencv::OpenCVImageData> >()
 ;
 
 }

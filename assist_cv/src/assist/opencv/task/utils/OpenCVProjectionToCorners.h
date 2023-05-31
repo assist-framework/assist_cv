@@ -49,7 +49,7 @@ public:
         Vector3 X = M.get3DFrom2DPosition(width,0,d_depth.getValue()) - C;
         Vector3 Y = M.get3DFrom2DPosition(0,height,d_depth.getValue()) - C;
 
-        d_corners->setValue(CornersData(C,X,Y));
+        d_corners.setValue(CornersData(C,X,Y));
     }
 
     core::TaskNode::LocalTask::SPtr m_task;

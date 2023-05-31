@@ -40,9 +40,9 @@ namespace assist::opencv
 
 		virtual void execute()
 		{
-			const std::vector<Vector3> & in = d_input->getValue();
-			std::vector<Vec2i> & out = d_output->beginEdit();
-			const ProjectionMatrixData & P = d_projectionMatrix->getValue();
+            const std::vector<Vector3> & in = d_input.getValue();
+            std::vector<Vec2i> & out = d_output.beginEdit();
+            const ProjectionMatrixData & P = d_projectionMatrix.getValue();
 
 
 
@@ -50,7 +50,7 @@ namespace assist::opencv
 			for (unsigned i=0;i<in.size();i++) {
 				out.push_back(P.get2DFrom3DPosition(in[i]));
 			}
-			d_output->endEdit();
+            d_output.endEdit();
 		}
 
 	};
