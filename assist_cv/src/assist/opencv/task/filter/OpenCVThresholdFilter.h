@@ -31,11 +31,8 @@ public:
     : p_threshold_value( initParams(&p_threshold_value,TrackBar(0), "value", "threshold value"))
     , p_threshold_type( initParams(&p_threshold_type,TrackBar(3,4), "threshold_type", "threshold type"))
     {
-        m_task = installTask({ &d_imageIn,}, std::bind(&BaseOpenCVFilter::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_imageOut});
-
-		p_threshold_value.addCallback([=](){ m_task.execute();});
-		p_threshold_type.addCallback([=](){ m_task.execute();});
+		p_threshold_value.addCallback([=](){ m_localTask.execute();});
+		p_threshold_type.addCallback([=](){ m_localTask.execute();});
 	}
 
 	/*!
@@ -51,7 +48,7 @@ public:
 
 		cv::threshold( imageDest, imageDest, p_threshold_value.getValue(), max_BINARY_value,p_threshold_type.getValue() );
 	}
-    core::TaskNode::LocalTask::SPtr m_task;
+    core::TaskNode::LocalTask::SPtr m_localTask;
 
 };
 

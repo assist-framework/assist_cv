@@ -23,9 +23,11 @@ public:
 	, d_imageOut(initLink(&d_imageOut,"debugImage", "Link to the image"))
 	, d_in(initLink(&d_in, "in", "Output position of the tracker"))
 	{
-
-        installTask({ &d_imageIn,&d_in }, std::bind(&OpenCVTrackerDebug::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_imageOut,&d_imageIn,&d_in});
+		installTask(std::bind(&OpenCVTrackerDebug::execute,this))
+				.addRequirements<core::TaskRequirement_Connected>({&d_imageOut,&d_imageIn,&d_in})
+				.addRequirements<core::TaskRequirement_DataValid>({&d_imageIn})
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({ &d_imageIn,&d_in})
+				.addInputs<core::TaskInput_OnValidation >();
 
 	}
 

@@ -44,8 +44,12 @@ public:
 	, m_curr_imageChanges(0)
 	, m_init_imageChanges(0)
     {
-        m_task = installTask({ &d_in,&d_initImage,&d_currImage}, std::bind(&OpenCVOpticalFlowTracker::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_out,&d_in,&d_initImage,&d_currImage});
+		m_task = installTask(std::bind(&OpenCVOpticalFlowTracker::execute,this))
+				.addRequirements<core::TaskRequirement_Connected>({&d_in,&d_out,&d_initImage,&d_currImage})
+				.addRequirements<core::TaskRequirement_DataValid>({&d_in})
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_in,&d_initImage,&d_currImage})
+				.addInputs<core::TaskInput_OnValidation >();
+
 		p_opticalsize.addCallback([=](){m_task.execute();});
 		p_opticallevel.addCallback([=](){m_task.execute();});
 		p_opticaliter.addCallback([=](){m_task.execute();});

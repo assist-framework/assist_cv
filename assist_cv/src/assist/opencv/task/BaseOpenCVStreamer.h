@@ -25,8 +25,9 @@ public:
     , d_resolution(initLink(&d_resolution, "resolution", "Image resolution"))
     {
 
-       installTask({ &d_scheduler,}, std::bind(&BaseOpenCVStreamer::update,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_image});
+		installTask(std::bind(&BaseOpenCVStreamer::update,this))
+				.addRequirements<core::TaskRequirement_Connected>({&d_image})
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_scheduler});
     }
 
     void scheduleEvent() {

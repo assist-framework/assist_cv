@@ -29,10 +29,7 @@ public:
 	OpenCVSharpeningFilter()
 	: p_kernel(initParams(&p_kernel, TrackBar(1,2,1), "kernel", "this"))
     {
-        m_task = installTask({ &d_imageIn,}, std::bind(&BaseOpenCVFilter::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_imageOut});
-
-		p_kernel.addCallback([this](){m_task.execute();});
+		p_kernel.addCallback([this](){m_localTask.execute();});
     }
 
 	/*!
@@ -83,8 +80,6 @@ public:
 		// convert back to 8bits gray scale
 		imageDest.convertTo(imageDest, CV_8U);
 	}
-
-	LocalTask::SPtr m_task;
 };
 
 }

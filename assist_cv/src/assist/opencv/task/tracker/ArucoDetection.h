@@ -70,13 +70,14 @@ public:
         , m_computeCalibration(initParams(&m_drawMarkers,false, "computeCalibration", "computeCalibration"))
         , m_takePicture(initParams(&m_drawMarkers,false, "takePicture", "takePicture"))
         , m_idToTrack(initParams(&m_idToTrack,23, "idToTrack", "idToTrack"))
-        , d_drawcircle(initParams(&d_drawcircle,false, "drawcircle", "drawcircle"))
+        , m_numberOfPictureCalibration(0)
         , m_markerCorners(0)
         , m_numberOfPictureCalibration(0)
     {
-
-        installTask({&d_inputImage}, std::bind(&ArucoDetection::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_inputImage});
+		installTask(std::bind(&ArucoDetection::execute,this))
+				.addRequirements<core::TaskRequirement_Connected>({&d_inputImage})
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_inputImage})
+				.addInputs<core::TaskInput_OnValidation >();
 
         m_dictionary = cv::aruco::getPredefinedDictionary(cv::aruco::DICT_6X6_250);
         m_charucoBoard = cv::aruco::CharucoBoard::create(7, 7, 0.02f, 0.01f, m_dictionary);

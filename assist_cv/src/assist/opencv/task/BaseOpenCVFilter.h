@@ -29,8 +29,13 @@ public:
 	*/
 	BaseOpenCVFilter()
     : d_imageIn(initLink(&d_imageIn,"in", "ImageFiltered"))
-    , d_imageOut(initLink(&d_imageOut,"out", "ImageFiltered")) {
-
+    , d_imageOut(initLink(&d_imageOut,"out", "ImageFiltered"))
+	{
+		installTask(std::bind(&BaseOpenCVFilter::execute,this))
+		.addRequirements<core::TaskRequirement_Connected>({&d_imageIn,&d_imageOut})
+		.addRequirements<core::TaskRequirement_DataValid>({&d_imageIn})
+		.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_imageIn})
+		.addInputs<core::TaskInput_OnValidation >();
 	}
 
 	/*!
@@ -52,6 +57,8 @@ protected:
 	* \param[out] imageDest : type cv::Mat, is the filtered image
 	*/
 	virtual void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) = 0;
+
+	LocalTask::SPtr m_localTask;
 
 };
 

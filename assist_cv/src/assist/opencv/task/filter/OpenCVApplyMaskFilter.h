@@ -29,9 +29,8 @@ public:
 	OpenCVApplyMaskFilter()
     :  d_mask( initLink(&d_mask,"mask", "masked image"))
 	{
-        installTask({ &d_imageIn,&d_mask}, std::bind(&BaseOpenCVFilter::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_imageIn,&d_mask,&d_imageOut});
-
+		m_localTask.addRequirements<core::TaskRequirement_Connected>({&d_mask})
+		           .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_mask});
 	}
 
 	/**

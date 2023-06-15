@@ -29,9 +29,8 @@ public:
 	OpenCVBoxFilter()
     : d_boxes(initLink(&d_boxes, "boxes", "boxes coordinates"))
 	{
-        installTask({ &d_imageIn,&d_boxes}, std::bind(&BaseOpenCVFilter::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_imageIn,&d_boxes,&d_imageOut});
-
+		m_localTask.addRequirements<core::TaskRequirement_Connected>({&d_boxes})
+					.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_boxes});
 	}
 
 	/*!

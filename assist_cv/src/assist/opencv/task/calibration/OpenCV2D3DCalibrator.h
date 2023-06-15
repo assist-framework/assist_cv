@@ -28,9 +28,11 @@ public:
     , d_intrinsicMatrix(initLink(&d_intrinsicMatrix, "intrinsicMatrix", "camera matrix calibration"))
     , d_extrinsicMatrix(initLink(&d_extrinsicMatrix, "extrinsicMatrix", "view matrix"))
     {
-        installTask({ &d_markers3d,&d_markers2d,&d_intrinsicMatrix}, std::bind(&OpenCV2D3DCalibrator::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_markers3d,&d_markers2d,&d_extrinsicMatrix});
 
+		installTask(std::bind(&OpenCV2D3DCalibrator::execute,this))
+				.addRequirements<core::TaskRequirement_Connected>({&d_intrinsicMatrix,&d_markers2d,&d_markers3d})
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_markers3d,&d_markers2d,&d_intrinsicMatrix})
+				.addInputs<core::TaskInput_OnValidation >();
     }
 
 

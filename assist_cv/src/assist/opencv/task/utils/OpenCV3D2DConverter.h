@@ -33,8 +33,10 @@ namespace assist::opencv
 		, d_projectionMatrix(initLink(&d_projectionMatrix,"projectionMatrix","projection Matrix"))
 		{
 
-            installTask({ &d_input,&d_projectionMatrix }, std::bind(&OpenCV3D2DConverter::execute,this))
-                    .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_output,&d_input,&d_projectionMatrix});
+			installTask(std::bind(&OpenCV3D2DConverter::execute,this))
+					.addRequirements<core::TaskRequirement_Connected>({&d_output,&d_input,&d_projectionMatrix})
+					.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_input,&d_projectionMatrix})
+					.addInputs<core::TaskInput_OnValidation >();
 
 		}
 

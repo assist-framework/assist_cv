@@ -27,12 +27,9 @@ public:
 	* \brief Constructor
 	*/
     OpenCVDilateMask()
-    : p_kernel_size(initParams(&p_kernel_size, "kernel", "kernel size"))	{
-
-        m_task = installTask({ &d_imageIn,}, std::bind(&BaseOpenCVFilter::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_imageOut});
-
-        p_kernel_size.addCallback([=](){ m_task.execute();});
+    : p_kernel_size(initParams(&p_kernel_size, "kernel", "kernel size"))
+	{
+        p_kernel_size.addCallback([=](){ m_localTask.execute();});
 	}
 
 	/*!
@@ -41,7 +38,8 @@ public:
 	* \param[in] imageFrom : image to filter
 	* \param[out] imageDest : filtered image
 	*/
-	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
+	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)
+	{
         size_t k_size = p_kernel_size.getValue() ;
         cv::Mat element = cv::getStructuringElement(
             cv::MORPH_ELLIPSE,
@@ -51,7 +49,6 @@ public:
         cv::dilate( imageFrom, imageDest, element );
 	}
 
-    core::TaskNode::LocalTask::SPtr m_task;
 };
 
 }
