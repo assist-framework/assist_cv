@@ -48,7 +48,11 @@ public:
      * \brief default constructor
      */
     OpenCVCameraStreamer()
+<<<<<<< HEAD
     : d_cameraId(initParams(&d_cameraId, 0, "cameraID", "this"))
+=======
+    : d_cameraId(initParams(&d_cameraId, 2, "cameraID", "this"))
+>>>>>>> a4aa3316d6925fa7a553131a4afe506606c2c574
     , d_autofocusOff(initParams(&d_autofocusOff, true, "autofocusOff", "disable autofocus"))
     , m_bufferWrite(NULL)
     , m_bufferRead(NULL)
@@ -128,6 +132,59 @@ public:
        });
 }
 
+<<<<<<< HEAD
+=======
+//                    unsigned int width = matrix_buffer.rows;
+//                    unsigned int height = matrix_buffer.cols;
+//                    unsigned int channel = matrix_buffer.channels();
+
+//                    unsigned nbuchar = width*height*channel;
+
+//                    m_frame_buffer[0] = width & 255;
+//                    m_frame_buffer[1] = (width>>8) & 255;
+//                    m_frame_buffer[2] = (width>>16) & 255;
+//                    m_frame_buffer[3] = (width>>24) & 255;
+
+//                    m_frame_buffer[4] = height & 255;
+//                    m_frame_buffer[5] = (height>>8) & 255;
+//                    m_frame_buffer[6] = (height>>16) & 255;
+//                    m_frame_buffer[7] = (height>>24) & 255;
+
+//                    m_frame_buffer[8] = channel & 255;
+//                    m_frame_buffer[9] = (channel>>8) & 255;
+//                    m_frame_buffer[10] = (channel>>16) & 255;
+//                    m_frame_buffer[11] = (channel>>24) & 255;
+
+
+//                    width = ((unsigned int)m_frame_buffer[0]) +
+//                            (((unsigned int)m_frame_buffer[1])<<8) +
+//                            (((unsigned int)m_frame_buffer[2])<<16) +
+//                            (((unsigned int)m_frame_buffer[3])<<24);
+
+//                    height = ((unsigned int)m_frame_buffer[4]) +
+//                            (((unsigned int)m_frame_buffer[5])<<8) +
+//                            (((unsigned int)m_frame_buffer[6])<<16) +
+//                            (((unsigned int)m_frame_buffer[7])<<24);
+
+//                    channel = ((unsigned int)m_frame_buffer[8]) +
+//                            (((unsigned int)m_frame_buffer[9])<<8) +
+//                            (((unsigned int)m_frame_buffer[10])<<16) +
+//                            (((unsigned int)m_frame_buffer[11])<<24);
+
+//                        std::mutex m;
+//                        const std::lock_guard<std::mutex> lock_(m);
+                       // memcpy(m_frame_buffer.data() + 3*4, (const unsigned char*)matrix_buffer.ptr() , nbuchar*sizeof(unsigned char));
+
+                    //memcpy(m_frame_buffer.data() + 3*4, (const unsigned char*)matrix_buffer.ptr() , nbuchar*sizeof(unsigned char));
+
+//                    d_buffer->setValue(m_frame_buffer);
+
+//                    m_frame_buffer.clear();
+//                }
+//            }
+//        });
+//    }
+>>>>>>> a4aa3316d6925fa7a553131a4afe506606c2c574
 
     /*!
      * \fn void decodeImage(cv::Mat & img)

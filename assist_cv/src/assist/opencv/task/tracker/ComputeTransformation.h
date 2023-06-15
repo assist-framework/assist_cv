@@ -19,7 +19,6 @@ typedef enum {
 }Calibration;
 
 class computeTransformation : public core::TaskNode {
-
 public:
 
     core::DataLinkIn<std::vector<double>> d_rotationBase;
@@ -30,12 +29,12 @@ public:
     //core::DataLinkOut<std::vector<double>> d_translationTransformation;
     core::DataLinkOut<cv::Mat> d_transformationMatrix;
 
-
     core::Params<bool> d_computeTransfo;
     core::Params<bool> d_capturePosition;
 
     unsigned int m_rigid;
     unsigned int m_numberOfCapture;
+
     bool m_init;
 
     bool m_initClock;
@@ -45,6 +44,7 @@ public:
     std::vector<std::vector<double>> m_translationBaseVector;
     std::vector<std::vector<double>> m_rotationTargetVector;
     std::vector<std::vector<double>> m_translationTargetVector;
+
 
     std::vector<std::vector<double>> m_lastCapturedPosition;
     std::vector<std::vector<double>> m_lastPosition;
@@ -72,6 +72,7 @@ public:
         m_lastCapturedPosition = {{0,0,0},{0,0,0}};
         m_lastPosition = {{0,0,0},{0,0,0}};
         m_calibrationType = Calibration::AUTOMATIC;
+
     }
 
     void execute(){
@@ -84,6 +85,9 @@ public:
             /// compute calibration with button
             case BUTTON:
             {
+
+        if (d_computeTransfo.getValue()){
+
             if (d_capturePosition.getValue()){
 
                 m_rotationBaseVector.push_back(d_rotationBase.getValue());
@@ -93,6 +97,7 @@ public:
                 m_rotationTargetVector.push_back(rot);
                 m_translationTargetVector.push_back(trans);
             }
+
             }
 
 
@@ -169,10 +174,6 @@ public:
 
                 d_transformationMatrix.setValue(mat);
 
-                m_rotationBaseVector.clear();
-                m_translationBaseVector.clear();
-                m_rotationTargetVector.clear();
-                m_translationTargetVector.clear();
 //                std::cout << "rot: " << std::endl;
 //                for (int i=0; i<rot.size(); i++)
 //                    std::cout << rot[i] << std::endl;
@@ -185,7 +186,11 @@ public:
 
         }
 
-    void RigidToVector(const std::vector<Rigid>& r, std::vector<double>& rotation, std::vector<double>& translation) {
+    }
+
+
+
+    void RigidToVector(const std::vector<Rigid> r, std::vector<double>& rotation, std::vector<double>& translation) {
 
         translation = std::vector{r[m_rigid][0], r[m_rigid][1], r[m_rigid][2]};
 
@@ -196,6 +201,7 @@ public:
         double theta = 2*std::acos(q0);
 
         if (theta != 0)
+
             rotation = std::vector{q1/sin(theta/2),q2/sin(theta/2), q3/sin(theta/2)};
         else
             rotation = std::vector{1.0,0.0,0.0};

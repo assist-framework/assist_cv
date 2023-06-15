@@ -32,6 +32,7 @@ public:
 	void execute()
 	{
         const std::vector<Vec2i> & in = d_in.getValue();
+
         const cv::Mat & in_image = d_imageIn.getValue().asCVMat();
         cv::Mat & out_image = d_imageOut.beginEdit().asCVMat();
         in_image.copyTo(out_image);

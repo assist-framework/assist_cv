@@ -24,6 +24,7 @@ typedef enum {
     CHARUCO
 }Generate ;
 
+
 class ArucoDetection : public TaskNode {
 public:
 
@@ -33,10 +34,12 @@ public:
     core::DataLinkOut<std::vector<double>> d_rotationBoard;
     core::DataLinkOut<std::vector<double>> d_translationBoard;
     core::DataLinkOut<int> d_numberOfDetectedCorners;
+
     core::Params<bool> m_drawMarkers;
     core::Params<bool> m_computeCalibration;
     core::Params<bool> m_takePicture;
     core::Params<int> m_idToTrack;
+
     core::Params<bool> d_drawcircle;
 
 
@@ -61,6 +64,8 @@ public:
         , d_rotationBoard(initLink(&d_rotationBoard, "rotationBoard", "rotation"))
         , d_translationBoard(initLink(&d_translationBoard, "translationBoard", "translation"))
         , d_numberOfDetectedCorners(initLink(&d_numberOfDetectedCorners, "numberOfDetectedCorners", "numberOfDetectedCorners"))
+        //, d_rotation(initLink(&d_rotation, "rotation", "rotation"))
+        //, d_translation(initLink(&d_translation, "translation", "translation"))
         , m_drawMarkers(initParams(&m_drawMarkers,false, "drawMarkers", "drawMarkers"))
         , m_computeCalibration(initParams(&m_drawMarkers,false, "computeCalibration", "computeCalibration"))
         , m_takePicture(initParams(&m_drawMarkers,false, "takePicture", "takePicture"))
@@ -69,6 +74,7 @@ public:
         , m_markerCorners(0)
         , m_numberOfPictureCalibration(0)
     {
+
         installTask({&d_inputImage}, std::bind(&ArucoDetection::execute,this))
                 .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_inputImage});
 
@@ -130,7 +136,12 @@ public:
         detectMarkers();
         if(d_drawcircle.getValue() && d_transformationMatrix.isConnected() && !d_transformationMatrix.getValue().empty())
             drawCircle();
-    }
+
+
+}
+
+
+
 
 
 
@@ -160,6 +171,10 @@ public:
                     std::vector<double> rvecs,tvecs;
                     cv::solvePnP(objPoints,m_markerCorners[i],m_cameraMatrix, m_distCoeffs,rvecs, tvecs);
                     cv::drawFrameAxes(image, m_cameraMatrix, m_distCoeffs, rvecs, tvecs, 0.005);
+
+                    //d_rotation->setValue(rvecs);
+                    //d_translation->setValue(tvecs);
+
                 }
             }
 
@@ -167,12 +182,12 @@ public:
             if (m_computeCalibration.getValue()){
                 if (markerIds.size()!=0) {
 
-                    //Compute charuco Corners and Ids and draw them on the image
                     std::vector<cv::Point2f> charucoCorners;
                     std::vector<int> charucoIds;
                     cv::aruco::interpolateCornersCharuco(m_markerCorners, markerIds, image, m_charucoBoard, charucoCorners, charucoIds);
                     cv::Scalar color = cv::Scalar(0, 0, 255);
                     cv::aruco::drawDetectedCornersCharuco(image, charucoCorners, charucoIds, color);
+
                     if (d_numberOfDetectedCorners.isConnected())
                         d_numberOfDetectedCorners.setValue(charucoIds.size());
 
@@ -211,7 +226,9 @@ public:
                 //Construct corresponding points in real world coordinate system
                 std::vector<cv::Point3f> correspondingPoints;
                 correspondingPoints.resize(36);
+
                 double x=0.0, y=0.0;
+
                 for (int i=0; i<36; i++) {
                     correspondingPoints[i] = cv::Point3f(x,y,0);
                     y+=GRID_DISTANCE;
@@ -220,6 +237,7 @@ public:
                         x+=GRID_DISTANCE;
                     }
                 }
+
 
                 for (int frame=0; frame<numberOfFrames; frame++) {
                     int numberOfCornerDetected = m_charucoCornersCalibration[frame].size();
@@ -247,6 +265,7 @@ public:
         p = cv::Point(cTransform.at<double>(0,0),cTransform.at<double>(1,0));
         cv::circle(d_inputImage.getValue().asCVMat(), p, 5, cv::Scalar(255,0,0));
     }
+
 
 };
 

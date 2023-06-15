@@ -46,6 +46,7 @@ namespace assist::opencv
 
 
 
+
 			out.clear();
 			for (unsigned i=0;i<in.size();i++) {
 				out.push_back(P.get2DFrom3DPosition(in[i]));
