@@ -67,8 +67,12 @@ public:
         , m_numberOfPictures(0)
     {
 
-        installTask({&d_rotationBase,&d_translationBase,/*&d_numberOfDetectedCorners*//*&d_poseTarget*/}, std::bind(&computeTransformation::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_rotationBase,&d_translationBase,/*&d_numberOfDetectedCorners*/});
+		installTask(std::bind(&computeTransformation::execute,this))
+				.addRequirements<core::TaskRequirement_Connected>({&d_rotationBase,&d_translationBase})
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_rotationBase,&d_translationBase})
+				.addInputs<core::TaskInput_OnValidation >();
+
+
         m_lastCapturedPosition = {{0,0,0},{0,0,0}};
         m_lastPosition = {{0,0,0},{0,0,0}};
         m_calibrationType = Calibration::AUTOMATIC;

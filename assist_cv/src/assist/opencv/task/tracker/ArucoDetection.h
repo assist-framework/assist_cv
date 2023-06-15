@@ -70,9 +70,9 @@ public:
         , m_computeCalibration(initParams(&m_drawMarkers,false, "computeCalibration", "computeCalibration"))
         , m_takePicture(initParams(&m_drawMarkers,false, "takePicture", "takePicture"))
         , m_idToTrack(initParams(&m_idToTrack,23, "idToTrack", "idToTrack"))
-        , m_numberOfPictureCalibration(0)
+		, d_drawcircle(initParams(&d_drawcircle,false, "drawcircle", "drawcircle"))
+		, m_numberOfPictureCalibration(0)
         , m_markerCorners(0)
-        , m_numberOfPictureCalibration(0)
     {
 		installTask(std::bind(&ArucoDetection::execute,this))
 				.addRequirements<core::TaskRequirement_Connected>({&d_inputImage})
