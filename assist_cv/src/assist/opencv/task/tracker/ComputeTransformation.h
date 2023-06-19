@@ -25,12 +25,11 @@ public:
     core::DataLinkIn<std::vector<double>> d_translationBase;
     core::DataLinkIn<int> d_numberOfDetectedCorners;
     core::DataLinkIn<std::vector<Rigid>>  d_poseTarget;
-    //core::DataLinkOut<std::vector<double>> d_rotationTransformation;
-    //core::DataLinkOut<std::vector<double>> d_translationTransformation;
-    core::DataLinkOut<cv::Mat> d_transformationMatrix;
+    core::DataLinkOut<std::vector<std::vector<double>>> d_transformationMatrix;
 
     core::Params<bool> d_computeTransfo;
     core::Params<bool> d_capturePosition;
+    core::Params<bool> d_computeHandEye;
 
     unsigned int m_rigid;
     unsigned int m_numberOfCapture;
@@ -60,6 +59,7 @@ public:
         , d_transformationMatrix(initLink(&d_transformationMatrix, "transformationMatrix", "transformationMatrix"))
         , d_computeTransfo(initParams(&d_computeTransfo,false, "computeTransfo", "computeTransfo"))
         , d_capturePosition(initParams(&d_capturePosition,false, "capturePosition", "capturePosition"))
+        , d_computeHandEye(initParams(&d_computeHandEye,false, "computeHandEye", "computeHandEye"))
         , m_rigid(0)
         , m_numberOfCapture(0)
         , m_init(0)
@@ -68,9 +68,15 @@ public:
     {
 
 		installTask(std::bind(&computeTransformation::execute,this))
-				.addRequirements<core::TaskRequirement_Connected>({&d_rotationBase,&d_translationBase})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_rotationBase,&d_translationBase})
+                .addRequirements<core::TaskRequirement_Connected>({&d_rotationBase,&d_translationBase})
+                .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_rotationBase,&d_translationBase})
                 .addInputs<core::TaskInput_OnTaskValidation >();
+
+
+        d_computeHandEye.addCallback([=](){
+            this->CalibrateHandEye();
+         });
+
 
 
         m_lastCapturedPosition = {{0,0,0},{0,0,0}};
@@ -90,8 +96,6 @@ public:
             case BUTTON:
             {
 
-        if (d_computeTransfo.getValue()){
-
             if (d_capturePosition.getValue()){
 
                 m_rotationBaseVector.push_back(d_rotationBase.getValue());
@@ -101,7 +105,6 @@ public:
                 m_rotationTargetVector.push_back(rot);
                 m_translationTargetVector.push_back(trans);
             }
-
             }
 
 
@@ -140,7 +143,6 @@ public:
                                         std::cout << "NumberOfPictures: " << m_numberOfPictures << std::endl;
                                         m_lastCapturedPosition[0] = roundRotation;
                                         m_lastCapturedPosition[1] = roundTranslation;
-
                                         m_rotationBaseVector.push_back(roundRotation);
                                         m_translationBaseVector.push_back(roundTranslation);
                                         std::vector<double> rot,trans;
@@ -162,35 +164,69 @@ public:
 
             }
             }
-            }
         }
-
-
-            if ((!d_computeTransfo.getValue()) && (!m_rotationBaseVector.empty())) {
-                std::vector<double> rot,trans;
-                cv::calibrateHandEye(m_rotationBaseVector,m_translationBaseVector,m_rotationTargetVector,m_translationTargetVector,rot,trans);
-//                d_rotationTransformation.setValue(rot);
-//                d_translationTransformation.setValue(trans);
-                cv::Mat mat(4,4,CV_64F);
-                mat.at<double>(0,0) = rot[0];
-                mat.at<double>(0,1) = rot[1];
-                mat.at<double>(0,2) = rot[2];
-
-                d_transformationMatrix.setValue(mat);
-
-//                std::cout << "rot: " << std::endl;
-//                for (int i=0; i<rot.size(); i++)
-//                    std::cout << rot[i] << std::endl;
-//                std::cout << "trans: " << std::endl;
-//                for (int i=0; i<trans.size(); i++)
-//                    std::cout << trans[i] << std::endl;
-
-
-            }
-
         }
 
     }
+
+    void CalibrateHandEye(){
+        if (!m_rotationBaseVector.empty()) {
+            std::cout << "Compute hand eye..." << std::endl;
+            cv::Mat rot,trans;
+            std::vector<cv::Mat> baseRotation = StdToMat(m_rotationBaseVector);
+            std::vector<cv::Mat> baseTranslation= StdToMat(m_translationBaseVector);
+            std::vector<cv::Mat> targetRotation= StdToMat(m_rotationTargetVector);
+            std::vector<cv::Mat> targetTranslation = StdToMat(m_translationTargetVector);
+            cv::calibrateHandEye(baseRotation,baseTranslation,targetRotation,targetTranslation,rot,trans);
+            std::vector<std::vector<double>> transformation = CreateHomogeneousMatrix(rot,trans);
+            d_transformationMatrix.setValue(transformation);
+            std::cout << "...done" << std::endl;
+
+
+        }
+    }
+
+    std::vector<cv::Mat> StdToMat(std::vector<std::vector<double>>& v){
+        int numberVectors = v.size();
+        std::vector<cv::Mat> result;
+        for (int i=0; i<numberVectors;i++){
+            std::vector<double> vec = v[i];
+            cv::Mat mat(3,1,CV_64F);
+            for (int j=0;j<3;j++){
+                mat.at<double>(j,0) = vec[j];
+            }
+            result.push_back(mat);
+        }
+        return result;
+    }
+
+//    std::vector<std::vector<double>> MatToStd(cv::Mat m){
+//        int l = m.rows;
+//        int c = m.cols;
+//        std::vector<std::vector<double>> result;
+//        for (int i=0; i<l;i++){
+//            std::vector<double> ligne;
+//            for (int j=0; j<c; j++){
+//                ligne.push_back(m.at<double>(i,j));
+//            }
+//            result.push_back(ligne);
+//        }
+//        return result;
+//    }
+
+    std::vector<std::vector<double>> CreateHomogeneousMatrix(cv::Mat rot, cv::Mat trans){
+        std::vector<std::vector<double>> result;
+        for (int ligne=0; ligne<3; ligne++) {
+            std::vector<double> l = std::vector{rot.at<double>(ligne,0),
+                                                    rot.at<double>(ligne,1),
+                                                    rot.at<double>(ligne,2),
+                                                    trans.at<double>(ligne,0)};
+            result.push_back(l);
+            }
+        result.push_back(std::vector<double>{0,0,0,1});
+        return result;
+    }
+
 
 
 

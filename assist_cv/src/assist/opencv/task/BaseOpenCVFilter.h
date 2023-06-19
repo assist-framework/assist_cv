@@ -35,7 +35,11 @@ public:
 		.addRequirements<core::TaskRequirement_Connected>({&d_imageIn,&d_imageOut})
 		.addRequirements<core::TaskRequirement_DataValid>({&d_imageIn})
 		.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_imageIn})
+<<<<<<< HEAD
         .addInputs<core::TaskInput_OnTaskValidation >();
+=======
+		.addInputs<core::TaskInput_OnTaskValidation >();
+>>>>>>> c7cbd80667e0304ab13e1af61e30f304fa299ddd
 	}
 
 	/*!
