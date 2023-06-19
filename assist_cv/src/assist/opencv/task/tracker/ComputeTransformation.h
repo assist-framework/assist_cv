@@ -70,7 +70,7 @@ public:
 		installTask(std::bind(&computeTransformation::execute,this))
 				.addRequirements<core::TaskRequirement_Connected>({&d_rotationBase,&d_translationBase})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_rotationBase,&d_translationBase})
-				.addInputs<core::TaskInput_OnValidation >();
+				.addInputs<core::TaskInput_OnTaskValidation >();
 
 
         m_lastCapturedPosition = {{0,0,0},{0,0,0}};

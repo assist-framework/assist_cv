@@ -32,7 +32,7 @@ public:
 		installTask(std::bind(&OpenCV2D3DCalibrator::execute,this))
 				.addRequirements<core::TaskRequirement_Connected>({&d_intrinsicMatrix,&d_markers2d,&d_markers3d})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_markers3d,&d_markers2d,&d_intrinsicMatrix})
-				.addInputs<core::TaskInput_OnValidation >();
+				.addInputs<core::TaskInput_OnTaskValidation >();
     }
 
 
