@@ -75,7 +75,7 @@ public:
 		installTask(std::bind(&ArucoDetection::execute,this))
 				.addRequirements<core::TaskRequirement_Connected>({&d_inputImage})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_inputImage})
-				.addInputs<core::TaskInput_OnValidation >();
+				.addInputs<core::TaskInput_OnTaskValidation >();
 
         m_dictionary = cv::aruco::getPredefinedDictionary(cv::aruco::DICT_6X6_250);
         m_charucoBoard = cv::aruco::CharucoBoard::create(7, 7, 0.02f, 0.01f, m_dictionary);

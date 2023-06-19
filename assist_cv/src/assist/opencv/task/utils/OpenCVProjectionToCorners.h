@@ -37,7 +37,7 @@ public:
 		m_task = installTask(std::bind(&OpenCVProjectionToCorners::execute,this))
 				.addRequirements<core::TaskRequirement_Connected>({&d_corners,&d_projectionMatrix,&d_resolution})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_projectionMatrix,&d_resolution})
-				.addInputs<core::TaskInput_OnValidation >();
+				.addInputs<core::TaskInput_OnTaskValidation >();
 
 		d_depth.addCallback([=](){ m_task.execute();});
     }

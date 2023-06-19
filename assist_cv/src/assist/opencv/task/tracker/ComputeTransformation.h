@@ -68,9 +68,15 @@ public:
     {
 
 		installTask(std::bind(&computeTransformation::execute,this))
+<<<<<<< HEAD
                 .addRequirements<core::TaskRequirement_Connected>({&d_rotationBase,&d_translationBase})
                 .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_rotationBase,&d_translationBase})
 				.addInputs<core::TaskInput_OnValidation >();
+=======
+				.addRequirements<core::TaskRequirement_Connected>({&d_rotationBase,&d_translationBase})
+				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_rotationBase,&d_translationBase})
+				.addInputs<core::TaskInput_OnTaskValidation >();
+>>>>>>> 03e0290fedeb4f69b5d9c43109a6380e45e8045d
 
         d_computeHandEye.addCallback([=](){
             this->CalibrateHandEye();

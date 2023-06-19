@@ -39,7 +39,7 @@ public:
 				.addRequirements<core::TaskRequirement_Connected>({&d_output,&d_input,&d_resolution,&d_corners})
 				.addRequirements<core::TaskRequirement_DataValid>({&d_corners})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_input,&d_resolution,&d_corners})
-				.addInputs<core::TaskInput_OnValidation >();
+				.addInputs<core::TaskInput_OnTaskValidation >();
 	}
 
 	void execute()
