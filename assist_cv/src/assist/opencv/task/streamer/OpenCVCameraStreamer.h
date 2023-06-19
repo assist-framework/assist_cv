@@ -139,6 +139,7 @@ public:
         const std::lock_guard<std::mutex> lock(m_mutex);
         if((m_bufferRead != NULL) && (!m_bufferRead->empty()))
             m_bufferRead->copyTo(img);
+
     }
 
 };

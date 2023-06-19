@@ -29,8 +29,8 @@ class ArucoDetection : public TaskNode {
 public:
 
     core::DataLinkIn<OpenCVImageData> d_inputImage;
-    core::DataLinkIn<cv::Mat> d_drawCircleCoordinates;
-    core::DataLinkIn<cv::Mat> d_transformationMatrix;
+    core::DataLinkIn<std::vector<Vector3>> d_drawCircleCoordinates;
+    core::DataLinkIn<std::vector<std::vector<double>>> d_transformationMatrix;
     core::DataLinkOut<std::vector<double>> d_rotationBoard;
     core::DataLinkOut<std::vector<double>> d_translationBoard;
     core::DataLinkOut<int> d_numberOfDetectedCorners;
@@ -38,7 +38,7 @@ public:
     core::Params<bool> m_drawMarkers;
     core::Params<bool> m_computeCalibration;
     core::Params<bool> m_takePicture;
-    core::Params<int> m_idToTrack;
+    //core::Params<int> m_idToTrack;
 
     core::Params<bool> d_drawcircle;
 
@@ -64,15 +64,13 @@ public:
         , d_rotationBoard(initLink(&d_rotationBoard, "rotationBoard", "rotation"))
         , d_translationBoard(initLink(&d_translationBoard, "translationBoard", "translation"))
         , d_numberOfDetectedCorners(initLink(&d_numberOfDetectedCorners, "numberOfDetectedCorners", "numberOfDetectedCorners"))
-        //, d_rotation(initLink(&d_rotation, "rotation", "rotation"))
-        //, d_translation(initLink(&d_translation, "translation", "translation"))
         , m_drawMarkers(initParams(&m_drawMarkers,false, "drawMarkers", "drawMarkers"))
         , m_computeCalibration(initParams(&m_drawMarkers,false, "computeCalibration", "computeCalibration"))
         , m_takePicture(initParams(&m_drawMarkers,false, "takePicture", "takePicture"))
-        , m_idToTrack(initParams(&m_idToTrack,23, "idToTrack", "idToTrack"))
+        //, m_idToTrack(initParams(&m_idToTrack,23, "idToTrack", "idToTrack"))
 		, d_drawcircle(initParams(&d_drawcircle,false, "drawcircle", "drawcircle"))
-		, m_numberOfPictureCalibration(0)
         , m_markerCorners(0)
+        , m_numberOfPictureCalibration(0)
     {
 		installTask(std::bind(&ArucoDetection::execute,this))
 				.addRequirements<core::TaskRequirement_Connected>({&d_inputImage})
@@ -93,12 +91,12 @@ public:
         m_cameraMatrix.at<double>(0,0) = 834.787735;
         m_cameraMatrix.at<double>(0,1) = 0.0;
         m_cameraMatrix.at<double>(0,2) = 339.721417;
-        m_cameraMatrix.at<double>(0,3) = 0.0;
-        m_cameraMatrix.at<double>(0,4) = 829.690006;
-        m_cameraMatrix.at<double>(0,5) = 204.831370;
-        m_cameraMatrix.at<double>(0,6) = 0.0;
-        m_cameraMatrix.at<double>(0,7) = 0.0;
-        m_cameraMatrix.at<double>(0,8) = 1.0;
+        m_cameraMatrix.at<double>(1,0) = 0.0;
+        m_cameraMatrix.at<double>(1,1) = 829.690006;
+        m_cameraMatrix.at<double>(1,2) = 204.831370;
+        m_cameraMatrix.at<double>(2,0) = 0.0;
+        m_cameraMatrix.at<double>(2,1) = 0.0;
+        m_cameraMatrix.at<double>(2,2) = 1.0;
         m_distCoeffs.at<double>(0,0) = -0.111744;
         m_distCoeffs.at<double>(0,1) = 1.505416;
         m_distCoeffs.at<double>(0,2) = -0.003552;
@@ -135,15 +133,11 @@ public:
 
     void execute() {
         detectMarkers();
-        if(d_drawcircle.getValue() && d_transformationMatrix.isConnected() && !d_transformationMatrix.getValue().empty())
+        if(d_drawcircle.getValue() && d_transformationMatrix.isConnected() && !d_transformationMatrix.getValue().empty()
+                && d_drawCircleCoordinates.isConnected() && !d_drawCircleCoordinates.getValue().empty())
             drawCircle();
 
-
 }
-
-
-
-
 
 
     void detectMarkers() {
@@ -166,42 +160,43 @@ public:
             objPoints.ptr<cv::Vec3f>(0)[2] = cv::Vec3f(markerLength/2.f, -markerLength/2.f, 0);
             objPoints.ptr<cv::Vec3f>(0)[3] = cv::Vec3f(-markerLength/2.f, -markerLength/2.f, 0);
 
-            for (int i=0; i<markerIds.size(); i++) {
-                if (markerIds[i] == m_idToTrack.getValue()) {
-                    //cv::Vec3d rvecs, tvecs;
-                    std::vector<double> rvecs,tvecs;
-                    cv::solvePnP(objPoints,m_markerCorners[i],m_cameraMatrix, m_distCoeffs,rvecs, tvecs);
-                    cv::drawFrameAxes(image, m_cameraMatrix, m_distCoeffs, rvecs, tvecs, 0.005);
+//            for (int i=0; i<markerIds.size(); i++) {
+//                if (markerIds[i] == m_idToTrack.getValue()) {
+//                    //cv::Vec3d rvecs, tvecs;
+//                    std::vector<double> rvecs,tvecs;
+//                    cv::solvePnP(objPoints,m_markerCorners[i],m_cameraMatrix, m_distCoeffs,rvecs, tvecs);
+//                    cv::drawFrameAxes(image, m_cameraMatrix, m_distCoeffs, rvecs, tvecs, 0.005);
 
-                    //d_rotation->setValue(rvecs);
-                    //d_translation->setValue(tvecs);
+//                    //d_rotation->setValue(rvecs);
+//                    //d_translation->setValue(tvecs);
+
+//                }
+//            }
+
+            if (markerIds.size()!=0) {
+
+                std::vector<cv::Point2f> charucoCorners;
+                std::vector<int> charucoIds;
+                cv::aruco::interpolateCornersCharuco(m_markerCorners, markerIds, image, m_charucoBoard, charucoCorners, charucoIds);
+                cv::Scalar color = cv::Scalar(0, 0, 255);
+                cv::aruco::drawDetectedCornersCharuco(image, charucoCorners, charucoIds, color);
+
+                if (d_numberOfDetectedCorners.isConnected())
+                    d_numberOfDetectedCorners.setValue(charucoIds.size());
+
+                std::vector<double> rvec, tvec;
+                bool valid = cv::aruco::estimatePoseCharucoBoard(charucoCorners,charucoIds,m_charucoBoard,m_cameraMatrix,m_distCoeffs,rvec,tvec);
+                if (valid){
+                     cv::drawFrameAxes(image, m_cameraMatrix, m_distCoeffs, rvec, tvec, 0.1f);
+                     if (d_rotationBoard.isConnected() && d_translationBoard.isConnected()){
+                         d_rotationBoard.setValue(rvec);
+                         d_translationBoard.setValue(tvec);
+                     }
 
                 }
-            }
 
 
             if (m_computeCalibration.getValue()){
-                if (markerIds.size()!=0) {
-
-                    std::vector<cv::Point2f> charucoCorners;
-                    std::vector<int> charucoIds;
-                    cv::aruco::interpolateCornersCharuco(m_markerCorners, markerIds, image, m_charucoBoard, charucoCorners, charucoIds);
-                    cv::Scalar color = cv::Scalar(0, 0, 255);
-                    cv::aruco::drawDetectedCornersCharuco(image, charucoCorners, charucoIds, color);
-
-                    if (d_numberOfDetectedCorners.isConnected())
-                        d_numberOfDetectedCorners.setValue(charucoIds.size());
-
-                    std::vector<double> rvec, tvec;
-                    bool valid = cv::aruco::estimatePoseCharucoBoard(charucoCorners,charucoIds,m_charucoBoard,m_cameraMatrix,m_distCoeffs,rvec,tvec);
-                    if (valid){
-                         cv::drawFrameAxes(image, m_cameraMatrix, m_distCoeffs, rvec, tvec, 0.1f);
-                         if (d_rotationBoard.isConnected() && d_translationBoard.isConnected()){
-                             d_rotationBoard.setValue(rvec);
-                             d_translationBoard.setValue(tvec);
-                         }
-
-                    }
 
                     if(m_takePicture.getValue() && (charucoIds.size()>4)){
                         m_numberOfPictureCalibration += 1;
@@ -261,10 +256,40 @@ public:
     }
 
     void drawCircle() {
-        cv::Mat cTransform = d_transformationMatrix.getValue() * d_drawCircleCoordinates.getValue();
+        cv::Mat pointCoordinate = StdToMat(d_drawCircleCoordinates.getValue().at(0));
+        cv::Mat transformationMatrixRotation = StdToMatRotation(d_transformationMatrix.getValue());
+        cv::Mat transformationMatrixTranslation= StdToMatTranslation(d_transformationMatrix.getValue());
+        cv::Mat cTransform = transformationMatrixRotation * pointCoordinate + transformationMatrixTranslation;
+        cv::Mat test = m_cameraMatrix * cTransform;
         cv::Point p ;
-        p = cv::Point(cTransform.at<double>(0,0),cTransform.at<double>(1,0));
-        cv::circle(d_inputImage.getValue().asCVMat(), p, 5, cv::Scalar(255,0,0));
+        p.x = test.at<double>(0,0);
+        p.y = test.at<double>(0,1);
+        cv::circle(d_inputImage.getValue().asCVMat(), p, 30, cv::Scalar(255,0,0));
+    }
+
+    cv::Mat StdToMat(const Vector3& v){        cv::Mat mat(3,1,CV_64F);
+            for (int j=0;j<3;j++){
+                mat.at<double>(j,0) = v[j];
+            }
+        return mat;
+    }
+
+    cv::Mat StdToMatRotation(const std::vector<std::vector<double>>& v){
+        cv::Mat mat(3,3,CV_64F);
+        for (int i=0; i<3; i++){
+            for (int j=0;j<3;j++){
+                mat.at<double>(i,j) = v[i][j];
+            }
+        }
+        return mat;
+    }
+
+    cv::Mat StdToMatTranslation(const std::vector<std::vector<double>>& v){
+        cv::Mat mat(3,1,CV_64F);
+        mat.at<double>(0,0) = v[0][3];
+        mat.at<double>(0,1) = v[1][3];
+        mat.at<double>(0,2) = v[2][3];
+        return mat;
     }
 
 
