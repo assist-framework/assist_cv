@@ -36,7 +36,7 @@ namespace assist::opencv
 			installTask(std::bind(&OpenCV3D2DConverter::execute,this))
 					.addRequirements<core::TaskRequirement_Connected>({&d_output,&d_input,&d_projectionMatrix})
 					.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_input,&d_projectionMatrix})
-					.addInputs<core::TaskInput_OnValidation >();
+                    .addInputs<core::TaskInput_OnTaskValidation >();
 
 		}
 

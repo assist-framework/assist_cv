@@ -28,7 +28,7 @@ public:
 		installTask(std::bind(&OpenCVProjectionComposite::execute,this))
 				.addRequirements<core::TaskRequirement_Connected>({&d_projectionMatrix,&d_intrinsicMatrix,&d_extrinsicMatrix})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_intrinsicMatrix,&d_extrinsicMatrix})
-				.addInputs<core::TaskInput_OnValidation >();
+                .addInputs<core::TaskInput_OnTaskValidation >();
     }
 
 	void execute()

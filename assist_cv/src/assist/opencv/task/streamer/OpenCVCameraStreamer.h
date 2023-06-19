@@ -94,7 +94,7 @@ public:
         stopThread();
         if (m_cap_thread != NULL) delete m_cap_thread;
 
-        m_cap_thread = new cv::VideoCapture(d_cameraId.getValue(), cv::CAP_V4L);
+        m_cap_thread = new cv::VideoCapture(2, cv::CAP_V4L);
 
 
         if (!m_cap_thread->isOpened()) {

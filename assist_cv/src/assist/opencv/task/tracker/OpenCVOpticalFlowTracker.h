@@ -48,7 +48,7 @@ public:
 				.addRequirements<core::TaskRequirement_Connected>({&d_in,&d_out,&d_initImage,&d_currImage})
 				.addRequirements<core::TaskRequirement_DataValid>({&d_in})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_in,&d_initImage,&d_currImage})
-				.addInputs<core::TaskInput_OnValidation >();
+                .addInputs<core::TaskInput_OnTaskValidation >();
 
 		p_opticalsize.addCallback([=](){m_task.execute();});
 		p_opticallevel.addCallback([=](){m_task.execute();});
