@@ -73,6 +73,7 @@ public:
                 .addInputs<core::TaskInput_OnTaskValidation >();
 
 
+
         d_computeHandEye.addCallback([=](){
             this->CalibrateHandEye();
          });
@@ -222,8 +223,7 @@ public:
                                                     rot.at<double>(ligne,2),
                                                     trans.at<double>(ligne,0)};
             result.push_back(l);
-            }
-        result.push_back(std::vector<double>{0,0,0,1});
+        }
         return result;
     }
 

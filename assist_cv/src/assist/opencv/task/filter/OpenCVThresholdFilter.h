@@ -46,7 +46,7 @@ public:
 
 		int const max_BINARY_value = 255;
 
-		cv::threshold( imageDest, imageDest, p_threshold_value.getValue(), max_BINARY_value,p_threshold_type.getValue() );
+        cv::threshold( imageDest, imageDest, p_threshold_value.getValue(), max_BINARY_value,p_threshold_type.getValue() );
 	}
     core::TaskNode::LocalTask::SPtr m_localTask;
 
