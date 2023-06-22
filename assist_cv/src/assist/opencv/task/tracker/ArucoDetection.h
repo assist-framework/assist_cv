@@ -142,8 +142,8 @@ public:
 
     void execute() {
         detectMarkers();
-        if(d_drawcircle.getValue() && d_transformationMatrix.isConnected() && !d_transformationMatrix.getValue().empty()
-                && d_drawCircleCoordinates.isConnected() && !d_drawCircleCoordinates.getValue().empty())
+        if(d_drawcircle.getValue()) /*&& d_transformationMatrix.isConnected() && !d_transformationMatrix.getValue().empty()
+                && d_drawCircleCoordinates.isConnected() && !d_drawCircleCoordinates.getValue().empty())*/
             drawCircle();
 
 }
@@ -262,20 +262,28 @@ public:
 
     void drawCircle() {
         cv::Mat pointCoordinates = StdToMat(d_drawCircleCoordinates.getValue().at(0));
-        cv::Mat transformationMatrixRotation = StdToMatRotation(d_transformationMatrix.getValue());
-        cv::Mat transformationMatrixTranslation= StdToMatTranslation(d_transformationMatrix.getValue());
-        cv::Mat cTransformMatrix = CreateTransformationMatrix(transformationMatrixRotation,transformationMatrixTranslation);
+//        cv::Mat transformationMatrixRotation = StdToMatRotation(d_transformationMatrix.getValue());
+//        cv::Mat transformationMatrixTranslation= StdToMatTranslation(d_transformationMatrix.getValue());
+//        cv::Mat cTransformMatrix = CreateTransformationMatrix(transformationMatrixRotation,transformationMatrixTranslation);
+        cv::Mat cTransformMatrix = GenerateMatrix();
 
-        double norme = cTransformMatrix.at<double>(2,0) * pointCoordinates.at<double>(0,0) +
-                cTransformMatrix.at<double>(2,1) * pointCoordinates.at<double>(1,0) +
-                cTransformMatrix.at<double>(2,2) * pointCoordinates.at<double>(2,0) +
-                cTransformMatrix.at<double>(2,3);
+
+//        double norme = cTransformMatrix.at<double>(2,0) * pointCoordinates.at<double>(0,0) +
+//                cTransformMatrix.at<double>(2,1) * pointCoordinates.at<double>(1,0) +
+//                cTransformMatrix.at<double>(2,2) * pointCoordinates.at<double>(2,0) +
+//                cTransformMatrix.at<double>(2,3);
 
         cv::Mat imageCoordinates = m_cameraMatrix * cTransformMatrix * pointCoordinates;
-        imageCoordinates /= norme;
+
+//        double norme = imageCoordinates.at<double>(2,0) * pointCoordinates.at<double>(0,0) +
+//                imageCoordinates.at<double>(2,1) * pointCoordinates.at<double>(1,0) +
+//                imageCoordinates.at<double>(2,2) * pointCoordinates.at<double>(2,0) +
+//                imageCoordinates.at<double>(2,3);
+
+//        imageCoordinates /= norme;
         cv::Point p ;
-        p.x = imageCoordinates.at<double>(0,0);
-        p.y = imageCoordinates.at<double>(0,1);
+        p.x = imageCoordinates.at<double>(0,0) + 640/2;
+        p.y = imageCoordinates.at<double>(0,1) + 480/2;
         cv::circle(d_inputImage.getValue().asCVMat(), p, 30, cv::Scalar(255,0,0));
     }
 
@@ -316,6 +324,23 @@ public:
         for (int k=0; k<3; k++)
             mat.at<double>(k,3) = trans.at<double>(k,0);
         return mat;
+    }
+
+    cv::Mat GenerateMatrix(){
+        cv::Mat cTransformMatrix(3,4,CV_64F);
+        cTransformMatrix.at<double>(0,0) = 0.347789;
+        cTransformMatrix.at<double>(0,1) = 0.913492;
+        cTransformMatrix.at<double>(0,2) = -0.211127;
+        cTransformMatrix.at<double>(0,3) = -0.0119167;
+        cTransformMatrix.at<double>(1,0) = -0.806443;
+        cTransformMatrix.at<double>(1,1) = 0.253496;
+        cTransformMatrix.at<double>(1,2) = 0.963969;
+        cTransformMatrix.at<double>(1,3) = 0.01149;
+        cTransformMatrix.at<double>(2,0) = 0.934098;
+        cTransformMatrix.at<double>(2,1) = -0.318232;
+        cTransformMatrix.at<double>(2,1) = 0.161831;
+        cTransformMatrix.at<double>(2,3) = -0.0478344;
+        return cTransformMatrix;
     }
 
 
