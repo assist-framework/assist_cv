@@ -13,7 +13,7 @@ class BaseOpenCVStreamer : public core::TaskNode {
 public:
     core::DataLinkInOut<core::DataRTScheduler> d_scheduler;
     core::DataLinkOut<OpenCVImageData> d_image;
-    core::DataLinkOut<Vec2i> d_resolution;
+    core::DataOut<Vec2i> d_resolution;
 
 	/*!
 	 * \fn BaseOpenCVStreamer()
@@ -49,14 +49,13 @@ public:
     virtual void update() {
         cv::Mat & imgData = d_image.beginEdit().asCVMat();
         decodeImage(imgData);
-
-        if(d_resolution.isConnected()){
-            if (d_resolution.getValue()[0] != imgData.cols ||
-                d_resolution.getValue()[1] != imgData.rows)
-                d_resolution.setValue(Vec2i(imgData.cols,imgData.rows));
-            }
         d_image.endEdit();
-	}
+
+        if (d_resolution.getValue()[0] != imgData.cols ||
+            d_resolution.getValue()[1] != imgData.rows)
+            d_resolution.setValue(Vec2i(imgData.cols,imgData.rows));
+
+    }
 
 protected:
     virtual void decodeImage(cv::Mat & /*img*/) = 0;
