@@ -1,91 +1,52 @@
 #pragma once
+
 #include <assist/image/data/ImageData.h>
 #include <assist/opencv/data/BaseOpenCVData.h>
+#include <assist/core/model/TaskNode.h>
+#include <assist/gl/camera/BaseCamera.h>
+#include <assist/gl/camera/CameraFactory.h>
 
-namespace assist::opencv
-{
+namespace assist::opencv {
 
-class OpenCVImageData : public image::BaseImageData {
+
+
+class OpenCVProjectionCamera : public core::TaskNode, public assist::gl::CameraContainer {
 public:
 
+    DataLinkIn<ProjectionMatrixData> d_projection;
 
+    class ProjectionCamera : public assist::gl::BaseCamera {
+    public:
 
-    OpenCVImageData() {m_data_cv = cv::Mat();}
+        ProjectionCamera() {
+            initName();
+        }
 
-    OpenCVImageData(const OpenCVImageData& d)
-	{
-		m_data_cv = d.m_data_cv;
-	}
+        void setCameraName(const std::string & n) { m_name = n; }
 
-    OpenCVImageData(unsigned width,unsigned height,unsigned channel,unsigned depth,const unsigned char *  data)
-	{
-		copyFrom(width,height,channel,depth,data);
-    }
+    };
 
-    OpenCVImageData(const image::BufferImageData & in)
-    {
-		copyFrom(in.width(),in.height(),in.channels(),in.depth(),in.data());
-	}
+    OpenCVProjectionCamera()
+    : d_projection(initLink(&d_projection,"projection","Link to projection matrix")){
 
-	virtual inline void copyFrom(unsigned width,unsigned height,unsigned channel,unsigned depth,const unsigned char *  data ) override
-	{
-		if (channel==1)
-			m_data_cv = cv::Mat(height*depth,width,CV_8UC1);
-		else if (channel==2)
-			m_data_cv = cv::Mat(height*depth,width,CV_8UC2);
-		else if (channel==3)
-			m_data_cv = cv::Mat(height*depth,width,CV_8UC3);
-		else if (channel==4)
-			m_data_cv = cv::Mat(height*depth,width,CV_8UC4);
+        m_camera = std::shared_ptr<ProjectionCamera>(new ProjectionCamera());
 
-//        std::cout<<"height : "<<height;
-//        std::cout<<" width : "  <<width ;
-//        std::cout<<" channel : "<<channel;
-//        std::cout<<" depth : "  <<depth <<std::endl;
-
-//        m_data_cv.resize(width*height*channel*depth);
-//        std::cout<<"TOTO" <<std::endl;
-
-		memcpy(m_data_cv.data,
-			   data,
-			   width*height*channel*depth*sizeof(unsigned char));
-	}
-
-    virtual unsigned width() const override { return m_data_cv.cols; }
-
-    virtual unsigned height() const override { return m_data_cv.rows; }
-
-    virtual unsigned channels() const override { return m_data_cv.channels(); }
-
-	virtual unsigned depth() const override { return 1; }
-
-    virtual const unsigned char * data() const override { return m_data_cv.data; }
-
-    virtual const unsigned char * data(unsigned i) const { return BaseImageData::data(i); }
-
-	const cv::Mat & asCVMat() const {return m_data_cv;}
-
-	cv::Mat & asCVMat() {return m_data_cv;}
-
-    inline OpenCVImageData& operator = (const OpenCVImageData& in)
-    {
-        m_data_cv = in.m_data_cv;
-        return *this;
+//        assist::gl::CameraFactory::addCamera(m_camera);
+        d_name.addCallback([this]() {
+            m_camera->setCameraName(d_name.getValue());
+        });
     }
 
 
-    inline std::istream& operator >> ( std::istream& in)
-    {
-        return in;
-    }
 
-    inline std::ostream& operator << (std::ostream& out)
-    {
-        return out;
-    }
+    assist::gl::BaseCamera::SPtr getCamera() { return m_camera; }
+
+//    virtual ~OpenCVProjectionCamera() {
+//        assist::gl::CameraFactory::delCamera(m_camera);
+//    }
 
 private:
-    cv::Mat m_data_cv;
+    std::shared_ptr<ProjectionCamera> m_camera;
 };
 
 }
