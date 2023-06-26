@@ -45,6 +45,8 @@ public:
 
     cv::Mat m_cameraMatrix;
 
+    cv::Mat testForCalibrationOrigin;
+
     cv::Mat m_distCoeffs;
 
     cv::Ptr<cv::aruco::Dictionary> m_dictionary;
@@ -92,9 +94,9 @@ public:
 
         const double fx = 834.787735;
         const double s = 0.0;
-        const double x0 = 339.721417;
+        const double x0 = 320.0;
         const double fy = 829.690006;
-        const double y0 = 204.831370;
+        const double y0 = 240.0;
 
         m_cameraMatrix.at<double>(0,0) = fx;
         m_cameraMatrix.at<double>(0,1) = s;
@@ -218,7 +220,8 @@ public:
                 const int height = d_inputImage.getValue().height();
                 cv::Mat cameraMatrix = cv::Mat::eye(3, 3, CV_64F);
                 cv::Mat distCoeffs = cv::Mat::zeros(8, 1, CV_64F);
-                cv::Mat rvecs, tvecs;
+                std::vector<cv::Mat> rvecs, tvecs;
+//                cv::Mat rvecs, tvecs;
 
                 int numberOfFrames = m_charucoCornersCalibration.size();
                 std::vector<std::vector<cv::Point3f>> objectPoints;
@@ -249,23 +252,72 @@ public:
                 }
 
                 cv::calibrateCamera(objectPoints, m_charucoCornersCalibration, cv::Size(width,height), cameraMatrix, distCoeffs, rvecs, tvecs);
+
+                /// TESTING
+
+                cv::Mat meanRotation = cv::Mat(3,1,CV_64F);
+                cv::Mat meanTranslation = cv::Mat(3,1,CV_64F);
+
+                for (int i=0; i<numberOfFrames;i++){
+                    meanRotation += rvecs[i];
+                    meanTranslation += tvecs[i];
+                }
+                meanRotation /= numberOfFrames;
+                meanTranslation /= numberOfFrames;
+
+                cv::Mat r3x3RotationMatrix(3,3,CV_64F);
+                cv::Rodrigues(meanRotation, r3x3RotationMatrix);
+//                 for (int i=0; i<8; i++){
+
+//                    auto test = rvecs.at<double>(i,0);
+//                    auto test2 = tvecs.at<double>(i,0);
+//                 }
+//                testForCalibrationOrigin.resize(3,4);
+//                testForCalibrationOrigin.at<double>(0,0) = r3x3RotationMatrix.at<double>(0,0);
+//                testForCalibrationOrigin.at<double>(0,1) = r3x3RotationMatrix.at<double>(0,1);
+//                testForCalibrationOrigin.at<double>(0,2) = r3x3RotationMatrix.at<double>(0,2);
+//                testForCalibrationOrigin.at<double>(0,3) = meanTranslation.at<double>(0,0);
+//                testForCalibrationOrigin.at<double>(1,0) = r3x3RotationMatrix.at<double>(1,0);
+//                testForCalibrationOrigin.at<double>(1,1) = r3x3RotationMatrix.at<double>(1,1);
+//                testForCalibrationOrigin.at<double>(1,2) = r3x3RotationMatrix.at<double>(1,2);
+//                testForCalibrationOrigin.at<double>(1,3) = meanTranslation.at<double>(1,0);
+//                testForCalibrationOrigin.at<double>(2,0) = r3x3RotationMatrix.at<double>(2,0);
+//                testForCalibrationOrigin.at<double>(2,1) = r3x3RotationMatrix.at<double>(2,1);
+//                testForCalibrationOrigin.at<double>(2,2) = r3x3RotationMatrix.at<double>(2,2);
+//                testForCalibrationOrigin.at<double>(2,3) = meanTranslation.at<double>(2,0);
+
+
+                /// END TESTING
                 m_cameraMatrix = cameraMatrix;
                 m_distCoeffs = distCoeffs;
                 m_charucoCornersCalibration.clear();
                 m_charucoIdsCalibration.clear();
                 m_numberOfPictureCalibration = 0;
+
                 std::cout << "End of calibration" << std::endl;
+                for (int i=0;i<9;i++)
+                    auto t = m_cameraMatrix.at<double>(0,i);
+
+//                double mean_error = 0;
+//                std::vector<std::vector<cv::Point2f>> imgPoints;
+//                for (int i=0; i<objectPoints.size();i++){
+//                    cv::projectPoints(objectPoints[i], rvecs.at<double>(i), tvecs.at<double>(i), m_cameraMatrix, m_distCoeffs,imgPoints);
+//                    double error = cv::norm(m_charucoCornersCalibration[i], imgPoints[i], cv::NORM_L2)/imgPoints.size();
+//                    mean_error += error;
+//                }
+//                std::cout << "Error: " << mean_error << std::endl;
+
             }
         }
 
     }
 
     void drawCircle() {
-        cv::Mat pointCoordinates = StdToMat(d_drawCircleCoordinates.getValue().at(0));
+        //cv::Mat pointCoordinates = StdToMat(d_drawCircleCoordinates.getValue().at(0));
 //        cv::Mat transformationMatrixRotation = StdToMatRotation(d_transformationMatrix.getValue());
 //        cv::Mat transformationMatrixTranslation= StdToMatTranslation(d_transformationMatrix.getValue());
 //        cv::Mat cTransformMatrix = CreateTransformationMatrix(transformationMatrixRotation,transformationMatrixTranslation);
-        cv::Mat cTransformMatrix = GenerateMatrix();
+       // cv::Mat cTransformMatrix = GenerateMatrix();
 
 
 //        double norme = cTransformMatrix.at<double>(2,0) * pointCoordinates.at<double>(0,0) +
@@ -273,18 +325,26 @@ public:
 //                cTransformMatrix.at<double>(2,2) * pointCoordinates.at<double>(2,0) +
 //                cTransformMatrix.at<double>(2,3);
 
-        cv::Mat imageCoordinates = m_cameraMatrix * cTransformMatrix * pointCoordinates;
+        //cv::Mat imageCoordinates = m_cameraMatrix * cTransformMatrix * pointCoordinates;
 
-//        double norme = imageCoordinates.at<double>(2,0) * pointCoordinates.at<double>(0,0) +
-//                imageCoordinates.at<double>(2,1) * pointCoordinates.at<double>(1,0) +
-//                imageCoordinates.at<double>(2,2) * pointCoordinates.at<double>(2,0) +
-//                imageCoordinates.at<double>(2,3);
+        // TEST
+        cv::Mat p(4,1,CV_64F); ;
+        p.at<double>(0,0) = 0;
+        p.at<double>(1,0) = 0;
+        p.at<double>(2,0) = 0;
+        p.at<double>(3,0) = 1;
+        cv::Mat transfo = m_cameraMatrix * testForCalibrationOrigin * p;
+        cv::Point test;
+        test.x = transfo.at<double>(0,0);
+        test.y = transfo.at<double>(1,0);
 
-//        imageCoordinates /= norme;
-        cv::Point p ;
-        p.x = imageCoordinates.at<double>(0,0) + 640/2;
-        p.y = imageCoordinates.at<double>(0,1) + 480/2;
-        cv::circle(d_inputImage.getValue().asCVMat(), p, 30, cv::Scalar(255,0,0));
+        cv::circle(d_inputImage.getValue().asCVMat(), test, 30, cv::Scalar(255,0,0));
+        // END TEST
+
+//        cv::Point p ;
+//        p.x = imageCoordinates.at<double>(0,0);// + 640/2;
+//        p.y = imageCoordinates.at<double>(0,1);// + 480/2;
+//        cv::circle(d_inputImage.getValue().asCVMat(), p, 30, cv::Scalar(255,0,0));
     }
 
     cv::Mat StdToMat(const Vector3& v){
