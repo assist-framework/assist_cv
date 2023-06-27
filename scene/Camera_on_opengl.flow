@@ -1,0 +1,24 @@
+<?xml version="1.0" ?>
+<Node>
+    <RequiredPlugin plugin="assist_cv" />
+    <RequiredPlugin plugin="assist_gl" />
+    <RequiredPlugin plugin="assist_image" />
+    <DataNode classname="OpenCVImageData" name="Data_OpenCVImageData1606" saveValue="1" value="" id="479925392" />
+    <DataNode classname="ProjectionMatrixData" name="Data_ProjectionMatrixData673" saveValue="1" value="1 0 0 0 0 1 0 0 0 0 1 0 " id="479823112" />
+    <RTScheduler name="Task_RTScheduler1" printLog="0" ellapsed="25" id="479681184" />
+    <OpenCVProjectionToCorners name="Task_OpenCVProjectionToCorners1" printLog="0" depth="1" drawCamera="0" id="473092608">
+        <Connection in="projectionMatrix" data_id="479823112" />
+        <Connection in="resolution" task_id="479973072" link_out="resolution" />
+    </OpenCVProjectionToCorners>
+    <OpenCVCameraStreamer name="Task_OpenCVCameraStreamer1631860039" printLog="0" cameraID="0" autofocusOff="1" id="479973072">
+        <Connection out="image" data_id="479925392" />
+        <Connection inout="scheduler" task_id="479681184" link_out="signal" />
+    </OpenCVCameraStreamer>
+    <TextureRendering name="Task_TextureRendering4284485190" printLog="0" drawcolor="1 1 1 1" activated="1" id="1449369056">
+        <Connection in="inputImage" data_id="479925392" />
+        <Connection in="corners" task_id="473092608" link_out="corners" />
+    </TextureRendering>
+    <OpenCVProjectionCamera name="Task_OpenCVProjectionCamera23" printLog="0" drawzNear="1" drawzFar="1000" resolution="800 600" id="708670032">
+        <Connection in="projection" data_id="479823112" />
+    </OpenCVProjectionCamera>
+</Node>

@@ -3,7 +3,7 @@
 #include <assist/opencv/data/BaseOpenCVData.h>
 
 #include <assist/core/model/TaskNode.h>
-#include "assist/opencv/task/BaseOpenCVStreamer.h"
+#include <assist/opencv/task/BaseOpenCVStreamer.h>
 #include <assist/gl/visual/VisualModel.h>
 #include <GL/glew.h>
 #include <GL/gl.h>
