@@ -26,7 +26,7 @@ public:
 
         void setCameraName(const std::string & n) { m_name = n; }
 
-        virtual void draw_camera() {
+        virtual void preDrawScene() {
             ///////////////////////// K3
             glMatrixMode(GL_PROJECTION);
             glPushMatrix();
@@ -42,6 +42,14 @@ public:
 
             glMultMatrixd(m_modelViewMatrixOpenGL.ptr());
         }
+
+        void postDrawScene() {
+            glMatrixMode(GL_PROJECTION);
+            glPopMatrix();
+            glMatrixMode(GL_MODELVIEW);
+            glPopMatrix();
+        }
+
 
         Mat4x4d & getProjection() { return m_projectionMatrixOpenGL; }
 
