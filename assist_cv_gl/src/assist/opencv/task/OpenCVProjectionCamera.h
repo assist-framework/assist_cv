@@ -38,7 +38,10 @@ public:
 
 
 
-        rebuild_projection_opengl(getScreenSize()[0],getScreenSize()[1]);
+        rebuild_projection_opengl(getViewPort()[0],getViewPort()[1]);
+
+        Vec2i viewPort = getViewPort();
+        glViewport(0, 0, viewPort[0],viewPort[1]);
 
         ///////////////////////// K3
         glMatrixMode(GL_PROJECTION);

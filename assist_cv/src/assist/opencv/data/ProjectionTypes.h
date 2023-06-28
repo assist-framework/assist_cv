@@ -338,6 +338,7 @@ public:
     static void build_opengl_projection_matrix(const Mat3x3d & cvK,Mat4x4d &MP, unsigned width, unsigned height, double zNear = 1.0, double zFar = 1000.0) {
         //Intrinsic
         // see https://strawlab.org/2011/11/05/augmented-reality-with-OpenGL
+
         double fx = 2.0 * cvK[0][0] / width;
         double s = -2.0 * cvK[0][1] / width;
         double x0 = (width - 2.0 * cvK[0][2] /*+ 2.0*d_oglCenter.getValue()[0]*/) / width;
