@@ -118,7 +118,7 @@ public:
     : d_projection(initLink(&d_projection,"projection","Link to projection matrix"))
     {
 
-        m_camera = std::shared_ptr<ProjectionCamera>(new ProjectionCamera());
+        //m_camera = std::shared_ptr<ProjectionCamera>(new ProjectionCamera());
 
         d_name.addCallback([this]() {
             m_camera->setCameraName(d_name.getValue());

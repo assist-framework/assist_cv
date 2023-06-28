@@ -17,6 +17,8 @@
 
 #define GRID_DISTANCE 22.8
 #define THRESHOLD 22.8*6-0.001
+#define DT 500
+#define THRESHOLD_CHARUCO 4
 
 namespace assist::opencv::aruco {
 
@@ -24,6 +26,11 @@ typedef enum {
     ARUCO,
     CHARUCO
 }Generate ;
+
+typedef enum {
+    MANUAL,
+    AUTOMATIC
+}Calibration;
 
 
 class ArucoDetection : public TaskNode {
@@ -40,12 +47,13 @@ public:
     core::Params<bool> m_computeCalibration;
     core::Params<bool> m_takePicture;
     core::Params<int> m_idToTrack;
-
     core::Params<bool> d_drawcircle;
 
     cv::Mat m_cameraMatrix;
 
     cv::Mat testForCalibrationOrigin;
+
+    Calibration m_calibType;
 
     cv::Mat m_distCoeffs;
 
@@ -54,9 +62,16 @@ public:
     std::vector<int> m_markerIds;
     std::vector<std::vector<cv::Point2f>> m_markerCorners;
 
+    std::vector<cv::Point2f> m_lastCapturedPosition;
+    std::vector<cv::Point2f> m_lastPosition;
+
     std::vector<std::vector<cv::Point2f>> m_charucoCornersCalibration;
     std::vector<std::vector<int>> m_charucoIdsCalibration;
     int m_numberOfPictureCalibration;
+
+    bool m_initCalibration;
+    bool m_initClock;
+    std::chrono::steady_clock::time_point m_clockEnd;
 
 
 
@@ -71,19 +86,25 @@ public:
         , m_computeCalibration(initParams(&m_drawMarkers,false, "computeCalibration", "computeCalibration"))
         , m_takePicture(initParams(&m_drawMarkers,false, "takePicture", "takePicture"))
         , m_idToTrack(initParams(&m_idToTrack,23, "idToTrack", "idToTrack"))
-		, d_drawcircle(initParams(&d_drawcircle,false, "drawcircle", "drawcircle"))
+        , d_drawcircle(initParams(&d_drawcircle,false, "drawcircle", "drawcircle"))
         , m_markerCorners(0)
+        , m_lastCapturedPosition(0)
+        , m_lastPosition(0)
         , m_numberOfPictureCalibration(0)
+        , m_initCalibration(false)
+        , m_initClock(true)
     {
-		installTask(std::bind(&ArucoDetection::execute,this))
-				.addRequirements<core::TaskRequirement_Connected>({&d_inputImage})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_inputImage})
+        installTask(std::bind(&ArucoDetection::execute,this))
+                .addRequirements<core::TaskRequirement_Connected>({&d_inputImage})
+                .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_inputImage})
                 .addInputs<core::TaskInput_OnTaskValidation >();
 
         m_dictionary = cv::aruco::getPredefinedDictionary(cv::aruco::DICT_6X6_250);
         m_charucoBoard = cv::aruco::CharucoBoard::create(7, 7, 0.02f, 0.01f, m_dictionary);
         m_cameraMatrix = cv::Mat::eye(3,3,CV_64F);
         m_distCoeffs = cv::Mat::zeros(8, 1, CV_64F);
+
+        m_calibType = Calibration::MANUAL;
 
         //generateMarker(ARUCO);
         setDefaultCameraParameters();
@@ -92,10 +113,10 @@ public:
 
     void setDefaultCameraParameters(){
 
-        const double fx = 834.787735;
+        const double fx = 876.0;
         const double s = 0.0;
         const double x0 = 320.0;
-        const double fy = 829.690006;
+        const double fy = 873.0;
         const double y0 = 240.0;
 
         m_cameraMatrix.at<double>(0,0) = fx;
@@ -204,16 +225,66 @@ public:
 
 
             //Camera calibration (intrisic parameters)
-            if (m_computeCalibration.getValue()){
-                    if(m_takePicture.getValue() && (charucoIds.size()>4)){
+            if (m_computeCalibration.getValue()) {
+
+                switch (m_calibType) {
+                case MANUAL:
+                {
+                    if(m_takePicture.getValue() && (charucoIds.size()==36)){
                         m_numberOfPictureCalibration += 1;
                         std::cout << m_numberOfPictureCalibration << " pictures taken for calibration" << std::endl;
                         m_charucoCornersCalibration.push_back(charucoCorners);
                         m_charucoIdsCalibration.push_back(charucoIds);
                         m_takePicture.setValue(false);
                     }
-               }
+                    break;
+                }
+                case AUTOMATIC:
+                {
+                    if (!m_initCalibration && charucoIds.size()==36){
+                        m_lastCapturedPosition = charucoCorners;
+                        m_lastPosition = m_lastCapturedPosition;
+                        m_initCalibration = true;
+                    }
+
+                    else {
+
+                        if (charucoIds.size()==36) {
+                            bool isDifferentToLastCapturedPosition = false;
+                            int i=0;
+
+                            while( i<charucoCorners.size() && !isDifferentToLastCapturedPosition){
+                                cv::Point2f diff(charucoCorners[i].x - m_lastCapturedPosition[i].x,
+                                                 charucoCorners[i].y - m_lastCapturedPosition[i].y);
+                                if (diff.x >= THRESHOLD_CHARUCO || diff.y >= THRESHOLD_CHARUCO ) {
+                                    isDifferentToLastCapturedPosition = true;
+                                }
+                                else
+                                     i++;
+                            }
+
+                            if(isDifferentToLastCapturedPosition) {
+                                        m_numberOfPictureCalibration+=1;
+                                        std::cout << "NumberOfPictures: " << m_numberOfPictureCalibration << std::endl;
+                                        m_lastCapturedPosition = charucoCorners;
+                                        m_charucoCornersCalibration.push_back(charucoCorners);
+                                        m_charucoIdsCalibration.push_back(charucoIds);
+                             }
+                              else {
+                                   m_lastPosition = charucoCorners;
+                                   m_initClock = false;
+                            }
+
+
+                        }
+
+                        }
+                }
             }
+            }
+            }
+
+
             if(!m_computeCalibration.getValue() && m_charucoCornersCalibration.size() !=0) {
                 std::cout << "Compute calibration..." << std::endl;
                 const int width = d_inputImage.getValue().width();
@@ -221,7 +292,6 @@ public:
                 cv::Mat cameraMatrix = cv::Mat::eye(3, 3, CV_64F);
                 cv::Mat distCoeffs = cv::Mat::zeros(8, 1, CV_64F);
                 std::vector<cv::Mat> rvecs, tvecs;
-//                cv::Mat rvecs, tvecs;
 
                 int numberOfFrames = m_charucoCornersCalibration.size();
                 std::vector<std::vector<cv::Point3f>> objectPoints;
@@ -251,7 +321,11 @@ public:
                     }
                 }
 
-                cv::calibrateCamera(objectPoints, m_charucoCornersCalibration, cv::Size(width,height), cameraMatrix, distCoeffs, rvecs, tvecs);
+                double err = cv::calibrateCamera(objectPoints, m_charucoCornersCalibration, cv::Size(width,height), cameraMatrix, distCoeffs, rvecs, tvecs);
+                std::cout << "retroprojection error: " << err << std::endl;
+
+                for (int i=0; i<9;i++)
+                    std::cout << m_cameraMatrix.at<double>(0,i) << std::endl;
 
                 /// TESTING
 
@@ -308,6 +382,7 @@ public:
 //                std::cout << "Error: " << mean_error << std::endl;
 
             }
+
         }
 
     }
@@ -407,3 +482,4 @@ public:
 };
 
 }
+
