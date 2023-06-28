@@ -2,33 +2,39 @@
 <Node>
     <Context>
         <CustomGuiContext window="Assist blueprint" main_window_name="Assist blueprint" main_window_frequency="25">
-            <ExternalWindow name="FromProjection" frequency="25" />
-            <GLRenderingFrame window="FromProjection" backgroundColor="0.2 0.2 0.2" camera="" renderingSize="Full-size" selectionWidth="200" />
-            <NodeView window="Assist blueprint" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="481.437 -3.18984 1313.44 519.21" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
-            <GLRenderingFrame window="Assist blueprint" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" selectionWidth="200" />
+            <GuiTextEditor window="Assist blueprint" filename="/home/hadrien/travail/icube-forge.unistra.fr/assist/image/assist_cv/scene/Camera_on_opengl.flow.view" />
+            <GLRenderingFrame window="Assist blueprint" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" selectionWidth="200">
+                <Camera />
+            </GLRenderingFrame>
+            <GLRenderingFrame window="Assist blueprint" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" selectionWidth="200">
+                <Camera />
+            </GLRenderingFrame>
+            <NodeView window="Assist blueprint" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-658.855 -275.021 685.145 483.379" resizePadding="6.3" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
         </CustomGuiContext>
     </Context>
-    <DataNode id="479823112">
-        <DataNodeGui position="202 192" size="284 101" />
-    </DataNode>
     <DataNode id="479925392">
-        <DataNodeGui position="881 437" size="256 202" />
+        <DataNodeGui position="110 412" size="318 207" />
+    </DataNode>
+    <DataNode id="479823112">
+        <DataNodeGui position="-268 28" size="288 102" />
     </DataNode>
     <RTScheduler id="479681184">
-        <NodeTaskGui position="109.331 437.67" />
+        <NodeTaskGui position="-904 194" />
     </RTScheduler>
-    <OpenCVProjectionToCorners id="473092608">
-        <NodeTaskGui position="892 198" />
-    </OpenCVProjectionToCorners>
-    <OpenCVCameraStreamer id="479973072">
-        <NodeTaskGui position="460 502" />
-    </OpenCVCameraStreamer>
     <TextureRendering id="1449369056">
         <TextureRenderingGL activated="1" drawcolor="1 1 1 1" />
-        <NodeTaskGui position="1276 294" />
-        <VisualModelContainer />
+        <NodeTaskGui position="748 162" />
     </TextureRendering>
+    <OpenCVProjectionToCorners id="473092608">
+        <NodeTaskGui position="145 182" />
+    </OpenCVProjectionToCorners>
+    <OpenCVCameraStreamer id="479973072">
+        <NodeTaskGui position="-596 162" />
+    </OpenCVCameraStreamer>
     <OpenCVProjectionCamera id="708670032">
-        <NodeTaskGui position="616.136 -75.266" />
+        <NodeTaskGui position="316 -78" />
     </OpenCVProjectionCamera>
+    <OpenCVProjectionComposite id="1447942736">
+        <NodeTaskGui position="-724 -158" />
+    </OpenCVProjectionComposite>
 </Node>

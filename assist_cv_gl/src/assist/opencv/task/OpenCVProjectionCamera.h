@@ -31,8 +31,14 @@ public:
     void setCameraName(const std::string & n) { m_name = n; }
 
     virtual void preDrawScene() {
-        std::cout << "WIDTH = " << getViewPort()[0] << " " << getViewPort()[1] << std::endl;
-        rebuild_projection_opengl(getViewPort()[0],getViewPort()[1]);
+//        std::cout << "WIDTH = " << getScreenSize()[0] << " " << getScreenSize()[1] << std::endl;
+//        std::cout << "cvK = " << cvK << std::endl;
+//        std::cout << "P = " << Pcam << std::endl;
+//        std::cout << "R = " << Rcam << std::endl;
+
+
+
+        rebuild_projection_opengl(getScreenSize()[0],getScreenSize()[1]);
 
         ///////////////////////// K3
         glMatrixMode(GL_PROJECTION);

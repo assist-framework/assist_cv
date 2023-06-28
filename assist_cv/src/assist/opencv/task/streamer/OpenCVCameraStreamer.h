@@ -65,7 +65,10 @@ public:
      */
     ~OpenCVCameraStreamer() {
         stopThread();
-        if (m_cap_thread != NULL) delete m_cap_thread;
+        if (m_cap_thread != NULL) {
+            delete m_cap_thread;
+        }
+
         m_cap_thread = NULL;
     }
 
@@ -112,10 +115,11 @@ public:
         m_thread = std::thread([this] () {
             m_run_thread = 1;
             {
-            const std::lock_guard<std::mutex> lock(m_mutex);
-            m_bufferRead = new cv::Mat;
-            m_bufferWrite = new cv::Mat;
+                const std::lock_guard<std::mutex> lock(m_mutex);
+                m_bufferRead = new cv::Mat;
+                m_bufferWrite = new cv::Mat;
             }
+
             while (m_run_thread) {
                 m_cap_thread->grab();
                 if (d_image.isConnected()) {
@@ -124,7 +128,6 @@ public:
                         m_cap_thread->retrieve(*m_bufferWrite);
                     }
                 }
-
             }
 
        });
