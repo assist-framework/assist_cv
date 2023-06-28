@@ -15,9 +15,9 @@ namespace assist::opencv {
 class OpenCVProjectionComposite : public core::TaskNode {
 public:
 
-	core::DataLinkIn <IntrinsicMatrixData>   d_intrinsicMatrix;
-	core::DataLinkIn <ExtrinsicMatrixData>   d_extrinsicMatrix;
-	core::DataLinkOut <ProjectionMatrixData> d_projectionMatrix;
+	core::DataLinkIn <image::IntrinsicMatrixData>   d_intrinsicMatrix;
+	core::DataLinkIn <image::ExtrinsicMatrixData>   d_extrinsicMatrix;
+	core::DataLinkOut <image::ProjectionMatrixData> d_projectionMatrix;
 
     OpenCVProjectionComposite()
     : d_intrinsicMatrix(initLink(&d_intrinsicMatrix,"intrinsicMatrix", "Position of the camera"))
@@ -33,7 +33,7 @@ public:
 
 	void execute()
 	{
-        ProjectionMatrixData P(d_intrinsicMatrix.getValue(), d_extrinsicMatrix.getValue());
+		image::ProjectionMatrixData P(d_intrinsicMatrix.getValue(), d_extrinsicMatrix.getValue());
         d_projectionMatrix.setValue(P);
     }
 

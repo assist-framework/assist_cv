@@ -1,7 +1,7 @@
 #pragma once
 
 #include <assist/image/data/ImageData.h>
-#include <assist/opencv/data/BaseOpenCVData.h>
+#include <assist/image/data/ProjectionTypes.h>
 #include <assist/core/model/TaskNode.h>
 #include <assist/core/model/TaskEvent.h>
 #include <assist/core/model/TaskPolicy.h>
@@ -84,7 +84,7 @@ public:
     }
 
     void rebuild_projection_opengl(unsigned w,unsigned h) {
-        ProjectionMatrixData::build_opengl_projection_matrix(cvK,
+        image::ProjectionMatrixData::build_opengl_projection_matrix(cvK,
                                                              m_projectionMatrixOpenGL,
                                                              w,h,
                                                              d_zNear.getValue(),
@@ -92,11 +92,11 @@ public:
     }
 
     void rebuild_modelview_opengl() {
-        ProjectionMatrixData::build_opengl_modelview_matrix(Pcam,Rcam,
+		image::ProjectionMatrixData::build_opengl_modelview_matrix(Pcam,Rcam,
                                                             m_modelViewMatrixOpenGL);
     }
 
-    void decompose(const ProjectionMatrixData & m) {
+    void decompose(const image::ProjectionMatrixData & m) {
         m.decompose(Pcam,Rcam,cvK);
 //        rebuild_projection_opengl();
         rebuild_modelview_opengl();
@@ -129,7 +129,7 @@ private:
 class OpenCVProjectionCamera : public core::TaskNode, public assist::gl::CameraContainer {
 public:
 
-    DataLinkIn<ProjectionMatrixData> d_projection;
+    DataLinkIn<image::ProjectionMatrixData> d_projection;
     DataLinkIn<Vec2u> d_resolution;
     Params<bool> d_keepRatio;
 

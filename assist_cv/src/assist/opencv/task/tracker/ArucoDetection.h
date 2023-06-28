@@ -7,7 +7,8 @@
 #include <assist/core/model/TaskNode.h>
 #include <assist/image/data/ImageData.h>
 #include <assist/core/components/RTScheduler.h>
-#include <assist/opencv/data/ProjectionTypes.h>
+#include <assist/image/data/ProjectionTypes.h>
+
 
 #include "assist/opencv/task/BaseOpenCVTracker.h"
 #include "assist/opencv/task/BaseOpenCVStreamer.h"

@@ -17,7 +17,7 @@ class TextureRendering : public core::TaskNode {
 public:
 
     core::DataLinkIn<OpenCVImageData> d_inputImage;
-    core::DataLinkIn<CornersData> d_corners;
+    core::DataLinkIn<image::CornersData> d_corners;
     TextureRendering()
     : d_inputImage(initLink(&d_inputImage, "inputImage", "inputImage"))
     , d_corners(initLink(&d_corners,"corners", "Image position corners"))

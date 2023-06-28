@@ -9,7 +9,8 @@
 #include <opencv2/opencv.hpp>
 #include <vector>
 #include <assist/core/type/RigidTypes.h>
-#include <assist/opencv/data/ProjectionTypes.h>
+#include <assist/image/data/ProjectionTypes.h>
+
 #include <Eigen/Dense>
 
 #if CV_MAJOR_VERSION >= 3
@@ -361,7 +362,7 @@ struct CalibrationDataset {
     }
 };
 
-inline ExtrinsicMatrixData extrinsicsCV2GL(cv::Mat K, cv::Mat R, cv::Mat T) {
+inline image::ExtrinsicMatrixData extrinsicsCV2GL(cv::Mat K, cv::Mat R, cv::Mat T) {
     // get 3d rot mat
     cv::Mat rotM(3, 3, CV_64F);
     if (R.total() == 9) {  // rotation matrix
@@ -399,7 +400,7 @@ inline ExtrinsicMatrixData extrinsicsCV2GL(cv::Mat K, cv::Mat R, cv::Mat T) {
     Quatd camera_ori;
     camera_ori.fromMatrix(sofaM);
 
-    return ExtrinsicMatrixData(camera_pos,camera_ori);
+    return image::ExtrinsicMatrixData(camera_pos,camera_ori);
 }
 
 

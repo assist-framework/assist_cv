@@ -19,9 +19,9 @@ class OpenCVProjectionToCorners : public core::TaskNode {
 public:
 
 	core::Params<double> d_depth;
-	core::DataLinkIn<ProjectionMatrixData> d_projectionMatrix;
+	core::DataLinkIn<image::ProjectionMatrixData> d_projectionMatrix;
     core::DataLinkIn<Vec2u> d_resolution;
-    core::DataOut<CornersData> d_corners;
+    core::DataOut<image::CornersData> d_corners;
 	core::Params<bool> d_drawCamera;
 
 
@@ -44,7 +44,7 @@ public:
 
 	void execute()
 	{
-        const ProjectionMatrixData & M = d_projectionMatrix.getValue();
+        const image::ProjectionMatrixData & M = d_projectionMatrix.getValue();
 
         unsigned width = d_resolution.getValue()[0];
         unsigned height = d_resolution.getValue()[1];
@@ -53,7 +53,7 @@ public:
         Vector3 X = M.get3DFrom2DPosition(width,0,d_depth.getValue()) - C;
         Vector3 Y = M.get3DFrom2DPosition(0,height,d_depth.getValue()) - C;
 
-        d_corners.setValue(CornersData(C,X,Y));
+        d_corners.setValue(image::CornersData(C,X,Y));
     }
 
     core::TaskNode::LocalTask::SPtr m_task;

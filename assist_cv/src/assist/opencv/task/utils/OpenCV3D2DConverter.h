@@ -20,7 +20,7 @@ namespace assist::opencv
 
 		core::DataLinkIn<std::vector<Vector3> > d_input;
         core::DataLinkOut<std::vector<Vec2i> > d_output;
-		core::DataLinkIn<ProjectionMatrixData> d_projectionMatrix;
+		core::DataLinkIn<image::ProjectionMatrixData> d_projectionMatrix;
 
 
 		/*!
@@ -44,7 +44,7 @@ namespace assist::opencv
 		{
             const std::vector<Vector3> & in = d_input.getValue();
             std::vector<Vec2i> & out = d_output.beginEdit();
-            const ProjectionMatrixData & P = d_projectionMatrix.getValue();
+            const image::ProjectionMatrixData & P = d_projectionMatrix.getValue();
 
 
 

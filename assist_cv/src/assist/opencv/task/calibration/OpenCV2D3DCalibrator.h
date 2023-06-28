@@ -19,8 +19,8 @@ public:
 
 	core::DataLinkIn<std::vector<Vector3> > d_markers3d;
 	core::DataLinkIn<std::vector<Vec2i> > d_markers2d;
-	core::DataLinkIn<IntrinsicMatrixData> d_intrinsicMatrix;
-	core::DataLinkOut<ExtrinsicMatrixData> d_extrinsicMatrix;
+	core::DataLinkIn<image::IntrinsicMatrixData> d_intrinsicMatrix;
+	core::DataLinkOut<image::ExtrinsicMatrixData> d_extrinsicMatrix;
 
     OpenCV2D3DCalibrator()
     : d_markers3d(initLink(&d_markers3d, "markers3D", "list of 3D points to match to 2D points"))
