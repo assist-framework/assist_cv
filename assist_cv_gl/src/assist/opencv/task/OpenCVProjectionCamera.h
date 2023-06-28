@@ -31,11 +31,8 @@ public:
     void setCameraName(const std::string & n) { m_name = n; }
 
     virtual void preDrawScene() {
-        GLint m_viewport[4];
-        glGetIntegerv( GL_VIEWPORT, m_viewport );
-
-        std::cout << "WIDTH = " << m_viewport[2] << " " << m_viewport[3] << std::endl;
-        rebuild_projection_opengl(d_resolution.getValue()[0],d_resolution.getValue()[1]);
+        std::cout << "WIDTH = " << getViewPort()[0] << " " << getViewPort()[1] << std::endl;
+        rebuild_projection_opengl(getViewPort()[0],getViewPort()[1]);
 
         ///////////////////////// K3
         glMatrixMode(GL_PROJECTION);

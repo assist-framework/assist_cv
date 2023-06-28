@@ -106,6 +106,7 @@ public:
                 m_rotationTargetVector.push_back(rot);
                 m_translationTargetVector.push_back(trans);
             }
+            break;
             }
 
 
@@ -136,7 +137,7 @@ public:
                             isEqual = true;
 
                         if (isEqual) {
-                            for (int i=0; i<roundRotation.size();i++){
+                            for (unsigned i=0; i<roundRotation.size();i++){
 
                                 if ((roundRotation[i] - m_lastCapturedPosition[0][i] >= THRESHOLD_ROTATION) ||
                                     (roundTranslation[i] - m_lastCapturedPosition[1][i] >= THRESHOLD_TRANSLATION)) {
