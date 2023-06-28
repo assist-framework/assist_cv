@@ -339,6 +339,8 @@ public:
         //Intrinsic
         // see https://strawlab.org/2011/11/05/augmented-reality-with-OpenGL
 
+
+
         double fx = 2.0 * cvK[0][0] / width;
         double s = -2.0 * cvK[0][1] / width;
         double x0 = (width - 2.0 * cvK[0][2] /*+ 2.0*d_oglCenter.getValue()[0]*/) / width;

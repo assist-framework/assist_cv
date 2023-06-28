@@ -20,7 +20,7 @@ public:
 
 	core::Params<double> d_depth;
 	core::DataLinkIn<ProjectionMatrixData> d_projectionMatrix;
-    core::DataLinkIn<Vec2i> d_resolution;
+    core::DataLinkIn<Vec2u> d_resolution;
     core::DataOut<CornersData> d_corners;
 	core::Params<bool> d_drawCamera;
 

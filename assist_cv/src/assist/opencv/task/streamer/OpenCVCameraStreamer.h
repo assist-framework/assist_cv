@@ -112,6 +112,7 @@ public:
             std::cout << "Autofocus disabled " << std::endl;
         }
 
+
         m_thread = std::thread([this] () {
             m_run_thread = 1;
             {

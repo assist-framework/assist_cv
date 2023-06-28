@@ -20,7 +20,7 @@ public:
 
 	core::DataLinkIn<std::vector<Vec2i> > d_input;
 	core::DataLinkOut<std::vector<Vector3> > d_output;
-	core::DataLinkIn<Vec3u> d_resolution;
+	core::DataLinkIn<Vec2u> d_resolution;
 	core::DataLinkIn<CornersData > d_corners;
 
 

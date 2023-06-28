@@ -13,7 +13,7 @@ class BaseOpenCVStreamer : public core::TaskNode {
 public:
     core::DataLinkInOut<core::DataRTScheduler> d_scheduler;
     core::DataLinkOut<OpenCVImageData> d_image;
-    core::DataOut<Vec2i> d_resolution;
+    core::DataOut<Vec2u> d_resolution;
 
 	/*!
 	 * \fn BaseOpenCVStreamer()

@@ -31,17 +31,30 @@ public:
     void setCameraName(const std::string & n) { m_name = n; }
 
     virtual void preDrawScene() {
-//        std::cout << "WIDTH = " << getScreenSize()[0] << " " << getScreenSize()[1] << std::endl;
 //        std::cout << "cvK = " << cvK << std::endl;
 //        std::cout << "P = " << Pcam << std::endl;
 //        std::cout << "R = " << Rcam << std::endl;
 
+		Vec2i viewPort = getViewPort();
 
 
-        rebuild_projection_opengl(getViewPort()[0],getViewPort()[1]);
+		double camera_ratio =  d_resolution.getValue()[0]/d_resolution.getValue()[1];
+		double width = viewPort[0];
+		double height = viewPort[1];
+		double text_ratio = width/height;
 
-        Vec2i viewPort = getViewPort();
-        glViewport(0, 0, viewPort[0],viewPort[1]);
+//		if(text_ratio > camera_ratio)
+//		{
+//			width = height * camera_ratio;
+//		}
+//		else
+//		{
+//			height = width / camera_ratio;
+//		}
+
+        rebuild_projection_opengl(d_resolution.getValue()[0],d_resolution.getValue()[1]);
+
+		glViewport(0, 0, width,height);
 
         ///////////////////////// K3
         glMatrixMode(GL_PROJECTION);
@@ -113,19 +126,26 @@ class OpenCVProjectionCamera : public core::TaskNode, public assist::gl::CameraC
 public:
 
     DataLinkIn<ProjectionMatrixData> d_projection;
+    DataLinkIn<Vec2u> d_resolution;
 
     OpenCVProjectionCamera()
     : d_projection(initLink(&d_projection,"projection","Link to projection matrix"))
+    , d_resolution(initLink(&d_resolution,"projection","Link to projection matrix"))
     {
 
-        //m_camera = std::shared_ptr<ProjectionCamera>(new ProjectionCamera());
+        m_camera = std::shared_ptr<ProjectionCamera>(new ProjectionCamera());
 
         d_name.addCallback([this]() {
             m_camera->setCameraName(d_name.getValue());
         });
 
+
+
+        installTask([this](){m_camera->d_resolution.setValue(d_resolution.getValue());})
+        .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification,core::TaskEvent_Connection> >({&d_resolution});
+
         installTask(std::bind(&OpenCVProjectionCamera::updateOpenGLMatrices,this))
-        .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_projection});
+        .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification,core::TaskEvent_Connection> >({&d_projection});
     }
 
     assist::gl::BaseCamera::SPtr getCamera() { return m_camera; }
