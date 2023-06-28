@@ -15,11 +15,13 @@ public:
 
     Params<double> d_zNear, d_zFar;
     Params<Vec2u> d_resolution;
+    Params<bool> d_keepRatio;
 
     ProjectionCamera()
     : d_zNear(initParams(&d_zNear,1.00, "drawzNear", "zNear in opengl rendering"))
     , d_zFar(initParams(&d_zFar,1000.00, "drawzFar", "zFar in opengl rendering"))
     , d_resolution(initParams(&d_resolution,Vec2u(800,600),"resolution", "Resolution of the image"))
+    , d_keepRatio(initParams(&d_keepRatio,true,"keepRatio", "Resolution of the image"))
     {
         initName();
 
@@ -31,26 +33,28 @@ public:
     void setCameraName(const std::string & n) { m_name = n; }
 
     virtual void preDrawScene() {
-//        std::cout << "cvK = " << cvK << std::endl;
 //        std::cout << "P = " << Pcam << std::endl;
 //        std::cout << "R = " << Rcam << std::endl;
 
 		Vec2i viewPort = getViewPort();
 
 
-		double camera_ratio =  d_resolution.getValue()[0]/d_resolution.getValue()[1];
-		double width = viewPort[0];
 		double height = viewPort[1];
-		double text_ratio = width/height;
+		double width = viewPort[0];
+		if(d_keepRatio.getValue())
+		{
+			double camera_ratio = ((double) d_resolution.getValue()[0]) / d_resolution.getValue()[1];
+			double text_ratio = width / height;
 
-//		if(text_ratio > camera_ratio)
-//		{
-//			width = height * camera_ratio;
-//		}
-//		else
-//		{
-//			height = width / camera_ratio;
-//		}
+			if (text_ratio > camera_ratio)
+			{
+				width = height * camera_ratio;
+			}
+			else
+			{
+				height = width / camera_ratio;
+			}
+		}
 
         rebuild_projection_opengl(d_resolution.getValue()[0],d_resolution.getValue()[1]);
 
@@ -127,10 +131,12 @@ public:
 
     DataLinkIn<ProjectionMatrixData> d_projection;
     DataLinkIn<Vec2u> d_resolution;
+    Params<bool> d_keepRatio;
 
     OpenCVProjectionCamera()
     : d_projection(initLink(&d_projection,"projection","Link to projection matrix"))
-    , d_resolution(initLink(&d_resolution,"projection","Link to projection matrix"))
+    , d_resolution(initLink(&d_resolution,"resolution","Link to projection matrix"))
+    , d_keepRatio(initParams(&d_keepRatio,"keepRatio","Link to projection matrix"))
     {
 
         m_camera = std::shared_ptr<ProjectionCamera>(new ProjectionCamera());
@@ -139,10 +145,11 @@ public:
             m_camera->setCameraName(d_name.getValue());
         });
 
-
+		d_keepRatio.addCallback([this](){m_camera->d_keepRatio.setValue(d_keepRatio.getValue());});
 
         installTask([this](){m_camera->d_resolution.setValue(d_resolution.getValue());})
         .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification,core::TaskEvent_Connection> >({&d_resolution});
+
 
         installTask(std::bind(&OpenCVProjectionCamera::updateOpenGLMatrices,this))
         .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification,core::TaskEvent_Connection> >({&d_projection});

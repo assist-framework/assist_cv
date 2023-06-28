@@ -55,6 +55,7 @@ public:
     , m_bufferWrite(NULL)
     , m_bufferRead(NULL)
     {
+		d_cameraId.addCallback(std::bind(&OpenCVCameraStreamer::createCapture,this));
         m_cap_thread = NULL;
         m_run_thread = 0;
     }
@@ -98,7 +99,7 @@ public:
         stopThread();
         if (m_cap_thread != NULL) delete m_cap_thread;
 
-        m_cap_thread = new cv::VideoCapture(0, cv::CAP_V4L);
+        m_cap_thread = new cv::VideoCapture(d_cameraId.getValue(), cv::CAP_V4L);
 
 
         if (!m_cap_thread->isOpened()) {
@@ -110,8 +111,7 @@ public:
         if (!d_autofocusOff.getValue()) {
             m_cap_thread->set(cv::CAP_PROP_AUTOFOCUS, 0);
             std::cout << "Autofocus disabled " << std::endl;
-        }
-
+		}
 
         m_thread = std::thread([this] () {
             m_run_thread = 1;

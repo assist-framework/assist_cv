@@ -3,13 +3,13 @@
     <Context>
         <CustomGuiContext window="Assist blueprint" main_window_name="Assist blueprint" main_window_frequency="25">
             <GuiTextEditor window="Assist blueprint" filename="/home/hadrien/travail/icube-forge.unistra.fr/assist/image/assist_cv/scene/Camera_on_opengl.flow.view" />
-            <GLRenderingFrame window="Assist blueprint" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" selectionWidth="200">
-                <Camera />
+            <GLRenderingFrame window="Assist blueprint" backgroundColor="0.2 0.2 0.2" camera="Task_OpenCVProjectionCamera23" renderingSize="Full-size" selectionWidth="200">
+                <Camera drawzNear="1" drawzFar="1000" resolution="640 480" keepRatio="1" />
             </GLRenderingFrame>
-            <GLRenderingFrame window="Assist blueprint" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" selectionWidth="200">
-                <Camera />
+            <GLRenderingFrame window="Assist blueprint" backgroundColor="0.2 0.2 0.2" camera="Task_OpenCVProjectionCamera23" renderingSize="Full-size" selectionWidth="200">
+                <Camera drawzNear="1" drawzFar="1000" resolution="640 480" keepRatio="1" />
             </GLRenderingFrame>
-            <NodeView window="Assist blueprint" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-658.855 -275.021 685.145 483.379" resizePadding="6.3" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
+            <NodeView window="Assist blueprint" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-518.868 -359.897 978.466 512.77" resizePadding="6.3" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
         </CustomGuiContext>
     </Context>
     <DataNode id="479925392">
