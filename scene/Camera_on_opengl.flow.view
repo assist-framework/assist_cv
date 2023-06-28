@@ -2,7 +2,9 @@
 <Node>
     <Context>
         <CustomGuiContext window="Assist blueprint" main_window_name="Assist blueprint" main_window_frequency="25">
+            <GLRenderingFrame window="Assist blueprint" backgroundColor="0.2 0.2 0.2" camera="AbsoluteCamera" renderingSize="Full-size" selectionWidth="200" />
             <GuiTextEditor window="Assist blueprint" filename="/home/hadrien/travail/icube-forge.unistra.fr/assist/image/assist_cv/scene/Camera_on_opengl.flow.view" />
+<<<<<<< Updated upstream
             <GLRenderingFrame window="Assist blueprint" backgroundColor="0.2 0.2 0.2" camera="Task_OpenCVProjectionCamera23" renderingSize="Full-size" selectionWidth="200">
                 <Camera drawzNear="1" drawzFar="1000" resolution="640 480" keepRatio="1" />
             </GLRenderingFrame>
@@ -10,13 +12,15 @@
                 <Camera drawzNear="1" drawzFar="1000" resolution="640 480" keepRatio="1" />
             </GLRenderingFrame>
             <NodeView window="Assist blueprint" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-518.868 -359.897 978.466 512.77" resizePadding="6.3" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
+=======
+>>>>>>> Stashed changes
         </CustomGuiContext>
     </Context>
-    <DataNode id="479925392">
-        <DataNodeGui position="110 412" size="318 207" />
-    </DataNode>
     <DataNode id="479823112">
         <DataNodeGui position="-268 28" size="288 102" />
+    </DataNode>
+    <DataNode id="479925392">
+        <DataNodeGui position="110 412" size="318 207" />
     </DataNode>
     <RTScheduler id="479681184">
         <NodeTaskGui position="-904 194" />
