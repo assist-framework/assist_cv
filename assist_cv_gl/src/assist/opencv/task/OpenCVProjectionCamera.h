@@ -76,6 +76,22 @@ public:
         rebuild_modelview_opengl();
     }
 
+    Quat getOrientation() const {
+        Quat q;
+        q.fromMatrix(Rcam);
+        return q;
+    }
+
+    virtual Vector3 getPosition() const {
+        return Pcam;
+    }
+
+    virtual void setOrientation(const Quat & ) override {}
+
+    virtual void setPosition(const Vector3 &) override {}
+
+    virtual void resetCamera() {}
+
 private:
     Mat4x4d m_projectionMatrixOpenGL;
     Mat4x4d m_modelViewMatrixOpenGL;
