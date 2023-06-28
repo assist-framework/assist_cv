@@ -239,19 +239,16 @@ public:
         decompose(MP, MM, resolution[0], resolution[1], zNear, zFar);
     }
 
-    void
-    decompose(Mat4x4d &MP, Mat4x4d &MM, unsigned width, unsigned height, double zNear = 1.0, double zFar = 1000.0) const
-    {
+    //These matrices only depends on the projection matrix.
+    //It can be stored to keep width/height later
+    void decompose(Vector3 & Pcam, Mat3x3d & Rcam,Mat3x3d & K) const {
         const Mat3x4d &M = m_projectionMatrix;
-
-        if (width == 0) return;
-        if (height == 0) return;
         if (M[0].norm() + M[1].norm() + M[2].norm() == 0.0) return;
 
-        Eigen::Matrix<double, 3, 4> cvM;
         Eigen::Matrix3d cvK;
         Eigen::Matrix3d cvR;
         Eigen::Vector3d cvT;
+        Eigen::Matrix<double, 3, 4> cvM;
 
         for (unsigned j = 0; j < 3; j++)
         {
@@ -326,25 +323,19 @@ public:
         camera_ori.fromMatrix(R);
         camera_ori *= Quat(Vector3(0, 1, 0), -M_PI) * Quat(Vector3(0, 0, 1), -M_PI);
 
-        Mat3x3d Rcam;
         camera_ori.toMatrix(Rcam);
         Mat3x3d iRcam = Rcam.transposed();
 
-        Vector3 Pcam = -iRcam * camera_pos;
+        Pcam = -iRcam * camera_pos;
 
-        for (unsigned int j = 0; j < 3; j++)
-        {
-            for (unsigned int i = 0; i < 3; i++)
-            {
-                MM[j][i] = Rcam[j][i];
+        for (unsigned j = 0; j < 3; j++) {
+            for (unsigned i = 0; i < 3; i++) {
+                K[j][i] = cvK(j,i);
             }
-
-            MM[3][j] = Pcam[j];
-            MM[j][3] = 0;
         }
-        MM[3][3] = 1.0;
+    }
 
-
+    static void build_opengl_projection_matrix(const Mat3x3d & cvK,Mat4x4d &MP, unsigned width, unsigned height, double zNear = 1.0, double zFar = 1000.0) {
         //Intrinsic
         // see https://strawlab.org/2011/11/05/augmented-reality-with-OpenGL
         double fx = 2.0 * cvK(0, 0) / width;
@@ -376,6 +367,37 @@ public:
         MP[1][3] = 0;
         MP[2][3] = -1;
         MP[3][3] = 0;
+    }
+
+    static void build_opengl_modelview_matrix(const Vector3 & Pcam, const Mat3x3d & Rcam,Mat4x4d &MM) {
+
+        for (unsigned int j = 0; j < 3; j++)
+        {
+            for (unsigned int i = 0; i < 3; i++)
+            {
+                MM[j][i] = Rcam[j][i];
+            }
+
+            MM[3][j] = Pcam[j];
+            MM[j][3] = 0;
+        }
+        MM[3][3] = 1.0;
+    }
+
+    void decompose(Mat4x4d &MP, Mat4x4d &MM, unsigned width, unsigned height, double zNear = 1.0, double zFar = 1000.0) const {
+        const Mat3x4d &M = m_projectionMatrix;
+
+        if (width == 0) return;
+        if (height == 0) return;
+        if (M[0].norm() + M[1].norm() + M[2].norm() == 0.0) return;
+
+        Mat3x3d cvK;
+        Vector3 Pcam;
+        Mat3x3d Rcam;
+
+        decompose(Pcam,Rcam,cvK);
+        build_opengl_modelview_matrix(Pcam,Rcam,MM);
+        build_opengl_projection_matrix(cvK,MP,width,height,zNear,zFar);
     }
 
 

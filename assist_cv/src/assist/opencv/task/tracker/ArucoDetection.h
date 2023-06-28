@@ -171,7 +171,7 @@ public:
             objPoints.ptr<cv::Vec3f>(0)[1] = cv::Vec3f(markerLength/2.f, markerLength/2.f, 0);
             objPoints.ptr<cv::Vec3f>(0)[2] = cv::Vec3f(markerLength/2.f, -markerLength/2.f, 0);
             objPoints.ptr<cv::Vec3f>(0)[3] = cv::Vec3f(-markerLength/2.f, -markerLength/2.f, 0);
-            for (int i=0; i<markerIds.size(); i++) {
+            for (unsigned i=0; i<markerIds.size(); i++) {
                 if (markerIds[i] == m_idToTrack.getValue()) {
                     //cv::Vec3d rvecs, tvecs;
                     std::vector<double> rvecs,tvecs;
@@ -295,8 +295,8 @@ public:
                 m_numberOfPictureCalibration = 0;
 
                 std::cout << "End of calibration" << std::endl;
-                for (int i=0;i<9;i++)
-                    auto t = m_cameraMatrix.at<double>(0,i);
+//                for (int i=0;i<9;i++)
+//                    auto t = m_cameraMatrix.at<double>(0,i);
 
 //                double mean_error = 0;
 //                std::vector<std::vector<cv::Point2f>> imgPoints;

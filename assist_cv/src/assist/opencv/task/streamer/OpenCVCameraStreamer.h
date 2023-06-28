@@ -35,11 +35,12 @@ public:
     std::thread m_thread;
     std::atomic_int m_run_thread;
     cv::VideoCapture *m_cap_thread;
-    cv::Mat* m_bufferWrite;
-    cv::Mat* m_bufferRead;
 
     core::Params<int> d_cameraId;
     core::Params<bool> d_autofocusOff;
+
+    cv::Mat* m_bufferWrite;
+    cv::Mat* m_bufferRead;
 
     std::mutex m_mutex;
 

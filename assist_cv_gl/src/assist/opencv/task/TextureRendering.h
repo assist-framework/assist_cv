@@ -12,19 +12,16 @@
 
 namespace assist::opencv {
 
-class TextureRendering : public core::TaskNode, public assist::gl::BaseVisualModel {
+
+class TextureRendering : public core::TaskNode {
 public:
 
     core::DataLinkIn<OpenCVImageData> d_inputImage;
     core::DataLinkIn<CornersData> d_corners;
-    Params<Vector4> d_drawcolor;
-    Params<bool> d_activated;
-
     TextureRendering()
     : d_inputImage(initLink(&d_inputImage, "inputImage", "inputImage"))
     , d_corners(initLink(&d_corners,"corners", "Image position corners"))
-    , d_drawcolor(core::TaskNode::initParams(&d_drawcolor, Vector4(1.0f, 1.0f, 1.0f, 1.0f), "drawcolor", "this"))
-    , d_activated(core::TaskNode::initParams(&d_activated, true, "activated", "If true, draw image on screen"))
+
     {
         installTask(std::bind(&TextureRendering::execute,this))
                 .addRequirements<core::TaskRequirement_Connected>({&d_inputImage})
@@ -32,26 +29,62 @@ public:
                 .addInputs<core::TaskInput_OnTaskValidation >();
 
         m_dirty = true;
-        m_textureImage = TEXTURE_UNASSIGNED;
-    }
 
-    virtual ~TextureRendering() {
-        if (m_textureImage != TEXTURE_UNASSIGNED) glDeleteTextures(1, &m_textureImage);
-        m_textureImage = TEXTURE_UNASSIGNED;
     }
 
     void execute() {
         m_dirty = true;
     }
 
-    virtual void draw(assist::gl::BaseCamera * ) {
-        if (!d_activated.getValue()) return;
-        if (!d_inputImage.isConnectedToData()) return;
-        if (!d_corners.isConnectedToData()) return;
+    bool isDirty() { return m_dirty; }
 
-        const Vector3 & C = d_corners.getValue().getOrigin();
-        const Vector3 & X = d_corners.getValue().getX();
-        const Vector3 & Y = d_corners.getValue().getY();
+    void setDirty(bool b) { m_dirty = b; }
+
+protected:
+    bool m_dirty;
+};
+
+
+
+class TextureRenderingGL : public assist::gl::VisualModel<TextureRendering> {
+public:
+    Params<bool> d_activated;
+    Params<Vector4> d_drawcolor;
+
+
+    TextureRenderingGL(core::InternalDataOwner * obj)
+    : assist::gl::VisualModel<TextureRendering>(obj)
+    , d_activated(initParams(&d_activated, true, "activated", "If true, draw image on screen"))
+    , d_drawcolor(initParams(&d_drawcolor, Vector4(1.0f, 1.0f, 1.0f, 1.0f), "drawcolor", "this"))
+    {
+        m_textureImage = TEXTURE_UNASSIGNED;
+    }
+
+    virtual ~TextureRenderingGL() {
+        if (m_textureImage != TEXTURE_UNASSIGNED) glDeleteTextures(1, &m_textureImage);
+        m_textureImage = TEXTURE_UNASSIGNED;
+    }
+
+    void computeBBox(assist::gl::BoundingBox & bbox) override {
+        if (!d_activated.getValue()) return;
+        const Vector3 & C = getThis()->d_corners.getValue().getOrigin();
+        const Vector3 & X = getThis()->d_corners.getValue().getX();
+        const Vector3 & Y = getThis()->d_corners.getValue().getY();
+
+        bbox.include(C);
+        bbox.include(C+X);
+        bbox.include(C+X+Y);
+        bbox.include(C+Y);
+    }
+
+    void draw(assist::gl::BaseCamera * ) override {
+        if (!d_activated.getValue()) return;
+        if (!getThis()->d_inputImage.isConnectedToData()) return;
+        if (!getThis()->d_corners.isConnectedToData()) return;
+
+        const Vector3 & C = getThis()->d_corners.getValue().getOrigin();
+        const Vector3 & X = getThis()->d_corners.getValue().getX();
+        const Vector3 & Y = getThis()->d_corners.getValue().getY();
 
         Vector3 p1 = C;
         Vector3 p2 = C + Y;
@@ -62,10 +95,10 @@ public:
 
         glColor4f(1, 1, 1, 1);
 
-        if (m_dirty)
+        if (getThis()->isDirty())
         {
-            updateTexture(d_inputImage.getValue().asCVMat());
-            m_dirty = false;
+            updateTexture(getThis()->d_inputImage.getValue().asCVMat());
+            getThis()->setDirty(false);
         }
 
         if (m_textureImage != TEXTURE_UNASSIGNED)
@@ -94,18 +127,6 @@ public:
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
     }
 
-    void computeBBox(assist::gl::BoundingBox & bbox) override {
-        if (!d_activated.getValue()) return;
-        const Vector3 & C = d_corners.getValue().getOrigin();
-        const Vector3 & X = d_corners.getValue().getX();
-        const Vector3 & Y = d_corners.getValue().getY();
-
-        bbox.include(C);
-        bbox.include(C+X);
-        bbox.include(C+X+Y);
-        bbox.include(C+Y);
-        bbox.include(C+cross(X,Y)*0.1);
-    }
 
     void updateTexture(const cv::Mat& img) {
         if (img.rows == 0 || img.cols == 0) return;
@@ -170,9 +191,8 @@ public:
         glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
     }
 
-protected:
+private:
     unsigned m_textureImage;
-    bool m_dirty;
 };
 
 }
