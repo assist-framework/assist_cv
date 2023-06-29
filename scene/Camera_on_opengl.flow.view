@@ -1,17 +1,19 @@
 <?xml version="1.0" ?>
 <Node>
     <Context>
-        <CustomGuiContext window="" main_window_name="Assist blueprint" main_window_frequency="25">
-            <GLRenderingFrame name="GlFromProjection" window="Assist blueprint" backgroundColor="0.2 0.2 0.2" camera="Task_OpenCVProjectionCamera23" renderingSize="Full-size" selectionWidth="1">
+        <CustomGuiContext window="Assist blueprint" main_window_name="Assist blueprint" main_window_frequency="25" x="471" y="196" w="1349" h="433">
+            <ExternalWindow name="GL" frequency="57" x="1920" y="29" w="1920" h="1015" />
+            <GLRenderingFrame name="GlFromProjection" window="GL" backgroundColor="0.2 0.2 0.2" camera="Task_OpenCVProjectionCamera23" interaction="AbsoluteCamera" renderingSize="Full-size" selectionWidth="1">
                 <Camera drawzNear="1" drawzFar="1000" resolution="640 480" keepRatio="0" />
             </GLRenderingFrame>
+            <GuiTextEditor name="GuiTextEditor94543262772784" window="Assist blueprint" filename="/home/hadrien/travail/icube-forge.unistra.fr/assist/image/assist_cv/scene/Camera_on_opengl.flow.view" />
         </CustomGuiContext>
     </Context>
-    <DataNode id="479925392">
-        <DataNodeGui position="110 412" size="318 207" />
-    </DataNode>
     <DataNode id="479823112">
         <DataNodeGui position="-268 28" size="288 102" />
+    </DataNode>
+    <DataNode id="479925392">
+        <DataNodeGui position="110 412" size="318 207" />
     </DataNode>
     <RTScheduler id="479681184">
         <NodeTaskGui position="-904 194" />
