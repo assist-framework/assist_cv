@@ -7,6 +7,7 @@
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/gl/camera/BaseCamera.h>
 #include <assist/gl/camera/CameraFactory.h>
+#include <assist/gl/GLContext.h>
 
 namespace assist::opencv::camera {
 
@@ -36,7 +37,7 @@ public:
 //        std::cout << "P = " << Pcam << std::endl;
 //        std::cout << "R = " << Rcam << std::endl;
 
-		Vec2i viewPort = getViewPort();
+        Vec2i viewPort = getContext()->getViewPort();
 
 
 		double height = viewPort[1];

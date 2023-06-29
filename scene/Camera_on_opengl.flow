@@ -2,11 +2,8 @@
 <Node>
     <RequiredPlugin plugin="assist_cv" />
     <RequiredPlugin plugin="assist_gl" />
-<<<<<<< Updated upstream
-    <DataNode classname="OpenCVImageData" name="Data_OpenCVImageData1606" saveValue="1" value="" id="479925392" />
-=======
     <RequiredPlugin plugin="assist_image" />
->>>>>>> Stashed changes
+    <DataNode classname="OpenCVImageData" name="Data_OpenCVImageData1606" saveValue="1" value="" id="479925392" />
     <DataNode classname="ProjectionMatrixData" name="Data_ProjectionMatrixData673" saveValue="1" value="1 0 0 0 0 1 0 0 0 0 1 0 " id="479823112" />
     <DataNode classname="OpenCVImageData" name="Data_OpenCVImageData1606" saveValue="1" value="" id="479925392" />
     <RTScheduler name="Task_RTScheduler1" printLog="0" ellapsed="25" id="479681184" />
