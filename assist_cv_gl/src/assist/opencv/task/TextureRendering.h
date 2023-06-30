@@ -52,9 +52,8 @@ public:
     Params<Vector4> d_drawcolor;
 
 
-    TextureRenderingGL(core::InternalDataOwner * obj)
-    : assist::gl::VisualModel<TextureRendering>(obj)
-    , d_activated(initParams(&d_activated, true, "activated", "If true, draw image on screen"))
+    TextureRenderingGL()
+    : d_activated(initParams(&d_activated, true, "activated", "If true, draw image on screen"))
     , d_drawcolor(initParams(&d_drawcolor, Vector4(1.0f, 1.0f, 1.0f, 1.0f), "drawcolor", "this"))
     {
         m_textureImage = TEXTURE_UNASSIGNED;

@@ -8,7 +8,7 @@ int TextureRenderingClass = core::RegisterObject("TextureRendering")
 .add_task<TextureRendering>();
 
 int TextureRenderingGLClass = assist::gl::VisualFactory::RegisterClass()
-.add<TextureRendering ,TextureRenderingGL >();
+.add_gl<TextureRendering ,TextureRenderingGL >();
 
 }
 
