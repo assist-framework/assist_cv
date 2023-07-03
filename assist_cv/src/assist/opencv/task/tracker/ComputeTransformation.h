@@ -67,7 +67,7 @@ public:
         , m_numberOfPictures(0)
     {
 
-		installTask(std::bind(&computeTransformation::execute,this))
+        installTask(std::bind(&computeTransformation::execute,this))
                 .addRequirements<core::TaskRequirement_Connected>({&d_rotationBase,&d_translationBase})
                 .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_rotationBase,&d_translationBase})
                 .addInputs<core::TaskInput_OnTaskValidation >();
@@ -273,3 +273,5 @@ public:
 
 
 }
+
+
