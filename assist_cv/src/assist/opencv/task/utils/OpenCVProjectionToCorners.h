@@ -56,7 +56,7 @@ public:
         d_corners.setValue(image::CornersData(C,X,Y));
     }
 
-    core::TaskNode::LocalTask::SPtr m_task;
+    core::LocalTask::SPtr m_task;
 
 };
 

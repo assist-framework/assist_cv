@@ -48,7 +48,8 @@ public:
 
         cv::threshold( imageDest, imageDest, p_threshold_value.getValue(), max_BINARY_value,p_threshold_type.getValue() );
 	}
-    core::TaskNode::LocalTask::SPtr m_localTask;
+
+    core::LocalTask::SPtr m_localTask;
 
 };
 

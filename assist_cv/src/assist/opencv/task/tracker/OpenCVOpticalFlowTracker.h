@@ -171,7 +171,7 @@ protected:
 	unsigned m_curr_imageChanges;
 	unsigned m_init_imageChanges;
 
-    core::TaskNode::LocalTask::SPtr m_task;
+    core::LocalTask::SPtr m_task;
 };
 
 ///*!
