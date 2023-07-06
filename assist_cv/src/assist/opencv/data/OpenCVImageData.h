@@ -69,7 +69,7 @@ public:
 
     inline OpenCVImageData& operator = (const OpenCVImageData& in)
     {
-        m_data_cv = in.m_data_cv;
+		copyFrom(in.width(),in.height(),in.channels(),in.depth(),in.data());
         return *this;
     }
 
