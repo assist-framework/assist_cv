@@ -1,0 +1,43 @@
+<?xml version="1.0" ?>
+<Node>
+    <DataNode classname="VTKDicomImageData" name="DataNode94547461437144" saveValue="1" value="" id="-1109141416" />
+    <DataNode classname="ImageTransform" name="DataNode94547469446360" saveValue="1" value="-8.63113e-37 4.57846e-41 2.80588e-33 1 1 1 4.3984e-34 -2.28923e-41 6.32266e-42 0.5" id="-1109132392" />
+    <DataNode classname="BufferImageData" name="DataNode94547470453384" saveValue="1" value="" id="-1109221144" />
+    <DataNode classname="IntrinsicMatrixData" name="DataNode94547470452376" saveValue="1" value="876 0 320 873 240 0" id="-1109189272" />
+    <DataNode classname="BufferImageData" name="DataNode94547471044264" saveValue="1" value="" id="-1109182120" />
+    <DataNode classname="Rigid" name="DataNode94740967853120" saveValue="1" template="3, double" value="-19.4407 -2647.95 -1934.01 -0.535555 0.0144959 -0.0142988 0.844255" id="-1109110096" />
+    <DataNode classname="vector" name="Data_vector1" saveValue="1" template="assist::core::Vec&lt;2, int&gt;, std::allocator&lt;assist::core::Vec&lt;2, int&gt; &gt; " value="" id="1855294464" />
+    <DataNode classname="OpenCVImageData" name="Data_OpenCVImageData1768383859" saveValue="1" value="" id="-1778027536" />
+    <DataNode classname="vector" name="Data_vector1" saveValue="1" template="assist::core::Vec&lt;3, double&gt;, std::allocator&lt;assist::core::Vec&lt;3, double&gt; &gt; " value="-0.0395816 0.0186213 0.0419275 0.111648 0.0181368 0.241336 0.152799 0.0162221 0.0972256" id="-1777953344" />
+    <OpenCV2D3DCalibrator name="OpenCV2D3DCalibrator94547472121952" printLog="1" id="-1109216848">
+        <Connection in="markers3D" data_id="-1777953344" />
+        <Connection in="markers2D" data_id="1855294464" />
+        <Connection in="intrinsicMatrix" data_id="-1109189272" />
+        <Connection out="extrinsicMatrix" data_id="-1109110096" />
+    </OpenCV2D3DCalibrator>
+    <VTKPolyLoader name="VTKPolyLoader94547471359504" printLog="1" filename="" id="-1109132064" />
+    <ImageClickViewer name="ImageClickViewer94547471158832" printLog="1" crossSize="2" id="-1109180800">
+        <Connection in="image" data_id="-1109182120" />
+        <Connection out="clickedPoints" data_id="1855294464" />
+    </ImageClickViewer>
+    <ImageConvertor name="ImageConvertor94547471016656" printLog="1" type="BufferImageData" id="-1109873728">
+        <Connection out="output" data_id="-1109221144" />
+    </ImageConvertor>
+    <VolumicImageSelector name="VolumicImageSelector94547471273024" printLog="1" id="1">
+        <Connection in="imageIn" data_id="-1109221144" />
+        <Connection out="imageOut" data_id="-1109182120" />
+    </VolumicImageSelector>
+    <VTKImageDicomLoader name="VTKImageDicomLoader94547470917296" printLog="1" filename="" alpha="0.1" beta="0" id="-1109212176">
+        <Connection out="image" data_id="-1109141416" />
+        <Connection out="imageTransform" data_id="-1109132392" />
+    </VTKImageDicomLoader>
+    <RTScheduler name="Task_RTScheduler1" printLog="0" ellapsed="25" id="-1778162224" />
+    <OpenCVCameraStreamer name="Task_OpenCVCameraStreamer337" printLog="0" cameraID="0" autofocusOff="1" id="-1777709216">
+        <Connection out="image" data_id="-1778027536" />
+        <Connection inout="scheduler" task_id="-1778162224" link_out="signal" />
+    </OpenCVCameraStreamer>
+    <ConnectToOptiTrack name="Task_ConnectToOptiTrack14" printLog="0" multicastAddress="239.255.42.99" dataPort="1511" scale="1" id="-1777386736">
+        <Connection out="trackedMarkers" data_id="-1777953344" />
+        <Connection inout="scheduler" task_id="-1778162224" link_out="signal" />
+    </ConnectToOptiTrack>
+</Node>
