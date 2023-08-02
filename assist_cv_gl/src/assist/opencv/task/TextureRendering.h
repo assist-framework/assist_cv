@@ -23,7 +23,7 @@ public:
     , d_corners(initLink(&d_corners,"corners", "Image position corners"))
 
     {
-        installTask(std::bind(&TextureRendering::execute,this))
+        installTask("execute", std::bind(&TextureRendering::execute,this,std::placeholders::_1))
                 .addRequirements<core::TaskRequirement_Connected>({&d_inputImage})
                 .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_inputImage})
                 .addInputs<core::TaskInput_OnTaskValidation >();
@@ -32,7 +32,7 @@ public:
 
     }
 
-    void execute() {
+    void execute(core::TaskEvent *) {
         m_dirty = true;
     }
 
@@ -78,8 +78,8 @@ public:
 
     void draw(assist::gl::BaseCamera * ) override {
         if (!d_activated.getValue()) return;
-        if (!getThis()->d_inputImage.isConnectedToData()) return;
-        if (!getThis()->d_corners.isConnectedToData()) return;
+        if (!getThis()->d_inputImage.isConnected()) return;
+        if (!getThis()->d_corners.isConnected()) return;
 
         const Vector3 & C = getThis()->d_corners.getValue().getOrigin();
         const Vector3 & X = getThis()->d_corners.getValue().getX();

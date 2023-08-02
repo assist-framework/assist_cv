@@ -238,7 +238,7 @@ public:
 
                         if (charucoIds.size()==36) {
                             bool isDifferentToLastCapturedPosition = false;
-                            int i=0;
+                            unsigned i=0;
 
                             while( i<charucoCorners.size() && !isDifferentToLastCapturedPosition){
                                 cv::Point2f diff(charucoCorners[i].x - m_lastCapturedPosition[i].x,

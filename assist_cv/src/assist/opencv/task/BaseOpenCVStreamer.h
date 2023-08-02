@@ -53,8 +53,8 @@ public:
         decodeImage(imgData);
         d_image.endEdit();
 
-        if (d_resolution.getValue()[0] != imgData.cols ||
-            d_resolution.getValue()[1] != imgData.rows)
+        if ((int) d_resolution.getValue()[0] != imgData.cols ||
+            (int) d_resolution.getValue()[1] != imgData.rows)
             d_resolution.setValue(Vec2i(imgData.cols,imgData.rows));
 
     }

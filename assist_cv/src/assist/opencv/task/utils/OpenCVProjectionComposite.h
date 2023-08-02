@@ -25,14 +25,13 @@ public:
     , d_projectionMatrix(initLink(&d_projectionMatrix,"projectionMatrix", "Model view matrix (2D/3D projection)"))
     {
 
-		installTask(std::bind(&OpenCVProjectionComposite::execute,this))
-				.addRequirements<core::TaskRequirement_Connected>({&d_projectionMatrix,&d_intrinsicMatrix,&d_extrinsicMatrix})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_intrinsicMatrix,&d_extrinsicMatrix})
-                .addInputs<core::TaskInput_OnTaskValidation >();
+        installTask("execute", std::bind(&OpenCVProjectionComposite::execute,this,std::placeholders::_1))
+        .addRequirements<core::TaskRequirement_Connected>({&d_projectionMatrix,&d_intrinsicMatrix,&d_extrinsicMatrix})
+        .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_intrinsicMatrix,&d_extrinsicMatrix})
+        .addInputs<core::TaskInput_OnTaskValidation >();
     }
 
-	void execute()
-	{
+    void execute(core::TaskEvent *) {
 		image::ProjectionMatrixData P(d_intrinsicMatrix.getValue(), d_extrinsicMatrix.getValue());
         d_projectionMatrix.setValue(P);
     }
