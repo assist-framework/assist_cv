@@ -33,14 +33,14 @@ namespace assist::opencv
 		, d_projectionMatrix(initLink(&d_projectionMatrix,"projectionMatrix","projection Matrix"))
 		{
 
-			installTask(std::bind(&OpenCV3D2DConverter::execute,this))
+            installTask("execute", std::bind(&OpenCV3D2DConverter::execute,this,std::placeholders::_1))
 					.addRequirements<core::TaskRequirement_Connected>({&d_output,&d_input,&d_projectionMatrix})
 					.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_input,&d_projectionMatrix})
                     .addInputs<core::TaskInput_OnTaskValidation >();
 
 		}
 
-		virtual void execute()
+        virtual void execute(core::TaskEvent *)
 		{
             const std::vector<Vector3> & in = d_input.getValue();
             std::vector<Vec2i> & out = d_output.beginEdit();

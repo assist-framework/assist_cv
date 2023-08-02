@@ -34,15 +34,18 @@ public:
 	{
 
 
-		m_task = installTask(std::bind(&OpenCVProjectionToCorners::execute,this))
+        m_task = installTask("execute", std::bind(&OpenCVProjectionToCorners::execute,this,std::placeholders::_1))
 				.addRequirements<core::TaskRequirement_Connected>({&d_corners,&d_projectionMatrix,&d_resolution})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_projectionMatrix,&d_resolution})
                 .addInputs<core::TaskInput_OnTaskValidation >();
 
-		d_depth.addCallback([=](){ m_task.execute();});
+        d_depth.addCallback([=](){
+            core::TaskEvent::SPtr ev = core::TaskEvent::create<core::TaskEvent>();
+            m_task->execute(ev);
+        });
     }
 
-	void execute()
+    void execute(core::TaskEvent *)
 	{
         const image::ProjectionMatrixData & M = d_projectionMatrix.getValue();
 

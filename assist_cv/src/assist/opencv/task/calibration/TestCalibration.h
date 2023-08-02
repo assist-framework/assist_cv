@@ -27,15 +27,18 @@ public:
     , d_draw(initParams(&d_draw,false,"drawCircle", "drawCircle"))
     {
 
-        installTask(std::bind(&TestCalibration::execute,this))
+        installTask("execute", std::bind(&TestCalibration::execute,this,std::placeholders::_1))
                 .addRequirements<core::TaskRequirement_Connected>({&d_markers3d,&d_projectionMatrix,&d_imageIn,})
                 .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_markers3d,&d_projectionMatrix,})
                 .addInputs<core::TaskInput_OnTaskValidation >();
 
-        d_draw.addCallback(std::bind(&TestCalibration::execute,this));
+        d_draw.addCallback([this]() {
+            core::TaskEvent::SPtr ev = core::TaskEvent::create<core::TaskEvent>();
+            execute(ev.get());
+        });
     }
 
-    void execute() {
+    void execute(core::TaskEvent *) {
         if (d_markers3d.isConnected() && d_projectionMatrix.isConnected()){
                 Vec2d pos = d_projectionMatrix.getValue().get2DFrom3DPosition(d_markers3d.getValue());
                 cv::Point p;

@@ -85,7 +85,7 @@ public:
         , m_numberOfPictureCalibration(0)
         , m_initCalibration(false)
     {
-        installTask(std::bind(&ArucoDetection::execute,this))
+        installTask("execute", std::bind(&ArucoDetection::execute,this,std::placeholders::_1))
                 .addRequirements<core::TaskRequirement_Connected>({&d_inputImage})
                 .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_inputImage})
                 .addInputs<core::TaskInput_OnTaskValidation >();
@@ -154,7 +154,7 @@ public:
     }
 
 
-    void execute() {
+    void execute(core::TaskEvent *) {
         detectMarkers();
 }
 

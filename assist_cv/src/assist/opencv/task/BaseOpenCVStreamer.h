@@ -25,13 +25,14 @@ public:
     , d_resolution(initLink(&d_resolution, "resolution", "Image resolution"))
     {
 
-		installTask(std::bind(&BaseOpenCVStreamer::update,this))
+        installTask("update",std::bind(&BaseOpenCVStreamer::update,this,std::placeholders::_1))
 				.addRequirements<core::TaskRequirement_Connected>({&d_image})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_scheduler});
     }
 
     void scheduleEvent() {
-        update();
+        core::TaskEvent::SPtr ev = core::TaskEvent::create<core::TaskEvent>();
+        update(ev.get());
     }
 
     /*!
@@ -39,14 +40,15 @@ public:
      * \brief initialize the streamer
      */
     void init() override {
-        update();
+        core::TaskEvent::SPtr ev = core::TaskEvent::create<core::TaskEvent>();
+        update(ev.get());
     }
 
 	/*!
 	 * \fn update()
 	 * \brief update function
 	 */
-    virtual void update() {
+    virtual void update(core::TaskEvent *) {
         cv::Mat & imgData = d_image.beginEdit().asCVMat();
         decodeImage(imgData);
         d_image.endEdit();

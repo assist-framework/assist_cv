@@ -44,15 +44,26 @@ public:
 	, m_curr_imageChanges(0)
 	, m_init_imageChanges(0)
     {
-		m_task = installTask(std::bind(&OpenCVOpticalFlowTracker::execute,this))
+        m_task = installTask("execute", std::bind(&OpenCVOpticalFlowTracker::execute,this,std::placeholders::_1))
 				.addRequirements<core::TaskRequirement_Connected>({&d_in,&d_out,&d_initImage,&d_currImage})
 				.addRequirements<core::TaskRequirement_DataValid>({&d_in})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_in,&d_initImage,&d_currImage})
 				.addInputs<core::TaskInput_OnTaskValidation >();
 
-		p_opticalsize.addCallback([=](){m_task.execute();});
-		p_opticallevel.addCallback([=](){m_task.execute();});
-		p_opticaliter.addCallback([=](){m_task.execute();});
+        p_opticalsize.addCallback([=](){
+            core::TaskEvent::SPtr ev = core::TaskEvent::create<core::TaskEvent>();
+            m_task->execute(ev);
+        });
+
+        p_opticallevel.addCallback([=](){
+            core::TaskEvent::SPtr ev = core::TaskEvent::create<core::TaskEvent>();
+            m_task->execute(ev);
+        });
+
+        p_opticaliter.addCallback([=](){
+            core::TaskEvent::SPtr ev = core::TaskEvent::create<core::TaskEvent>();
+            m_task->execute(ev);
+        });
 	}
 
     void callback_curr_image() {
@@ -97,7 +108,7 @@ public:
         return true ;
     }
 
-    virtual void execute()
+    virtual void execute(core::TaskEvent *)
 	{
         //check for illegal values
         if (!parametersChecked ())

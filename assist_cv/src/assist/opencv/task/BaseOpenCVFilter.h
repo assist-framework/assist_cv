@@ -31,7 +31,7 @@ public:
     : d_imageIn(initLink(&d_imageIn,"in", "ImageFiltered"))
     , d_imageOut(initLink(&d_imageOut,"out", "ImageFiltered"))
 	{
-		installTask(std::bind(&BaseOpenCVFilter::execute,this))
+        installTask("execute", std::bind(&BaseOpenCVFilter::execute,this,std::placeholders::_1))
 		.addRequirements<core::TaskRequirement_Connected>({&d_imageIn,&d_imageOut})
         .addRequirements<core::TaskRequirement_DataValid>({&d_imageIn})
         .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_imageIn})
@@ -43,7 +43,7 @@ public:
 	* \fn virtual void update ()
 	* \brief function update is called whenever filtering should be applied on the current image
 	*/
-	virtual void execute () {
+    virtual void execute (core::TaskEvent *) {
         const cv::Mat & imgFrom = d_imageIn.getValue().asCVMat();
         if (imgFrom.empty()) return;
         apply(imgFrom,d_imageOut.beginEdit().asCVMat());
