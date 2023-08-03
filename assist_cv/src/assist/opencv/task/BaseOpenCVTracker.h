@@ -26,7 +26,7 @@ public:
 //        d_out.addOption(core::LinkOption::REQUIRED);
 	}
 
-    virtual void execute() = 0;
+    virtual void execute(core::TaskEvent *) = 0;
 
 };
 

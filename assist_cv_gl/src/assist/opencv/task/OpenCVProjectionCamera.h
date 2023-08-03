@@ -148,17 +148,20 @@ public:
 
 		d_keepRatio.addCallback([this](){m_camera->d_keepRatio.setValue(d_keepRatio.getValue());});
 
-        installTask([this](){m_camera->d_resolution.setValue(d_resolution.getValue());})
-        .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification,core::TaskEvent_Connection> >({&d_resolution});
+        installTask("changetResolution", [this](core::TaskEvent *){
+            m_camera->d_resolution.setValue(d_resolution.getValue());
+        })
+        .addInputs<core::TaskInput_OnModification>({&d_resolution})
+        .addInputs<core::TaskInput_OnConnection>({&d_resolution});
 
-
-        installTask(std::bind(&OpenCVProjectionCamera::updateOpenGLMatrices,this))
-        .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification,core::TaskEvent_Connection> >({&d_projection});
+        installTask("updateOpenGLMatrices", std::bind(&OpenCVProjectionCamera::updateOpenGLMatrices,this,std::placeholders::_1))
+        .addInputs<core::TaskInput_OnModification>({&d_projection})
+        .addInputs<core::TaskInput_OnConnection>({&d_projection});
     }
 
     assist::gl::BaseCamera::SPtr getCamera() { return m_camera; }
 
-    void updateOpenGLMatrices() {
+    void updateOpenGLMatrices(core::TaskEvent *) {
         m_camera->decompose(d_projection.getValue());
     }
 

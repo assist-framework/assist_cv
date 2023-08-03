@@ -29,8 +29,9 @@ public:
 	OpenCVApplyMaskFilter()
     :  d_mask( initLink(&d_mask,"mask", "masked image"))
 	{
-		m_localTask.addRequirements<core::TaskRequirement_Connected>({&d_mask})
-		           .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_mask});
+        core::LocalTask::TaskConstructor t(m_localTask);
+        t.addRequirements<core::TaskRequirement_Connected>({&d_mask})
+         .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_mask});
 	}
 
 	/**

@@ -42,17 +42,12 @@ public:
 	, p_opticallevel( initParams(&p_opticallevel, 3, "level", "this"))
 	, p_draw_features_out (initParams(&p_draw_features_out, "draw_pts", "draw tracked points"))
 	, m_curr_imageChanges(0)
-	, m_init_imageChanges(0)
-    {
-		m_task = installTask(std::bind(&OpenCVOpticalFlowTracker::execute,this))
-				.addRequirements<core::TaskRequirement_Connected>({&d_in,&d_out,&d_initImage,&d_currImage})
-				.addRequirements<core::TaskRequirement_DataValid>({&d_in})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_in,&d_initImage,&d_currImage})
-				.addInputs<core::TaskInput_OnTaskValidation >();
-
-		p_opticalsize.addCallback([=](){m_task.execute();});
-		p_opticallevel.addCallback([=](){m_task.execute();});
-		p_opticaliter.addCallback([=](){m_task.execute();});
+    , m_init_imageChanges(0) {
+        installTask("execute", std::bind(&OpenCVOpticalFlowTracker::execute,this,std::placeholders::_1))
+        .addRequirements<core::TaskRequirement_Connected>({&d_in,&d_out,&d_initImage,&d_currImage})
+        .addRequirements<core::TaskRequirement_DataValid>({&d_in})
+        .addInputs<core::TaskInput_OnModification >({&p_opticalsize, &p_opticallevel, &p_opticaliter, &d_in,&d_initImage,&d_currImage})
+        .addInputs<core::TaskInput_OnTaskValidation >();
 	}
 
     void callback_curr_image() {
@@ -97,7 +92,7 @@ public:
         return true ;
     }
 
-    virtual void execute()
+    virtual void execute(core::TaskEvent *)
 	{
         //check for illegal values
         if (!parametersChecked ())
@@ -170,8 +165,6 @@ protected:
 
 	unsigned m_curr_imageChanges;
 	unsigned m_init_imageChanges;
-
-    core::LocalTask::SPtr m_task;
 };
 
 ///*!

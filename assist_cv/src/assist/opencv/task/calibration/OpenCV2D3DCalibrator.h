@@ -29,15 +29,15 @@ public:
     , d_extrinsicMatrix(initLink(&d_extrinsicMatrix, "extrinsicMatrix", "view matrix"))
     {
 
-		installTask(std::bind(&OpenCV2D3DCalibrator::execute,this))
-				.addRequirements<core::TaskRequirement_Connected>({&d_intrinsicMatrix,&d_markers2d,&d_markers3d})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_markers3d,&d_markers2d,&d_intrinsicMatrix})
-                .addInputs<core::TaskInput_OnTaskValidation >();
+        installTask("execute", std::bind(&OpenCV2D3DCalibrator::execute,this,std::placeholders::_1))
+        .addRequirements<core::TaskRequirement_Connected>({&d_intrinsicMatrix,&d_markers2d,&d_markers3d})
+        .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_markers3d,&d_markers2d,&d_intrinsicMatrix})
+        .addInputs<core::TaskInput_OnTaskValidation >();
     }
 
 
 
-    void execute()
+    void execute(core::TaskEvent *)
     {
         const std::vector<Vector3>& p3d = d_markers3d.getValue();
         const std::vector<Vec2i>& p2d = d_markers2d.getValue();

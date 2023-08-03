@@ -35,14 +35,14 @@ public:
     , d_corners(initLink(&d_corners, "corners", "data link to corners"))
     {
 
-		installTask(std::bind(&OpenCV2D3DConverter::execute,this))
+        installTask("execute", std::bind(&OpenCV2D3DConverter::execute,this,std::placeholders::_1))
 				.addRequirements<core::TaskRequirement_Connected>({&d_output,&d_input,&d_resolution,&d_corners})
 				.addRequirements<core::TaskRequirement_DataValid>({&d_corners})
 				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_input,&d_resolution,&d_corners})
                 .addInputs<core::TaskInput_OnTaskValidation >();
 	}
 
-	void execute()
+    void execute(core::TaskEvent *)
 	{
 		Vector3 C = d_corners.getValue().getOrigin() ;
         Vector3 X = d_corners.getValue().getX() ;

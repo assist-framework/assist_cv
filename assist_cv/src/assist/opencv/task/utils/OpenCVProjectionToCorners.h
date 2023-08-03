@@ -32,17 +32,13 @@ public:
     , d_corners(initLink(&d_corners,"corners", "Image position corners"))
     , d_drawCamera(initParams(&d_drawCamera,false, "drawCamera", "Draw camera"))
 	{
-
-
-		m_task = installTask(std::bind(&OpenCVProjectionToCorners::execute,this))
-				.addRequirements<core::TaskRequirement_Connected>({&d_corners,&d_projectionMatrix,&d_resolution})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_projectionMatrix,&d_resolution})
-                .addInputs<core::TaskInput_OnTaskValidation >();
-
-		d_depth.addCallback([=](){ m_task.execute();});
+        installTask("execute", std::bind(&OpenCVProjectionToCorners::execute,this,std::placeholders::_1))
+        .addRequirements<core::TaskRequirement_Connected>({&d_corners,&d_projectionMatrix,&d_resolution})
+        .addInputs<core::TaskInput_OnModification >({&d_depth, &d_projectionMatrix,&d_resolution})
+        .addInputs<core::TaskInput_OnTaskValidation >();
     }
 
-	void execute()
+    void execute(core::TaskEvent *)
 	{
         const image::ProjectionMatrixData & M = d_projectionMatrix.getValue();
 
@@ -55,8 +51,6 @@ public:
 
         d_corners.setValue(image::CornersData(C,X,Y));
     }
-
-    core::LocalTask::SPtr m_task;
 
 };
 
