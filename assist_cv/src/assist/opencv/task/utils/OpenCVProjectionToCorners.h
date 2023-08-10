@@ -33,9 +33,10 @@ public:
     , d_drawCamera(initParams(&d_drawCamera,false, "drawCamera", "Draw camera"))
 	{
         installTask("execute", std::bind(&OpenCVProjectionToCorners::execute,this,std::placeholders::_1))
-        .addRequirements<core::TaskRequirement_Connected>({&d_corners,&d_projectionMatrix,&d_resolution})
-        .addInputs<core::TaskInput_OnModification >({&d_depth, &d_projectionMatrix,&d_resolution})
-        .addInputs<core::TaskInput_OnTaskValidation >();
+        .addRequirements(core::TaskRequirement_Connected::create({&d_corners,&d_projectionMatrix,&d_resolution}))
+        .addInputs(core::TaskInput_OnModification::create({&d_depth, &d_projectionMatrix,&d_resolution}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
     }
 
     void execute(core::TaskEvent *)

@@ -151,12 +151,12 @@ public:
         installTask("changetResolution", [this](core::TaskEvent *){
             m_camera->d_resolution.setValue(d_resolution.getValue());
         })
-        .addInputs<core::TaskInput_OnModification>({&d_resolution})
-        .addInputs<core::TaskInput_OnConnection>({&d_resolution});
+        .addInputs(core::TaskInput_OnModification::create({&d_resolution}))
+        .addInputs(core::TaskInput_OnConnection::create({&d_resolution}));
 
         installTask("updateOpenGLMatrices", std::bind(&OpenCVProjectionCamera::updateOpenGLMatrices,this,std::placeholders::_1))
-        .addInputs<core::TaskInput_OnModification>({&d_projection})
-        .addInputs<core::TaskInput_OnConnection>({&d_projection});
+        .addInputs(core::TaskInput_OnModification::create({&d_projection}))
+        .addInputs(core::TaskInput_OnConnection::create({&d_projection}));
     }
 
     assist::gl::BaseCamera::SPtr getCamera() { return m_camera; }

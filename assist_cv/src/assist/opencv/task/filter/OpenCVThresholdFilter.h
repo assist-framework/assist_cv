@@ -31,15 +31,9 @@ public:
     : p_threshold_value( initParams(&p_threshold_value,TrackBar(0), "value", "threshold value"))
     , p_threshold_type( initParams(&p_threshold_type,TrackBar(3,4), "threshold_type", "threshold type"))
     {
-        p_threshold_value.addCallback([=](){
-            core::TaskEvent::SPtr ev = core::TaskEvent::create<core::TaskEvent>();
-            m_localTask->execute(ev);
-        });
-
-        p_threshold_type.addCallback([=](){
-            core::TaskEvent::SPtr ev = core::TaskEvent::create<core::TaskEvent>();
-            m_localTask->execute(ev);
-        });
+        core::LocalTask::TaskConstructor(m_localTask)
+        .addInputs(core::TaskInput_OnModification::create({&p_threshold_value,&p_threshold_type}))
+        ;
 	}
 
 	/*!

@@ -24,9 +24,10 @@ public:
 
     {
         installTask("execute", std::bind(&TextureRendering::execute,this,std::placeholders::_1))
-                .addRequirements<core::TaskRequirement_Connected>({&d_inputImage})
-                .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_inputImage})
-                .addInputs<core::TaskInput_OnTaskValidation >();
+        .addRequirements(core::TaskRequirement_Connected::create({&d_inputImage}))
+        .addInputs(core::TaskInput_OnModification::create({&d_inputImage}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
 
         m_dirty = true;
 

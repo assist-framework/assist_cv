@@ -44,10 +44,11 @@ public:
 	, m_curr_imageChanges(0)
     , m_init_imageChanges(0) {
         installTask("execute", std::bind(&OpenCVOpticalFlowTracker::execute,this,std::placeholders::_1))
-        .addRequirements<core::TaskRequirement_Connected>({&d_in,&d_out,&d_initImage,&d_currImage})
-        .addRequirements<core::TaskRequirement_DataValid>({&d_in})
-        .addInputs<core::TaskInput_OnModification >({&p_opticalsize, &p_opticallevel, &p_opticaliter, &d_in,&d_initImage,&d_currImage})
-        .addInputs<core::TaskInput_OnTaskValidation >();
+        .addRequirements(core::TaskRequirement_Connected::create({&d_in,&d_out,&d_initImage,&d_currImage}))
+        .addRequirements(core::TaskRequirement_DataValid::create({&d_in}))
+        .addInputs(core::TaskInput_OnModification::create({&p_opticalsize, &p_opticallevel, &p_opticaliter, &d_in,&d_initImage,&d_currImage}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
 	}
 
     void callback_curr_image() {

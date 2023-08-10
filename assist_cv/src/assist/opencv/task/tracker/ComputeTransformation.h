@@ -68,9 +68,10 @@ public:
     {
 
         installTask("execute", std::bind(&computeTransformation::execute,this,std::placeholders::_1))
-                .addRequirements<core::TaskRequirement_Connected>({&d_rotationBase,&d_translationBase})
-                .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_rotationBase,&d_translationBase})
-                .addInputs<core::TaskInput_OnTaskValidation >();
+        .addRequirements(core::TaskRequirement_Connected::create({&d_rotationBase,&d_translationBase}))
+        .addInputs(core::TaskInput_OnModification::create({&d_rotationBase,&d_translationBase}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
 
 
 

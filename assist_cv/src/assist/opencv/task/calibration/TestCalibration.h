@@ -28,14 +28,10 @@ public:
     {
 
         installTask("execute", std::bind(&TestCalibration::execute,this,std::placeholders::_1))
-                .addRequirements<core::TaskRequirement_Connected>({&d_markers3d,&d_projectionMatrix,&d_imageIn,})
-                .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_markers3d,&d_projectionMatrix,})
-                .addInputs<core::TaskInput_OnTaskValidation >();
-
-        d_draw.addCallback([this]() {
-            core::TaskEvent::SPtr ev = core::TaskEvent::create<core::TaskEvent>();
-            execute(ev.get());
-        });
+        .addRequirements(core::TaskRequirement_Connected::create({&d_markers3d,&d_projectionMatrix,&d_imageIn,}))
+        .addInputs(core::TaskInput_OnModification::create({&d_markers3d,&d_projectionMatrix,&d_draw}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
     }
 
     void execute(core::TaskEvent *) {

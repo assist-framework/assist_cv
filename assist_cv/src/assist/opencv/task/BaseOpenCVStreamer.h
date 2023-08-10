@@ -26,22 +26,10 @@ public:
     {
 
         installTask("update",std::bind(&BaseOpenCVStreamer::update,this,std::placeholders::_1))
-				.addRequirements<core::TaskRequirement_Connected>({&d_image})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_scheduler});
-    }
-
-    void scheduleEvent() {
-        core::TaskEvent::SPtr ev = core::TaskEvent::create<core::TaskEvent>();
-        update(ev.get());
-    }
-
-    /*!
-     * \fn init()
-     * \brief initialize the streamer
-     */
-    void init() override {
-        core::TaskEvent::SPtr ev = core::TaskEvent::create<core::TaskEvent>();
-        update(ev.get());
+        .addRequirements(core::TaskRequirement_Connected::create({&d_image}))
+        .addInputs(core::TaskInput_OnModification::create({&d_scheduler}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
     }
 
 	/*!

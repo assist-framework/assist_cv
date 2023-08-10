@@ -36,10 +36,11 @@ public:
     {
 
         installTask("execute", std::bind(&OpenCV2D3DConverter::execute,this,std::placeholders::_1))
-				.addRequirements<core::TaskRequirement_Connected>({&d_output,&d_input,&d_resolution,&d_corners})
-				.addRequirements<core::TaskRequirement_DataValid>({&d_corners})
-				.addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_input,&d_resolution,&d_corners})
-                .addInputs<core::TaskInput_OnTaskValidation >();
+        .addRequirements(core::TaskRequirement_Connected::create({&d_output,&d_input,&d_resolution,&d_corners}))
+        .addRequirements(core::TaskRequirement_DataValid::create({&d_corners}))
+        .addInputs(core::TaskInput_OnModification::create({&d_input,&d_resolution,&d_corners}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
 	}
 
     void execute(core::TaskEvent *)

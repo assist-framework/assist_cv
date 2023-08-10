@@ -32,10 +32,11 @@ public:
     , d_imageOut(initLink(&d_imageOut,"out", "ImageFiltered"))
 	{
         installTask("execute", std::bind(&BaseOpenCVFilter::execute,this,std::placeholders::_1))
-		.addRequirements<core::TaskRequirement_Connected>({&d_imageIn,&d_imageOut})
-        .addRequirements<core::TaskRequirement_DataValid>({&d_imageIn})
-        .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_imageIn})
-        .addInputs<core::TaskInput_OnTaskValidation >();
+        .addRequirements(core::TaskRequirement_Connected::create({&d_imageIn,&d_imageOut}))
+        .addRequirements(core::TaskRequirement_DataValid::create({&d_imageIn}))
+        .addInputs(core::TaskInput_OnModification::create({&d_imageIn}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
 
 	}
 
