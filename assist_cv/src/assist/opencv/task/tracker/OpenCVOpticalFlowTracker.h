@@ -100,15 +100,15 @@ public:
         {
             return ;
         }
-		if(d_initImage.getNumberOfModification() != m_init_imageChanges)
+        if(d_initImage.getLinked()->getNumberOfModification() != m_init_imageChanges)
 		{
-			m_init_imageChanges = d_initImage.getNumberOfModification();
+            m_init_imageChanges = d_initImage.getLinked()->getNumberOfModification();
 			callback_init_image();
 		}
 
-		if(d_currImage.getNumberOfModification() != m_curr_imageChanges)
+        if(d_currImage.getLinked()->getNumberOfModification() != m_curr_imageChanges)
 		{
-			m_curr_imageChanges = d_currImage.getNumberOfModification();
+            m_curr_imageChanges = d_currImage.getLinked()->getNumberOfModification();
 			callback_curr_image();
 		}
 

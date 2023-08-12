@@ -23,6 +23,7 @@ public:
     , d_zFar(initParams(&d_zFar,1000.00, "drawzFar", "zFar in opengl rendering"))
     , d_resolution(initParams(&d_resolution,Vec2u(800,600),"resolution", "Resolution of the image"))
     , d_keepRatio(initParams(&d_keepRatio,true,"keepRatio", "Resolution of the image"))
+    , m_node(core::BaseNode::WPtr())
     {
         initName();
 
@@ -119,12 +120,17 @@ public:
 
     virtual void resetCamera() {}
 
+    core::BaseNode::WPtr getNode() override { return m_node; }
+
+    void setNode(core::BaseNode::WPtr n) { m_node = n; }
+
 private:
     Mat4x4d m_projectionMatrixOpenGL;
     Mat4x4d m_modelViewMatrixOpenGL;
     Mat3x3d cvK;
     Vector3 Pcam;
     Mat3x3d Rcam;
+    core::BaseNode::WPtr m_node;
 };
 
 class OpenCVProjectionCamera : public core::TaskNode, public assist::gl::CameraContainer {
@@ -163,6 +169,10 @@ public:
 
     void updateOpenGLMatrices(core::TaskEvent *) {
         m_camera->decompose(d_projection.getValue());
+    }
+
+    void setCameraNode(core::BaseNode::WPtr node) override {
+        m_camera->setNode(node);
     }
 
 private:
