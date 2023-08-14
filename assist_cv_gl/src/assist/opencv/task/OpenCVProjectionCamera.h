@@ -34,6 +34,8 @@ public:
 
     void setCameraName(const std::string & n) { m_name = n; }
 
+    const std::string getClassName() { return "ProjectionCamera"; }
+
     virtual void preDrawScene() {
 //        std::cout << "P = " << Pcam << std::endl;
 //        std::cout << "R = " << Rcam << std::endl;
