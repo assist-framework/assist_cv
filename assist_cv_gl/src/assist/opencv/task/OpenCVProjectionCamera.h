@@ -36,13 +36,7 @@ public:
 
     const std::string getClassName() { return "ProjectionCamera"; }
 
-    virtual void preDrawScene() {
-//        std::cout << "P = " << Pcam << std::endl;
-//        std::cout << "R = " << Rcam << std::endl;
-
-        Vec2i viewPort = getContext()->getViewPort();
-
-
+    void update_gl_matrices(const Vec2i & viewPort, const gl::BoundingBox &/*simu_boox*/) override {
 		double height = viewPort[1];
 		double width = viewPort[0];
 		if(d_keepRatio.getValue())
@@ -64,20 +58,20 @@ public:
 
 		glViewport(0, 0, width,height);
 
-        ///////////////////////// K3
-        glMatrixMode(GL_PROJECTION);
-        glPushMatrix();
-        glLoadIdentity();
-        glMultMatrixd(m_projectionMatrixOpenGL.ptr());
+//        ///////////////////////// K3
+//        glMatrixMode(GL_PROJECTION);
+//        glPushMatrix();
+//        glLoadIdentity();
+//        glMultMatrixd(m_projectionMatrixOpenGL.ptr());
 
-        glMatrixMode(GL_MODELVIEW);
-        glPushMatrix();
-        glLoadIdentity();
-//        if(d_depth.getValue()<0){
-//                glRotated(180,0,0,1);
-//                glRotated(180,0,1,0);
+//        glMatrixMode(GL_MODELVIEW);
+//        glPushMatrix();
+//        glLoadIdentity();
+////        if(d_depth.getValue()<0){
+////                glRotated(180,0,0,1);
+////                glRotated(180,0,1,0);
 
-        glMultMatrixd(m_modelViewMatrixOpenGL.ptr());
+//        glMultMatrixd(m_modelViewMatrixOpenGL.ptr());
     }
 
     void postDrawScene() {
@@ -89,7 +83,7 @@ public:
 
     void rebuild_projection_opengl(unsigned w,unsigned h) {
         image::ProjectionMatrixData::build_opengl_projection_matrix(cvK,
-                                                             m_projectionMatrixOpenGL,
+                                                             getProjectionMatrix(),
                                                              w,h,
                                                              d_zNear.getValue(),
                                                              d_zFar.getValue());
@@ -97,7 +91,7 @@ public:
 
     void rebuild_modelview_opengl() {
 		image::ProjectionMatrixData::build_opengl_modelview_matrix(Pcam,Rcam,
-                                                            m_modelViewMatrixOpenGL);
+                                                            getModelViewMatrix());
     }
 
     void decompose(const image::ProjectionMatrixData & m) {
@@ -127,8 +121,8 @@ public:
     void setNode(core::BaseNode::WPtr n) { m_node = n; }
 
 private:
-    Mat4x4d m_projectionMatrixOpenGL;
-    Mat4x4d m_modelViewMatrixOpenGL;
+//    Mat4x4d m_projectionMatrixOpenGL;
+//    Mat4x4d m_modelViewMatrixOpenGL;
     Mat3x3d cvK;
     Vector3 Pcam;
     Mat3x3d Rcam;
