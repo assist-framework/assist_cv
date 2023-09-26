@@ -129,7 +129,7 @@ private:
     core::BaseNode::WPtr m_node;
 };
 
-class OpenCVProjectionCamera : public core::TaskNode, public assist::gl::CameraContainer {
+class OpenCVProjectionCamera : public assist::gl::CameraTaskNode {
 public:
 
     DataLinkIn<image::ProjectionMatrixData> d_projection;
