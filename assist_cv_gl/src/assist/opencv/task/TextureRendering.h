@@ -67,6 +67,8 @@ public:
 
     void computeBBox(assist::gl::BoundingBox & bbox) override {
         if (!d_activated.getValue()) return;
+        if (!getThis()->d_corners.isConnected()) return;
+
         const Vector3 & C = getThis()->d_corners.getValue().getOrigin();
         const Vector3 & X = getThis()->d_corners.getValue().getX();
         const Vector3 & Y = getThis()->d_corners.getValue().getY();
