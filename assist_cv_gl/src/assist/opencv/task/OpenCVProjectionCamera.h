@@ -163,6 +163,11 @@ public:
 
     assist::gl::BaseCamera::SPtr getCamera() { return m_camera; }
 
+    assist::gl::BaseCamera::SPtr createCamera()
+    {
+        return 0;
+    }
+
     void updateOpenGLMatrices(core::TaskEvent *) {
         m_camera->decompose(d_projection.getValue());
     }
