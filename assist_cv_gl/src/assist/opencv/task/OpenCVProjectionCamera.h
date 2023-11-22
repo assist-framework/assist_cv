@@ -34,6 +34,8 @@ public:
 
     void setCameraName(const std::string & n) { m_name = n; }
 
+    const std::string getFullName() override { return getClassName() + ":" + getName(); }
+
     const std::string getClassName() { return "ProjectionCamera"; }
 
     void update_gl_matrices(const Vec2i & viewPort, const gl::BoundingBox &/*simu_boox*/) override {
