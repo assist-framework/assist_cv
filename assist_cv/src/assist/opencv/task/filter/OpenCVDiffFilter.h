@@ -1,14 +1,14 @@
 #pragma once
 
-#include <opencv/BaseOpenCVStreamer.h>
-#include <opencv/BaseOpenCVFilter.h>
+#include <assist/opencv/task/BaseOpenCVStreamer.h>
+#include <assist/opencv/task/BaseOpenCVFilter.h>
 
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
 
-namespace assist::opencv::filter {
+namespace assist::opencv {
 
 /*!
 * \class OpenCVDiffFilter
@@ -17,17 +17,18 @@ namespace assist::opencv::filter {
 class OpenCVDiffFilter : public BaseOpenCVFilter {
 public:
 
-    image::DataImage d_diff;
-	DataCallback c_diff;
+    core::DataLinkIn<OpenCVImageData> d_diff;
 
 	/*!
 	* \fn OpenCVDiffFilter ()
 	* \brief Constructor
 	*/
 	OpenCVDiffFilter()
-    : d_diff("image2", "second image",this)	{
-        c_diff.addInput(&d_diff);
-        c_diff.addCallback(std::bind(&OpenCVDiffFilter::update,this));
+    : d_diff(initLink(&d_diff,"image2", "second image"))	{
+        core::LocalTask::TaskConstructor(m_localTask)
+        .addRequirements(core::TaskRequirement_Connected::create({&d_diff}))
+        .addInputs(core::TaskInput_OnModification::create({&d_diff}))
+        ;
 	}
 
 	/*!
@@ -50,7 +51,7 @@ public:
 	* \param[out] imageDest : filtered image
 	*/
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
-        const cv::Mat & diff = d_diff.getValue<cv::Mat>();
+        const cv::Mat & diff = d_diff.getValue().asCVMat();
 
 		if (diff.cols != imageFrom.cols || diff.rows != imageFrom.rows) {
 			std::cerr << "Different size " << diff.cols << " " << imageFrom.cols << " ||| " << diff.rows << " " << imageFrom.rows << std::endl;

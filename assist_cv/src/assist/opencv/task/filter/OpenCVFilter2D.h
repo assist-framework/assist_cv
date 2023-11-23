@@ -1,13 +1,13 @@
 #pragma once
 
-#include <opencv/BaseOpenCVFilter.h>
+#include <assist/opencv/task/BaseOpenCVFilter.h>
 
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
 
-namespace assist::opencv::filter {
+namespace assist::opencv {
 
 /*!
 * \class OpenCVFilter2D
@@ -16,15 +16,19 @@ namespace assist::opencv::filter {
 class OpenCVFilter2D : public BaseOpenCVFilter {
 public:
 
-    Data<int> d_kernelSize ;
+    core::Params<int> p_kernelSize ;
 
     /*!
     * \fn OpenCVFilter2D ()
 	* \brief Constructor
 	*/
     OpenCVFilter2D()
-        : d_kernelSize (initData(&d_kernelSize, 2, "kernelsize", "size of convolution kernel"))
-    {}
+        : p_kernelSize (initParams(&p_kernelSize, 2, "kernelsize", "size of convolution kernel"))
+    {
+        core::LocalTask::TaskConstructor(m_localTask)
+        .addInputs(core::TaskInput_OnModification::create({&p_kernelSize}))
+        ;
+    }
 
 	/*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)
@@ -35,10 +39,10 @@ public:
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
         cv::Point anchor = cv::Point( -1, -1 );
         int delta = 0, ddepth = -1;
-        size_t kernelSize = 2 * d_kernelSize.getValue() + 1;
+        size_t kernelSize = 2 * p_kernelSize.getValue() + 1;
 
         cv::Mat kernel = cv::Mat::ones(kernelSize, kernelSize, CV_32F) * -1.f/(kernelSize*kernelSize) ;
-        kernel.at<float>(d_kernelSize.getValue(), d_kernelSize.getValue()) = 2.f - (1.f/kernelSize) ;
+        kernel.at<float>(p_kernelSize.getValue(), p_kernelSize.getValue()) = 2.f - (1.f/kernelSize) ;
 
         filter2D(imageFrom, imageDest, ddepth , kernel, anchor, delta, cv::BORDER_DEFAULT );
 

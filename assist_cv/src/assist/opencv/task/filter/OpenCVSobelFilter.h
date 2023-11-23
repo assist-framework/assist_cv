@@ -1,13 +1,13 @@
 #pragma once
 
-#include <opencv/BaseOpenCVFilter.h>
+#include <assist/opencv/task/BaseOpenCVFilter.h>
 #include <assist/core/ObjectFactory.h>
 
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
 
-namespace assist::opencv::filter {
+namespace assist::opencv {
 
 /*!
 * \class OpenCVSobelFilter
@@ -17,7 +17,7 @@ class OpenCVSobelFilter : public BaseOpenCVFilter {
 public:
 
 	OpenCVSobelFilter() {
-        c_image.addCallback(std::bind(&OpenCVSobelFilter::update,this)) ;
+
 	}
 
     /*!

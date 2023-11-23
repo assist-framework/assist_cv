@@ -1,14 +1,14 @@
 #pragma once
 
-#include <opencv/BaseOpenCVStreamer.h>
-#include <opencv/BaseOpenCVFilter.h>
+#include <assist/opencv/task/BaseOpenCVStreamer.h>
+#include <assist/opencv/task/BaseOpenCVFilter.h>
 
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
 
-namespace assist::opencv::filter {
+namespace assist::opencv {
 
 /*!
 * \class OpenCVPointMaskFilter
@@ -16,25 +16,25 @@ namespace assist::opencv::filter {
 class OpenCVPointMaskFilter : public BaseOpenCVFilter {
 public:
 	
-	Data<TrackBar> d_dist;
-	Data<TrackBar> d_decrease;
-	Data<TrackBar> d_increase;
-	Data<TrackBar3> d_colorInside;
-	Data<TrackBar3> d_colorOutside;
-    Data<std::vector<Vector2>> d_maskPoints;
+    core::Params<TrackBar> p_dist;
+    core::Params<TrackBar> p_decrease;
+    core::Params<TrackBar> p_increase;
+    core::Params<TrackBar3> p_colorInside;
+    core::Params<TrackBar3> p_colorOutside;
+    core::Params<std::vector<Vector2>> p_maskPoints;
 
 	/*!
 	* \fn OpenCVPointMaskFilter () 
 	* \brief Constructor
 	*/
 	OpenCVPointMaskFilter()
-	: d_dist(initData(&d_dist, (TrackBar)15, "dist", "distance between points"))
-	, d_decrease(initData(&d_decrease,  (TrackBar)0.2, "decrease","decrease fade factor"))
-	, d_increase(initData(&d_increase, (TrackBar)0.5, "increase", "increase fade factor"))
-    , d_colorInside(initData(&d_colorInside, TrackBar3(Vector3(0,255,0)), "colorInside", "change color inside mask"))
-    , d_colorOutside(initData(&d_colorOutside, TrackBar3(Vector3(255,255,255)), "colorOutside", "change color outsidemask"))
-	, d_maskPoints(initData(&d_maskPoints, "points", "list of mask points")) {
-        c_image.addCallback(std::bind(&OpenCVPointMaskFilter::update,this));
+    : p_dist(initParams(&p_dist, (TrackBar)15, "dist", "distance between points"))
+    , p_decrease(initParams(&p_decrease,  (TrackBar)0.2, "decrease","decrease fade factor"))
+    , p_increase(initParams(&p_increase, (TrackBar)0.5, "increase", "increase fade factor"))
+    , p_colorInside(initParams(&p_colorInside, TrackBar3(Vector3(0,255,0)), "colorInside", "change color inside mask"))
+    , p_colorOutside(initParams(&p_colorOutside, TrackBar3(Vector3(255,255,255)), "colorOutside", "change color outsidemask"))
+    , p_maskPoints(initParams(&p_maskPoints, "points", "list of mask points")) {
+
 	}
 
 	/*!
@@ -56,9 +56,9 @@ public:
 //                }
 //            }
 //        }
-        const std::vector<Vector2> & points = d_maskPoints.getValue();
+        const std::vector<Vector2> & points = p_maskPoints.getValue();
 
-		int dist = d_dist.getValue();
+        int dist = p_dist.getValue();
 
 		for (unsigned i=0;i<points.size();i++) {
 			for (int r=-dist;r<dist;r++) {
@@ -71,9 +71,9 @@ public:
 
 					cv::Vec3b & pixel_mask = imageDest.at<cv::Vec3b>(cv::Point(points[i][0]+r,points[i][1]+c));
 
-					pixel_mask = cv::Vec3b((char) d_colorInside.getValue()[0],
-										(char) d_colorInside.getValue()[1],
-										(char) d_colorInside.getValue()[2]);
+                    pixel_mask = cv::Vec3b((char) p_colorInside.getValue()[0],
+                                        (char) p_colorInside.getValue()[1],
+                                        (char) p_colorInside.getValue()[2]);
 				}
 			}
 		}

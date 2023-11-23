@@ -1,8 +1,8 @@
-#include <opencv/filter/OpenCVDiffFilter.h>
+#include <assist/opencv/task/filter/OpenCVDiffFilter.h>
 
-namespace assist::opencv::filter {
+namespace assist::opencv {
 
 int OpenCVDiffFilterClass = core::RegisterObject("OpenCVDiffFilter : absolute difference between two images (openCV's absdiff)")
-.add<OpenCVDiffFilter>();
+.add_task<OpenCVDiffFilter>();
 
 }

@@ -1,8 +1,8 @@
-#include <opencv/filter/OpenCVLinearTransform.h>
+#include <assist/opencv/task/filter/OpenCVLinearTransform.h>
 
-namespace assist::opencv::filter {
+namespace assist::opencv {
 
 int OpenCVLinearTransformClass = core::RegisterObject("OpenCVLinearTransform : Apply linear transform to image (adjust bightness and contrast)")
-.add<OpenCVLinearTransform>();
+.add_task<OpenCVLinearTransform>();
 
 }

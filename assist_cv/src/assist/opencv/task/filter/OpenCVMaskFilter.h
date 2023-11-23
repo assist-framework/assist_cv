@@ -1,14 +1,14 @@
 #pragma once
 
-#include <opencv/BaseOpenCVStreamer.h>
-#include <opencv/BaseOpenCVFilter.h>
+#include <assist/opencv/task/BaseOpenCVStreamer.h>
+#include <assist/opencv/task/BaseOpenCVFilter.h>
 
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
 
-namespace assist::opencv::filter {
+namespace assist::opencv {
 
 /*!
 * \class OpenCVImageMaskFilter
@@ -17,22 +17,22 @@ namespace assist::opencv::filter {
 class OpenCVImageMaskFilter : public BaseOpenCVFilter {
 public:
 	
-    Data<Vec4i> d_color;
-    Data<Vec4i> d_colorReplace;
+    core::Params<Vec4i> p_color;
+    core::Params<Vec4i> p_colorReplace;
 
-    image::DataImage d_mask;
-	DataCallback c_mask;
+    core::DataLinkIn<OpenCVImageData> d_mask;
 
 	/*!
 	* \fn OpenCVImageMaskFilter () 
 	* \brief Constructor
 	*/
 	OpenCVImageMaskFilter()
-    : d_color(initData(&d_color, Vec4i(255,255,255,255), "color", "color of the mask"))
-    , d_colorReplace( initData(&d_colorReplace, Vec4i(0,0,0,255), "colorReplace", "color replaced"))
-    , d_mask("mask", "masked image",this)	{
-        c_mask.addInput(&d_mask);
-        c_mask.addCallback(std::bind(&OpenCVImageMaskFilter::update,this));
+    : p_color(initParams(&p_color, Vec4i(255,255,255,255), "color", "color of the mask"))
+    , p_colorReplace( initParams(&p_colorReplace, Vec4i(0,0,0,255), "colorReplace", "color replaced"))
+    , d_mask(initLink(&d_mask,"mask", "masked image"))	{
+        core::LocalTask::TaskConstructor(m_localTask)
+        .addInputs(core::TaskInput_OnModification::create({&p_color,&p_colorReplace,&d_mask}))
+        ;
 	}
 
 	/**
@@ -42,9 +42,9 @@ public:
 	* \param[out] imageDest : filtered image
 	*/
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
-        const cv::Mat & img = d_mask.getValue<cv::Mat>();
+        const cv::Mat & img = d_mask.getValue().asCVMat();
 
-		const cv::Vec4b black(d_colorReplace.getValue()[2],d_colorReplace.getValue()[1],d_colorReplace.getValue()[0],d_colorReplace.getValue()[3]);
+        const cv::Vec4b black(p_colorReplace.getValue()[2],p_colorReplace.getValue()[1],p_colorReplace.getValue()[0],p_colorReplace.getValue()[3]);
 
 		for(int y=0;y<imageFrom.rows;y++) {
 			for(int x=0;x<imageFrom.cols;x++) {
@@ -57,7 +57,7 @@ public:
 					int g = pixel_mask[1];
 					int b = pixel_mask[0];
 
-					if (r != d_color.getValue()[0] || g != d_color.getValue()[1] || b != d_color.getValue()[2]) imageDest.at<cv::Vec4b>(cv::Point(x,y)) = black;
+                    if (r != p_color.getValue()[0] || g != p_color.getValue()[1] || b != p_color.getValue()[2]) imageDest.at<cv::Vec4b>(cv::Point(x,y)) = black;
 				}
 			}
 		}

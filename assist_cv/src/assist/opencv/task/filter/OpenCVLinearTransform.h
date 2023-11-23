@@ -1,6 +1,6 @@
 #pragma once
 
-#include <opencv/BaseOpenCVFilter.h>
+#include <assist/opencv/task/BaseOpenCVFilter.h>
 
 #include <opencv2/highgui.hpp>
 
@@ -8,7 +8,7 @@
 #include <opencv2/core/saturate.hpp>
 #include <assist/core/ObjectFactory.h>
 
-namespace assist::opencv::filter {
+namespace assist::opencv {
 
 /*!
 * \class OpenCVLinearTransform
@@ -17,19 +17,19 @@ namespace assist::opencv::filter {
 class OpenCVLinearTransform : public BaseOpenCVFilter {
 public:
 
-    Data<TrackBar1> d_contrast;
-    Data<TrackBar1> d_brightness;
-    DataCallback c_contrast_brightness;
+    core::Params<TrackBar1> p_contrast;
+    core::Params<TrackBar1> p_brightness;
 
 	/*!
     * \fn OpenCVLinearTransform ()
 	* \brief Constructor
 	*/
     OpenCVLinearTransform()
-        : d_contrast(initData(&d_contrast,TrackBar1(100,300, 100), "contrast", "contrast"))
-        , d_brightness(initData(&d_brightness,TrackBar1(0,100, 0), "brightness", "brightness"))	{
-        c_contrast_brightness.addInputs({&d_contrast, &d_brightness});
-        c_contrast_brightness.addCallback(std::bind(&OpenCVLinearTransform::update,this));
+        : p_contrast(initParams(&p_contrast,TrackBar1(100,300, 100), "contrast", "contrast"))
+        , p_brightness(initParams(&p_brightness,TrackBar1(0,100, 0), "brightness", "brightness"))	{
+        core::LocalTask::TaskConstructor(m_localTask)
+        .addInputs(core::TaskInput_OnModification::create({&p_contrast,&p_brightness}))
+        ;
 	}
 
 	/*!
@@ -39,7 +39,7 @@ public:
 	* \param[out] imageDest : filtered image
 	*/
     void apply(const cv::Mat & image,cv::Mat & new_image) {
-        double alpha = d_contrast.getValue()/100.0 ; int beta = d_brightness.getValue() ;
+        double alpha = p_contrast.getValue()/100.0 ; int beta = p_brightness.getValue() ;
         std::cout << alpha << " " << beta << std::endl ;
         image.convertTo(new_image, -1, alpha, beta);
 	}

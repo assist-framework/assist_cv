@@ -1,8 +1,8 @@
-#include <opencv/filter/OpenCVColorFilter.h>
+#include <assist/opencv/task/filter/OpenCVColorFilter.h>
 
-namespace assist::opencv::filter {
+namespace assist::opencv {
 
 int OpenCVColorFilterClass = core::RegisterObject("OpenCVColorFilter : filters colors in a predfined RGB range")
-.add<OpenCVColorFilter>();
+.add_task<OpenCVColorFilter>();
 
 }

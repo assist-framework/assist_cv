@@ -1,12 +1,12 @@
 #pragma once
-#include <opencv/BaseOpenCVFilter.h>
+#include <assist/opencv/task/BaseOpenCVFilter.h>
 
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
 
-namespace assist::opencv::filter {
+namespace assist::opencv {
 
 /*!
 * \class OpenCVErodeMask
@@ -15,17 +15,17 @@ namespace assist::opencv::filter {
 class OpenCVErodeMask : public BaseOpenCVFilter {
 public:
 
-    Data<size_t> d_kernel_size;
-    DataCallback c_kernel_size;
+    core::Params<size_t> p_kernel_size;
 
     /*!
     * \fn OpenCVErodeMask ()
     * \brief Constructor
     */
     OpenCVErodeMask()
-    : d_kernel_size(initData(&d_kernel_size, "kernel", "kernel size"))	{
-        c_kernel_size.addInput(&d_kernel_size);
-        c_kernel_size.addCallback(std::bind(&OpenCVErodeMask::update,this));
+    : p_kernel_size(initParams(&p_kernel_size, "kernel", "kernel size"))	{
+        core::LocalTask::TaskConstructor(m_localTask)
+        .addInputs(core::TaskInput_OnModification::create({&p_kernel_size}))
+        ;
     }
 
     /*!
@@ -35,7 +35,7 @@ public:
     * \param[out] imageDest : filtered image
     */
     void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
-        size_t k_size = d_kernel_size.getValue() ;
+        size_t k_size = p_kernel_size.getValue() ;
         cv::Mat element = cv::getStructuringElement(
             cv::MORPH_ELLIPSE,
             cv::Size( 2*k_size + 1, 2*k_size+1 ),

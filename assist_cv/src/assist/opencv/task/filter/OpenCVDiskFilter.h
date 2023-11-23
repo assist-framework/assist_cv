@@ -1,13 +1,13 @@
 #pragma once
 
-#include <opencv/BaseOpenCVFilter.h>
+#include <assist/opencv/task/BaseOpenCVFilter.h>
 
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
 
-namespace assist::opencv::filter {
+namespace assist::opencv {
 
 /*!
  * \class OpenCVDiskFilter
@@ -16,20 +16,20 @@ namespace assist::opencv::filter {
 class OpenCVDiskFilter : public BaseOpenCVFilter {
 public:
 	
-    Data<std::vector<Vec2i> > d_diskCenters;
-    Data<double > d_diskRadius;
-	DataCallback c_update;
+    core::Params<std::vector<Vec2i> > p_diskCenters;
+    core::Params<double > p_diskRadius;
 
 	/*!
 	 * \fn OpenCVDiskFilter ()
 	 * \brief Constructor
 	 */
 	OpenCVDiskFilter()
-    : d_diskCenters(initData(&d_diskCenters, "diskCenters", "disk coordinates"))
-    , d_diskRadius(initData(&d_diskRadius, 0.0,"diskRadius", "disk radius, the first one is used for every disk if #radius != #coordinates"))
+    : p_diskCenters(initParams(&p_diskCenters, "diskCenters", "disk coordinates"))
+    , p_diskRadius(initParams(&p_diskRadius, 0.0,"diskRadius", "disk radius, the first one is used for every disk if #radius != #coordinates"))
     {
-        c_update.addInputs({&d_diskCenters,&d_diskRadius});
-        c_update.addCallback(std::bind(&OpenCVDiskFilter::update,this));
+        core::LocalTask::TaskConstructor(m_localTask)
+        .addInputs(core::TaskInput_OnModification::create({&p_diskCenters,&p_diskRadius}))
+        ;
 	}
 
 	/*!
@@ -48,10 +48,10 @@ public:
             {
                 bool pointIsInBox = false;
 
-				for (unsigned i = 0; i<d_diskCenters.getValue().size(); i++)
+                for (unsigned i = 0; i<p_diskCenters.getValue().size(); i++)
                 {
 
-                    pointIsInBox |= inDisk(Vec2i(x,y),d_diskCenters.getValue()[i],d_diskRadius.getValue());
+                    pointIsInBox |= inDisk(Vec2i(x,y),p_diskCenters.getValue()[i],p_diskRadius.getValue());
 				}
                 if (!pointIsInBox)
                 {

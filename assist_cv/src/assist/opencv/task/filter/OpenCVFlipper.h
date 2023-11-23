@@ -1,13 +1,13 @@
 #pragma once
 
-#include <opencv/BaseOpenCVFilter.h>
+#include <assist/opencv/task/BaseOpenCVFilter.h>
 
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
 
-namespace assist::opencv::filter {
+namespace assist::opencv {
 
 /*!
 * \class OpenCVFlipper
@@ -16,17 +16,17 @@ namespace assist::opencv::filter {
 class OpenCVFlipper : public BaseOpenCVFilter {
 public:
 
-    Data<int> d_axis;
-    DataCallback c_axis;
+    core::Params<int> p_axis;
 
 	/*!
     * \fn OpenCVFlipper ()
 	* \brief Constructor
 	*/
     OpenCVFlipper()
-    : d_axis(initData(&d_axis,-1 , "axis", "axis to flip [-1 .. 1]"))	{
-        c_axis.addInput(&d_axis);
-        c_axis.addCallback(std::bind(&OpenCVFlipper::update,this));
+    : p_axis(initParams(&p_axis,-1 , "axis", "axis to flip [-1 .. 1]"))	{
+        core::LocalTask::TaskConstructor(m_localTask)
+        .addInputs(core::TaskInput_OnModification::create({&p_axis}))
+        ;
 	}
 
 	/*!
@@ -36,7 +36,7 @@ public:
 	* \param[out] imageDest : filtered image
 	*/
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
-        cv::flip(imageFrom, imageDest, d_axis.getValue()) ;
+        cv::flip(imageFrom, imageDest, p_axis.getValue()) ;
 	}
 };
 

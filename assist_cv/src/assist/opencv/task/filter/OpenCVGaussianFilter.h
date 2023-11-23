@@ -1,13 +1,13 @@
 #pragma once
 
-#include <opencv/BaseOpenCVFilter.h>
+#include <assist/opencv/task/BaseOpenCVFilter.h>
 
 #include <opencv2/highgui.hpp>
 
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
 
-namespace assist::opencv::filter {
+namespace assist::opencv {
 
 /*!
 * \class OpenCVGaussianFilter
@@ -16,17 +16,17 @@ namespace assist::opencv::filter {
 class OpenCVGaussianFilter : public BaseOpenCVFilter {
 public:
 	
-	Data<TrackBar2> d_gaussianSize;
-	DataCallback c_gaussianSize;
+    core::Params<TrackBar2> p_gaussianSize;
 
 	/*!
 	* \fn OpenCVGaussianFilter ()
 	* \brief Constructor
 	*/
 	OpenCVGaussianFilter()
-    : d_gaussianSize( initData(&d_gaussianSize, TrackBar2(Vector2(3,3)), "winsize", "window size of the filter")) {
-        c_gaussianSize.addInput(&d_gaussianSize);
-        c_gaussianSize.addCallback(std::bind(&OpenCVGaussianFilter::update,this));
+    : p_gaussianSize( initParams(&p_gaussianSize, TrackBar2(Vector2(3,3)), "winsize", "window size of the filter")) {
+        core::LocalTask::TaskConstructor(m_localTask)
+        .addInputs(core::TaskInput_OnModification::create({&p_gaussianSize}))
+        ;
 	}
 
 	/**
@@ -35,8 +35,8 @@ public:
 	* @param[out] imageDest : filtered image
 	*/
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
-		int sx = d_gaussianSize.getValue()[0];
-		int sy = d_gaussianSize.getValue()[1];
+        int sx = p_gaussianSize.getValue()[0];
+        int sy = p_gaussianSize.getValue()[1];
 		if (sx%2 == 0) sx++;
 		if (sy%2 == 0) sy++;
 
