@@ -27,7 +27,7 @@ public:
 
         installTask("update",std::bind(&BaseOpenCVStreamer::update,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_image}))
-        .addInputs(core::TaskInput_OnModification::create({&d_scheduler}))
+        .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
     }
