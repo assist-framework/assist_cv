@@ -11,7 +11,7 @@ namespace assist::opencv::streamer {
  */
 class BaseOpenCVStreamer : public core::TaskNode {
 public:
-    core::DataLinkInOut<core::DataRTScheduler> d_scheduler;
+    SignalIn d_scheduler;
     core::DataLinkOut<OpenCVImageData> d_image;
     core::DataOut<Vec2u> d_resolution;
 
