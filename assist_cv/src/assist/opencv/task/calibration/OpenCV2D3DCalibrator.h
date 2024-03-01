@@ -12,7 +12,7 @@
 #include <opencv2/opencv.hpp>
 #include <assist/core/model/TaskPolicy.h>
 
-namespace assist::opencv {
+namespace assist::opencv::calibration {
 
 class OpenCV2D3DCalibrator : public core::TaskNode {
 public:

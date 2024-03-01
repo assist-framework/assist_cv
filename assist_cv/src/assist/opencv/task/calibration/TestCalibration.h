@@ -7,7 +7,7 @@
 #include <assist/opencv/data/OpenCVImageData.h>
 #include <assist/core/model/TaskPolicy.h>
 
-namespace assist::opencv::TestCalibration {
+namespace assist::opencv::calibration {
 
 
 
