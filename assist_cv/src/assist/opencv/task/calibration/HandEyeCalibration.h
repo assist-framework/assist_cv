@@ -38,18 +38,19 @@ public:
             cv::Mat rot,trans;
             std::vector<cv::Mat> R_robotBase_endEffector = RigidToRotMat(d_robotBase_endEffector.getValue());
             std::vector<cv::Mat> t_robotBase_endEffector = RigidToPosMat(d_robotBase_endEffector.getValue());
-            std::vector<cv::Mat> R_opticalBase_marker = RigidToRotMat(d_opticalBase_marker.getValue());
-            std::vector<cv::Mat> t_opticalBase_marker = RigidToPosMat(d_opticalBase_marker.getValue());
+            std::vector<cv::Mat> R_opticalBase_marker = RigidToRotMat(d_opticalBase_marker.getValue(), true);
+            std::vector<cv::Mat> t_opticalBase_marker = RigidToPosMat(d_opticalBase_marker.getValue(), true);
             cv::calibrateHandEye(R_robotBase_endEffector,t_robotBase_endEffector,R_opticalBase_marker,t_opticalBase_marker,rot,trans);
             d_outTransform.setValue(CvMatToRigid(rot,trans));
         }
     }
 
-    std::vector<cv::Mat> RigidToPosMat(const std::vector<Rigid3d>& v){
+    std::vector<cv::Mat> RigidToPosMat(const std::vector<Rigid3d>& v, bool invert = false){
         std::vector<cv::Mat> result;
         int numberVectors = v.size();
         for (int i=0; i<numberVectors;i++){
             Rigid3d R = v[i];
+            if(invert) R = Rigid3d(R.transform().inverted());
             cv::Mat mat(3,1,CV_64F);
             for (int j=0;j<3;j++){
                 mat.at<double>(j,0) = R.getCenter()[j];
@@ -59,11 +60,13 @@ public:
         return result;
     }
 
-    std::vector<cv::Mat> RigidToRotMat(const std::vector<Rigid3d>& v){
+    std::vector<cv::Mat> RigidToRotMat(const std::vector<Rigid3d>& v, bool invert = false){
         std::vector<cv::Mat> result;
         int numberVectors = v.size();
         for (int i=0; i<numberVectors;i++){
-            Vec3d rot = v[i].getOrientation().quatToRotationVector();
+            Rigid3d R = v[i];
+            if(invert) R = Rigid3d(R.transform().inverted());
+            Vec3d rot = R.getOrientation().quatToRotationVector();
             cv::Mat mat(3,1,CV_64F);
             for (int j=0;j<3;j++){
                 mat.at<double>(j,0) = rot[j];
