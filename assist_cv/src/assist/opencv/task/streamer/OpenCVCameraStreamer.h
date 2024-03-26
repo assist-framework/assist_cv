@@ -9,7 +9,6 @@
 #include <mutex>
 
 #include "opencv2/opencv.hpp"
-
 namespace assist::opencv::streamer {
 
 // class EvHandler : public core::BaseObject {
@@ -38,6 +37,7 @@ public:
 
     core::Params<int> d_cameraId;
     core::Params<bool> d_autofocusOff;
+    core::Params<int> d_colorSpaceConvert;
 
     cv::Mat* m_bufferWrite;
     cv::Mat* m_bufferRead;
@@ -52,6 +52,7 @@ public:
 
     : d_cameraId(initParams(&d_cameraId, 0, "cameraID", "this"))
     , d_autofocusOff(initParams(&d_autofocusOff, true, "autofocusOff", "disable autofocus"))
+    , d_colorSpaceConvert(initParams(&d_colorSpaceConvert, 4, "colorSpaceConvert", "color Space Convert"))
     , m_bufferWrite(NULL)
     , m_bufferRead(NULL)
     {
@@ -142,11 +143,20 @@ public:
      */
     void decodeImage(cv::Mat & img) override {
         const std::lock_guard<std::mutex> lock(m_mutex);
-        if((m_bufferRead != NULL) && (!m_bufferRead->empty()))
-            m_bufferRead->copyTo(img);
+        if((m_bufferRead != NULL) && (!m_bufferRead->empty())){
+            cv::Mat img2;
+            m_bufferRead->copyTo(img2);
+//            cv::Mat dst = source.clone();
+//            img = img2.cl\one();
+            if (d_colorSpaceConvert.getValue() != 0)
+                cvtColor(img2,img,d_colorSpaceConvert.getValue());
+         }
 
     }
+
+
 
 };
 
 }
+
