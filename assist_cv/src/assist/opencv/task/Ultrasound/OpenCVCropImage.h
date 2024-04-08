@@ -43,7 +43,7 @@ public:
     {
 
         installTask("update",std::bind(&OpenCVCropImage::update,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in,&d_firstpoint,&d_secondpoint}))
         .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
@@ -57,6 +57,7 @@ public:
         OpenCVImageData image_In = d_image_in.getValue();
         Vec2i first_point = d_firstpoint.getValue();
         Vec2i second_point = d_secondpoint.getValue();
+
         cv::Mat & matImageIn = image_In.asCVMat();
 
         OpenCVImageData image_Out = d_image_out.beginEdit();
