@@ -25,10 +25,10 @@ namespace assist::opencv::Ultrasound {
 class OpenCVCropImage : public core::TaskNode {
 public:
     SignalIn d_scheduler;
-    core::DataLinkIn<OpenCVImageData> d_image_in;
-    core::DataLinkOut<OpenCVImageData> d_image_out;
     core::DataLinkIn<Vec2u> d_firstpoint;
     core::DataLinkIn<Vec2u> d_secondpoint;
+    core::DataLinkOut<OpenCVImageData> d_image_out;
+    core::DataLinkIn<OpenCVImageData> d_image_in;
 
     /*!
      * \fn OpenCVCropImage()
