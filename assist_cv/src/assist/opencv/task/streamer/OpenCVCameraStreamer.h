@@ -44,6 +44,8 @@ public:
 
     std::mutex m_mutex;
 
+    core::DataLinkIn<Vec2u> d_resolution;
+
     /*!
      * \fn OpenCVCameraStreamer()
      * \brief default constructor
@@ -55,8 +57,9 @@ public:
     , d_colorSpaceConvert(initParams(&d_colorSpaceConvert, 4, "colorSpaceConvert", "color Space Convert"))
     , m_bufferWrite(NULL)
     , m_bufferRead(NULL)
+    , d_resolution(initLink(&d_resolution, "Resolution","Width x Height"))
     {
-		d_cameraId.addCallback(std::bind(&OpenCVCameraStreamer::createCapture,this));
+        d_cameraId.addCallback(std::bind(&OpenCVCameraStreamer::createCapture,this));
         m_cap_thread = NULL;
         m_run_thread = 0;
     }
@@ -98,9 +101,23 @@ public:
      */
     void createCapture() {
         stopThread();
+        int height = 640;
+        int width = 480;
+        if (d_resolution.isConnected()){
+            Vec2u resolution = d_resolution.getValue();
+            if((resolution[0]!=0) or (resolution[1]!=0)){
+                width = resolution[0];
+                height = resolution[1];
+            }
+        }
         if (m_cap_thread != NULL) delete m_cap_thread;
-
         m_cap_thread = new cv::VideoCapture(d_cameraId.getValue(), cv::CAP_V4L);
+        m_cap_thread->set(cv::CAP_PROP_FRAME_HEIGHT, height);
+        m_cap_thread->set(cv::CAP_PROP_FRAME_WIDTH, width);
+        int res_width = m_cap_thread->get(cv::CAP_PROP_FRAME_WIDTH);
+        int res_height = m_cap_thread->get(cv::CAP_PROP_FRAME_HEIGHT);
+        std::cout << "Resolution: " << res_width << "x" << res_height << std::endl;
+
 
 
         if (!m_cap_thread->isOpened()) {
