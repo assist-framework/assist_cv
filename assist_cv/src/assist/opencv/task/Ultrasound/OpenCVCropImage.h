@@ -8,6 +8,7 @@
 #include <assist/core/type/Mat.h>
 #include <assist/core/type/Vec.h>
 #include <assist/opencv/data/OpenCVImageData.h>
+#include <assist/core/components/RTScheduler.h>
 #include <chrono>
 
 #include <assist/opencv/task/BaseOpenCVFilter.h>
@@ -24,7 +25,7 @@ namespace assist::opencv::Ultrasound {
  */
 class OpenCVCropImage : public core::TaskNode {
 public:
-    SignalIn d_scheduler;
+    SignalIn<core::RTEvent> d_scheduler;
     core::DataLinkIn<Vec2u> d_firstpoint;
     core::DataLinkIn<Vec2u> d_secondpoint;
     core::DataLinkOut<OpenCVImageData> d_image_out;
