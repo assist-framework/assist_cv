@@ -29,7 +29,7 @@ namespace assist::opencv::LiverMarkerTracker {
 
 class OpenCVLiverMarkerTracker : public core::TaskNode {
 public:
-    SignalIn d_scheduler;
+    SignalIn<core::TaskEvent_Any> d_scheduler;
     core::DataLinkOut<OpenCVImageData> d_image_out;
     core::DataLinkOut<OpenCVImageData> d_image_threshold_out;
     core::DataLinkIn<OpenCVImageData> d_image_in;
