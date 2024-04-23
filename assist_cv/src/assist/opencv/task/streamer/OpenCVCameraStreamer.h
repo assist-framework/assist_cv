@@ -129,7 +129,7 @@ public:
         if (!d_autofocusOff.getValue()) {
             m_cap_thread->set(cv::CAP_PROP_AUTOFOCUS, 0);
             std::cout << "Autofocus disabled " << std::endl;
-		}
+        }
 
         m_thread = std::thread([this] () {
             m_run_thread = 1;
@@ -176,4 +176,3 @@ public:
 };
 
 }
-

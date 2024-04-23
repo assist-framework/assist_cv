@@ -16,20 +16,19 @@
 #include <assist/core/type/Mat.h>
 #include <assist/core/type/Vec.h>
 #include <assist/opencv/data/OpenCVImageData.h>
-#include <chrono>
 
 #include <assist/opencv/task/BaseOpenCVFilter.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
-
+#include <assist/core/components/RTScheduler.h>
 
 namespace assist::opencv::LiverMarkerTracker {
 
 
 class OpenCVInverseBlackWhite : public core::TaskNode {
 public:
-    SignalIn<core::TaskEvent_Any> d_scheduler;
+    SignalIn<core::RTEvent> d_scheduler;
     core::DataLinkOut<OpenCVImageData> d_image_out;
     core::DataLinkIn<OpenCVImageData> d_image_in;
 
@@ -59,14 +58,19 @@ public:
         cv::Mat gray_image;
         image.asCVMat().copyTo(image_mat);
         gray_image.convertTo(gray_image, CV_64F);
-        cv::cvtColor(image_mat, gray_image, cv::COLOR_BGR2GRAY);
-        cv::Mat image_gray_invert;
-        cv::bitwise_not(gray_image, image_gray_invert);
-
-        image_out.asCVMat() = image_gray_invert;
-        double minVal, maxVal;
-        cv::minMaxLoc(image_gray_invert, &minVal, &maxVal);
-        image_gray_invert.convertTo(image_gray_invert, CV_8U, 255.0 / (maxVal - minVal), -minVal * 255.0 / (maxVal - minVal));
+        if(image_mat.empty()){
+//            std::cout <<"Error : OpenCVInverseBlackWhite input image is empty" << std::endl;
+            image_out.asCVMat() = image_mat;
+        }
+        else {
+            cv::cvtColor(image_mat, gray_image, cv::COLOR_BGR2GRAY);
+            cv::Mat image_gray_invert;
+            cv::bitwise_not(gray_image, image_gray_invert);
+            double minVal, maxVal;
+            cv::minMaxLoc(image_gray_invert, &minVal, &maxVal);
+            image_gray_invert.convertTo(image_gray_invert, CV_8U, 255.0 / (maxVal - minVal), -minVal * 255.0 / (maxVal - minVal));
+            image_out.asCVMat() = image_gray_invert;
+        }
         d_image_out.setValue(image_out);
         d_image_out.endEdit();
     }
