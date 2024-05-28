@@ -115,7 +115,6 @@ public:
 //            }
 //        }
         if (m_cap_thread != NULL) delete m_cap_thread;
-        std::cout << "Resolution: " << d_width.getValue() << "x" << d_height.getValue() << std::endl;
         m_cap_thread = new cv::VideoCapture(d_cameraId.getValue(), cv::CAP_V4L);
         m_cap_thread->set(cv::CAP_PROP_FRAME_HEIGHT, d_height.getValue());
         m_cap_thread->set(cv::CAP_PROP_FRAME_WIDTH, d_width.getValue());
