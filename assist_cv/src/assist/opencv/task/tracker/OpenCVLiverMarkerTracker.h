@@ -40,16 +40,19 @@ public:
     int next_compte =0;
     int deletion_compte = 0;
     int indice_target = 0;
+    int index_compte = 0;
     bool delete_marker = false;
     bool initialisation;
     bool launching = false;
     bool validation = false;
+    bool index = false;
     double min = 7.5;
     double max = 12.5;
     double max_size = 100;
     double lowThreshold = 250;
     double highThreshold = 254;
     std::vector<cv::Point> centre;
+    std::vector<int> index_list;
 
     SignalIn<core::RTEvent> d_scheduler;
 
@@ -58,12 +61,14 @@ public:
     core::DataLinkIn<utils::Button> d_button_reboot;
     core::DataLinkIn<utils::Button> d_button_next;
     core::DataLinkIn<utils::Button> d_button_deletion;
+    core::DataLinkIn<utils::Button> d_button_index;
 
     core::DataLinkIn<OpenCVImageData> d_image_in;
 
     core::DataLinkIn<Vec2d> d_windows_area;
     core::DataLinkIn<double> d_windows_size;
     core::DataLinkIn<Vec2d> d_windows_intensity;
+    core::DataLinkIn<Vec2i> d_index;
 
 
     core::DataLinkOut<OpenCVImageData> d_image_out;
@@ -84,13 +89,14 @@ public:
         , d_button_reboot(initLink(&d_button_reboot, "Reset", "Reset list of markers"))
         , d_button_next(initLink(&d_button_next, "Next", "Move to the next marker"))
         , d_button_deletion(initLink(&d_button_deletion, "Delete", "Press when you want to delete a marker"))
+        , d_button_index(initLink(&d_button_index, "Index", "Change the index of two markers"))
 
         , d_image_in(initLink(&d_image_in,"imageIn", "Image input"))
 
         , d_windows_area(initLink(&d_windows_area, "Area", "Min and max of area of the markers that will be targeting"))
         , d_windows_size(initLink(&d_windows_size, "Size", "Max of size of the markers that will be targeting"))
         , d_windows_intensity(initLink(&d_windows_intensity, "Intensity", "Min and max of the intensity for the markers"))
-
+        , d_index(initLink(&d_index, "Index", "Index of the markers that will be sitch"))
 
         , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
         , d_image_threshold_out(initLink(&d_image_threshold_out,"threshold", "Image output"))
@@ -128,10 +134,14 @@ public:
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
                 .addInputs(core::TaskInput_OnAnyEvent::create({&d_button_next}))
                 ;
-
         installTask("deletion_marker",std::bind(&OpenCVLiverMarkerTracker::deletion_marker,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
                 .addInputs(core::TaskInput_OnAnyEvent::create({&d_button_deletion}))
+                ;
+
+        installTask("index_invert",std::bind(&OpenCVLiverMarkerTracker::index_invert,this,std::placeholders::_1))
+                .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
+                .addInputs(core::TaskInput_OnAnyEvent::create({&d_button_index}))
                 ;
     }
 
@@ -159,6 +169,7 @@ public:
         std::cout << "Reset of the markers" << std::endl;
         initialisation = true;
         validation = false;
+        index_list.clear();
         centre.clear();
     }
 
@@ -179,6 +190,30 @@ public:
         }
         else{
             deletion_compte++;
+        }
+    }
+
+    void index_invert(core::TaskEvent *){
+        if(index_compte!=0){
+            index = true;
+            int n = index_list.size();
+            if(n > 2){
+                if(d_index.isConnected()){
+                    Vec2i vec = d_index.getValue();
+                    int k = vec[0];
+                    int l = vec[1];
+                    if((k<n) and (l<n) and (k!=l)){
+                        auto k_index = std::distance(index_list.begin(),std::find(index_list.begin(), index_list.end(), k));
+                        auto l_index = std::distance(index_list.begin(),std::find(index_list.begin(), index_list.end(), l));
+                        std::cout << "Avant le swap : " << index_list <<std::endl;
+                        std::swap(index_list[k_index],index_list[l_index]);
+                        std::cout << "Apres le swap : " << index_list <<std::endl;
+                    }
+                }
+            }
+        }
+        else{
+            index_compte++;
         }
     }
 
@@ -221,11 +256,13 @@ public:
             }
             else{
                 if(delete_marker){
-                    centre.erase(centre.begin() + indice_target);
-                    delete_marker = false;
+                    if(centre.size()>1){
+                        centre.erase(centre.begin() + indice_target);
+                        index_list.pop_back();
+                        delete_marker = false;
+                    }
                 }
             }
-
             OpenCVImageData image_out = d_image_out.beginEdit();
             OpenCVImageData image = d_image_in.getValue();
             cv::Mat image_mat;
@@ -259,12 +296,13 @@ public:
                                     if(area_2 < max_size){
                                         rectangle(image_mat_brg,cv::Point(r.x-10,r.y-10), cv::Point(r.x+r.width+10,r.y+r.height+10), cv::Scalar(0,0,255),2,8,0);
                                         std::ostringstream ss;
-                                        j++;
+                                        index_list.push_back(j);
                                         ss << j;
                                         cv::putText(image_mat_brg, ss.str(), cv::Point(r.x + r.width / 2, r.y - 10),cv::FONT_HERSHEY_SIMPLEX, 0.75, cv::Scalar(0, 255, 0), 2);
                                         cv::Moments moments = cv::moments(contours[i]);
                                         cv::Point centroid(moments.m10 / moments.m00, moments.m01 / moments.m00);
                                         centre.push_back(centroid);
+                                        j++;
                                     }
                                 }
                             }
@@ -278,7 +316,6 @@ public:
                             d_image_threshold_out.setValue(image_out_threshold);
                             d_image_threshold_out.endEdit();
                         }
-
                         std::vector<std::vector<cv::Point>> contours;
                         std::vector<cv::Vec4i> hierarchy;
                         cv::findContours(edges, contours, hierarchy, cv::RETR_CCOMP, cv::CHAIN_APPROX_SIMPLE );
@@ -304,13 +341,13 @@ public:
                                 if(i == indice_target){
                                     rectangle(image_mat_brg,cv::Point(r.x-10,r.y-10), cv::Point(r.x+r.width+10,r.y+r.height+10), cv::Scalar(255,0,0),2,8,0);
                                     std::ostringstream ss;
-                                    ss << i;
+                                    ss << index_list[i];
                                     cv::putText(image_mat_brg, ss.str(), cv::Point(r.x + r.width / 2, r.y - 10),cv::FONT_HERSHEY_SIMPLEX, 0.75, cv::Scalar(0, 255, 0), 2);
                                 }
                                 else{
                                     rectangle(image_mat_brg,cv::Point(r.x-10,r.y-10), cv::Point(r.x+r.width+10,r.y+r.height+10), cv::Scalar(0,0,255),2,8,0);
                                     std::ostringstream ss;
-                                    ss << i;
+                                    ss << index_list[i];
                                     cv::putText(image_mat_brg, ss.str(), cv::Point(r.x + r.width / 2, r.y - 10),cv::FONT_HERSHEY_SIMPLEX, 0.75, cv::Scalar(0, 255, 0), 2);
                                 }
 
@@ -353,9 +390,10 @@ public:
             }
             if (d_positions_of_the_markers.isConnected()){
                 Position_Points.clear();
+                Position_Points.resize(index_list.size());
                 for (size_t m;m<centre.size();m++) {
-                    Vec2i point_vec(centre[m].x, centre[m].y);
-                    Position_Points.push_back(point_vec);
+                    Vec2i point_vec(centre[index_list[m]].x, centre[index_list[m]].y);
+                    Position_Points[m] = point_vec;
                 }
                 d_positions_of_the_markers.beginEdit();
                 d_positions_of_the_markers.setValue(Position_Points);
