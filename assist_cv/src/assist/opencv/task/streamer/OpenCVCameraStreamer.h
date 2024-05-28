@@ -44,7 +44,8 @@ public:
 
     std::mutex m_mutex;
 
-    core::DataLinkIn<Vec2u> d_resolution;
+    core::Params<int> d_height;
+    core::Params<int> d_width;
 
     /*!
      * \fn OpenCVCameraStreamer()
@@ -57,9 +58,12 @@ public:
     , d_colorSpaceConvert(initParams(&d_colorSpaceConvert, 4, "colorSpaceConvert", "color Space Convert"))
     , m_bufferWrite(NULL)
     , m_bufferRead(NULL)
-    , d_resolution(initLink(&d_resolution, "Resolution","Width x Height"))
+    , d_height(initParams(&d_height, 640, "Height", "Height of the image"))
+    , d_width(initParams(&d_width, 480, "Width", "Width of the image"))
     {
         d_cameraId.addCallback(std::bind(&OpenCVCameraStreamer::createCapture,this));
+        d_height.addCallback(std::bind(&OpenCVCameraStreamer::createCapture,this));
+        d_width.addCallback(std::bind(&OpenCVCameraStreamer::createCapture,this));
         m_cap_thread = NULL;
         m_run_thread = 0;
     }
@@ -101,19 +105,20 @@ public:
      */
     void createCapture() {
         stopThread();
-        int height = 640;
-        int width = 480;
-        if (d_resolution.isConnected()){
-            Vec2u resolution = d_resolution.getValue();
-            if((resolution[0]!=0) or (resolution[1]!=0)){
-                width = resolution[0];
-                height = resolution[1];
-            }
-        }
+//        int height = 640;
+//        int width = 480;
+//        if (d_resolution.isConnected()){
+//            Vec2u resolution = d_resolution.getValue();
+//            if((resolution[0]!=0) or (resolution[1]!=0)){
+//                width = resolution[0];
+//                height = resolution[1];
+//            }
+//        }
         if (m_cap_thread != NULL) delete m_cap_thread;
+        std::cout << "Resolution: " << d_width.getValue() << "x" << d_height.getValue() << std::endl;
         m_cap_thread = new cv::VideoCapture(d_cameraId.getValue(), cv::CAP_V4L);
-        m_cap_thread->set(cv::CAP_PROP_FRAME_HEIGHT, height);
-        m_cap_thread->set(cv::CAP_PROP_FRAME_WIDTH, width);
+        m_cap_thread->set(cv::CAP_PROP_FRAME_HEIGHT, d_height.getValue());
+        m_cap_thread->set(cv::CAP_PROP_FRAME_WIDTH, d_width.getValue());
         int res_width = m_cap_thread->get(cv::CAP_PROP_FRAME_WIDTH);
         int res_height = m_cap_thread->get(cv::CAP_PROP_FRAME_HEIGHT);
         std::cout << "Resolution: " << res_width << "x" << res_height << std::endl;
