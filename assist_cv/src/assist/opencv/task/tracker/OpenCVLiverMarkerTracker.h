@@ -68,7 +68,7 @@ public:
     core::DataLinkIn<Vec2d> d_windows_area;
     core::DataLinkIn<double> d_windows_size;
     core::DataLinkIn<Vec2d> d_windows_intensity;
-    core::DataLinkIn<Vec2i> d_index;
+    core::DataLinkIn<std::vector<int>> d_index;
 
 
     core::DataLinkOut<OpenCVImageData> d_image_out;
@@ -145,6 +145,17 @@ public:
                 ;
     }
 
+    int find_index(std::vector<int> list, int valeur){
+        int n = list.size();
+        int index = 0;
+        for(int i=0;i<n;i++){
+            if(valeur==list[i]){
+                return(i);
+            }
+        }
+        return(-1);
+    }
+
     void launch(core::TaskEvent *){
         if(launching_compte!=0){
             std::cout << "Launch of the tracker" << std::endl;
@@ -197,18 +208,12 @@ public:
         if(index_compte!=0){
             index = true;
             int n = index_list.size();
-            if(n > 2){
-                if(d_index.isConnected()){
-                    Vec2i vec = d_index.getValue();
-                    int k = vec[0];
-                    int l = vec[1];
-                    if((k<n) and (l<n) and (k!=l)){
-                        auto k_index = std::distance(index_list.begin(),std::find(index_list.begin(), index_list.end(), k));
-                        auto l_index = std::distance(index_list.begin(),std::find(index_list.begin(), index_list.end(), l));
-                        std::cout << "Avant le swap : " << index_list <<std::endl;
-                        std::swap(index_list[k_index],index_list[l_index]);
-                        std::cout << "Apres le swap : " << index_list <<std::endl;
-                    }
+            if(d_index.isConnected()){
+                std::vector<int> vec = d_index.getValue();
+                if(n == vec.size()){
+                    std::cout << "Index list before swap : " << index_list <<std::endl;
+                    index_list = vec;
+                    std::cout << "Index list after swap : " << index_list <<std::endl;
                 }
             }
         }
@@ -341,13 +346,15 @@ public:
                                 if(i == indice_target){
                                     rectangle(image_mat_brg,cv::Point(r.x-10,r.y-10), cv::Point(r.x+r.width+10,r.y+r.height+10), cv::Scalar(255,0,0),2,8,0);
                                     std::ostringstream ss;
-                                    ss << index_list[i];
+                                    auto k = std::distance(index_list.begin(),std::find(index_list.begin(), index_list.end(), i));
+                                    ss << k;
                                     cv::putText(image_mat_brg, ss.str(), cv::Point(r.x + r.width / 2, r.y - 10),cv::FONT_HERSHEY_SIMPLEX, 0.75, cv::Scalar(0, 255, 0), 2);
                                 }
                                 else{
                                     rectangle(image_mat_brg,cv::Point(r.x-10,r.y-10), cv::Point(r.x+r.width+10,r.y+r.height+10), cv::Scalar(0,0,255),2,8,0);
                                     std::ostringstream ss;
-                                    ss << index_list[i];
+                                    auto k = std::distance(index_list.begin(),std::find(index_list.begin(), index_list.end(), i));
+                                    ss << k;
                                     cv::putText(image_mat_brg, ss.str(), cv::Point(r.x + r.width / 2, r.y - 10),cv::FONT_HERSHEY_SIMPLEX, 0.75, cv::Scalar(0, 255, 0), 2);
                                 }
 
@@ -391,7 +398,7 @@ public:
             if (d_positions_of_the_markers.isConnected()){
                 Position_Points.clear();
                 Position_Points.resize(index_list.size());
-                for (size_t m;m<centre.size();m++) {
+                for (int m = 0;m<centre.size();m++) {
                     Vec2i point_vec(centre[index_list[m]].x, centre[index_list[m]].y);
                     Position_Points[m] = point_vec;
                 }

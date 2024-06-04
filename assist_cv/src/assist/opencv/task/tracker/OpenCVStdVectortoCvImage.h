@@ -23,6 +23,16 @@
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/components/RTScheduler.h>
 
+#include "assist/opencv/task/BaseOpenCVStreamer.h"
+#include <stdio.h>
+
+#include <atomic>
+#include <string>
+#include <thread>
+#include <mutex>
+
+#include "opencv2/opencv.hpp"
+
 namespace assist::opencv::LiverMarkerTracker {
 
 
@@ -30,6 +40,7 @@ class OpenCVStdVectortoCvImage : public core::TaskNode {
 public:
     core::DataLinkIn<std::vector<double>> d_vector_in;
     core::DataLinkOut<OpenCVImageData> d_image_out;
+    core::DataLinkIn<bool> d_transposition;
 
     /*!
      * \fn OpenCVStdVectortoCvImage()
@@ -38,7 +49,8 @@ public:
      */
     OpenCVStdVectortoCvImage()
     : d_vector_in(initLink(&d_vector_in,"Std::Vector Input", "Image input"))
-    , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
+    , d_image_out(initLink(&d_image_out,"Transpose", "Transpose the output image"))
+    , d_transposition(initLink(&d_transposition,"imageOut", "Image output"))
     {
 
         installTask("execute",std::bind(&OpenCVStdVectortoCvImage::execute,this,std::placeholders::_1))
@@ -53,7 +65,12 @@ public:
         std::vector vec = d_vector_in.getValue();
         cv::Mat image_mat(2048,2048,CV_64FC1);
         memcpy(image_mat.data, vec.data(), vec.size() * sizeof(double));
-        cv::transpose(image_mat,image_mat);
+        if(d_transposition.isConnected()){
+            if(d_transposition.getValue())
+            {
+                cv::transpose(image_mat,image_mat);
+            }
+        }
         cv::normalize(image_mat, image_mat, 0, 255, cv::NORM_MINMAX, CV_8UC1);
         image_out.asCVMat() = image_mat;
         d_image_out.setValue(image_out);

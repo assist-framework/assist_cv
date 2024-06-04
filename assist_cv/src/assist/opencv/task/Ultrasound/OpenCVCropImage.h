@@ -36,18 +36,18 @@ public:
      * \brief Basic constructor
      */
     OpenCVCropImage()
-    : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
-    , d_firstpoint(initLink(&d_firstpoint, "First Point","Resolution"))
-    , d_secondpoint(initLink(&d_secondpoint, "Second Point","Resolution"))
-    , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
-    , d_image_in(initLink(&d_image_in,"imageIn", "Image input"))
+        : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
+        , d_firstpoint(initLink(&d_firstpoint, "First Point","Resolution"))
+        , d_secondpoint(initLink(&d_secondpoint, "Second Point","Resolution"))
+        , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
+        , d_image_in(initLink(&d_image_in,"imageIn", "Image input"))
     {
 
         installTask("update",std::bind(&OpenCVCropImage::update,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in,&d_firstpoint,&d_secondpoint}))
-        .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        ;
+                .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in,&d_firstpoint,&d_secondpoint}))
+                .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
+                .addInputs(core::TaskInput_OnTaskValidation::create())
+                ;
     }
 
     /*!
@@ -68,27 +68,49 @@ public:
         int n1 = first_point[1];
         int m2 = second_point[0];
         int n2 = second_point[1];
+
+        if(n2>matImageOut.size().height){
+            n2 = matImageOut.size().height;
+            if(n1>matImageOut.size().height){
+                n1 = matImageOut.size().height  ;
+            }
+        }
+        if(m2>matImageOut.size().width){
+            m2 = matImageOut.size().width;
+            if(m1>matImageOut.size().width){
+                m1 = matImageOut.size().width  ;
+            }
+        }
         cv::Rect roiRect(m1, n1, m2 - m1, n2 - n1);
 
-        if((roiRect.size().width < matImageOut.size().width) and (roiRect.size().height < matImageOut.size().height)){
-            cv::Mat roiImage = matImageOut(roiRect).clone();
-            image_Out.asCVMat() = roiImage;
-            d_image_out.setValue(image_Out);
-            d_image_out.endEdit();
-        }
-        else if (roiRect.size().height < matImageOut.size().height) {
-            cv::Rect roiRect2(m1, n1, matImageOut.size().width, n2 - n1);
-            cv::Mat roiImage = matImageOut(roiRect2).clone();
-            image_Out.asCVMat() = roiImage;
-            d_image_out.setValue(image_Out);
-            d_image_out.endEdit();
-        }
-        else if (roiRect.size().width < matImageOut.size().width) {
-            cv::Rect roiRect2(m1, n1, m2-m1, matImageOut.size().height);
-            cv::Mat roiImage = matImageOut(roiRect2).clone();
-            image_Out.asCVMat() = roiImage;
-            d_image_out.setValue(image_Out);
-            d_image_out.endEdit();
+
+        if((m1<m2) and (n1<n2)){
+
+            if((roiRect.size().width < matImageOut.size().width) and (roiRect.size().height < matImageOut.size().height)){
+                cv::Mat roiImage = matImageOut(roiRect).clone();
+                image_Out.asCVMat() = roiImage;
+                d_image_out.setValue(image_Out);
+                d_image_out.endEdit();
+            }
+            else if (roiRect.size().height < matImageOut.size().height) {
+                cv::Rect roiRect2(m1, n1, matImageOut.size().width, n2 - n1);
+                cv::Mat roiImage = matImageOut(roiRect2).clone();
+                image_Out.asCVMat() = roiImage;
+                d_image_out.setValue(image_Out);
+                d_image_out.endEdit();
+            }
+            else if (roiRect.size().width < matImageOut.size().width) {
+                cv::Rect roiRect2(m1, n1, m2-m1, matImageOut.size().height);
+                cv::Mat roiImage = matImageOut(roiRect2).clone();
+                image_Out.asCVMat() = roiImage;
+                d_image_out.setValue(image_Out);
+                d_image_out.endEdit();
+            }
+            else{
+                image_Out.asCVMat() = matImageOut;
+                d_image_out.setValue(image_Out);
+                d_image_out.endEdit();
+            }
         }
         else{
             image_Out.asCVMat() = matImageOut;
