@@ -49,8 +49,8 @@ public:
      */
     OpenCVStdVectortoCvImage()
     : d_vector_in(initLink(&d_vector_in,"Std::Vector Input", "Image input"))
-    , d_image_out(initLink(&d_image_out,"Transpose", "Transpose the output image"))
-    , d_transposition(initLink(&d_transposition,"imageOut", "Image output"))
+    , d_transposition(initLink(&d_image_out,"Transpose", "Transpose the output image"))
+    , d_image_out(initLink(&d_transposition,"imageOut", "Image output"))
     {
 
         installTask("execute",std::bind(&OpenCVStdVectortoCvImage::execute,this,std::placeholders::_1))
