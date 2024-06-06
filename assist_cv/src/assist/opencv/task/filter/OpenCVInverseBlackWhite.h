@@ -23,7 +23,7 @@
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/components/RTScheduler.h>
 
-namespace assist::opencv::LiverMarkerTracker {
+namespace assist::opencv::Filter {
 
 
 class OpenCVInverseBlackWhite : public core::TaskNode {
@@ -31,6 +31,7 @@ public:
     SignalIn<core::RTEvent> d_scheduler;
     core::DataLinkOut<OpenCVImageData> d_image_out;
     core::DataLinkIn<OpenCVImageData> d_image_in;
+    bool connected = false;
 
     /*!
      * \fn OpenCVCropImage()
@@ -48,6 +49,16 @@ public:
         .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
+
+        installTask("connection",std::bind(&OpenCVInverseBlackWhite::connection,this,std::placeholders::_1))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
+        .addInputs(core::TaskInput_OnAnyEvent::create({&d_image_in}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        ;
+    }
+
+    void connection(core::TaskEvent *){
+        connected = true;
     }
 
     void execute(core::TaskEvent *){
@@ -59,17 +70,28 @@ public:
         image.asCVMat().copyTo(image_mat);
         gray_image.convertTo(gray_image, CV_64F);
         if(image_mat.empty()){
-//            std::cout <<"Error : OpenCVInverseBlackWhite input image is empty" << std::endl;
+            //            std::cout <<"Error : OpenCVGreyFilter input image is empty" << std::endl;
             image_out.asCVMat() = image_mat;
         }
         else {
-            cv::cvtColor(image_mat, gray_image, cv::COLOR_BGR2GRAY);
-            cv::Mat image_gray_invert;
-            cv::bitwise_not(gray_image, image_gray_invert);
-            double minVal, maxVal;
-            cv::minMaxLoc(image_gray_invert, &minVal, &maxVal);
-            image_gray_invert.convertTo(image_gray_invert, CV_8U, 255.0 / (maxVal - minVal), -minVal * 255.0 / (maxVal - minVal));
-            image_out.asCVMat() = image_gray_invert;
+            if (image_mat.channels() == 3) {
+                cv::cvtColor(image_mat, gray_image, cv::COLOR_BGR2GRAY);
+                cv::Mat image_gray_invert;
+                cv::bitwise_not(gray_image, image_gray_invert);
+                double minVal, maxVal;
+                cv::minMaxLoc(image_gray_invert, &minVal, &maxVal);
+                image_gray_invert.convertTo(image_gray_invert, CV_8U, 255.0 / (maxVal - minVal), -minVal * 255.0 / (maxVal - minVal));
+                image_out.asCVMat() = image_gray_invert;
+            }
+            else {
+                if(connected)
+                {
+                    std::cout << "The image is not in BGR format" << std::endl;
+                    connected = false;
+                }
+
+            }
+
         }
         d_image_out.setValue(image_out);
         d_image_out.endEdit();

@@ -65,16 +65,18 @@ public:
 
     core::DataLinkIn<OpenCVImageData> d_image_in;
 
-    core::DataLinkIn<Vec2d> d_windows_area;
-    core::DataLinkIn<double> d_windows_size;
-    core::DataLinkIn<Vec2d> d_windows_intensity;
-    core::DataLinkIn<std::vector<int>> d_index;
+    core::Params<Vec2d> d_windows_area;
+    core::Params<double> d_windows_size;
+    core::Params<Vec2d> d_windows_intensity;
+    core::Params<std::vector<int>> d_index;
 
 
     core::DataLinkOut<OpenCVImageData> d_image_out;
     core::DataLinkOut<OpenCVImageData> d_image_threshold_out;
     core::DataLinkOut<int> d_number_of_markers;
     core::DataLinkOut<std::vector<Vec2i> > d_positions_of_the_markers;
+
+    core::Params<int> d_cameraId;
 
     /*!
      * \fn OpenCVCropImage()
@@ -83,6 +85,7 @@ public:
      */
     OpenCVLiverMarkerTracker()
         : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
+        , d_cameraId(initParams(&d_cameraId, 0, "cameraID", "this"))
 
         , d_button_launch(initLink(&d_button_launch, "Launch Button", "Launch the tracking algorithm"))
         , d_button_validation(initLink(&d_button_validation, "Validation Button", "Validate your marker selection; no new markers can be added."))
@@ -93,10 +96,10 @@ public:
 
         , d_image_in(initLink(&d_image_in,"imageIn", "Image input"))
 
-        , d_windows_area(initLink(&d_windows_area, "Area", "Min and max of area of the markers that will be targeting"))
-        , d_windows_size(initLink(&d_windows_size, "Size", "Max of size of the markers that will be targeting"))
-        , d_windows_intensity(initLink(&d_windows_intensity, "Intensity", "Min and max of the intensity for the markers"))
-        , d_index(initLink(&d_index, "Index", "Index of the markers that will be sitch"))
+        , d_windows_area(initParams(&d_windows_area, "Area", "Min and max of area of the markers that will be targeting"))
+        , d_windows_size(initParams(&d_windows_size, "Size", "Max of size of the markers that will be targeting"))
+        , d_windows_intensity(initParams(&d_windows_intensity, "Intensity", "Min and max of the intensity for the markers"))
+        , d_index(initParams(&d_index, "Index", "Index of the markers that will be sitch"))
 
         , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
         , d_image_threshold_out(initLink(&d_image_threshold_out,"threshold", "Image output"))
@@ -208,13 +211,13 @@ public:
         if(index_compte!=0){
             index = true;
             int n = index_list.size();
-            if(d_index.isConnected()){
+//            if(d_index.isConnected()){
                 std::vector<int> vec = d_index.getValue();
                 if(n == vec.size()){
                     std::cout << "Index list before swap : " << index_list <<std::endl;
                     index_list = vec;
                     std::cout << "Index list after swap : " << index_list <<std::endl;
-                }
+//                }
             }
         }
         else{
@@ -229,32 +232,32 @@ public:
             int compte_indice = 0;
             int j = 0;
 
-            if (d_windows_area.isConnected()){
+//            if (d_windows_area.isConnected()){
                 Vec2d windows = d_windows_area.getValue();
                 if((windows[0]!=0) or (windows[1]!=0)){
                     min = windows[0];
                     max = windows[1];
                 }
-            }
-            if (d_windows_size.isConnected()){
+//            }
+//            if (d_windows_size.isConnected()){
                 if(d_windows_size.getValue()!= 0){
                     max_size = d_windows_size.getValue();
                 }
-            }
+//            }
 
-            if (d_windows_intensity.isConnected()){
-                Vec2d windows = d_windows_intensity.getValue();
-                if((windows[0]!=0) or (windows[1]!=0)){
+//            if (d_windows_intensity.isConnected()){
+                Vec2d windows_intensity = d_windows_intensity.getValue();
+                if((windows_intensity[0]!=0) or (windows_intensity[1]!=0)){
                     if (windows[1]<255){
-                        lowThreshold = windows[0];
-                        highThreshold = windows[1];
+                        lowThreshold = windows_intensity[0];
+                        highThreshold = windows_intensity[1];
                     }
                     else{
-                        lowThreshold = windows[0];
+                        lowThreshold = windows_intensity[0];
                         highThreshold = 254;
                     }
                 }
-            }
+//            }
 
             if(indice_target>(centre.size()-1)){
                 indice_target = 0;
@@ -414,32 +417,33 @@ public:
             double lowThreshold = 250;
             double highThreshold = 254;
 
-            if (d_windows_area.isConnected()){
-                Vec2d windows = d_windows_area.getValue();
-                if((windows[0]!=0) or (windows[1]!=0)){
-                    min = windows[0];
-                    max = windows[1];
-                }
+            //            if (d_windows_area.isConnected()){
+            Vec2d windows = d_windows_area.getValue();
+            if((windows[0]!=0) or (windows[1]!=0)){
+                min = windows[0];
+                max = windows[1];
             }
-            if (d_windows_size.isConnected()){
-                if(d_windows_size.getValue()!= 0){
-                    max_size = d_windows_size.getValue();
-                }
+            //            }
+            //            if (d_windows_size.isConnected()){
+            if(d_windows_size.getValue()!= 0){
+                max_size = d_windows_size.getValue();
             }
+            //            }
 
-            if (d_windows_intensity.isConnected()){
-                Vec2d windows = d_windows_intensity.getValue();
-                if((windows[0]!=0) or (windows[1]!=0)){
-                    if (windows[1]<255){
-                        lowThreshold = windows[0];
-                        highThreshold = windows[1];
-                    }
-                    else{
-                        lowThreshold = windows[0];
-                        highThreshold = 254;
-                    }
+            //            if (d_windows_intensity.isConnected()){
+            Vec2d windows_intensity = d_windows_intensity.getValue();
+            if((windows_intensity[0]!=0) or (windows_intensity[1]!=0)){
+                if (windows[1]<255){
+                    lowThreshold = windows_intensity[0];
+                    highThreshold = windows_intensity[1];
+                }
+                else{
+                    lowThreshold = windows_intensity[0];
+                    highThreshold = 254;
                 }
             }
+            //            }
+
             OpenCVImageData image_out = d_image_out.beginEdit();
             OpenCVImageData image = d_image_in.getValue();
             cv::Mat image_mat;
