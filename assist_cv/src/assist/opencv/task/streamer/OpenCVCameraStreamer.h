@@ -77,7 +77,8 @@ public:
         if (m_cap_thread != NULL) {
             delete m_cap_thread;
         }
-
+        //        m_cap_thread->set(cv::CAP_PROP_FRAME_HEIGHT, d_height.getValue());
+        //        m_cap_thread->set(cv::CAP_PROP_FRAME_WIDTH, d_width.getValue());
         m_cap_thread = NULL;
     }
 
@@ -129,7 +130,8 @@ public:
             std::cout << "Error cannot open the camera " << d_cameraId.getValue() << std::endl;
             return;
         }
-
+        m_cap_thread->set(cv::CAP_PROP_FRAME_HEIGHT, d_height.getValue());
+        m_cap_thread->set(cv::CAP_PROP_FRAME_WIDTH, d_width.getValue());
         if (!d_autofocusOff.getValue()) {
             m_cap_thread->set(cv::CAP_PROP_AUTOFOCUS, 0);
             std::cout << "Autofocus disabled " << std::endl;
