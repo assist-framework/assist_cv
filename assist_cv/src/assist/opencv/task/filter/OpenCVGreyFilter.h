@@ -33,6 +33,9 @@ public:
     core::DataLinkIn<OpenCVImageData> d_image_in;
     bool connected = false;
 
+    core::Params<bool> d_normalization;
+    core::Params<bool> d_inverse;
+
     /*!
      * \fn OpenCVCropImage()
      * \brief Basic constructor
@@ -40,6 +43,8 @@ public:
      */
     OpenCVGreyFilter()
     : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
+    , d_normalization(initParams(&d_normalization, false, "Normalization", "Normalize the output image"))
+    , d_inverse(initParams(&d_inverse, false, "Inverse", "Inverse black and white"))
     , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
     , d_image_in(initLink(&d_image_in,"imageIn", "Image input"))
     {
@@ -93,7 +98,11 @@ public:
         image.asCVMat().copyTo(image_mat);
         gray_image.convertTo(gray_image, CV_64F);
         if(image_mat.empty()){
-            //            std::cout <<"Error : OpenCVGreyFilter input image is empty" << std::endl;
+            if(connected)
+            {
+                connected = false;
+                std::cout <<"Error : OpenCVGreyFilter input image is empty" << std::endl;
+            }
             image_out.asCVMat() = image_mat;
         }
         else {
@@ -101,11 +110,30 @@ public:
             if (image_mat.channels() == 3) {
                 cv::cvtColor(image_mat, gray_image, cv::COLOR_BGR2GRAY);
                 cv::Mat image_gray_invert;
+                cv::Mat image_gray_invert_normalization;
+                cv::Mat image_gray_normalization;
                 cv::bitwise_not(gray_image, image_gray_invert);
                 double minVal, maxVal;
                 cv::minMaxLoc(image_gray_invert, &minVal, &maxVal);
-                image_gray_invert.convertTo(image_gray_invert, CV_8U, 255.0 / (maxVal - minVal), -minVal * 255.0 / (maxVal - minVal));
-                image_out.asCVMat() = image_gray_invert;
+                image_gray_invert.convertTo(image_gray_invert_normalization, CV_8U, 255.0 / (maxVal - minVal), -minVal * 255.0 / (maxVal - minVal));
+                cv::minMaxLoc(gray_image, &minVal, &maxVal);
+                gray_image.convertTo(image_gray_normalization, CV_8U, 255.0 / (maxVal - minVal), -minVal * 255.0 / (maxVal - minVal));
+                if(d_inverse.getValue()){
+                    if(d_normalization.getValue()){
+                        image_out.asCVMat() = image_gray_invert_normalization;
+                    }
+                    else{
+                        image_out.asCVMat() = image_gray_invert;
+                    }
+                }
+                else{
+                    if(d_normalization.getValue()){
+                        image_out.asCVMat() = image_gray_normalization;
+                    }
+                    else{
+                        image_out.asCVMat() = gray_image;
+                    }
+                }
             }
             else {
                 if(connected)

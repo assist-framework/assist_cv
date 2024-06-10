@@ -20,6 +20,13 @@
 #include <assist/core/type/FileName.h>
 #include <assist/utils/data/Button.h>
 
+#include <opencv2/opencv.hpp>
+#include <vector>
+#include <chrono>
+#include <iostream>
+#include <fstream>
+#include <filesystem>
+
 namespace assist::opencv::recorder {
 
 
@@ -34,37 +41,35 @@ public:
     core::DataLinkIn<OpenCVImageData> d_image_in;
     core::DataLinkIn<std::string> d_filename;
     core::DataLinkIn<utils::Button> d_button_save;
+    core::DataLinkIn<utils::Button> d_button_discard;
 
     int save_compte = -1;
+    int discard_compte = 0;
+    int frameCount = 0;
     bool isrecording = false;
-    std::vector<cv::Mat> list_image;
+    bool discard = false;
+    std::vector<std::string> list_image;
     std::chrono::high_resolution_clock::time_point start;
     std::chrono::high_resolution_clock::time_point end;
 
-    void createVideoFromImages(const std::vector<cv::Mat>& images, const std::string& outputVideoPath, int fps, int codec = cv::VideoWriter::fourcc('M', 'J', 'P', 'G'))
-    {
-        if (images.empty()) {
-            std::cerr << "No images provided to create the video." << std::endl;
-            return;
-        }
-        cv::Size frameSize(images[0].cols, images[0].rows);
-        cv::VideoWriter videoWriter(outputVideoPath, codec, fps, frameSize, true);
+    void createVideoFromImages(const std::vector<std::string>& imageFiles, const std::string& outputFilename, double fps) {
+        if (imageFiles.empty()) return;
 
-        if (!videoWriter.isOpened()) {
-            std::cerr << "Could not open the video file for writing." << std::endl;
-            return;
-        }
+        cv::Mat firstImage = cv::imread(imageFiles[0]);
+        cv::Size frameSize(firstImage.cols, firstImage.rows);
+        cv::VideoWriter videoWriter(outputFilename, cv::VideoWriter::fourcc('M','J','P','G'), fps, frameSize);
+        std::cerr << "Video is save" << std::endl;
+        std::cout <<  "____________________________________________________________________" << "\n" << std::endl;
 
-        for (const auto& image : images) {
-            if (image.size() != frameSize) {
-                std::cerr << "All images must have the same size." << std::endl;
-                return;
+        for (const auto& file : imageFiles) {
+            cv::Mat frame = cv::imread(file);
+            if (frame.empty()) {
+                std::cerr << "Error loading image: " << file << std::endl;
+                continue;
             }
-            videoWriter.write(image);
+            videoWriter.write(frame);
+            std::filesystem::remove(file);  // Delete the image file after adding it to the video
         }
-
-        videoWriter.release();
-        std::cout << "Video has been created successfully." << std::endl;
     }
 
     /*!
@@ -76,53 +81,80 @@ public:
         , d_image_in(initLink(&d_image_in,"image in", "Image in"))
         , d_filename(initLink(&d_filename,"Filename", "Name of your file, example : /home/.../nameofyourimage.avi"))
         , d_button_save(initLink(&d_button_save,"Save", "Click once to begin the recording and a second time to save it"))
+        , d_button_discard(initLink(&d_button_discard,"Discard", "Click to stop the record and delete it"))
     {
-
         installTask("save",std::bind(&OpenCVVideoRecorder::save,this,std::placeholders::_1))
-                .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_filename,&d_button_save}))
+                .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_filename,&d_button_save,&d_button_discard}))
                 .addInputs(core::TaskInput_OnAnyEvent::create({&d_button_save}))
                 ;
         installTask("execute",std::bind(&OpenCVVideoRecorder::execute,this,std::placeholders::_1))
-                .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_filename,&d_button_save}))
+                .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_filename,&d_button_save,&d_button_discard}))
                 .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
+                ;
+        installTask("discard_detection",std::bind(&OpenCVVideoRecorder::discard_detection,this,std::placeholders::_1))
+                .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_filename,&d_button_save,&d_button_discard}))
+                .addInputs(core::TaskInput_OnAnyEvent::create({&d_button_discard}))
                 ;
     }
 
     void save(core::TaskEvent *){
-            save_compte++;
+        save_compte++;
+    }
+
+    void discard_detection(core::TaskEvent *){
+        if(discard_compte!=0){
+            if(isrecording){
+                discard = true;
+            }
+        }
+        else{
+            discard_compte++;
+        }
     }
 
     void execute(core::TaskEvent *){
         if(save_compte == 1){
             if(not isrecording){
+                std::cout << "\n" << "____________________________________________________________________" << std::endl;
                 std::cout << "Begin of the recording" << std::endl;
                 start = std::chrono::high_resolution_clock::now();
                 isrecording = true;
             }
             OpenCVImageData image = d_image_in.getValue();
             cv::Mat image_mat = image.asCVMat();
-            list_image.push_back(image_mat);
+            std::string filename = "frame_" + std::to_string(frameCount++) + ".jpg";
+            cv::imwrite(filename, image_mat);
+            list_image.push_back(filename);
         }
         else if(save_compte == 2){
             std::cout << "End of the recording" << std::endl;
             end = std::chrono::high_resolution_clock::now();
             std::chrono::duration<double> duration = end - start;
-            double fps = list_image.size()/duration.count();
-            std::cout << "Duration of the video : " << duration.count() << " in s" <<std::endl;
+            double fps = list_image.size() / duration.count();
+            std::cout << "Duration of the video : " << duration.count() << " in s" << std::endl;
             std::cout << "FPS of the video is : " << fps << std::endl;
             std::string fn = d_filename.getValue();
             createVideoFromImages(list_image, fn, fps);
             save_compte = 0;
+            list_image.clear();
+            frameCount = 0;
+            isrecording = false;
         }
         else{
             list_image.clear();
             isrecording = false;
         }
+        if(discard){
+            std::cout << "End of the recording" << std::endl;
+            std::cout << "Deletion of the video" << std::endl;
+            std::cout <<  "____________________________________________________________________" << "\n" << std::endl;
+            save_compte = 0;
+            discard = false;
+            for (std::string file : list_image){
+                std::filesystem::remove(file);
+            }
+        }
     }
-    /*!
-     * \fn update()
-     * \brief update function
-     */
 };
 }
 
