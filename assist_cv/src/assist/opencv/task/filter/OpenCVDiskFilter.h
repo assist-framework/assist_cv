@@ -7,7 +7,7 @@
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
 
-namespace assist::opencv {
+namespace assist::opencv::filter {
 
 /*!
  * \class OpenCVDiskFilter
