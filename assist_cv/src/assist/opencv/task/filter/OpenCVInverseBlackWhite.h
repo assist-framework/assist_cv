@@ -23,7 +23,7 @@
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/components/RTScheduler.h>
 
-namespace assist::opencv::Filter {
+namespace assist::opencv::filter {
 
 
 class OpenCVInverseBlackWhite : public core::TaskNode {
