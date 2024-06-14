@@ -7,7 +7,7 @@
 
 #include <opencv2/opencv.hpp>
 
-namespace assist::opencv {
+namespace assist::opencv::filter {
 
 /*!
 * \class OpenCVSobelFilter

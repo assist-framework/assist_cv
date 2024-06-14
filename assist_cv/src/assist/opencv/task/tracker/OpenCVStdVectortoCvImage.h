@@ -49,13 +49,13 @@ public:
      */
     OpenCVStdVectortoCvImage()
     : d_vector_in(initLink(&d_vector_in,"Std::Vector Input", "Image input"))
-    , d_transposition(initLink(&d_image_out,"Transpose", "Transpose the output image"))
-    , d_image_out(initLink(&d_transposition,"imageOut", "Image output"))
+    , d_transposition(initLink(&d_transposition,"Transpose", "Transpose the output image"))
+    , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
     {
 
         installTask("execute",std::bind(&OpenCVStdVectortoCvImage::execute,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_vector_in}))
-                .addInputs(core::TaskInput_OnAnyEvent::create({&d_vector_in}))
+                .addInputs(core::TaskInput_OnAnyEvent::create({&d_vector_in,&d_transposition}))
                 .addInputs(core::TaskInput_OnTaskValidation::create())
                 ;
     }

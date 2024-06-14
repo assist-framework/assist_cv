@@ -58,8 +58,6 @@ public:
         cv::Mat firstImage = cv::imread(imageFiles[0]);
         cv::Size frameSize(firstImage.cols, firstImage.rows);
         cv::VideoWriter videoWriter(outputFilename, cv::VideoWriter::fourcc('M','J','P','G'), fps, frameSize);
-        std::cerr << "Video is save" << std::endl;
-        std::cout <<  "____________________________________________________________________" << "\n" << std::endl;
 
         for (const auto& file : imageFiles) {
             cv::Mat frame = cv::imread(file);
@@ -70,6 +68,8 @@ public:
             videoWriter.write(frame);
             std::filesystem::remove(file);  // Delete the image file after adding it to the video
         }
+        std::cerr << "Video is save" << std::endl;
+        std::cout <<  "____________________________________________________________________" << "\n" << std::endl;
     }
 
     /*!
