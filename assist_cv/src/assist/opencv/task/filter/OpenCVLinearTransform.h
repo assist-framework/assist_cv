@@ -8,7 +8,7 @@
 #include <opencv2/core/saturate.hpp>
 #include <assist/core/ObjectFactory.h>
 
-namespace assist::opencv {
+namespace assist::opencv::filter {
 
 /*!
 * \class OpenCVLinearTransform
