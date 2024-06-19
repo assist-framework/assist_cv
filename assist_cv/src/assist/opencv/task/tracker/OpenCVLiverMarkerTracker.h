@@ -37,10 +37,11 @@ public:
     int compte;
     int launching_compte = 0;
     int validation_compte = 0;
-    int next_compte =0;
+    int next_compte = 0;
     int deletion_compte = 0;
     int indice_target = 0;
     int index_compte = 0;
+    int reset_compte = 0;
     bool delete_marker = false;
     bool initialisation;
     bool launching = false;
@@ -192,11 +193,16 @@ public:
     }
 
     void reset(core::TaskEvent *){
+        if(reset_compte != 0){
         std::cout << "Reset of the markers" << std::endl;
         initialisation = true;
         validation = false;
         index_list.clear();
         centre.clear();
+        }
+        else{
+            reset_compte++;
+        }
     }
 
     void next(core::TaskEvent *){
