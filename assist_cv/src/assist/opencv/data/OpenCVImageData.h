@@ -12,14 +12,29 @@ public:
 
     OpenCVImageData() {m_data_cv = cv::Mat();}
 
-    OpenCVImageData(const OpenCVImageData& d)
-	{
+    OpenCVImageData(const OpenCVImageData& d) {
 		m_data_cv = d.m_data_cv;
 	}
+
+    OpenCVImageData(const BaseImageData & d) {
+        copyFrom(d.width(),
+                 d.height(),
+                 d.channels(),
+                 d.depth(),
+                 d.data());
+    }
 
     OpenCVImageData(unsigned width,unsigned height,unsigned channel,unsigned depth,const unsigned char *  data)
 	{
 		copyFrom(width,height,channel,depth,data);
+    }
+
+    void copyFrom(const BaseImageData & d) {
+        copyFrom(d.width(),
+                 d.height(),
+                 d.channels(),
+                 d.depth(),
+                 d.data());
     }
 
     OpenCVImageData(const image::BufferImageData & in)

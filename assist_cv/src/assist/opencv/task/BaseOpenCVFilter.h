@@ -20,8 +20,8 @@ namespace assist::opencv {
 class BaseOpenCVFilter : public core::TaskNode {
 public:
 
-    core::DataLinkIn<OpenCVImageData> d_imageIn;
-    core::DataLinkOut<OpenCVImageData> d_imageOut;
+    core::DataLinkIn<image::BaseImageData> d_imageIn;
+    core::DataOut<OpenCVImageData> d_imageOut;
 
 	/*!
 	* \fn BaseOpenCVFilter
@@ -29,10 +29,10 @@ public:
 	*/
 	BaseOpenCVFilter()
     : d_imageIn(initLink(&d_imageIn,"in", "ImageFiltered"))
-    , d_imageOut(initLink(&d_imageOut,"out", "ImageFiltered"))
+    , d_imageOut(initData(&d_imageOut,"out", "ImageFiltered"))
 	{
         m_localTask = installTask("execute", std::bind(&BaseOpenCVFilter::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_imageIn,&d_imageOut}))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_imageIn}))
         .addRequirements(core::TaskRequirement_DataValid::create({&d_imageIn}))
         .addInputs(core::TaskInput_OnModification::create({&d_imageIn}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
@@ -44,11 +44,18 @@ public:
 	* \fn virtual void update ()
 	* \brief function update is called whenever filtering should be applied on the current image
 	*/
-    virtual void execute (core::TaskEvent *) {
-        const cv::Mat & imgFrom = d_imageIn.getValue().asCVMat();
-        if (imgFrom.empty()) return;
-        apply(imgFrom,d_imageOut.beginEdit().asCVMat());
-        d_imageOut.endEdit();
+    void execute (core::TaskEvent *) {
+        const image::BaseImageData & image = d_imageIn.getValue();
+        if (image.empty()) return;
+
+        if (const OpenCVImageData * cv_image = dynamic_cast<const OpenCVImageData*>(&image)) {
+            apply(cv_image->asCVMat(),d_imageOut.beginEdit().asCVMat());
+            d_imageOut.endEdit();
+        } else {
+            m_local_copy.copyFrom(image);
+            apply(m_local_copy.asCVMat(),d_imageOut.beginEdit().asCVMat());
+            d_imageOut.endEdit();
+        }
 	}
 
 protected:
@@ -61,6 +68,7 @@ protected:
 	virtual void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) = 0;
 
 	LocalTask::SPtr m_localTask;
+    OpenCVImageData m_local_copy;
 
 };
 

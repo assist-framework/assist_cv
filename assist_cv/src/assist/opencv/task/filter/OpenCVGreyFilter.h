@@ -29,12 +29,11 @@ namespace assist::opencv::filter {
 class OpenCVGreyFilter : public core::TaskNode {
 public:
     SignalIn<core::RTEvent> d_scheduler;
-    core::DataLinkOut<OpenCVImageData> d_image_out;
-    core::DataLinkIn<OpenCVImageData> d_image_in;
-    bool connected = false;
 
     core::Params<bool> d_normalization;
     core::Params<bool> d_inverse;
+    core::DataLinkOut<OpenCVImageData> d_image_out;
+    core::DataLinkIn<OpenCVImageData> d_image_in;
 
     /*!
      * \fn OpenCVCropImage()
@@ -48,6 +47,7 @@ public:
     , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
     , d_image_in(initLink(&d_image_in,"imageIn", "Image input"))
     {
+        m_connected = false;
 
         installTask("execute",std::bind(&OpenCVGreyFilter::execute,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
@@ -63,7 +63,7 @@ public:
     }
 
     void connection(core::TaskEvent *){
-        connected = true;
+        m_connected = true;
     }
 
     std::string getImageType(int number) {
@@ -98,9 +98,9 @@ public:
         image.asCVMat().copyTo(image_mat);
         gray_image.convertTo(gray_image, CV_64F);
         if(image_mat.empty()){
-            if(connected)
+            if(m_connected)
             {
-                connected = false;
+                m_connected = false;
                 std::cout <<"Error : OpenCVGreyFilter input image is empty" << std::endl;
             }
             image_out.asCVMat() = image_mat;
@@ -136,13 +136,13 @@ public:
                 }
             }
             else {
-                if(connected)
+                if(m_connected)
                 {
                     int imgType = image_mat.type();
                     std::string imgTypeString = getImageType(imgType);
                     std::cout << "The image is not in BGR format" << std::endl;
                     std::cout << "Image type: " << imgTypeString << std::endl;
-                    connected = false;
+                    m_connected = false;
                 }
 
             }
@@ -151,6 +151,9 @@ public:
         d_image_out.setValue(image_out);
         d_image_out.endEdit();
     }
+
+private:
+    bool m_connected;
 };
 }
 
