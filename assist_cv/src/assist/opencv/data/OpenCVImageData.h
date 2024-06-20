@@ -27,8 +27,7 @@ public:
 		copyFrom(in.width(),in.height(),in.channels(),in.depth(),in.data());
 	}
 
-	virtual inline void copyFrom(unsigned width,unsigned height,unsigned channel,unsigned depth,const unsigned char *  data ) override
-	{
+    inline void copyFrom(unsigned width,unsigned height,unsigned channel,unsigned depth,const unsigned char *  data ) {
 		if (channel==1)
 			m_data_cv = cv::Mat(height*depth,width,CV_8UC1);
 		else if (channel==2)
@@ -59,9 +58,9 @@ public:
 
 	virtual unsigned depth() const override { return 1; }
 
-    virtual const unsigned char * data() const override { return m_data_cv.data; }
+    unsigned char * data() override { return m_data_cv.data; }
 
-    virtual const unsigned char * data(unsigned i) const { return BaseImageData::data(i); }
+    const unsigned char * data() const override { return m_data_cv.data; }
 
 	const cv::Mat & asCVMat() const {return m_data_cv;}
 
