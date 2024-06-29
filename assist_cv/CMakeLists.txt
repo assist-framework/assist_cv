@@ -19,9 +19,10 @@ file(GLOB_RECURSE SOURCE_FILES
 )
 
 find_package(assist_image REQUIRED)
+find_package(assist_utils REQUIRED)
 find_package(OpenCV REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
-target_link_libraries(${PROJECT_NAME} assist_image ${OpenCV_LIBS})
+target_link_libraries(${PROJECT_NAME} assist_image assist_utils ${OpenCV_LIBS})
 
 create_package()

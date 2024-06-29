@@ -4,4 +4,5 @@
 @PACKAGE_INIT@
 
 find_package(assist_image REQUIRED)
+find_package(assist_utils REQUIRED)
 find_package(OpenCV REQUIRED)
