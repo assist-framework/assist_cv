@@ -16,7 +16,6 @@
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
 
-//#include <sofa/helper/system/FileRepository.h>
 #include <assist/core/type/FileName.h>
 
 namespace assist::opencv::streamer {
@@ -28,8 +27,9 @@ namespace assist::opencv::streamer {
  */
 class OpenCVImageStreamer : public core::TaskNode {
 public:
-    SignalIn<core::RTEvent> d_scheduler;
+
     core::DataLinkOut<OpenCVImageData> d_image_out;
+    core::Params<bool> d_BGRtoRGB;
     core::DataLinkIn<Filename> d_filename;
 
     /*!
@@ -37,16 +37,17 @@ public:
      * \brief Basic constructor
      */
     OpenCVImageStreamer()
-    : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
-    , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
-    , d_filename(initLink(&d_filename,"Filename", "Name of your file"))
+        : d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
+        , d_BGRtoRGB(initParams(&d_BGRtoRGB,false,"BGRtoRGB", "BGR to RGB"))
+        , d_filename(initLink(&d_filename,"Filename", "Name of your file"))
     {
+        brgtorgb = true;
 
         installTask("update",std::bind(&OpenCVImageStreamer::update,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_filename}))
-        .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        ;
+                .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_filename}))
+                .addInputs(core::TaskInput_OnModification::create({&d_filename,&d_BGRtoRGB}))
+                .addInputs(core::TaskInput_OnTaskValidation::create())
+                ;
     }
 
     /*!
@@ -54,14 +55,34 @@ public:
      * \brief update function
      */
     virtual void update(core::TaskEvent *) {
-        cv::Mat image;
+        d_image_out.beginEdit();
         Filename fn = d_filename.getValue();
-        OpenCVImageData image_out = d_image_out.beginEdit();
-        image = cv::imread(fn);
-        image_out.asCVMat() = image;
+        if(d_BGRtoRGB.getValue()){
+            cv::Mat imgRGB;
+            if(not image_out.asCVMat().empty()){
+                image_out.asCVMat() = cv::imread(fn);
+                cv::cvtColor(image_out.asCVMat(), imgRGB, cv::COLOR_BGR2RGB);
+                image_out.asCVMat() = imgRGB;
+            }
+            else{
+                image_out.asCVMat() = cv::imread(fn);
+                if(not image_out.asCVMat().empty()){
+                    image_out.asCVMat() = cv::imread(fn);
+                    cv::cvtColor(image_out.asCVMat(), imgRGB, cv::COLOR_BGR2RGB);
+                    image_out.asCVMat() = imgRGB;
+                }
+            }
+        }
+        else{
+            image_out.asCVMat() = cv::imread(fn);
+        }
         d_image_out.setValue(image_out);
         d_image_out.endEdit();
     }
+
+private :
+    OpenCVImageData image_out;
+    bool brgtorgb;
 };
 }
 
