@@ -33,8 +33,6 @@ public:
     core::DataLinkIn<std::string> d_filename;
     core::DataLinkIn<utils::Button> d_button_save;
 
-    int save_compte = 0;
-
 
     /*!
      * \fn OpenCVImageRecorder()
@@ -53,25 +51,6 @@ public:
     }
 
     void save(core::TaskEvent *){
-        if(save_compte > 0){
-            std::string fn = d_filename.getValue();
-            OpenCVImageData image = d_image_in.getValue();
-            cv::Mat image_mat = image.asCVMat();
-
-            if (image_mat.empty()) {
-                std::cerr << "The image is empty and cannot be saved." << std::endl;
-                return;
-            }
-
-            if (cv::imwrite(fn, image_mat)) {
-                std::cerr << "Image saved successfully as " << fn << std::endl;
-            } else {
-                std::cout << "Failed to save the image." << std::endl;
-            }
-        }
-        else{
-            save_compte++;
-        }
     }
     /*!
      * \fn update()
