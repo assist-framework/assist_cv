@@ -50,6 +50,7 @@ public:
                 ss << std::string(d_filename.getValue()) + std::to_string(m_it) <<".png";
                 cv::Mat resize_image;
                 cv::resize(d_image_in.getValue().asCVMat(),resize_image,cv::Size(resolution[0], resolution[1]));
+                cv::cvtColor(resize_image, resize_image, cv::COLOR_BGR2RGB);
                 cv::imwrite( ss.str(), resize_image);
                 std::cout << "Image " << m_it << " is saved with the following dimension : " << cv::Size(resolution[0], resolution[1]) << std::endl;
                 m_it++;
@@ -57,7 +58,9 @@ public:
             else{
                 std::stringstream ss;
                 ss << std::string(d_filename.getValue()) + std::to_string(m_it) <<".png";
-                cv::imwrite( ss.str(), d_image_in.getValue().asCVMat());
+                cv::Mat imgRGB;
+                cv::cvtColor(d_image_in.getValue().asCVMat(), imgRGB, cv::COLOR_BGR2RGB);
+                cv::imwrite( ss.str(),imgRGB);
                 std::cout << "Image " << m_it << " is saved ! " << std::endl;
                 m_it++;
             }
