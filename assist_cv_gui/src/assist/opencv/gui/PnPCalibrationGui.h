@@ -97,23 +97,22 @@ public:
         Vec3d Pcam;
         Mat3x3 Rcam;
         Mat3x3 K;
+        P.decompose(Pcam,Rcam,K);
 
         m_znear = std::numeric_limits<double>::max();
         m_zfar = std::numeric_limits<double>::min();
 
-        m_g = Vec3d();
+        m_bbox.clear();
         for (unsigned i=0;i<m_3d_pos->getValue().size();i++) {
             double dist = (Pcam-m_3d_pos->getValue()[i]).norm();
             if (m_znear>dist) m_znear = dist;
             if (m_zfar<dist) m_zfar = dist;
-            m_g += m_3d_pos->getValue()[i];
+            m_bbox.include(m_3d_pos->getValue()[i]);
         }
-        m_g *= 1.0/m_3d_pos->getValue().size();
 
         m_zfar += 2;
 
-        P.decompose(Pcam,Rcam,K);
-        P.build_opengl_projection_matrix(K,m_projmatrix.ptr(),m_viewportSize.x,m_viewportSize.y);
+        P.build_opengl_projection_matrix(K,m_projmatrix.ptr(),m_viewportSize.x,m_viewportSize.y,m_znear,m_zfar);
         P.build_opengl_modelview_matrix(Pcam,Rcam,m_viewmatrix.ptr());
     }
 
@@ -409,28 +408,76 @@ public:
     }
 
     inline void mouseLeftPressed(int x, int y) {
+        m_x = x;
+        m_y = y;
 
+//        m_clicked_position = d_position.getValue();
+//        m_clicked_orientation = d_orientation.getValue();
+
+        m_camera_mode = 1;
     }
 
     void wheelEvent(double delta) {
-
+        m_camera_mode = 0;
+        zoomCamera(delta * 50);
     }
 
     void mouseRightPressed(int x, int y) {
+        m_x = x;
+        m_y = y;
 
+//        m_clicked_position = d_position.getValue();
+//        m_clicked_orientation = d_orientation.getValue();
+
+        m_camera_mode = 2;
     }
 
     void mouseLeftReleased() {
-
+        m_camera_mode = 0;
     }
 
     void mouseRightReleased() {
-
+        m_camera_mode = 0;
     }
 
     void mouseMoveEvent(int x, int y) {
+        int dx = x-m_x;
+        int dy = y-m_y;
 
+        if (m_camera_mode == 1) rotateCamera(dx, dy);
+        else if (m_camera_mode == 2) translateCamera(dx, dy);
+        else if (m_camera_mode == 3) zoomCamera(dy);
     }
+
+    virtual void rotateCamera(int dx, int dy) {
+//        Vector3 Z = m_clicked_orientation.rotate(Vector3(0, 0, 1));
+//        Quat qx = Quat(Vector3(0, 1, 0), dx * -0.002);
+//        Quat qy = Quat(Vector3(1, 0, 0), dy * -0.002);
+
+//        d_orientation.setValue(m_clicked_orientation * qx * qy);
+//        Vector3 newZ = d_orientation.getValue().rotate(Vector3(0, 0, 1));
+
+//        double simulation_size = GLContext::getGlContext()->getSimulationSize();
+//        d_position.setValue(m_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5);
+    }
+
+    virtual void translateCamera(int dx, int dy) {
+        double simulation_size = m_bbox.norm();
+
+        Vector3 X = m_extrinsic.getOrientation().rotate(Vector3(1, 0, 0)) * 0.001 * simulation_size;
+        Vector3 Y = m_extrinsic.getOrientation().rotate(Vector3(0, 1, 0)) * 0.001 * simulation_size;
+
+        m_extrinsic.getCenter() += X * dx + Y * dy;
+    }
+
+    virtual void zoomCamera(int dy) {
+//        double simulation_size = GLContext::getGlContext()->getSimulationSize();
+
+//        Vector3 Z = d_orientation.getValue().rotate(Vector3(0, 0, -1));
+
+//        d_position.setValue(d_position.getValue() + Z*dy*simulation_size*0.0002);
+    }
+
 
 private:
     unsigned m_textureImage;
@@ -460,10 +507,19 @@ private:
 
     Rigid3d m_extrinsic;
 
-    Vec3d m_g;
-
     double m_znear;
     double m_zfar;
+
+    Vector3 m_clicked_position;
+    Quat    m_clicked_orientation;
+    int m_camera_mode;
+    int m_x,m_y;
+
+    gl::BoundingBox m_bbox;
+
+    Vec3d Pcam;
+    Mat3x3 Rcam;
+    Mat3x3 K;
 };
 
 
