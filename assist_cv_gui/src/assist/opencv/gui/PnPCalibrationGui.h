@@ -39,6 +39,10 @@ public:
         m_image_height = 0;
         m_image_channel = 0;
         m_image_nmodifs = 0;
+
+        m_rcam_dist = 0.1;
+        m_rcam_mouse = Vec3d();
+        m_rcam_mouse_click = Vec3d();
     }
 
     virtual ~PnPCalibrationGui()	{
@@ -91,24 +95,19 @@ public:
         m_viewportSize = screenSize;
     }
 
-    void compute_output_projection() {
-        const image::ProjectionMatrixData & out = m_projection_matrix->getValue();
-        out.decompose(m_Pcam,m_Rcam,m_K);
-
-        double depth = 10;//
-        Vector3 C = out.get3DFrom2DPosition(0,0,depth);
-        Vector3 X = out.get3DFrom2DPosition(m_viewportSize.x,0,depth) - C;
-        Vector3 Y = out.get3DFrom2DPosition(0,m_viewportSize.y,depth) - C;
-
-        m_c0 = C;
-        m_c1 = C + Y;
-        m_c2 = C + X + Y;
-        m_c3 = C + X;
-    }
-
-
     void compute_camera_opengl() {
-        image::ProjectionMatrixData P(m_intrinsicData->getValue(),m_extrinsic);
+        image::ProjectionMatrixData & P = m_projection_matrix->beginEdit();
+        P = image::ProjectionMatrixData(m_intrinsicData->getValue(),m_extrinsic->getValue());
+
+
+        Vec3d pcam;
+        Matrix3 rcam;
+        Matrix3 k;
+
+        P.decompose(pcam,rcam,k);
+
+        std::cout << "K = " << k << std::endl;
+        std::cout << "O = " << m_intrinsicData->getValue().getCameraMatrix() << std::endl;
 
 //        m_znear = std::numeric_limits<double>::max();
 //        m_zfar = std::numeric_limits<double>::min();
@@ -117,6 +116,7 @@ public:
         for (unsigned i=0;i<m_3d_pos->getValue().size();i++) {
             m_bbox.include(m_3d_pos->getValue()[i]);
         }
+
 
 //        m_bbox.include(m_Pcam);
 //        m_bbox.include(m_c0);
@@ -128,13 +128,17 @@ public:
         m_znear = 0;
         m_zfar = 1000;//(m_bbox.maxBBox() - m_extrinsic.getCenter()).norm();
 
+        auto & camera = m_extrinsic->getValue();
+
         Matrix3 ori;
-        m_extrinsic.getOrientation().toMatrix(ori);
+        camera.getOrientation().toMatrix(ori);
 
-        P.build_opengl_projection_matrix(m_K,m_projmatrix.ptr(),m_viewportSize.x,m_viewportSize.y,m_znear,m_zfar);
-        P.build_opengl_modelview_matrix(m_extrinsic.getCenter(),ori,m_viewmatrix.ptr());
+        P.build_opengl_projection_matrix(m_intrinsicData->getValue().getCameraMatrix(),m_projmatrix.ptr(),m_viewportSize.x,m_viewportSize.y,m_znear,m_zfar);
+        P.build_opengl_modelview_matrix(camera.getCenter(),ori,m_viewmatrix.ptr());
 
-        std::cout << m_viewmatrix << std::endl;
+//        std::cout << m_viewmatrix << std::endl;
+
+        m_projection_matrix->endEdit();
     }
 
     bool isDirty() {
@@ -251,7 +255,6 @@ public:
         glClearColor(0,0,0,1);
         glClear(GL_COLOR_BUFFER_BIT);
 
-        compute_output_projection();
         compute_camera_opengl();
 
         glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
@@ -263,7 +266,7 @@ public:
         glMultMatrixd(m_viewmatrix.ptr());
 
         glDisable(GL_LIGHTING);
-//        glDisable(GL_DEPTH);
+        glDisable(GL_DEPTH_TEST);
 
 
         drawImage();
@@ -279,7 +282,7 @@ public:
 
     void drawPointCloud() {
         auto & point_cloud = m_3d_pos->getValue();
-        const double radius = m_bbox.norm() * 0.1;
+        const double radius = m_bbox.norm() * 0.01;
         gl::DrawTool draw_tool;
         for (unsigned i = 0; i < point_cloud.size(); i++){
             draw_tool.drawSphere(point_cloud[i], radius, Vec4f(1,0,0,1));
@@ -288,7 +291,19 @@ public:
 
 
     void drawImage() {
-        Vec3d Pcam = m_Pcam;
+        Vec3d Pcam = m_extrinsic->getValue().getCenter();
+
+        Vec3d m_c0,m_c1,m_c2,m_c3;
+        double depth = m_rcam_dist;//
+        Vector3 C = m_projection_matrix->getValue().get3DFrom2DPosition(0,0,depth);
+        Vector3 X = m_projection_matrix->getValue().get3DFrom2DPosition(m_viewportSize.x,0,depth) - C;
+        Vector3 Y = m_projection_matrix->getValue().get3DFrom2DPosition(0,m_viewportSize.y,depth) - C;
+
+        m_c0 = C;
+        m_c1 = C + Y;
+        m_c2 = C + X + Y;
+        m_c3 = C + X;
+
 
         Vec4f color(1,1,1,1);
         assist::gl::DrawTool draw_tool;
@@ -373,6 +388,10 @@ public:
         ShowSelection<core::DataNode<image::IntrinsicMatrixData> >("Intrinsic Matrix",m_intrinsicData);
         ImGui::Separator();
 
+        ImGui::Text("Extrinsic Data:");
+        ShowSelection<core::DataNode<Rigid3d> >("Extrinsic Matrix",m_extrinsic);
+        ImGui::Separator();
+
         ImGui::Text("3D position:");
         ShowSelection<core::DataNode<std::vector<Vec3d> > >("3D Position",m_3d_pos);
         ImGui::Separator();
@@ -385,19 +404,8 @@ public:
         ShowSelection<core::DataNode<opencv::OpenCVImageData> >("Image",m_image);
         ImGui::Separator();
 
-        ImGui::Text("Camera Pos %f %f %f",m_extrinsic.getCenter()[0],m_extrinsic.getCenter()[1],m_extrinsic.getCenter()[2]);
-        ImGui::Text("Camera Ori %f %f %f %f",m_extrinsic.getOrientation()[0],m_extrinsic.getOrientation()[1],m_extrinsic.getOrientation()[2],m_extrinsic.getOrientation()[3]);
-        ImGui::Text("zNear %f zFar: %f",m_znear,m_zfar);
 
-        ImGui::Separator();
-        ImGui::Text("Out Camera Pos %f %f %f",m_Pcam[0],m_Pcam[1],m_Pcam[2]);
-        Quat q;
-        q.fromMatrix(m_Rcam);
-        ImGui::Text("Out Camera Ori %f %f %f %f",q[0],q[1],q[2],q[3]);
-        ImGui::Text("corner0 %f %f %d",m_c0[0],m_c0[1],m_c0[2]);
-        ImGui::Text("corner1 %f %f %d",m_c1[0],m_c1[1],m_c1[2]);
-        ImGui::Text("corner2 %f %f %d",m_c2[0],m_c2[1],m_c2[2]);
-        ImGui::Text("corner3 %f %f %d",m_c3[0],m_c3[1],m_c3[2]);
+        ImGui::Text("zNear %f zFar: %f",m_znear,m_zfar);
 
 
     }
@@ -457,9 +465,7 @@ public:
         m_x = x;
         m_y = y;
 
-        m_clicked_position = m_extrinsic.getCenter();
-        m_clicked_orientation = m_extrinsic.getOrientation();
-
+        m_rcam_mouse_click = m_rcam_mouse;
         m_camera_mode = 1;
     }
 
@@ -472,9 +478,7 @@ public:
         m_x = x;
         m_y = y;
 
-        m_clicked_position = m_extrinsic.getCenter();
-        m_clicked_orientation = m_extrinsic.getOrientation();
-
+        m_rcam_mouse_click = m_rcam_mouse;
         m_camera_mode = 2;
     }
 
@@ -490,38 +494,40 @@ public:
         int dx = x-m_x;
         int dy = y-m_y;
 
-        if (m_camera_mode == 1) rotateCamera(dx, dy);
-        else if (m_camera_mode == 2) translateCamera(dx, dy);
-        else if (m_camera_mode == 3) zoomCamera(dy);
-    }
-
-    void rotateCamera(int dx, int dy) {
-        Vector3 Z = m_clicked_orientation.rotate(Vector3(0, 0, 1));
-        Quat qx = Quat(Vector3(0, 1, 0), dx * -0.002);
-        Quat qy = Quat(Vector3(1, 0, 0), dy * -0.002);
-
-        m_extrinsic.getOrientation() = m_clicked_orientation * qx * qy;
-        Vector3 newZ = m_extrinsic.getOrientation().rotate(Vector3(0, 0, 1));
-
-        double simulation_size = m_bbox.norm();
-        m_extrinsic.getCenter() = m_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5;
-    }
-
-    void translateCamera(int dx, int dy) {
-        double simulation_size = m_bbox.norm();
-
-        Vector3 X = m_extrinsic.getOrientation().rotate(Vector3(1, 0, 0)) * 0.001 * simulation_size;
-        Vector3 Y = m_extrinsic.getOrientation().rotate(Vector3(0, 1, 0)) * 0.001 * simulation_size;
-
-        m_extrinsic.getCenter() = m_clicked_position - X * dx + Y * dy;
+        if (m_camera_mode == 1) {
+            m_rcam_mouse[0] = m_rcam_mouse_click[0] + dx;
+            m_rcam_mouse[1] = m_rcam_mouse_click[1] + dy;
+            rebuild_position();
+        } else if (m_camera_mode == 2) {
+            m_rcam_mouse[2] = m_rcam_mouse_click[2] + dx;
+            rebuild_position();
+        }
     }
 
     void zoomCamera(int dy) {
         double simulation_size = m_bbox.norm();
+        m_rcam_dist += dy*simulation_size*0.001;
+        if (m_rcam_dist<0.0001) m_rcam_dist = 0.0001;
+        rebuild_position();
+//        m_rcam_dist = 0;
+    }
 
-        Vector3 Z = m_extrinsic.getOrientation().rotate(Vector3(0, 0, -1));
+    void rebuild_position() {
+        Vec3d g;
+        for (unsigned i=0;i<m_3d_pos->getValue().size();i++) {
+            g += m_3d_pos->getValue()[i];
+        }
+        g*= 1.0 / m_3d_pos->getValue().size();
 
-        m_extrinsic.getCenter() = m_extrinsic.getCenter() - Z*dy*simulation_size*0.002;
+        auto & cam = m_extrinsic->beginEdit();
+        cam.getOrientation() = Quat(Vec3d(1,0,0),m_rcam_mouse[0]) *
+                               Quat(Vec3d(0,1,0),m_rcam_mouse[1]) *
+                               Quat(Vec3d(0,0,1),m_rcam_mouse[2]);
+
+
+        Vec3d z = cam.getOrientation().rotate(Vec3d(0,0,1));
+        cam.getCenter() = z * m_rcam_dist;
+        m_extrinsic->endEdit();
     }
 
 
@@ -547,28 +553,31 @@ private:
     core::DataNode<std::vector<Vec3d> >::SPtr m_3d_pos;
     core::DataNode<image::ProjectionMatrixData >::SPtr m_projection_matrix;
     core::DataNode<opencv::OpenCVImageData>::SPtr m_image;
+    core::DataNode<Rigid3d>::SPtr m_extrinsic;
 
     Mat4x4 m_viewmatrix;
     Mat4x4 m_projmatrix;
 
-    Rigid3d m_extrinsic;
+//    Rigid3d m_extrinsic;
 
     double m_znear;
     double m_zfar;
 
-    Vector3 m_clicked_position;
-    Quat    m_clicked_orientation;
+//    Vector3 m_clicked_position;
+//    Quat    m_clicked_orientation;
     int m_camera_mode;
     int m_x,m_y;
-
+    double m_rcam_dist;
+    Vec3d m_rcam_mouse;
+    Vec3d m_rcam_mouse_click;
 
     gl::BoundingBox m_bbox;
 
     //params of the output projection
-    Mat3x3 m_K;
-    Vec3d m_Pcam;
-    Mat3x3 m_Rcam;
-    Vec3d m_c0,m_c1,m_c2,m_c3;
+//    Mat3x3 m_K;
+//    Vec3d m_Pcam;
+//    Mat3x3 m_Rcam;
+//    Vec3d m_c0,m_c1,m_c2,m_c3;
 
 
 
