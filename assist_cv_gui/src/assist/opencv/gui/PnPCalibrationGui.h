@@ -263,11 +263,11 @@ public:
         glMultMatrixd(m_viewmatrix.ptr());
 
         glDisable(GL_LIGHTING);
-        glDisable(GL_DEPTH);
+//        glDisable(GL_DEPTH);
 
 
-        drawPointCloud();
         drawImage();
+        drawPointCloud();
         glFlush();
 
         glBindTexture(GL_TEXTURE_2D, 0);
@@ -279,7 +279,7 @@ public:
 
     void drawPointCloud() {
         auto & point_cloud = m_3d_pos->getValue();
-        const double radius = 10.0;
+        const double radius = m_bbox.norm() * 0.1;
         gl::DrawTool draw_tool;
         for (unsigned i = 0; i < point_cloud.size(); i++){
             draw_tool.drawSphere(point_cloud[i], radius, Vec4f(1,0,0,1));
@@ -320,6 +320,8 @@ public:
         glTexCoord2f(1, 0);
         glVertex3dv(m_c3.data());
         glEnd();
+
+        glDisable(GL_TEXTURE_2D);
 
     }
 
