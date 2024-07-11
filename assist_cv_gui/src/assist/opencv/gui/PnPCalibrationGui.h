@@ -91,29 +91,50 @@ public:
         m_viewportSize = screenSize;
     }
 
-    void rebuildOpenGl() {
+    void compute_output_projection() {
+        const image::ProjectionMatrixData & out = m_projection_matrix->getValue();
+        out.decompose(m_Pcam,m_Rcam,m_K);
+
+        double depth = 10;//
+        Vector3 C = out.get3DFrom2DPosition(0,0,depth);
+        Vector3 X = out.get3DFrom2DPosition(m_viewportSize.x,0,depth) - C;
+        Vector3 Y = out.get3DFrom2DPosition(0,m_viewportSize.y,depth) - C;
+
+        m_c0 = C;
+        m_c1 = C + Y;
+        m_c2 = C + X + Y;
+        m_c3 = C + X;
+    }
+
+
+    void compute_camera_opengl() {
         image::ProjectionMatrixData P(m_intrinsicData->getValue(),m_extrinsic);
 
-        Vec3d Pcam;
-        Mat3x3 Rcam;
-        Mat3x3 K;
-        P.decompose(Pcam,Rcam,K);
-
-        m_znear = std::numeric_limits<double>::max();
-        m_zfar = std::numeric_limits<double>::min();
+//        m_znear = std::numeric_limits<double>::max();
+//        m_zfar = std::numeric_limits<double>::min();
 
         m_bbox.clear();
         for (unsigned i=0;i<m_3d_pos->getValue().size();i++) {
-            double dist = (Pcam-m_3d_pos->getValue()[i]).norm();
-            if (m_znear>dist) m_znear = dist;
-            if (m_zfar<dist) m_zfar = dist;
             m_bbox.include(m_3d_pos->getValue()[i]);
         }
 
-        m_zfar += 2;
+//        m_bbox.include(m_Pcam);
+//        m_bbox.include(m_c0);
+//        m_bbox.include(m_c1);
+//        m_bbox.include(m_c2);
+//        m_bbox.include(m_c3);
 
-        P.build_opengl_projection_matrix(K,m_projmatrix.ptr(),m_viewportSize.x,m_viewportSize.y,m_znear,m_zfar);
-        P.build_opengl_modelview_matrix(Pcam,Rcam,m_viewmatrix.ptr());
+
+        m_znear = 0;
+        m_zfar = 1000;//(m_bbox.maxBBox() - m_extrinsic.getCenter()).norm();
+
+        Matrix3 ori;
+        m_extrinsic.getOrientation().toMatrix(ori);
+
+        P.build_opengl_projection_matrix(m_K,m_projmatrix.ptr(),m_viewportSize.x,m_viewportSize.y,m_znear,m_zfar);
+        P.build_opengl_modelview_matrix(m_extrinsic.getCenter(),ori,m_viewmatrix.ptr());
+
+        std::cout << m_viewmatrix << std::endl;
     }
 
     bool isDirty() {
@@ -230,7 +251,8 @@ public:
         glClearColor(0,0,0,1);
         glClear(GL_COLOR_BUFFER_BIT);
 
-        rebuildOpenGl();
+        compute_output_projection();
+        compute_camera_opengl();
 
         glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
         glLoadIdentity();                // Reset The Projection Matrix
@@ -243,22 +265,37 @@ public:
         glDisable(GL_LIGHTING);
         glDisable(GL_DEPTH);
 
+
+        drawPointCloud();
+        drawImage();
+        glFlush();
+
+        glBindTexture(GL_TEXTURE_2D, 0);
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+        ImTextureID id = (ImTextureID) ((long)m_imageTexture); // first cast as long to avoid warning
+        ImGui::Image(id, ImGui::GetWindowSize(), ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
+    }
+
+    void drawPointCloud() {
         auto & point_cloud = m_3d_pos->getValue();
         const double radius = 10.0;
         gl::DrawTool draw_tool;
         for (unsigned i = 0; i < point_cloud.size(); i++){
             draw_tool.drawSphere(point_cloud[i], radius, Vec4f(1,0,0,1));
         }
+    }
 
 
-        Vector3 C = m_projection_matrix->getValue().get3DFrom2DPosition(0,0,m_zfar-1.0);
-        Vector3 X = m_projection_matrix->getValue().get3DFrom2DPosition(m_viewportSize.x,0,m_zfar-1.0) - C;
-        Vector3 Y = m_projection_matrix->getValue().get3DFrom2DPosition(0,m_viewportSize.y,m_zfar-1.0) - C;
+    void drawImage() {
+        Vec3d Pcam = m_Pcam;
 
-        Vector3 p1 = C;
-        Vector3 p2 = C + Y;
-        Vector3 p3 = C + X + Y;
-        Vector3 p4 = C + X;
+        Vec4f color(1,1,1,1);
+        assist::gl::DrawTool draw_tool;
+        draw_tool.drawLine(Pcam,m_c0,color);
+        draw_tool.drawLine(Pcam,m_c1,color);
+        draw_tool.drawLine(Pcam,m_c2,color);
+        draw_tool.drawLine(Pcam,m_c3,color);
 
         if (isDirty()) updateTexture();
 
@@ -275,22 +312,15 @@ public:
 
         glBegin(GL_QUADS);
         glTexCoord2f(0, 0);
-        glVertex3dv(p1.data());
+        glVertex3dv(m_c0.data());
         glTexCoord2f(0, 1);
-        glVertex3dv(p2.data());
+        glVertex3dv(m_c1.data());
         glTexCoord2f(1, 1);
-        glVertex3dv(p3.data());
+        glVertex3dv(m_c2.data());
         glTexCoord2f(1, 0);
-        glVertex3dv(p4.data());
+        glVertex3dv(m_c3.data());
         glEnd();
 
-        glFlush();
-
-        glBindTexture(GL_TEXTURE_2D, 0);
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-        ImTextureID id = (ImTextureID) ((long)m_imageTexture); // first cast as long to avoid warning
-        ImGui::Image(id, ImGui::GetWindowSize(), ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
     }
 
     template<class TYPE>
@@ -315,6 +345,8 @@ public:
             error += core::helper::NameDecoder::decodeFullName(typeid(TYPE));
             ImGui::Text("%s", error.c_str());
             return;
+        } else if (objects.size() == 2) {
+            selection = objects[1];
         }
 
         ImGui::PushItemWidth(ImGui::CalcTextSize("Minimum-size").x * 1.5);
@@ -354,6 +386,18 @@ public:
         ImGui::Text("Camera Pos %f %f %f",m_extrinsic.getCenter()[0],m_extrinsic.getCenter()[1],m_extrinsic.getCenter()[2]);
         ImGui::Text("Camera Ori %f %f %f %f",m_extrinsic.getOrientation()[0],m_extrinsic.getOrientation()[1],m_extrinsic.getOrientation()[2],m_extrinsic.getOrientation()[3]);
         ImGui::Text("zNear %f zFar: %f",m_znear,m_zfar);
+
+        ImGui::Separator();
+        ImGui::Text("Out Camera Pos %f %f %f",m_Pcam[0],m_Pcam[1],m_Pcam[2]);
+        Quat q;
+        q.fromMatrix(m_Rcam);
+        ImGui::Text("Out Camera Ori %f %f %f %f",q[0],q[1],q[2],q[3]);
+        ImGui::Text("corner0 %f %f %d",m_c0[0],m_c0[1],m_c0[2]);
+        ImGui::Text("corner1 %f %f %d",m_c1[0],m_c1[1],m_c1[2]);
+        ImGui::Text("corner2 %f %f %d",m_c2[0],m_c2[1],m_c2[2]);
+        ImGui::Text("corner3 %f %f %d",m_c3[0],m_c3[1],m_c3[2]);
+
+
     }
 
     void draw(visual::MainWindow * /*mw*/) override {
@@ -411,8 +455,8 @@ public:
         m_x = x;
         m_y = y;
 
-//        m_clicked_position = d_position.getValue();
-//        m_clicked_orientation = d_orientation.getValue();
+        m_clicked_position = m_extrinsic.getCenter();
+        m_clicked_orientation = m_extrinsic.getOrientation();
 
         m_camera_mode = 1;
     }
@@ -426,8 +470,8 @@ public:
         m_x = x;
         m_y = y;
 
-//        m_clicked_position = d_position.getValue();
-//        m_clicked_orientation = d_orientation.getValue();
+        m_clicked_position = m_extrinsic.getCenter();
+        m_clicked_orientation = m_extrinsic.getOrientation();
 
         m_camera_mode = 2;
     }
@@ -449,33 +493,33 @@ public:
         else if (m_camera_mode == 3) zoomCamera(dy);
     }
 
-    virtual void rotateCamera(int dx, int dy) {
-//        Vector3 Z = m_clicked_orientation.rotate(Vector3(0, 0, 1));
-//        Quat qx = Quat(Vector3(0, 1, 0), dx * -0.002);
-//        Quat qy = Quat(Vector3(1, 0, 0), dy * -0.002);
+    void rotateCamera(int dx, int dy) {
+        Vector3 Z = m_clicked_orientation.rotate(Vector3(0, 0, 1));
+        Quat qx = Quat(Vector3(0, 1, 0), dx * -0.002);
+        Quat qy = Quat(Vector3(1, 0, 0), dy * -0.002);
 
-//        d_orientation.setValue(m_clicked_orientation * qx * qy);
-//        Vector3 newZ = d_orientation.getValue().rotate(Vector3(0, 0, 1));
+        m_extrinsic.getOrientation() = m_clicked_orientation * qx * qy;
+        Vector3 newZ = m_extrinsic.getOrientation().rotate(Vector3(0, 0, 1));
 
-//        double simulation_size = GLContext::getGlContext()->getSimulationSize();
-//        d_position.setValue(m_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5);
+        double simulation_size = m_bbox.norm();
+        m_extrinsic.getCenter() = m_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5;
     }
 
-    virtual void translateCamera(int dx, int dy) {
+    void translateCamera(int dx, int dy) {
         double simulation_size = m_bbox.norm();
 
         Vector3 X = m_extrinsic.getOrientation().rotate(Vector3(1, 0, 0)) * 0.001 * simulation_size;
         Vector3 Y = m_extrinsic.getOrientation().rotate(Vector3(0, 1, 0)) * 0.001 * simulation_size;
 
-        m_extrinsic.getCenter() += X * dx + Y * dy;
+        m_extrinsic.getCenter() = m_clicked_position - X * dx + Y * dy;
     }
 
-    virtual void zoomCamera(int dy) {
-//        double simulation_size = GLContext::getGlContext()->getSimulationSize();
+    void zoomCamera(int dy) {
+        double simulation_size = m_bbox.norm();
 
-//        Vector3 Z = d_orientation.getValue().rotate(Vector3(0, 0, -1));
+        Vector3 Z = m_extrinsic.getOrientation().rotate(Vector3(0, 0, -1));
 
-//        d_position.setValue(d_position.getValue() + Z*dy*simulation_size*0.0002);
+        m_extrinsic.getCenter() = m_extrinsic.getCenter() - Z*dy*simulation_size*0.002;
     }
 
 
@@ -515,11 +559,17 @@ private:
     int m_camera_mode;
     int m_x,m_y;
 
+
     gl::BoundingBox m_bbox;
 
-    Vec3d Pcam;
-    Mat3x3 Rcam;
-    Mat3x3 K;
+    //params of the output projection
+    Mat3x3 m_K;
+    Vec3d m_Pcam;
+    Mat3x3 m_Rcam;
+    Vec3d m_c0,m_c1,m_c2,m_c3;
+
+
+
 };
 
 
