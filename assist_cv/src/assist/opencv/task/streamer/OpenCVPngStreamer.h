@@ -51,7 +51,7 @@ public:
     std::vector<int> list_image_out_index;
     int number_of_png_file = 0;
     bool list_image_type; // true if it is a list or string
-    int index = 0;
+    size_t index = 0;
     bool initialisation = true;
     bool use_seq_image = false;
     Vec2u seq_image;
@@ -69,7 +69,6 @@ public:
         , d_file(initLink(&d_file,"file", "Current Filename "))
         , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
     {
-
         installTask("update",std::bind(&OpenCVPngStreamer::update,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_directoryname,&d_image_out,&d_file}))
                 .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
@@ -79,12 +78,6 @@ public:
                 .addInputs(core::TaskInput_OnAnyEvent::create({&d_seqImage}))
                 .addInputs(core::TaskInput_OnTaskValidation::create())
                 ;
-
-        //        c_init.addInputs({&d_filename,&d_seqImage});
-        //        c_init.addCallback(std::bind(&OpenCVPngStreamer::computeImagePath,this));
-
-        //        c_imageId.addInput(&d_imageId);
-        //        c_imageId.addCallback(std::bind(&OpenCVPngStreamer::setImagePath,this));
     }
     bool startsWith(const std::string& str, const std::string& prefix) {
         return str.rfind(prefix, 0) == 0; // str.rfind(prefix, 0) returns 0 if prefix is at the start of str
@@ -97,28 +90,23 @@ public:
             return;
         }
 
-        // Create vector of indices
         std::vector<int> indices(keys.size());
         for (size_t i = 0; i < indices.size(); ++i) {
             indices[i] = i;
         }
 
-        // Sort indices based on keys
         std::sort(indices.begin(), indices.end(), [&](int a, int b) {
             return keys[a] < keys[b];
         });
 
-        // Temporary vectors to store sorted data
         std::vector<int> tempKeys(keys.size());
         std::vector<T> tempData(data.size());
 
-        // Reorder data based on sorted indices
         for (size_t i = 0; i < indices.size(); ++i) {
             tempKeys[i] = keys[indices[i]];
             tempData[i] = data[indices[i]];
         }
 
-        // Assign sorted data back to original vectors
         keys = tempKeys;
         data = tempData;
     }
@@ -156,7 +144,7 @@ public:
                             if (startsWith(filename, d_file.getValue())) {
                                 size_t startPos = filename.find(d_file.getValue()) + std::string(d_file.getValue()).size();
                                 std::string numberStr = filename.substr(startPos);
-                                int number = 0;
+                                unsigned int number = 0;
                                 number = std::stoi(numberStr);
 
                                 if(use_seq_image){

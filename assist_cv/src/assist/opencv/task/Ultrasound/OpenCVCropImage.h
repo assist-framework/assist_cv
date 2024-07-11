@@ -26,10 +26,10 @@ namespace assist::opencv::Ultrasound {
 class OpenCVCropImage : public core::TaskNode {
 public:
     SignalIn<core::RTEvent> d_scheduler;
+    core::DataLinkIn<OpenCVImageData> d_image_in;
     core::DataLinkIn<Vec2u> d_firstpoint;
     core::DataLinkIn<Vec2u> d_secondpoint;
     core::DataLinkOut<OpenCVImageData> d_image_out;
-    core::DataLinkIn<OpenCVImageData> d_image_in;
 
     /*!
      * \fn OpenCVCropImage()
@@ -37,10 +37,10 @@ public:
      */
     OpenCVCropImage()
         : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
+        , d_image_in(initLink(&d_image_in,"imageIn", "Image input"))
         , d_firstpoint(initLink(&d_firstpoint, "First Point","Resolution"))
         , d_secondpoint(initLink(&d_secondpoint, "Second Point","Resolution"))
         , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
-        , d_image_in(initLink(&d_image_in,"imageIn", "Image input"))
     {
 
         installTask("update",std::bind(&OpenCVCropImage::update,this,std::placeholders::_1))

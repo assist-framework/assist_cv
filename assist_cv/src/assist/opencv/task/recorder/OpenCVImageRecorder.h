@@ -16,12 +16,11 @@
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
 
-//#include <sofa/helper/system/FileRepository.h>
 #include <assist/core/type/FileName.h>
+//#include <sofa/helper/system/FileRepository.h>
 #include <assist/utils/data/Button.h>
 
 namespace assist::opencv::recorder {
-
 
 /*!
  * \class OpenCVImageRecorder
@@ -43,6 +42,7 @@ public:
         , d_filename(initLink(&d_filename,"Filename", "Name of your file, example : /home/.../nameofyourimage.jpg"))
         , d_button_save(initLink(&d_button_save,"Save", "Click to save"))
     {
+        save_compte = 0;
 
         installTask("save",std::bind(&OpenCVImageRecorder::save,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_filename,&d_button_save}))
@@ -51,11 +51,32 @@ public:
     }
 
     void save(core::TaskEvent *){
+        if(save_compte > 0){
+            std::string fn = d_filename.getValue();
+            OpenCVImageData image = d_image_in.getValue();
+            cv::Mat image_mat = image.asCVMat();
+
+            if (image_mat.empty()) {
+                std::cerr << "The image is empty and cannot be saved." << std::endl;
+                return;
+            }
+
+            if (cv::imwrite(fn, image_mat)) {
+                std::cerr << "Image saved successfully as " << fn << std::endl;
+            } else {
+                std::cout << "Failed to save the image." << std::endl;
+            }
+        }
+        else{
+            save_compte++;
+        }
     }
     /*!
      * \fn update()
      * \brief update function
      */
+private :
+    unsigned int save_compte;
 };
 }
 

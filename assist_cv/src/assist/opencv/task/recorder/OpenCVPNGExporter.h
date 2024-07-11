@@ -29,8 +29,8 @@ public:
      * \brief Basic constructor
      */
     OpenCVPNGExporter()
-        : d_image_in(initLink(&d_image_in,"image in", "Image in"))
-        , d_scheduler(initLink(&d_scheduler,"scheduler", "scheduler"))
+        : d_scheduler(initLink(&d_scheduler,"scheduler", "scheduler"))
+        , d_image_in(initLink(&d_image_in,"image in", "Image in"))
         , d_filename(initLink(&d_filename,"Filename", "Name of your file, example : /home/.../nameofyourimage.jpg"))
         , d_save(initParams(&d_save,false,"Save", "True : Save, False : don't save"))
         , d_resolution(initParams(&d_resolution, Vec2u(0,0), "resolution", "imarge resolution"))

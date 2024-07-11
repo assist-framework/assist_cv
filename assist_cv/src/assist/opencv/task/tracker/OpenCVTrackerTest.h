@@ -49,21 +49,15 @@ public:
     core::Params<int> d_distance_markers;
     core::Params<int> d_intensity;
 
-    int lenght = 0;
-    std::vector<Vec2i> position_marker;
-    std::vector<Vec2i> direction;
-    std::vector<int> time_direction;
-
-
     /*!
      * \fn OpenCVTrackerTest()
      * \brief Basic constructor
      *
      */
     OpenCVTrackerTest()
-        : d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
+        : d_scheduler(initLink(&d_scheduler,"scheduler", "scheduler"))
+        , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
         , d_image_in(initLink(&d_image_in, "imageIn", "imageIn"))
-        , d_scheduler(initLink(&d_scheduler,"scheduler", "scheduler"))
         , d_image_size(initParams(&d_image_size,"Image_Size", "Index of the markers that will be sitch"))
         , d_number_marker(initParams(&d_number_marker, "Number_of_Markers", "Number of markers"))
         , d_size_markers(initParams(&d_size_markers, 5,"Size_Markers", "Size of the markers"))
@@ -71,6 +65,7 @@ public:
         , d_distance_markers(initParams(&d_distance_markers, 1,"Distance_Markers", "Distance of travel"))
         , d_intensity(initParams(&d_intensity, 100,"Intensity", "Intensity of the markers"))
     {
+        lenght = 0;
 
         installTask("execute",std::bind(&OpenCVTrackerTest::execute,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_out}))
@@ -117,7 +112,7 @@ public:
                     }
                 }
                 if(lenght > d_number_marker.getValue()){
-                    for(int i; i < (lenght-d_number_marker.getValue());i++){
+                    for(int i=0; i < (lenght-d_number_marker.getValue());i++){
                         position_marker.pop_back();
                         direction.pop_back();
                         time_direction.pop_back();
@@ -125,7 +120,7 @@ public:
                     lenght = d_number_marker.getValue();
                 }
                 if(lenght < d_number_marker.getValue()){
-                    for(int i; i < (d_number_marker.getValue()-lenght);i++){
+                    for(int i=0; i < (d_number_marker.getValue()-lenght);i++){
                         position_marker.push_back(Vec2i(dis(gen),dis(gen)));
                         direction.push_back(Vec2i(dis3(gen3),dis3(gen3)));
                         time_direction.push_back(dis4(gen4));
@@ -184,7 +179,7 @@ public:
                         }
                     }
                     if(lenght > d_number_marker.getValue()){
-                        for(int i; i < (lenght-d_number_marker.getValue());i++){
+                        for(int i=0; i < (lenght-d_number_marker.getValue());i++){
                             position_marker.pop_back();
                             direction.pop_back();
                             time_direction.pop_back();
@@ -192,7 +187,7 @@ public:
                         lenght = d_number_marker.getValue();
                     }
                     if(lenght < d_number_marker.getValue()){
-                        for(int i; i < (d_number_marker.getValue()-lenght);i++){
+                        for(int i=0; i < (d_number_marker.getValue()-lenght);i++){
                             position_marker.push_back(Vec2i(dis(gen),dis(gen)));
                             direction.push_back(Vec2i(dis3(gen3),dis3(gen3)));
                             time_direction.push_back(dis4(gen4));
@@ -240,6 +235,11 @@ public:
         d_image_out.setValue(image_out);
         d_image_out.endEdit();
     }
+private :
+    int lenght;
+    std::vector<Vec2i> position_marker;
+    std::vector<Vec2i> direction;
+    std::vector<int> time_direction;
 
 };
 }

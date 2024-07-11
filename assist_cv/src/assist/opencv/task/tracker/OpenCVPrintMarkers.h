@@ -77,11 +77,11 @@ public:
         std::vector<Vec2i> tracker_markers = d_tracker_markers.getValue();
 
 
-        for (int i = 0;i<real_markers.size();i++) {
+        for (size_t i = 0;i<real_markers.size();i++) {
             auto point = real_markers[i];
             drawStar(copy_mat, cv::Point(point[0], point[1]), 20, cv::Scalar(0, 0, 255),i);
         }
-        for (int i = 0;i<tracker_markers.size();i++) {
+        for (size_t i = 0;i<tracker_markers.size();i++) {
             auto point = tracker_markers[i];
             drawStar(copy_mat, cv::Point(point[0], point[1]), 20, cv::Scalar(255, 0, 0),i);
         }

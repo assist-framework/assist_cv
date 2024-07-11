@@ -32,12 +32,6 @@ public:
     core::DataLinkOut<OpenCVImageData> d_image_out;
     core::DataLinkIn<Filename> d_filename;
 
-    int i = 0;
-    double isstreaming = true;
-    bool update_filename = false;
-    std::vector<cv::Mat> list_image;
-    cv::VideoCapture cap;
-
     /*!
      * \fn OpenCVVideoStreamer()
      * \brief Basic constructor
@@ -47,6 +41,8 @@ public:
         , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
         , d_filename(initLink(&d_filename,"Filename", "Name of your file"))
     {
+        isstreaming = true;
+        update_filename = false;
 
         installTask("update",std::bind(&OpenCVVideoStreamer::update,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_filename}))
@@ -84,7 +80,6 @@ public:
             }
         }
         else{
-            double fps = cap.get(cv::CAP_PROP_FPS);
             cap >> image;
             if(not (image.empty())){
                 image_out.asCVMat() = image;
@@ -104,6 +99,11 @@ public:
         d_image_out.setValue(image_out);
         d_image_out.endEdit();
     }
+private :
+    size_t i;
+    double isstreaming;
+    bool update_filename;
+    std::vector<cv::Mat> list_image;
+    cv::VideoCapture cap;
 };
 }
-

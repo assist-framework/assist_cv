@@ -31,30 +31,29 @@ public:
     SignalIn<core::RTEvent> d_scheduler;
     core::DataLinkOut<OpenCVImageData> d_image_out;
     core::DataLinkIn<OpenCVImageData> d_image_in;
-    bool connected = false;
-
     /*!
      * \fn OpenCVCropImage()
      * \brief Basic constructor
      *
      */
     OpenCVInverseBlackWhite()
-    : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
-    , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
-    , d_image_in(initLink(&d_image_in,"imageIn", "Image input"))
+        : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
+        , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
+        , d_image_in(initLink(&d_image_in,"imageIn", "Image input"))
     {
+        connected = false;
 
         installTask("execute",std::bind(&OpenCVInverseBlackWhite::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
-        .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        ;
+                .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
+                .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
+                .addInputs(core::TaskInput_OnTaskValidation::create())
+                ;
 
         installTask("connection",std::bind(&OpenCVInverseBlackWhite::connection,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
-        .addInputs(core::TaskInput_OnAnyEvent::create({&d_image_in}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        ;
+                .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
+                .addInputs(core::TaskInput_OnAnyEvent::create({&d_image_in}))
+                .addInputs(core::TaskInput_OnTaskValidation::create())
+                ;
     }
 
     void connection(core::TaskEvent *){
@@ -70,7 +69,6 @@ public:
         image.asCVMat().copyTo(image_mat);
         gray_image.convertTo(gray_image, CV_64F);
         if(image_mat.empty()){
-            //            std::cout <<"Error : OpenCVGreyFilter input image is empty" << std::endl;
             image_out.asCVMat() = image_mat;
         }
         else {
@@ -96,6 +94,8 @@ public:
         d_image_out.setValue(image_out);
         d_image_out.endEdit();
     }
+private :
+    bool connected = false;
 };
 }
 

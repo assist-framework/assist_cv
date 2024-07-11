@@ -32,30 +32,9 @@ namespace assist::opencv::LiverMarkerTracker {
 
 class OpenCVLiverMarkerTracker : public core::TaskNode {
 public:
-    int centerX;
-    int centerY;
-    int compte;
-    int launching_compte = 0;
-    int validation_compte = 0;
-    int next_compte = 0;
-    int deletion_compte = 0;
-    int indice_target = 0;
-    int index_compte = 0;
-    int reset_compte = 0;
-    bool delete_marker = false;
-    bool initialisation;
-    bool launching = false;
-    bool validation = false;
-    bool index = false;
-    double min = 7.5;
-    double max = 12.5;
-    double max_size = 100;
-    double lowThreshold = 250;
-    double highThreshold = 254;
-    std::vector<cv::Point> centre;
-    std::vector<int> index_list;
 
     SignalIn<core::RTEvent> d_scheduler;
+    core::Params<int> d_cameraId;
 
     core::DataLinkIn<utils::Button> d_button_launch;
     core::DataLinkIn<utils::Button> d_button_validation;
@@ -78,7 +57,6 @@ public:
     core::DataLinkOut<int> d_number_of_markers;
     core::DataLinkOut<std::vector<Vec2i> > d_positions_of_the_markers;
 
-    core::Params<int> d_cameraId;
 
     /*!
      * \fn OpenCVCropImage()
@@ -109,11 +87,27 @@ public:
         , d_number_of_markers(initLink(&d_number_of_markers, "Number of markers", "Number of markers"))
         , d_positions_of_the_markers(initLink(&d_positions_of_the_markers, "Position of the markers", "It is a std::vector<cv::Point>, which contains all the position of the markers"))
 
-        , centerX(0)
-        , centerY(0)
-        , compte(0)
+//        , centerX(0)
+//        , centerY(0)
+//        , compte(0)
         , initialisation(true)
     {
+         launching_compte = 0;
+         validation_compte = 0;
+         next_compte = 0;
+         deletion_compte = 0;
+         indice_target = 0;
+         index_compte = 0;
+         reset_compte = 0;
+         delete_marker = false;
+         launching = false;
+         validation = false;
+         index = false;
+         min = 7.5;
+         max = 12.5;
+         max_size = 100;
+         lowThreshold = 250;
+         highThreshold = 254;
 
         installTask("execute",std::bind(&OpenCVLiverMarkerTracker::execute,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
@@ -153,7 +147,6 @@ public:
 
     int find_index(std::vector<int> list, int valeur){
         int n = list.size();
-        int index = 0;
         for(int i=0;i<n;i++){
             if(valeur==list[i]){
                 return(i);
@@ -228,7 +221,7 @@ public:
     void index_invert(core::TaskEvent *){
         if(index_compte!=0){
             index = true;
-            int n = index_list.size();
+            size_t n = index_list.size();
             std::vector<int> vec = d_index.getValue();
             if(n == vec.size()){
                 std::cout << "Index list before swap : " << index_list <<std::endl;
@@ -529,7 +522,7 @@ public:
             if (d_positions_of_the_markers.isConnected()){
                 Position_Points.clear();
                 Position_Points.resize(index_list.size());
-                for (int m = 0;m<centre.size();m++) {
+                for (size_t m = 0;m<centre.size();m++) {
                     Vec2i point_vec(centre[index_list[m]].x, centre[index_list[m]].y);
                     Position_Points[m] = point_vec;
                 }
@@ -604,6 +597,29 @@ public:
         }
 
     }
+private :
+//    int centerX;
+//    int centerY;
+//    int compte;
+    int launching_compte;
+    int validation_compte;
+    int next_compte;
+    int deletion_compte;
+    size_t indice_target;
+    size_t index_compte;
+    int reset_compte;
+    bool delete_marker;
+    bool initialisation;
+    bool launching;
+    bool validation;
+    bool index;
+    double min;
+    double max;
+    double max_size;
+    double lowThreshold;
+    double highThreshold;
+    std::vector<cv::Point> centre;
+    std::vector<int> index_list;
 };
 }
 

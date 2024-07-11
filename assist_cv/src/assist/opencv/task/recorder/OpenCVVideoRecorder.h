@@ -16,7 +16,6 @@
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
 
-//#include <sofa/helper/system/FileRepository.h>
 #include <assist/core/type/FileName.h>
 #include <assist/utils/data/Button.h>
 
@@ -43,14 +42,36 @@ public:
     core::DataLinkIn<utils::Button> d_button_save;
     core::DataLinkIn<utils::Button> d_button_discard;
 
-    int save_compte = -1;
-    int discard_compte = 0;
-    int frameCount = 0;
-    bool isrecording = false;
-    bool discard = false;
-    std::vector<std::string> list_image;
-    std::chrono::high_resolution_clock::time_point start;
-    std::chrono::high_resolution_clock::time_point end;
+    /*!
+     * \fn OpenCVVideoRecorder()
+     * \brief Basic constructor
+     */
+    OpenCVVideoRecorder()
+        : d_scheduler(initLink(&d_scheduler,"scheduler", "scheduler"))
+        , d_image_in(initLink(&d_image_in,"image in", "Image in"))
+        , d_filename(initLink(&d_filename,"Filename", "Name of your file, example : /home/.../nameofyourimage.avi"))
+        , d_button_save(initLink(&d_button_save,"Save", "Click once to begin the recording and a second time to save it"))
+        , d_button_discard(initLink(&d_button_discard,"Discard", "Click to stop the record and delete it"))
+    {
+        save_compte = -1;
+        discard_compte = 0;
+        frameCount = 0;
+        isrecording = false;
+        discard = false;
+
+        installTask("save",std::bind(&OpenCVVideoRecorder::save,this,std::placeholders::_1))
+                .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_filename,&d_button_save,&d_button_discard}))
+                .addInputs(core::TaskInput_OnAnyEvent::create({&d_button_save}))
+                ;
+        installTask("execute",std::bind(&OpenCVVideoRecorder::execute,this,std::placeholders::_1))
+                .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_filename,&d_button_save,&d_button_discard}))
+                .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
+                ;
+        installTask("discard_detection",std::bind(&OpenCVVideoRecorder::discard_detection,this,std::placeholders::_1))
+                .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_filename,&d_button_save,&d_button_discard}))
+                .addInputs(core::TaskInput_OnAnyEvent::create({&d_button_discard}))
+                ;
+    }
 
     void createVideoFromImages(const std::vector<std::string>& imageFiles, const std::string& outputFilename, double fps) {
         if (imageFiles.empty()) return;
@@ -70,31 +91,6 @@ public:
         }
         std::cerr << "Video is save" << std::endl;
         std::cout <<  "____________________________________________________________________" << "\n" << std::endl;
-    }
-
-    /*!
-     * \fn OpenCVVideoRecorder()
-     * \brief Basic constructor
-     */
-    OpenCVVideoRecorder()
-        : d_scheduler(initLink(&d_scheduler,"scheduler", "scheduler"))
-        , d_image_in(initLink(&d_image_in,"image in", "Image in"))
-        , d_filename(initLink(&d_filename,"Filename", "Name of your file, example : /home/.../nameofyourimage.avi"))
-        , d_button_save(initLink(&d_button_save,"Save", "Click once to begin the recording and a second time to save it"))
-        , d_button_discard(initLink(&d_button_discard,"Discard", "Click to stop the record and delete it"))
-    {
-        installTask("save",std::bind(&OpenCVVideoRecorder::save,this,std::placeholders::_1))
-                .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_filename,&d_button_save,&d_button_discard}))
-                .addInputs(core::TaskInput_OnAnyEvent::create({&d_button_save}))
-                ;
-        installTask("execute",std::bind(&OpenCVVideoRecorder::execute,this,std::placeholders::_1))
-                .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_filename,&d_button_save,&d_button_discard}))
-                .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
-                ;
-        installTask("discard_detection",std::bind(&OpenCVVideoRecorder::discard_detection,this,std::placeholders::_1))
-                .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_filename,&d_button_save,&d_button_discard}))
-                .addInputs(core::TaskInput_OnAnyEvent::create({&d_button_discard}))
-                ;
     }
 
     void save(core::TaskEvent *){
@@ -155,6 +151,15 @@ public:
             }
         }
     }
+private :
+    int save_compte;
+    int discard_compte;
+    int frameCount;
+    bool isrecording;
+    bool discard;
+    std::vector<std::string> list_image;
+    std::chrono::high_resolution_clock::time_point start;
+    std::chrono::high_resolution_clock::time_point end;
 };
 }
 
