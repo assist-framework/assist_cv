@@ -270,18 +270,31 @@ public:
         glClearColor(0,0,0,1);
         glClear(GL_COLOR_BUFFER_BIT);
 
-//        compute_camera_opengl();
-
         glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
         glLoadIdentity();                // Reset The Projection Matrix
-//        glMultMatrixd(m_projmatrix.ptr());
-
         glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
-        glLoadIdentity();               // Reset The Model View Matrix
-//        glMultMatrixd(m_viewmatrix.ptr());
+        glLoadIdentity();
+
+        gluPerspective(40.0,
+                       (GLdouble) screenSize.x / (GLdouble) screenSize.y,
+                       0.001 * m_bbox.norm(),
+                       100.0 * m_bbox.norm());
+
+
+        const Quat & ori = m_mini_cam_orientation;
+        const Vector3 & pos = m_mini_cam_position;
+
+        Vector3 Y = ori.rotate(Vector3(0, 1, 0));
+        Vector3 Z = ori.rotate(Vector3(0, 0, -1));
+
+        Vector3 camera_lookAt = pos + Z;
+
+        gluLookAt(pos[0], pos[1], pos[2],
+                  camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
+                  Y[0], Y[1], Y[2]);
 
         glDisable(GL_LIGHTING);
-        glDisable(GL_DEPTH_TEST);
+        glEnable(GL_DEPTH_TEST);
 
 
         drawImage();
@@ -542,6 +555,8 @@ public:
         if (x>m_menu_panel) {
             m_rcam_mouse_click = m_rcam_mouse;
             m_camera_mode = 1;
+        } else {
+
         }
     }
 
@@ -581,6 +596,12 @@ public:
         } else if (m_camera_mode == 2) {
             m_rcam_mouse[2] = m_rcam_mouse_click[2] + dx;
             rebuild_position();
+        } else if (m_camera_mode == 3) {
+            rotateMiniCamera(dx, dy);
+        } else if (m_camera_mode == 4) {
+            translateMiniCamera(dx, dy);
+        } else if (m_camera_mode == 5) {
+            zoomMiniCamera(dy);
         }
     }
 
@@ -590,6 +611,36 @@ public:
         if (m_rcam_dist<0.0001) m_rcam_dist = 0.0001;
         rebuild_position();
 //        m_rcam_dist = 0;
+    }
+
+
+    virtual void rotateMiniCamera(int dx, int dy) {
+        Vector3 Z = m_mini_cam_clicked_orientation.rotate(Vector3(0, 0, 1));
+        Quat qx = Quat(Vector3(0, 1, 0), dx * -0.002);
+        Quat qy = Quat(Vector3(1, 0, 0), dy * -0.002);
+
+        m_mini_cam_orientation = m_mini_cam_clicked_orientation * qx * qy;
+        Vector3 newZ = m_mini_cam_orientation.rotate(Vector3(0, 0, 1));
+
+        double simulation_size = m_bbox.norm();
+        m_mini_cam_position = m_mini_cam_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5;
+    }
+
+    virtual void translateMiniCamera(int dx, int dy) {
+        double simulation_size = m_bbox.norm();
+
+        Vector3 X = m_mini_cam_clicked_orientation.rotate(Vector3(1, 0, 0)) * 0.001 * simulation_size;
+        Vector3 Y = m_mini_cam_clicked_orientation.rotate(Vector3(0, 1, 0)) * 0.001 * simulation_size;
+
+        m_mini_cam_position = m_mini_cam_clicked_position - X * dx + Y * dy;
+    }
+
+    virtual void zoomMiniCamera(int dy) {
+        double simulation_size = m_bbox.norm();
+
+        Vector3 Z = m_mini_cam_orientation.rotate(Vector3(0, 0, -1));
+
+        m_mini_cam_position = m_mini_cam_position + Z*dy*simulation_size*0.0002;
     }
 
     void rebuild_position() {
@@ -652,6 +703,11 @@ private:
 
     gl::BoundingBox m_bbox;
 
+
+    Vec3d m_mini_cam_position;
+    Quatd m_mini_cam_orientation;
+    Vector3 m_mini_cam_clicked_position;
+    Quat    m_mini_cam_clicked_orientation;
 };
 
 
