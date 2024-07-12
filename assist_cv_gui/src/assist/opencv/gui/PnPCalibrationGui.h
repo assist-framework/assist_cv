@@ -19,8 +19,12 @@
 #include <assist/visual/widget/WidgetData.h>
 #include <assist/gl/visual/DrawTool.h>
 #include <assist/opencv/data/OpenCVImageData.h>
+#include <opencv2/core/eigen.hpp>
+#include <opencv2/highgui.hpp>
+#include <opencv2/opencv.hpp>
+#include <vector>
 
-namespace assist::cv {
+namespace assist::opencv {
 
 class PnPCalibrationGui : public visual::BaseCustomGUI {
 public:
@@ -57,7 +61,11 @@ public:
         m_znear = 0.0;
         m_zfar = 1000.0;
 
+        m_radius = 0.1;
+
         m_binding_click = -1;
+
+        m_depth = 50;
     }
 
     virtual ~PnPCalibrationGui()	{
@@ -123,33 +131,10 @@ public:
         P = image::ProjectionMatrixData(m_intrinsicData->getValue(),m_extrinsic->getValue());
 
 
-//        Vec3d pcam;
-//        Matrix3 rcam;
-//        Matrix3 k;
-
-//        P.decompose(pcam,rcam,k);
-
-//        std::cout << "K = " << k << std::endl;
-//        std::cout << "O = " << m_intrinsicData->getValue().getCameraMatrix() << std::endl;
-
-//        m_znear = std::numeric_limits<double>::max();
-//        m_zfar = std::numeric_limits<double>::min();
-
         m_bbox.clear();
         for (unsigned i=0;i<m_3d_pos->getValue().size();i++) {
             m_bbox.include(m_3d_pos->getValue()[i]);
         }
-
-
-//        m_bbox.include(m_Pcam);
-//        m_bbox.include(m_c0);
-//        m_bbox.include(m_c1);
-//        m_bbox.include(m_c2);
-//        m_bbox.include(m_c3);
-
-
-//        m_znear = 0;
-//        m_zfar = 1000;//(m_bbox.maxBBox() - m_extrinsic.getCenter()).norm();
 
         auto & camera = m_extrinsic->getValue();
 
@@ -360,13 +345,13 @@ public:
 
     void drawPointCloud() {
         auto & point_cloud = m_3d_pos->getValue();
-        const double radius = m_bbox.norm() * 0.01;
+
         gl::DrawTool draw_tool;
         for (unsigned i = 0; i < point_cloud.size(); i++){
-            if (i == m_binding_click)
-                draw_tool.drawSphere(point_cloud[i], radius, Vec4f(0,1,0,1));
+            if ((int) i == m_binding_click)
+                draw_tool.drawSphere(point_cloud[i], m_radius, Vec4f(0,1,0,1));
             else
-                draw_tool.drawSphere(point_cloud[i], radius, Vec4f(1,0,0,1));
+                draw_tool.drawSphere(point_cloud[i], m_radius, Vec4f(1,0,0,1));
         }
     }
 
@@ -375,10 +360,9 @@ public:
         Vec3d Pcam = m_extrinsic->getValue().getCenter();
 
         Vec3d m_c0,m_c1,m_c2,m_c3;
-        double depth = m_rcam_dist;//
-        Vector3 C = m_projection_matrix->getValue().get3DFrom2DPosition(0,0,depth);
-        Vector3 X = m_projection_matrix->getValue().get3DFrom2DPosition(m_viewportSize.x,0,depth) - C;
-        Vector3 Y = m_projection_matrix->getValue().get3DFrom2DPosition(0,m_viewportSize.y,depth) - C;
+        Vector3 C = m_projection_matrix->getValue().get3DFrom2DPosition(0,0,m_depth);
+        Vector3 X = m_projection_matrix->getValue().get3DFrom2DPosition(m_viewportSize.x,0,m_depth) - C;
+        Vector3 Y = m_projection_matrix->getValue().get3DFrom2DPosition(0,m_viewportSize.y,m_depth) - C;
 
         m_c0 = C;
         m_c1 = C + Y;
@@ -487,10 +471,59 @@ public:
 
         ImGui::InputDouble("zNear",&m_znear);
         ImGui::InputDouble("zFar",&m_zfar);
+        ImGui::InputDouble("radius",&m_radius);
     }
 
     void doCalibration() {
-        //TODO
+        cv::vector<cv::Point3d> pos3d;
+        cv::vector<cv::Point2d> pos2d;
+
+        for (unsigned i=0;i<m_select_calib.size();i++) {
+            if (m_select_calib[i]) {
+                cv::Point3d outputPos3d(m_3d_pos->getValue()[i][0], m_3d_pos->getValue()[i][1], m_3d_pos->getValue()[i][2]);
+                pos3d.push_back(outputPos3d);
+
+                cv::Point2d outputPos2d(m_select_2d[i][0], m_select_2d[i][1]);
+                pos2d.push_back(outputPos2d);
+            }
+        }
+
+        if (pos3d.empty()) return;
+        if (pos2d.empty()) return;
+
+        if (pos3d.size() != pos2d.size() || pos2d.size() < 6)
+        {
+            std::cerr << "Cannot calibrate with different size of 2D/3D points" << std::endl;
+            return;
+        }
+
+        calibrationOpenCV(pos3d, pos2d);
+    }
+
+    void calibrationOpenCV(const cv::vector<cv::Point3d>& pos3d, const cv::vector<cv::Point2d>& pos2d) {
+        if (m_intrinsicData->getValue().getX0() == 0 || m_intrinsicData->getValue().getY0() == 0) return;
+
+        // model matrix based on img size
+        cv::Mat cvCameraMatrix(3, 3, CV_64F);
+
+        cvCameraMatrix = sofa2cv(m_intrinsicData->getValue().getCameraMatrix());
+
+        //        std::cout<< "pos3d :: " << pos3d << std::endl;
+        //        std::cout<< "pos2d :: " << pos2d << std::endl;
+        //        std::cout<< "cvCameraMatrix :: " << cvCameraMatrix << std::endl;
+
+        cv::Mat rvec, tvec;
+        //        cv::Mat rvec(4,4,CV_64F),tvec(1,3,CV_64F);
+        //        cv::solvePnP(pos3d, pos2d, camMatrix, cv::Mat(1,4,CV_64F,0.0), rvec, tvec, false, CV_EPNP ); // use if opencv2
+
+        cv::solvePnP(pos3d, pos2d, cvCameraMatrix, cv::Mat(1, 4, CV_64F, 0.0), rvec, tvec, false, cv::SOLVEPNP_EPNP);
+        //        std::cout<< "rvec :: " << rvec << std::endl;
+        //        std::cout<< "tvec :: " << tvec << std::endl;
+
+//        PoseData camera_pose(rvec, tvec);
+
+
+        m_extrinsic->setValue(extrinsicsCV2GL(cvCameraMatrix, rvec, tvec));
     }
 
     void doBinding() {
@@ -502,6 +535,9 @@ public:
             }
         }
 
+        for (unsigned i=0;i<m_select_calib.size();i++) {
+            m_select_calib[i] = 1;
+        }
         //finished binding
         m_binding_click = -1;
         return;
@@ -541,7 +577,7 @@ public:
                 }
                 ImGui::SameLine();
 
-                if (m_binding_click == i) {
+                if (m_binding_click == (int) i) {
                     ImGui::GetWindowDrawList()->AddRectFilled(
                             ImGui::GetCursorScreenPos(),
                             ImGui::GetCursorScreenPos() + ImVec2(ImGui::GetWindowSize().x, ImGui::GetTextLineHeight() + 10),
@@ -841,6 +877,8 @@ private:
 
     double m_znear;
     double m_zfar;
+    double m_radius;
+    double m_depth;
 
     int m_camera_mode;
     int m_x,m_y;

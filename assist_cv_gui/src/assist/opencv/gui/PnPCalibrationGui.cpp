@@ -2,7 +2,7 @@
 #include <assist/visual/custom_gui/CustomGUIFactory.h>
 #include <assist/core/ObjectFactory.h>
 
-namespace assist::cv {
+namespace assist::opencv {
 
 int PnPCalibrationGuiClass =visual::CustomGUIFactory::RegisterClass()
 .add<PnPCalibrationGui>("PnPCalibrationGuiClass");
