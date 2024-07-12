@@ -51,8 +51,13 @@ public:
         m_rcam_mouse = Vec3d();
         m_rcam_mouse_click = Vec3d();
 
-        m_menu_panel = 200;
-        m_minigl_panel = 200;
+        m_menu_panel_width = 200;
+        m_menu_panel_height = 600;
+
+        m_znear = 0.0;
+        m_zfar = 1000.0;
+
+        m_binding_click = -1;
     }
 
     virtual ~PnPCalibrationGui()	{
@@ -118,11 +123,11 @@ public:
         P = image::ProjectionMatrixData(m_intrinsicData->getValue(),m_extrinsic->getValue());
 
 
-        Vec3d pcam;
-        Matrix3 rcam;
-        Matrix3 k;
+//        Vec3d pcam;
+//        Matrix3 rcam;
+//        Matrix3 k;
 
-        P.decompose(pcam,rcam,k);
+//        P.decompose(pcam,rcam,k);
 
 //        std::cout << "K = " << k << std::endl;
 //        std::cout << "O = " << m_intrinsicData->getValue().getCameraMatrix() << std::endl;
@@ -143,8 +148,8 @@ public:
 //        m_bbox.include(m_c3);
 
 
-        m_znear = 0;
-        m_zfar = 1000;//(m_bbox.maxBBox() - m_extrinsic.getCenter()).norm();
+//        m_znear = 0;
+//        m_zfar = 1000;//(m_bbox.maxBBox() - m_extrinsic.getCenter()).norm();
 
         auto & camera = m_extrinsic->getValue();
 
@@ -358,7 +363,10 @@ public:
         const double radius = m_bbox.norm() * 0.01;
         gl::DrawTool draw_tool;
         for (unsigned i = 0; i < point_cloud.size(); i++){
-            draw_tool.drawSphere(point_cloud[i], radius, Vec4f(1,0,0,1));
+            if (i == m_binding_click)
+                draw_tool.drawSphere(point_cloud[i], radius, Vec4f(0,1,0,1));
+            else
+                draw_tool.drawSphere(point_cloud[i], radius, Vec4f(1,0,0,1));
         }
     }
 
@@ -456,46 +464,144 @@ public:
         }
     }
 
+    void drawMenuView() {
+        ImGui::Text("Intrinsic Data:");
+        ShowSelection<core::DataNode<image::IntrinsicMatrixData> >("Intrinsic Matrix",m_intrinsicData);
+        ImGui::Separator();
+
+        ImGui::Text("Extrinsic Data:");
+        ShowSelection<core::DataNode<Rigid3d> >("Extrinsic Matrix",m_extrinsic);
+        ImGui::Separator();
+
+        ImGui::Text("3D position:");
+        ShowSelection<core::DataNode<std::vector<Vec3d> > >("3D Position",m_3d_pos);
+        ImGui::Separator();
+
+        ImGui::Text("ProjectionMatrix:");
+        ShowSelection<core::DataNode<image::ProjectionMatrixData > >("ProjectionMatrix",m_projection_matrix);
+        ImGui::Separator();
+
+        ImGui::Text("Image:");
+        ShowSelection<core::DataNode<opencv::OpenCVImageData> >("Image",m_image);
+        ImGui::Separator();
+
+        ImGui::InputDouble("zNear",&m_znear);
+        ImGui::InputDouble("zFar",&m_zfar);
+    }
+
+    void doCalibration() {
+        //TODO
+    }
+
+    void doBinding() {
+        //TODO
+        for (unsigned i=0;i<m_select_calib.size();i++) {
+            if (m_select_calib[i]) {
+                m_binding_click = i;
+                return;
+            }
+        }
+
+        //finished binding
+        m_binding_click = -1;
+        return;
+    }
+
+    void drawMenuCalib() {
+        if (m_3d_pos == NULL || m_intrinsicData == NULL || m_image==NULL || m_projection_matrix==NULL) {
+            ImGui::Text("You Must select all components for calibration/rendering");
+            return;
+        }
+
+        m_select_calib.resize(m_3d_pos->getValue().size(),true);
+        m_select_2d.resize(m_3d_pos->getValue().size());
+
+
+        if (ImGui::Button("Select All")) {
+            for (unsigned i=0;i<m_select_calib.size();i++) m_select_calib[i] = 1;
+        }
+
+        ImGui::SameLine();
+        if (ImGui::Button("Bind")) {
+            doBinding();
+        }
+
+        ImGui::SameLine();
+        if (ImGui::Button("Calibrate")) {
+            doCalibration();
+        }
+
+        int * data = m_select_calib.data();
+        ImGui::Separator();
+        for (unsigned i=0;i<m_3d_pos->getValue().size();i++) {
+            ImGui::PushID(&data[i]);
+                bool s = data[i];
+                if (ImGui::Checkbox("##SlectCalib",&s)) {
+                    m_select_calib[i] = s;
+                }
+                ImGui::SameLine();
+
+                if (m_binding_click == i) {
+                    ImGui::GetWindowDrawList()->AddRectFilled(
+                            ImGui::GetCursorScreenPos(),
+                            ImGui::GetCursorScreenPos() + ImVec2(ImGui::GetWindowSize().x, ImGui::GetTextLineHeight() + 10),
+                            ImColor(100,200,100), ImGui::GetTextLineHeight() * 0.25f);
+                }
+
+                ImGui::Text("Point %d",i);
+
+                ImGui::Text("3D : %f %f %f",m_3d_pos->getValue()[i][0],m_3d_pos->getValue()[i][1],m_3d_pos->getValue()[i][2]);
+//                ImGui::SameLine();
+
+                ImGui::Text("2D :");
+                ImGui::SameLine();
+                ImGui::PushItemWidth(40);
+                ImGui::InputDouble("##x",&m_select_2d[i][0]);
+                ImGui::PopItemWidth();
+                ImGui::SameLine();
+                ImGui::PushItemWidth(40);
+                ImGui::InputDouble("##y",&m_select_2d[i][1]);
+                ImGui::PopItemWidth();
+                ImGui::Separator();
+            ImGui::PopID();
+        }
+    }
+
     void draw(visual::MainWindow * /*mw*/) override {
         if (isDirty()) updateTexture();
 
-        float rightMenu = ImGui::GetWindowWidth()-10-m_menu_panel;
-        visual::Splitter("##Splitter", true, 4.0f, &m_menu_panel, &rightMenu, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
+        float rightMenu = ImGui::GetWindowWidth()-10-m_menu_panel_width;
+        visual::Splitter("##Splitter", true, 4.0f, &m_menu_panel_width, &rightMenu, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
 
-        ImGui::BeginChild("LeftPanel", ImVec2(m_menu_panel, 0), false);
-            float upMenu = ImGui::GetWindowHeight()-m_minigl_panel-10;
-            visual::Splitter("##SplitterHeight", false, 4.0f, &upMenu, &m_minigl_panel, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
+        ImGui::BeginChild("LeftPanel", ImVec2(m_menu_panel_width, 0), false);
+            float upMenu = ImGui::GetWindowHeight()-m_menu_panel_height-10;
+            visual::Splitter("##SplitterHeight", false, 4.0f, &m_menu_panel_height, &upMenu, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
 
-            ImGui::BeginChild("Info", ImVec2(m_menu_panel, upMenu), false);
-                ImGui::Text("Intrinsic Data:");
-                ShowSelection<core::DataNode<image::IntrinsicMatrixData> >("Intrinsic Matrix",m_intrinsicData);
-                ImGui::Separator();
+            ImGui::BeginChild("Info", ImVec2(m_menu_panel_width, m_menu_panel_height), false);
 
-                ImGui::Text("Extrinsic Data:");
-                ShowSelection<core::DataNode<Rigid3d> >("Extrinsic Matrix",m_extrinsic);
-                ImGui::Separator();
+                ImGui::BeginTabBar("calibtab");
 
-                ImGui::Text("3D position:");
-                ShowSelection<core::DataNode<std::vector<Vec3d> > >("3D Position",m_3d_pos);
-                ImGui::Separator();
+                if (ImGui::BeginTabItem("View")) {
+                    drawMenuView();
+                    ImGui::EndTabItem();
+                }
 
-                ImGui::Text("ProjectionMatrix:");
-                ShowSelection<core::DataNode<image::ProjectionMatrixData > >("ProjectionMatrix",m_projection_matrix);
-                ImGui::Separator();
-
-                ImGui::Text("Image:");
-                ShowSelection<core::DataNode<opencv::OpenCVImageData> >("Image",m_image);
-                ImGui::Separator();
+                if (ImGui::BeginTabItem("Calib")) {
+                    drawMenuCalib();
+                    ImGui::EndTabItem();
+                }
 
 
-                ImGui::Text("zNear %f zFar: %f",m_znear,m_zfar);
+                ImGui::EndTabBar();
 
-                ImGui::Separator();
-                ImGui::Button("Reset View");
             ImGui::EndChild();
 
 
-            ImGui::BeginChild("GLGlobalCamera", ImVec2(m_menu_panel, m_minigl_panel), false);
+            ImGui::BeginChild("GLGlobalCamera", ImVec2(m_menu_panel_width, upMenu), false);
+                if (ImGui::Button("Reset View"))
+                    resetMiniCamera();
+                ImGui::Separator();
+
                 ImVec2 screenSizeMini = ImGui::GetContentRegionAvail();
                 if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) {
                     doDrawMiniGl(screenSizeMini);
@@ -549,21 +655,33 @@ public:
     }
 
     inline void mouseLeftPressed(int x, int y) {
+        if (m_binding_click != -1) {
+            m_select_calib[m_binding_click] = 0;
+            m_select_2d[m_binding_click] = Vec2d(x-m_menu_panel_width,y);
+            doBinding();
+            return;
+        }
+
+
         m_x = x;
         m_y = y;
 
-        if (x>m_menu_panel) {
+        if (x>m_menu_panel_width) {
             m_rcam_mouse_click = m_rcam_mouse;
             m_camera_mode = 1;
-        } else {
-
+        } else if (y>m_menu_panel_height) {
+            m_mini_cam_clicked_position = m_mini_cam_position;
+            m_mini_cam_clicked_orientation = m_mini_cam_orientation;
+            m_camera_mode = 3;
         }
     }
 
-    void wheelEvent(int x, int /*y*/,double delta) {
-        if (x>m_menu_panel) {
-            m_camera_mode = 0;
+    void wheelEvent(int x, int y,double delta) {
+        if (x>m_menu_panel_width) {
+//            m_camera_mode = 0;
             zoomCamera(delta * 50);
+        } else if (y>m_menu_panel_height) {
+            zoomMiniCamera(delta * 50);
         }
     }
 
@@ -571,9 +689,13 @@ public:
         m_x = x;
         m_y = y;
 
-        if (x>m_menu_panel) {
+        if (x>m_menu_panel_width) {
             m_rcam_mouse_click = m_rcam_mouse;
             m_camera_mode = 2;
+        } else if (y>m_menu_panel_height) {
+            m_mini_cam_clicked_position = m_mini_cam_position;
+            m_mini_cam_clicked_orientation = m_mini_cam_orientation;
+            m_camera_mode = 4;
         }
     }
 
@@ -586,6 +708,8 @@ public:
     }
 
     void mouseMoveEvent(int x, int y) {
+        if (m_binding_click != -1) return;
+
         int dx = x-m_x;
         int dy = y-m_y;
 
@@ -643,6 +767,29 @@ public:
         m_mini_cam_position = m_mini_cam_position + Z*dy*simulation_size*0.0002;
     }
 
+    void resetMiniCamera() {
+        auto bbox = m_bbox;
+
+        const image::ProjectionMatrixData & P = m_projection_matrix->getValue();
+        Vec3d pcam;
+        Matrix3 rcam;
+        Matrix3 k;
+        P.decompose(pcam,rcam,k);
+        bbox.include(pcam);
+
+        auto & pos = m_mini_cam_position;
+        pos = Vector3(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],
+                      bbox.minBBoxPtr()[1] + bbox.maxBBoxPtr()[1],
+                      bbox.minBBoxPtr()[2] + bbox.maxBBoxPtr()[2]) * 0.5f  ;
+
+
+
+        pos[2] = bbox.maxBBoxPtr()[2];
+        pos.end();
+
+        m_mini_cam_orientation = Quat::identity();
+    }
+
     void rebuild_position() {
         Vec3d g;
         for (unsigned i=0;i<m_3d_pos->getValue().size();i++) {
@@ -651,9 +798,9 @@ public:
         g*= 1.0 / m_3d_pos->getValue().size();
 
         auto & cam = m_extrinsic->beginEdit();
-        cam.getOrientation() = Quat(Vec3d(1,0,0),m_rcam_mouse[0]) *
-                               Quat(Vec3d(0,1,0),m_rcam_mouse[1]) *
-                               Quat(Vec3d(0,0,1),m_rcam_mouse[2]);
+        cam.getOrientation() = Quat(Vec3d(1,0,0),m_rcam_mouse[0]*0.001) *
+                               Quat(Vec3d(0,1,0),m_rcam_mouse[1]*0.001) *
+                               Quat(Vec3d(0,0,1),m_rcam_mouse[2]*0.001);
 
 
         Vec3d z = cam.getOrientation().rotate(Vec3d(0,0,1));
@@ -676,8 +823,8 @@ private:
     ImVec2 m_viewportSize;
     ImVec2 m_mini_viewportSize;
 
-    float m_menu_panel;
-    float m_minigl_panel;
+    float m_menu_panel_width;
+    float m_menu_panel_height;
 
     unsigned m_width;
     unsigned m_height;
@@ -703,11 +850,15 @@ private:
 
     gl::BoundingBox m_bbox;
 
+    std::vector<int> m_select_calib;
+    std::vector<Vec2d> m_select_2d;
 
     Vec3d m_mini_cam_position;
     Quatd m_mini_cam_orientation;
     Vector3 m_mini_cam_clicked_position;
     Quat    m_mini_cam_clicked_orientation;
+
+    int m_binding_click;
 };
 
 
