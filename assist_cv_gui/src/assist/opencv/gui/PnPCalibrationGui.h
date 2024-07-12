@@ -27,34 +27,51 @@ public:
 
 
     PnPCalibrationGui()
-    : m_leftPaneWidth(200)
-    , m_intrinsicData(NULL)
+    : m_intrinsicData(NULL)
     , m_3d_pos(NULL)
     , m_projection_matrix(NULL)
-    , m_textureImage(0)
+
     {
-        m_imageTexture = 0;
-        m_frameBuff = 0;
+        m_textureImage = 0;
         m_image_width = 0;
         m_image_height = 0;
         m_image_channel = 0;
         m_image_nmodifs = 0;
 
+        m_frameTexture = 0;
+        m_frameBuff = 0;
+
+        m_miniFrameTexture = 0;
+        m_miniFrameBuff = 0;
+
+        m_mini_viewportSize = ImVec2(0,0);
+        m_viewportSize = ImVec2(0,0);
+
         m_rcam_dist = 0.1;
         m_rcam_mouse = Vec3d();
         m_rcam_mouse_click = Vec3d();
+
+        m_menu_panel = 200;
+        m_minigl_panel = 200;
     }
 
     virtual ~PnPCalibrationGui()	{
-        deleteBuffers();
-    }
-
-    void deleteBuffers() {
         if (m_imageTexture) glDeleteTextures(1,&m_imageTexture);
         if (m_frameBuff) glDeleteFramebuffers(1,&m_frameBuff);
 
-        m_imageTexture = 0;
+        if (m_miniFrameTexture) glDeleteTextures(1,&m_miniFrameTexture);
+        if (m_miniFrameBuff) glDeleteFramebuffers(1,&m_miniFrameBuff);
+
+        if (m_textureImage) glDeleteFramebuffers(1,&m_textureImage);
+
+        m_textureImage = 0;
+
+        m_frameTexture = 0;
         m_frameBuff = 0;
+
+        m_miniFrameTexture = 0;
+        m_miniFrameBuff = 0;
+
     }
 
     const char* GetGlExtensionsList()
@@ -71,28 +88,29 @@ public:
         return false;
     }
 
+    void initVisual(const ImVec2 & screenSize,GLuint & fb,GLuint & ft,ImVec2 & vp) {
+        std::cout << "INIT VISUAL" << std::endl;
+        if (fb) glDeleteTextures(1,&ft);
+        if (ft) glDeleteFramebuffers(1,&fb);
 
-    void initVisual(const ImVec2 & screenSize) {
-        deleteBuffers();
+        glGenFramebuffers(1, &fb);
+        glBindFramebuffer(GL_FRAMEBUFFER, fb);
 
-        glGenFramebuffers(1, &m_frameBuff);
-        glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
-
-        glGenTextures(1, &m_imageTexture);
-        glBindTexture(GL_TEXTURE_2D, m_imageTexture);
+        glGenTextures(1, &ft);
+        glBindTexture(GL_TEXTURE_2D, ft);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
         glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA ,  screenSize.x, screenSize.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
-        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_imageTexture, 0);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, ft, 0);
 
         // Set the list of draw buffers.
         GLenum DrawBuffers[1] = {GL_COLOR_ATTACHMENT0};
         glDrawBuffers(1, DrawBuffers); // "1" is the size of DrawBuffers
 
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
-        m_viewportSize = screenSize;
+        vp = screenSize;
     }
 
     void compute_camera_opengl() {
@@ -106,8 +124,8 @@ public:
 
         P.decompose(pcam,rcam,k);
 
-        std::cout << "K = " << k << std::endl;
-        std::cout << "O = " << m_intrinsicData->getValue().getCameraMatrix() << std::endl;
+//        std::cout << "K = " << k << std::endl;
+//        std::cout << "O = " << m_intrinsicData->getValue().getCameraMatrix() << std::endl;
 
 //        m_znear = std::numeric_limits<double>::max();
 //        m_zfar = std::numeric_limits<double>::min();
@@ -151,6 +169,8 @@ public:
     }
 
     void updateTexture() {
+        if (m_image == NULL) return;
+
         const auto & image = m_image->getValue();
         m_nmodifs = m_image->getNumberOfModification();
 
@@ -230,20 +250,63 @@ public:
         glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
     }
 
-    void doDraw() {
+    void doDrawMiniGl(const ImVec2 & screenSize) {
+//        ImVec2 screenSize = ImGui::GetContentRegionAvail();
+
+        if (m_mini_viewportSize.x != screenSize.x || m_mini_viewportSize.y != screenSize.y) {
+            initVisual(screenSize,m_miniFrameBuff,m_miniFrameTexture,m_mini_viewportSize);
+        }
+
+        glBindFramebuffer(GL_FRAMEBUFFER, m_miniFrameBuff);
+        glBindTexture(GL_TEXTURE_2D, m_miniFrameTexture);
+
+        glViewport(0, 0, m_mini_viewportSize.x,m_mini_viewportSize.y);
+
+        // Poor filtering. Needed !
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+
+        glClearColor(0,0,0,1);
+        glClear(GL_COLOR_BUFFER_BIT);
+
+//        compute_camera_opengl();
+
+        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
+        glLoadIdentity();                // Reset The Projection Matrix
+//        glMultMatrixd(m_projmatrix.ptr());
+
+        glMatrixMode(GL_MODELVIEW);  // Select The Model View Matrix
+        glLoadIdentity();               // Reset The Model View Matrix
+//        glMultMatrixd(m_viewmatrix.ptr());
+
+        glDisable(GL_LIGHTING);
+        glDisable(GL_DEPTH_TEST);
+
+
+        drawImage();
+        drawPointCloud();
+        glFlush();
+
+        glBindTexture(GL_TEXTURE_2D, 0);
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    }
+
+    void doDraw(const ImVec2 & screenSize) {
         if (m_3d_pos == NULL || m_intrinsicData == NULL || m_image==NULL || m_projection_matrix==NULL) {
             ImGui::Text("You Must select all components for calibration/rendering");
             return;
         }
 
-        ImVec2 screenSize = ImGui::GetWindowSize();
+//        ImVec2 screenSize = ImGui::GetWindowSize();
 
         if (m_viewportSize.x != screenSize.x || m_viewportSize.y != screenSize.y) {
-            initVisual(screenSize);
+            initVisual(screenSize,m_frameBuff,m_frameTexture,m_viewportSize);
         }
 
         glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
-        glBindTexture(GL_TEXTURE_2D, m_imageTexture);
+        glBindTexture(GL_TEXTURE_2D, m_frameTexture);
 
         glViewport(0, 0, m_viewportSize.x,m_viewportSize.y);
 
@@ -275,9 +338,6 @@ public:
 
         glBindTexture(GL_TEXTURE_2D, 0);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-        ImTextureID id = (ImTextureID) ((long)m_imageTexture); // first cast as long to avoid warning
-        ImGui::Image(id, ImGui::GetWindowSize(), ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
     }
 
     void drawPointCloud() {
@@ -312,7 +372,7 @@ public:
         draw_tool.drawLine(Pcam,m_c2,color);
         draw_tool.drawLine(Pcam,m_c3,color);
 
-        if (isDirty()) updateTexture();
+
 
         if (m_textureImage)
         {
@@ -383,103 +443,123 @@ public:
         }
     }
 
-    void ShowMenu() {
-        ImGui::Text("Intrinsic Data:");
-        ShowSelection<core::DataNode<image::IntrinsicMatrixData> >("Intrinsic Matrix",m_intrinsicData);
-        ImGui::Separator();
-
-        ImGui::Text("Extrinsic Data:");
-        ShowSelection<core::DataNode<Rigid3d> >("Extrinsic Matrix",m_extrinsic);
-        ImGui::Separator();
-
-        ImGui::Text("3D position:");
-        ShowSelection<core::DataNode<std::vector<Vec3d> > >("3D Position",m_3d_pos);
-        ImGui::Separator();
-
-        ImGui::Text("ProjectionMatrix:");
-        ShowSelection<core::DataNode<image::ProjectionMatrixData > >("ProjectionMatrix",m_projection_matrix);
-        ImGui::Separator();
-
-        ImGui::Text("Image:");
-        ShowSelection<core::DataNode<opencv::OpenCVImageData> >("Image",m_image);
-        ImGui::Separator();
-
-
-        ImGui::Text("zNear %f zFar: %f",m_znear,m_zfar);
-
-
-    }
-
     void draw(visual::MainWindow * /*mw*/) override {
-        float rightMenu = ImGui::GetWindowWidth()-100-m_leftPaneWidth;
-        visual::Splitter("##Splitter", true, 4.0f, &m_leftPaneWidth, &rightMenu, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
+        if (isDirty()) updateTexture();
 
-        ImGui::BeginChild("Info", ImVec2(m_leftPaneWidth, 0), false);
-            ShowMenu();
+        float rightMenu = ImGui::GetWindowWidth()-10-m_menu_panel;
+        visual::Splitter("##Splitter", true, 4.0f, &m_menu_panel, &rightMenu, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
+
+        ImGui::BeginChild("LeftPanel", ImVec2(m_menu_panel, 0), false);
+            float upMenu = ImGui::GetWindowHeight()-m_minigl_panel-10;
+            visual::Splitter("##SplitterHeight", false, 4.0f, &upMenu, &m_minigl_panel, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
+
+            ImGui::BeginChild("Info", ImVec2(m_menu_panel, upMenu), false);
+                ImGui::Text("Intrinsic Data:");
+                ShowSelection<core::DataNode<image::IntrinsicMatrixData> >("Intrinsic Matrix",m_intrinsicData);
+                ImGui::Separator();
+
+                ImGui::Text("Extrinsic Data:");
+                ShowSelection<core::DataNode<Rigid3d> >("Extrinsic Matrix",m_extrinsic);
+                ImGui::Separator();
+
+                ImGui::Text("3D position:");
+                ShowSelection<core::DataNode<std::vector<Vec3d> > >("3D Position",m_3d_pos);
+                ImGui::Separator();
+
+                ImGui::Text("ProjectionMatrix:");
+                ShowSelection<core::DataNode<image::ProjectionMatrixData > >("ProjectionMatrix",m_projection_matrix);
+                ImGui::Separator();
+
+                ImGui::Text("Image:");
+                ShowSelection<core::DataNode<opencv::OpenCVImageData> >("Image",m_image);
+                ImGui::Separator();
+
+
+                ImGui::Text("zNear %f zFar: %f",m_znear,m_zfar);
+
+                ImGui::Separator();
+                ImGui::Button("Reset View");
+            ImGui::EndChild();
+
+
+            ImGui::BeginChild("GLGlobalCamera", ImVec2(m_menu_panel, m_minigl_panel), false);
+                ImVec2 screenSizeMini = ImGui::GetContentRegionAvail();
+                if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) {
+                    doDrawMiniGl(screenSizeMini);
+
+                    ImTextureID id = (ImTextureID) ((long)m_miniFrameTexture); // first cast as long to avoid warning
+                    ImGui::Image(id, screenSizeMini, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
+                }
+            ImGui::EndChild();
         ImGui::EndChild();
         ImGui::SameLine();
 
 
-        ImGui::BeginChild("OpenGL");
-            auto gl_corner = ImGui::GetCursorScreenPos();
-            auto mouse_pos = ImGui::GetMousePos();
-            ImVec2 screen_mouse_pos(mouse_pos.x - gl_corner.x,mouse_pos.y - gl_corner.y);
-
+        ImGui::BeginChild("OpenGL", ImVec2(rightMenu, 0));
             ImGui::BeginChild("Render",ImVec2(0,0),false,ImGuiWindowFlags_NoMove);
-                if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) doDraw();
-                handleMouseEvents(screen_mouse_pos);
-            ImGui::EndChild();
+                ImVec2 screenSize = ImGui::GetContentRegionAvail();
+                if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) {
+                    doDraw(screenSize);
 
+                    ImTextureID id = (ImTextureID) ((long)m_frameTexture); // first cast as long to avoid warning
+                    ImGui::Image(id, screenSize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
+            }
+            ImGui::EndChild();
         ImGui::EndChild();
+
+        //            auto gl_corner = ImGui::GetCursorScreenPos();
+        auto mouse_pos = ImGui::GetMousePos();
+        ImVec2 screen_mouse_pos(mouse_pos.x,mouse_pos.y);
+        handleMouseEvents(screen_mouse_pos);
     }
 
     void handleMouseEvents(const ImVec2 & mouse_pos) {
         //Capture mouse event for GL camera settings
         ImGui::SetItemUsingMouseWheel();
 
-        if(m_mouseClicked || ImGui::IsItemHovered()) {
-            if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-                m_mouseClicked = true;
-                mouseLeftPressed(mouse_pos.x,mouse_pos.y);
-            } else if(ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
-                m_mouseClicked = true;
-                mouseRightPressed(mouse_pos.x,mouse_pos.y);
-            } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left)) {
-                mouseMoveEvent(mouse_pos.x,mouse_pos.y);
-            } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Right)) {
-                mouseMoveEvent(mouse_pos.x,mouse_pos.y);
-            } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
-                m_mouseClicked = false;
-                mouseLeftReleased();
-            } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
-                m_mouseClicked = false;
-                mouseRightReleased();
-            }
-
-            float MW = ImGui::GetIO().MouseWheel;
-            if(MW != 0.0) wheelEvent(ImGui::GetIO().MouseWheel);
+        if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+            mouseLeftPressed(mouse_pos.x,mouse_pos.y);
+        } else if(ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+            mouseRightPressed(mouse_pos.x,mouse_pos.y);
+        } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left)) {
+            mouseMoveEvent(mouse_pos.x,mouse_pos.y);
+        } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Right)) {
+            mouseMoveEvent(mouse_pos.x,mouse_pos.y);
+        } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
+            mouseLeftReleased();
+        } else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
+            mouseRightReleased();
         }
+
+        float MW = ImGui::GetIO().MouseWheel;
+        if(MW != 0.0) wheelEvent(mouse_pos.x,mouse_pos.y,ImGui::GetIO().MouseWheel);
     }
 
     inline void mouseLeftPressed(int x, int y) {
         m_x = x;
         m_y = y;
 
-        m_rcam_mouse_click = m_rcam_mouse;
-        m_camera_mode = 1;
+        if (x>m_menu_panel) {
+            m_rcam_mouse_click = m_rcam_mouse;
+            m_camera_mode = 1;
+        }
     }
 
-    void wheelEvent(double delta) {
-        m_camera_mode = 0;
-        zoomCamera(delta * 50);
+    void wheelEvent(int x, int /*y*/,double delta) {
+        if (x>m_menu_panel) {
+            m_camera_mode = 0;
+            zoomCamera(delta * 50);
+        }
     }
 
     void mouseRightPressed(int x, int y) {
         m_x = x;
         m_y = y;
 
-        m_rcam_mouse_click = m_rcam_mouse;
-        m_camera_mode = 2;
+        if (x>m_menu_panel) {
+            m_rcam_mouse_click = m_rcam_mouse;
+            m_camera_mode = 2;
+        }
     }
 
     void mouseLeftReleased() {
@@ -538,13 +618,16 @@ private:
     unsigned m_image_channel;
     unsigned m_image_nmodifs;
 
-    GLuint m_frameBuff;
+    GLuint m_frameBuff,m_frameTexture;
+    GLuint m_miniFrameBuff,m_miniFrameTexture;
     GLuint m_imageTexture;
 
     ImVec2 m_viewportSize;
-    bool m_mouseClicked;
+    ImVec2 m_mini_viewportSize;
 
-    float m_leftPaneWidth;
+    float m_menu_panel;
+    float m_minigl_panel;
+
     unsigned m_width;
     unsigned m_height;
     unsigned m_channel;
@@ -558,13 +641,9 @@ private:
     Mat4x4 m_viewmatrix;
     Mat4x4 m_projmatrix;
 
-//    Rigid3d m_extrinsic;
-
     double m_znear;
     double m_zfar;
 
-//    Vector3 m_clicked_position;
-//    Quat    m_clicked_orientation;
     int m_camera_mode;
     int m_x,m_y;
     double m_rcam_dist;
@@ -572,14 +651,6 @@ private:
     Vec3d m_rcam_mouse_click;
 
     gl::BoundingBox m_bbox;
-
-    //params of the output projection
-//    Mat3x3 m_K;
-//    Vec3d m_Pcam;
-//    Mat3x3 m_Rcam;
-//    Vec3d m_c0,m_c1,m_c2,m_c3;
-
-
 
 };
 
