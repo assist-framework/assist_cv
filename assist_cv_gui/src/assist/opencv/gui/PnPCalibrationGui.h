@@ -75,6 +75,8 @@ public:
         m_chess_board_size = cv::Size(7,6);
 
         m_search_intrinsic = false;
+
+        m_intrisic_reprojection_error = -1;
     }
 
     virtual ~PnPCalibrationGui()	{
@@ -424,27 +426,27 @@ public:
 
         glLineWidth(2.0);
         auto & vec = m_image_calib_points[m_select_intrisic_calib];
-        auto & mat = m_image_calib_intrinsic[m_select_intrisic_calib];
+        auto & image_size = m_image_calib_image_size[m_select_intrisic_calib];
 
         for (unsigned i=0;i<vec.size();i++) {
-            const cv::Point2d & p = vec[i];
+            const cv::Point2f & p = vec[i];
 
             double r = (double) i/(double) vec.size();
             double b = 1.0 - r;
 
             glColor4f(r,0,b,1);
             glBegin(GL_LINES);
-                glVertex2f(screenSize.x*(p.x-5)/mat.cols,
-                           screenSize.y*(p.y-5)/mat.rows);
+                glVertex2f(screenSize.x*(p.x-5)/image_size.width,
+                           screenSize.y*(p.y-5)/image_size.height);
 
-                glVertex2f(screenSize.x*(p.x+5)/mat.cols,
-                           screenSize.y*(p.y+5)/mat.rows);
+                glVertex2f(screenSize.x*(p.x+5)/image_size.width,
+                           screenSize.y*(p.y+5)/image_size.height);
 
-                glVertex2f(screenSize.x*(p.x-5)/mat.cols,
-                           screenSize.y*(p.y+5)/mat.rows);
+                glVertex2f(screenSize.x*(p.x-5)/image_size.width,
+                           screenSize.y*(p.y+5)/image_size.height);
 
-                glVertex2f(screenSize.x*(p.x+5)/mat.cols,
-                           screenSize.y*(p.y-5)/mat.rows);
+                glVertex2f(screenSize.x*(p.x+5)/image_size.width,
+                           screenSize.y*(p.y-5)/image_size.height);
             glEnd();
         }
 
@@ -458,9 +460,10 @@ public:
         ImGui::Image(id, screenSize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
     }
 
-    void take_picture(const cv::Mat & gray,cv::vector<cv::Point2d> points) {
+    void take_picture(const cv::Size & patternSize, const cv::Mat & gray,const cv::vector<cv::Point2f> & points) {
        m_select_intrisic_calib = m_image_calib_texid.size();
-       m_image_calib_intrinsic.push_back(gray);
+       m_image_calib_pattern_size.push_back(patternSize);
+       m_image_calib_image_size.push_back(cv::Size(gray.cols,gray.rows));
 
        GLuint newtex;
        glGenTextures(1, &newtex);
@@ -718,7 +721,7 @@ public:
 
         if (w) {
             ImGui::PushID(w.get());
-            w->draw_widget(0,0);
+            w->draw_widget(m_menu_panel_width,0);
             ImGui::PopID();
         }
     }
@@ -762,15 +765,15 @@ public:
     }
 
     void doCalibrationPnP() {
-        cv::vector<cv::Point3d> pos3d;
-        cv::vector<cv::Point2d> pos2d;
+        cv::vector<cv::Point3f> pos3d;
+        cv::vector<cv::Point2f> pos2d;
 
         for (unsigned i=0;i<m_select_calib.size();i++) {
             if (m_select_calib[i]) {
-                cv::Point3d outputPos3d(m_3d_pos->getValue()[i][0], m_3d_pos->getValue()[i][1], m_3d_pos->getValue()[i][2]);
+                cv::Point3f outputPos3d(m_3d_pos->getValue()[i][0], m_3d_pos->getValue()[i][1], m_3d_pos->getValue()[i][2]);
                 pos3d.push_back(outputPos3d);
 
-                cv::Point2d outputPos2d(m_select_2d[i][0], m_select_2d[i][1]);
+                cv::Point2f outputPos2d(m_select_2d[i][0], m_select_2d[i][1]);
                 pos2d.push_back(outputPos2d);
             }
         }
@@ -787,7 +790,7 @@ public:
         calibrationOpenCVPNP(pos3d, pos2d);
     }
 
-    void calibrationOpenCVPNP(const cv::vector<cv::Point3d>& pos3d, const cv::vector<cv::Point2d>& pos2d) {
+    void calibrationOpenCVPNP(const cv::vector<cv::Point3f>& pos3d, const cv::vector<cv::Point2f>& pos2d) {
 //        if (m_intrinsicData->getValue().getX0() == 0 || m_intrinsicData->getValue().getY0() == 0) return;
 
         // model matrix based on img size
@@ -833,15 +836,63 @@ public:
     }
 
     void doCalibrateCamera() {
-        // Defining the world coordinates for 3D points
-//         std::vector<cv::Point3f> objp;
-//         for(int i{0}; i<CHECKERBOARD[1]; i++)
-//         {
-//           for(int j{0}; j<CHECKERBOARD[0]; j++)
-//             objp.push_back(cv::Point3f(j,i,0));
-//         }
+        if (m_intrinsicData == NULL) return;
 
-//         cv::calibrateCamera()
+        // Defining the world coordinates for 3D points
+        cv::vector<cv::vector<cv::Point3f> > objp;
+
+        //we create 3d points assuming the chessboard has been printed with dim = 1
+        for (unsigned im=0;im<m_image_calib_pattern_size.size();im++) {
+            cv::Size sz = m_image_calib_pattern_size[im];
+
+            cv::vector<cv::Point3f> point_im;
+            for (int i=0;i<sz.width;i++) {
+                for (int j=0;j<sz.height;j++) {
+                    point_im.push_back(cv::Point3f(j,i,0));
+                }
+            }
+            objp.push_back(point_im);
+        }
+
+
+//        for (unsigned i=0;i<m_image_calib_points.size();i++)
+//            std::cout << "3d:" << objp[i].size() << " 2d:" << m_image_calib_points[i].size() << std::endl;
+
+//        std::cout << "IMAGE SIZE=" << m_image_calib_image_size[0].width << " "  << m_image_calib_image_size[0].height << std::endl;
+
+
+//        cv::Mat cameraMatrix = cv::Mat::eye(3, 3, CV_64F);
+//        cv::Mat distCoeffs = cv::Mat::zeros(8, 1, CV_64F);
+        cv::vector<cv::Mat> rvecs, tvecs;
+
+//         distCoeffs.at<double>(0,0) = -0.111744;
+//         distCoeffs.at<double>(0,1) = 1.505416;
+//         distCoeffs.at<double>(0,2) = -0.003552;
+//         distCoeffs.at<double>(0,3) = 0.005262;
+//         distCoeffs.at<double>(0,4) = -6.800295;
+
+
+//        cv::calibrateCamera(objp,
+//                            m_image_calib_points,
+//                            m_image_calib_image_size[0],
+//                            cameraMatrix,
+//                            distCoeffs,
+//                            rvecs, tvecs);
+
+        cv::Mat cameraMatrix,distCoeffs;
+
+        m_intrisic_reprojection_error = cv::calibrateCamera(objp,
+                                                            m_image_calib_points,
+                                                            m_image_calib_image_size[0],
+                                                            cameraMatrix, distCoeffs, rvecs, tvecs);
+
+        m_intrinsicData->beginEdit() = image::IntrinsicMatrixData(
+                    cameraMatrix.at<double>(0,0),
+                    cameraMatrix.at<double>(0,1),
+                    cameraMatrix.at<double>(0,2),
+                    cameraMatrix.at<double>(1,1),
+                    cameraMatrix.at<double>(1,2));
+        m_intrinsicData->endEdit();
     }
 
     void drawMenuCalibIntrinsic() {
@@ -857,9 +908,11 @@ public:
                 m_search_intrinsic = true;
             }
 
-            if (m_image_calib_intrinsic.size()>=10) {
-                ImGui::SameLine();
+            ImGui::SameLine();
+            if (m_image_calib_image_size.size()>=10) {
                 if (ImGui::Button("Calibrate")) doCalibrateCamera();
+            } else {
+                ImGui::Text("You need at least 10 images captured");
             }
         }
 
@@ -868,7 +921,7 @@ public:
         if (m_search_intrinsic && std::chrono::duration_cast<std::chrono::microseconds>(time - m_last_capture).count() > 1000000) {
             cv::Mat gray;
             cv::cvtColor(m_image->getValue().asCVMat(),gray,cv::COLOR_BGR2GRAY);
-            cv::vector<cv::Point2d> points;
+            cv::vector<cv::Point2f> points;
             bool find = cv::findChessboardCorners(gray, m_chess_board_size, points);
 
             if (find) {
@@ -877,37 +930,53 @@ public:
 //                cv::TermCriteria criteria( cv::TermCriteria::EPS + cv::TermCriteria::COUNT, 40, 0.001 );
 //                cv::cornerSubPix(gray,points,corners_size,zero_zone,criteria);
 
-                take_picture(gray,points);
+                take_picture(m_chess_board_size,gray,points);
                 m_last_capture = time;
             }
         }
 
-
-
         int szx = m_chess_board_size.width;
         int szy = m_chess_board_size.height;
 
-        ImGui::Text("Chesboard Size :");
+        ImGui::Text("Chessboard Size :");
 //        ImGui::SameLine();
-//        ImGui::PushItemWidth(80);
+        ImGui::Indent();
+        ImGui::PushItemWidth(60);
         if (ImGui::InputInt("##cbx",&szx)) {
             if (szx>2) m_chess_board_size.width = szx;
         }
-//        ImGui::PopItemWidth();
-//        ImGui::SameLine();
-//        ImGui::PushItemWidth(80);
+        ImGui::PopItemWidth();
+        ImGui::SameLine();
+        ImGui::PushItemWidth(60);
+//        ImGui::Indent();
         if (ImGui::InputInt("##cby",&szy)) {
             if (szy>2) m_chess_board_size.height = szy;
         }
-//        ImGui::PopItemWidth();
+        ImGui::PopItemWidth();
+        ImGui::Unindent();
+        if (m_intrisic_reprojection_error!=-1) {
+            ImGui::Text("Reprojection Error %f : ", m_intrisic_reprojection_error);
+        }
+
+        ImGui::Text("Intrinsic Matrix :");
+        auto w = m_intrinsicData->internalData().get<visual::BaseWidgetData>();
+        if (w==NULL) {
+            w = visual::WidgetFactory::getFactory()->create(m_intrinsicData);
+            if (w) m_intrinsicData->internalData().template set<visual::BaseWidgetData>(w);
+        }
+        if (w) {
+            ImGui::PushID(w.get());
+            w->draw_widget(m_menu_panel_width,0);
+            ImGui::PopID();
+        }
         ImGui::Separator();
 
-        for (unsigned i=0;i<m_image_calib_intrinsic.size();i++) {
-            bool b = m_select_intrisic_calib == i;
+        for (unsigned i=0;i<m_image_calib_image_size.size();i++) {
+            bool b = m_select_intrisic_calib == (int) i;
 
             ImGui::BeginChild("##intrinsic",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
 
-            ImGui::PushID(m_image_calib_intrinsic.data()+i);
+            ImGui::PushID(m_image_calib_image_size.data()+i);
             if (ImGui::RadioButton("##selecmage",b)) {
                 m_select_intrisic_calib = i;
             }
@@ -918,7 +987,8 @@ public:
             if (ImGui::Button("Delete")) {
                 glDeleteTextures(1,&m_image_calib_texid[i]);
 
-                m_image_calib_intrinsic.erase(m_image_calib_intrinsic.begin()+i);
+                m_image_calib_image_size.erase(m_image_calib_image_size.begin()+i);
+                m_image_calib_pattern_size.erase(m_image_calib_pattern_size.begin()+i);
                 m_image_calib_points.erase(m_image_calib_points.begin()+i);
                 m_image_calib_texid.erase(m_image_calib_texid.begin()+i);
                 if (m_select_intrisic_calib == (int) i) m_select_intrisic_calib = -1;
@@ -955,11 +1025,14 @@ public:
         unsigned select = 0;
         for (unsigned i=0;i<m_select_calib.size();i++)
             if (m_select_calib[i]) select++;
+
+        ImGui::SameLine();
         if (m_binding_click==-1 && select>=6) {
-            ImGui::SameLine();
             if (ImGui::Button("Calibrate")) {
                 doCalibrationPnP();
             }
+        } else {
+            ImGui::Text("You need at least 6 points to perform PNP");
         }
 
         int * data = m_select_calib.data();
@@ -995,11 +1068,6 @@ public:
                 ImGui::PopItemWidth();
                 ImGui::Separator();
             ImGui::PopID();
-        }
-
-        if (m_binding_click==-1 && select<6) {
-            ImGui::SetCursorPosY(m_menu_panel_height-40);
-            ImGui::Text("You need at least 6 points to perform PNP");
         }
 
         ImGui::SetCursorPosY(m_menu_panel_height-20);
@@ -1313,14 +1381,17 @@ private:
 
     cv::Size m_chess_board_size;
 
-    std::vector<cv::Mat> m_image_calib_intrinsic;
+    std::vector<cv::Size> m_image_calib_image_size;
+    std::vector<cv::Size> m_image_calib_pattern_size;
     std::vector<GLuint> m_image_calib_texid;
-    std::vector<cv::vector<cv::Point2d> > m_image_calib_points;
+    std::vector<cv::vector<cv::Point2f> > m_image_calib_points;
 
     int m_select_intrisic_calib;
     bool m_search_intrinsic;
 
     std::chrono::high_resolution_clock::time_point m_last_capture;
+
+    double m_intrisic_reprojection_error;
 };
 
 
