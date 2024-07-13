@@ -22,6 +22,9 @@
 #include <opencv2/core/eigen.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
+#include <opencv2/calib3d/calib3d.hpp>
+#include <opencv2/core/core.hpp>
+#include <opencv2/imgproc/imgproc.hpp>
 #include <vector>
 
 namespace assist::opencv {
@@ -66,6 +69,8 @@ public:
         m_depth = 50;
 
         m_mini_cam_dist = 1.0;
+
+        m_select_intrisic_calib = -1;
     }
 
     virtual ~PnPCalibrationGui()	{
@@ -347,7 +352,7 @@ public:
 
     }
 
-    void doDraw(const ImVec2 & screenSize) {
+    void doDraw(const ImVec2 & screenSize,bool show_2d,bool show3d) {
         if (m_3d_pos == NULL || m_intrinsicData == NULL || m_image==NULL || m_projection_matrix==NULL) {
             ImGui::Text("You Must select all components for calibration/rendering");
             return;
@@ -373,8 +378,11 @@ public:
         glDisable(GL_DEPTH_TEST);
 
         glClearColor(0,0,0,1);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glClearDepth(1.0);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+
+
 
         compute_camera_opengl();
 
@@ -387,7 +395,41 @@ public:
         glMultMatrixd(m_viewmatrix.ptr());
 
         drawImage();
-        drawPointCloud();
+
+
+        if (show3d)
+            drawPointCloud();
+
+
+        if (show_2d) {
+//            glDisable(GL_DEPTH_TEST);
+            glMatrixMode(GL_MODELVIEW);  // Select The Projection Matrix
+            glLoadIdentity();
+            glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
+            glLoadIdentity();
+//            float aspect = screenSize.x / screenSize.y;
+            glOrtho( 0,screenSize.x,screenSize.y,0,0.0f,100.0f);
+//            glOrtho(-50.0 * aspect, 50.0 * aspect, -50.0, 50.0, 1.0, -1.0);
+
+            glLineWidth(2.0);
+            glColor4f(0,0,1,1);
+            for (unsigned i=0;i<m_select_2d.size();i++) {
+                glBegin(GL_LINES);
+                    glVertex2f(screenSize.x*(m_select_2d[i][0]-5)/m_image_width,
+                               screenSize.y*(m_select_2d[i][1]-5)/m_image_height);
+
+                    glVertex2f(screenSize.x*(m_select_2d[i][0]+5)/m_image_width,
+                               screenSize.y*(m_select_2d[i][1]+5)/m_image_height);
+
+                    glVertex2f(screenSize.x*(m_select_2d[i][0]-5)/m_image_width,
+                               screenSize.y*(m_select_2d[i][1]+5)/m_image_height);
+
+                    glVertex2f(screenSize.x*(m_select_2d[i][0]+5)/m_image_width,
+                               screenSize.y*(m_select_2d[i][1]-5)/m_image_height);
+                glEnd();
+            }
+        }
+
         glFlush();
 
 //        glBindTexture(GL_TEXTURE_2D, 0);
@@ -593,7 +635,25 @@ public:
         return;
     }
 
-    void drawMenuCalib() {
+    void drawMenuCalibIntrinsic() {
+        if (ImGui::Button("Take Picture")) {
+            cv::Mat gray;
+
+            cv::cvtColor(m_image->getValue().asCVMat(),gray,cv::COLOR_BGR2GRAY);
+
+
+            m_image_calib_intrinsic.push_back(gray);
+        }
+
+        for (unsigned i=0;i<m_image_calib_intrinsic.size();i++) {
+            if (ImGui::Selectable("Image",m_select_intrisic_calib==i)) {
+                m_select_intrisic_calib = i;
+            }
+        }
+
+    }
+
+    void drawMenuCalibExtrinsic() {
         if (m_3d_pos == NULL || m_intrinsicData == NULL || m_image==NULL || m_projection_matrix==NULL) {
             ImGui::Text("You Must select all components for calibration/rendering");
             return;
@@ -678,6 +738,9 @@ public:
         float rightMenu = ImGui::GetWindowWidth()-10-m_menu_panel_width;
         visual::Splitter("##Splitter", true, 4.0f, &m_menu_panel_width, &rightMenu, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
 
+        bool show_2d = false;
+        bool show_3d = true;
+
         ImGui::BeginChild("LeftPanel", ImVec2(m_menu_panel_width, 0), false);
             float upMenu = ImGui::GetWindowHeight()-m_menu_panel_height-10;
             visual::Splitter("##SplitterHeight", false, 4.0f, &m_menu_panel_height, &upMenu, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
@@ -691,8 +754,15 @@ public:
                     ImGui::EndTabItem();
                 }
 
-                if (ImGui::BeginTabItem("Calib")) {
-                    drawMenuCalib();
+                if (ImGui::BeginTabItem("Intrinsic")) {
+                    drawMenuCalibIntrinsic();
+                    show_3d = false;
+                    ImGui::EndTabItem();
+                }
+
+                if (ImGui::BeginTabItem("Extrinsic")) {
+                    drawMenuCalibExtrinsic();
+                    show_2d = m_binding_click == -1;
                     ImGui::EndTabItem();
                 }
 
@@ -719,16 +789,19 @@ public:
 
 
         ImGui::BeginChild("OpenGL", ImVec2(rightMenu, 0));
-            ImGui::BeginChild("Render",ImVec2(0,0),false,ImGuiWindowFlags_NoMove);
+              gl_corner=ImGui::GetCursorScreenPos();
+//            ImGui::BeginChild("Render",ImVec2(0,0),false,ImGuiWindowFlags_NoMove);
                 ImVec2 screenSize = ImGui::GetContentRegionAvail();
                 if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) {
-                    doDraw(screenSize);
+                    doDraw(screenSize, show_2d, show_3d);
 
                     ImTextureID id = (ImTextureID) ((long)m_frameTexture); // first cast as long to avoid warning
                     ImGui::Image(id, screenSize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
             }
-            ImGui::EndChild();
+//            ImGui::EndChild();
         ImGui::EndChild();
+
+
 
         //            auto gl_corner = ImGui::GetCursorScreenPos();
         auto mouse_pos = ImGui::GetMousePos();
@@ -767,7 +840,8 @@ public:
             if (x<m_menu_panel_width) return;
 
             m_select_calib[m_binding_click] = 0;
-            m_select_2d[m_binding_click] = Vec2d(x-m_menu_panel_width,y);
+            m_select_2d[m_binding_click] = Vec2d(m_image_width*(x-gl_corner.x)/m_viewportSize.x,
+                                                 m_image_height*(y-gl_corner.y)/m_viewportSize.y);
             doBinding();
             return;
         }
@@ -952,6 +1026,12 @@ private:
     Vec3d m_mini_cam_euler;
 
     Vec3d m_c0,m_c1,m_c2,m_c3;
+
+    ImVec2 gl_corner;
+
+    std::vector<cv::Mat> m_image_calib_intrinsic;
+    std::vector<GLint> m_image_calib_texid;
+    int m_select_intrisic_calib;
 };
 
 
