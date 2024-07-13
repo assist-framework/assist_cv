@@ -104,7 +104,6 @@ public:
     }
 
     void initVisual(const ImVec2 & screenSize,GLuint & fb,GLuint & ft,GLuint & fd,ImVec2 & vp) {
-        std::cout << "INIT VISUAL" << std::endl;
         if (ft) glDeleteTextures(1,&ft);
         if (fd) glDeleteTextures(1,&fd);
         if (fb) glDeleteFramebuffers(1,&fb);
@@ -134,6 +133,8 @@ public:
 
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         vp = screenSize;
+
+//        std::cout << "INIT VISUAL vb = " << fb << " ft = " << ft << " fd = " << fd << std::endl;
     }
 
     void compute_camera_opengl() {
@@ -270,7 +271,7 @@ public:
         }
 
         glBindFramebuffer(GL_FRAMEBUFFER, m_miniFrameBuff);
-        glBindTexture(GL_TEXTURE_2D, m_miniFrameTexture);
+//        glBindTexture(GL_TEXTURE_2D, m_miniFrameTexture);
 //        glBindTexture(GL_TEXTURE_2D, m_miniDepthTexture);
 
         glViewport(0, 0, m_mini_viewportSize.x,m_mini_viewportSize.y);
@@ -281,7 +282,8 @@ public:
         glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
 
         glClearColor(0,0,0,1);
-        glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glClearDepth(1.0);
 
         glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
         glLoadIdentity();                // Reset The Projection Matrix
@@ -340,7 +342,7 @@ public:
         drawPointCloud();
         glFlush();
 
-        glBindTexture(GL_TEXTURE_2D, 0);
+//        glBindTexture(GL_TEXTURE_2D, 0);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
     }
@@ -358,7 +360,7 @@ public:
         }
 
         glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
-        glBindTexture(GL_TEXTURE_2D, m_frameTexture);
+//        glBindTexture(GL_TEXTURE_2D, m_frameTexture);
 
         glViewport(0, 0, m_viewportSize.x,m_viewportSize.y);
 
@@ -367,8 +369,12 @@ public:
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
         glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
 
+        glDisable(GL_LIGHTING);
+        glDisable(GL_DEPTH_TEST);
+
         glClearColor(0,0,0,1);
-        glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glClearDepth(1.0);
 
         compute_camera_opengl();
 
@@ -380,15 +386,11 @@ public:
         glLoadIdentity();               // Reset The Model View Matrix
         glMultMatrixd(m_viewmatrix.ptr());
 
-        glDisable(GL_LIGHTING);
-        glDisable(GL_DEPTH_TEST);
-
-
         drawImage();
         drawPointCloud();
         glFlush();
 
-        glBindTexture(GL_TEXTURE_2D, 0);
+//        glBindTexture(GL_TEXTURE_2D, 0);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
     }
 
@@ -547,29 +549,31 @@ public:
     }
 
     void calibrationOpenCV(const cv::vector<cv::Point3d>& pos3d, const cv::vector<cv::Point2d>& pos2d) {
-        if (m_intrinsicData->getValue().getX0() == 0 || m_intrinsicData->getValue().getY0() == 0) return;
+//        if (m_intrinsicData->getValue().getX0() == 0 || m_intrinsicData->getValue().getY0() == 0) return;
 
         // model matrix based on img size
         cv::Mat cvCameraMatrix(3, 3, CV_64F);
 
         cvCameraMatrix = sofa2cv(m_intrinsicData->getValue().getCameraMatrix());
 
-        //        std::cout<< "pos3d :: " << pos3d << std::endl;
-        //        std::cout<< "pos2d :: " << pos2d << std::endl;
-        //        std::cout<< "cvCameraMatrix :: " << cvCameraMatrix << std::endl;
+                std::cout<< "pos3d :: " << pos3d << std::endl;
+                std::cout<< "pos2d :: " << pos2d << std::endl;
+                std::cout<< "cvCameraMatrix :: " << cvCameraMatrix << std::endl;
 
         cv::Mat rvec, tvec;
         //        cv::Mat rvec(4,4,CV_64F),tvec(1,3,CV_64F);
         //        cv::solvePnP(pos3d, pos2d, camMatrix, cv::Mat(1,4,CV_64F,0.0), rvec, tvec, false, CV_EPNP ); // use if opencv2
 
         cv::solvePnP(pos3d, pos2d, cvCameraMatrix, cv::Mat(1, 4, CV_64F, 0.0), rvec, tvec, false, cv::SOLVEPNP_EPNP);
-        //        std::cout<< "rvec :: " << rvec << std::endl;
-        //        std::cout<< "tvec :: " << tvec << std::endl;
+        std::cout << "Calibration performed" << std::endl;
+        std::cout<< "rvec :: " << rvec << std::endl;
+        std::cout<< "tvec :: " << tvec << std::endl;
 
 //        PoseData camera_pose(rvec, tvec);
 
 
         m_extrinsic->setValue(extrinsicsCV2GL(cvCameraMatrix, rvec, tvec));
+
     }
 
     void doBinding() {
@@ -766,13 +770,21 @@ public:
             m_select_2d[m_binding_click] = Vec2d(x-m_menu_panel_width,y);
             doBinding();
             return;
-        } else if (x>m_menu_panel_width) {
+        }
+
+        //resizing menu
+        if (x<m_menu_panel_width+20 && x>m_menu_panel_width-20) return;
+
+        if (x>m_menu_panel_width) {
             if (m_extrinsic==NULL) return;
             auto & cam = m_extrinsic->getValue();
             m_clicked_position = cam.getCenter();
             m_clicked_orientation = cam.getOrientation();
             m_camera_mode = 1;
-        } else if (y>m_menu_panel_height) {
+            return;
+        }
+
+        if (y>m_menu_panel_height+40) {
             m_clicked_position = m_mini_cam_euler;
             m_camera_mode = 3;
         }
@@ -877,7 +889,7 @@ public:
         m_mini_cam_euler = ori.toEulerVector();
     }
 
-    void translateMiniCamera(int dx, int dy) {
+    void translateMiniCamera(int /*dx*/, int dy) {
         Quat ori = Quat::fromEuler(m_clicked_position[0],m_clicked_position[1],m_clicked_position[2]);
 
         ori=ori * Quat(Vec3d(0,0,1),dy*0.01);
@@ -885,7 +897,7 @@ public:
     }
 
     void zoomMiniCamera(int dy) {
-        m_mini_cam_dist += 0.01*dy;
+        m_mini_cam_dist -= 0.01*dy;
         if (m_mini_cam_dist<0.01) m_mini_cam_dist = 0.01;
     }
 
