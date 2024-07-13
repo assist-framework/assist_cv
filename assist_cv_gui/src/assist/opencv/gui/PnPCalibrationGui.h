@@ -71,6 +71,10 @@ public:
         m_mini_cam_dist = 1.0;
 
         m_select_intrisic_calib = -1;
+
+        m_chess_board_size = cv::Size(7,6);
+
+        m_search_intrinsic = false;
     }
 
     virtual ~PnPCalibrationGui()	{
@@ -362,6 +366,8 @@ public:
     }
 
     void drawIntrisic(const ImVec2 & screenSize) {
+        if (m_select_intrisic_calib==-1) return;
+
         if (m_3d_pos == NULL || m_intrinsicData == NULL || m_image==NULL || m_projection_matrix==NULL) {
             ImGui::Text("You Must select all components for calibration/rendering");
             return;
@@ -397,10 +403,7 @@ public:
         glOrtho( 0,screenSize.x,screenSize.y,0,0.0f,100.0f);
 
 
-        GLuint tex = m_textureImage;
-        if (m_select_intrisic_calib!=-1 && m_select_intrisic_calib<m_image_calib_texid.size())
-            tex = m_image_calib_texid[m_select_intrisic_calib];
-//        else
+        GLuint tex = m_image_calib_texid[m_select_intrisic_calib];
 
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -419,6 +422,32 @@ public:
         glDisable(GL_TEXTURE_2D);
 
 
+        glLineWidth(2.0);
+        auto & vec = m_image_calib_points[m_select_intrisic_calib];
+        auto & mat = m_image_calib_intrinsic[m_select_intrisic_calib];
+
+        for (unsigned i=0;i<vec.size();i++) {
+            const cv::Point2d & p = vec[i];
+
+            double r = (double) i/(double) vec.size();
+            double b = 1.0 - r;
+
+            glColor4f(r,0,b,1);
+            glBegin(GL_LINES);
+                glVertex2f(screenSize.x*(p.x-5)/mat.cols,
+                           screenSize.y*(p.y-5)/mat.rows);
+
+                glVertex2f(screenSize.x*(p.x+5)/mat.cols,
+                           screenSize.y*(p.y+5)/mat.rows);
+
+                glVertex2f(screenSize.x*(p.x-5)/mat.cols,
+                           screenSize.y*(p.y+5)/mat.rows);
+
+                glVertex2f(screenSize.x*(p.x+5)/mat.cols,
+                           screenSize.y*(p.y-5)/mat.rows);
+            glEnd();
+        }
+
         glFlush();
 
 //        glBindTexture(GL_TEXTURE_2D, 0);
@@ -426,6 +455,99 @@ public:
 
 
         ImTextureID id = (ImTextureID) ((long)m_frameTexture); // first cast as long to avoid warning
+        ImGui::Image(id, screenSize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
+    }
+
+    void take_picture(const cv::Mat & gray,cv::vector<cv::Point2d> points) {
+       m_select_intrisic_calib = m_image_calib_texid.size();
+       m_image_calib_intrinsic.push_back(gray);
+
+       GLuint newtex;
+       glGenTextures(1, &newtex);
+       m_image_calib_texid.push_back(newtex);
+       m_image_calib_points.push_back(points);
+
+
+       glBindTexture(GL_TEXTURE_2D, newtex);
+
+       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+       // Set texture clamping method
+       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+
+       // use fast 4-byte alignment (default anyway) if possible
+       glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+       glTexImage2D(GL_TEXTURE_2D,       // Type of texture
+                    0,                   // Pyramid level (for mip-mapping) - 0 is the top level
+                    GL_LUMINANCE,        // Internal colour format to convert to
+                    gray.cols,            // Image width  i.e. 640 for Kinect in standard mode
+                    gray.rows,            // Image height i.e. 480 for Kinect in standard mode
+                    0,                   // Border width in pixels (can either be 1 or 0)
+                    GL_LUMINANCE,        // Input image format (i.e. GL_RGB, GL_RGBA, GL_BGR etc.)
+                    GL_UNSIGNED_BYTE,    // Image data type
+                    gray.data);  // The actual image data itself
+
+       glGenerateMipmap(GL_TEXTURE_2D);
+       glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+    }
+
+    void drawMiniIntrisic(const ImVec2 & screenSize) {
+        if (m_image == NULL) return;
+        if (m_image->getValue().asCVMat().cols == 0 || m_image->getValue().asCVMat().rows == 0) return;
+
+        if (m_mini_viewportSize.x != screenSize.x || m_mini_viewportSize.y != screenSize.y) {
+            initVisual(screenSize,m_miniFrameBuff,m_miniFrameTexture,m_miniFrameDepth,m_mini_viewportSize);
+        }
+
+        glBindFramebuffer(GL_FRAMEBUFFER, m_miniFrameBuff);
+//        glBindTexture(GL_TEXTURE_2D, m_frameTexture);
+
+        glViewport(0, 0, m_mini_viewportSize.x,m_mini_viewportSize.y);
+
+        // Poor filtering. Needed !
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+
+        glDisable(GL_LIGHTING);
+        glDisable(GL_DEPTH_TEST);
+
+        glClearColor(0,0,0,1);
+        glClearDepth(1.0);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        glMatrixMode(GL_MODELVIEW);  // Select The Projection Matrix
+        glLoadIdentity();
+        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
+        glLoadIdentity();
+        glOrtho( 0,screenSize.x,screenSize.y,0,0.0f,100.0f);
+
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glEnable(GL_TEXTURE_2D);
+        glBindTexture(GL_TEXTURE_2D, m_textureImage);
+        glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+
+        glColor3f(1,1,1);
+
+        glBegin(GL_QUADS);
+            glTexCoord2f(0, 0);glVertex2f(0,0);
+            glTexCoord2f(0, 1);glVertex2f(0,screenSize.y);
+            glTexCoord2f(1, 1);glVertex2f(screenSize.x,screenSize.y);
+            glTexCoord2f(1, 0);glVertex2f(screenSize.x,0);
+        glEnd();
+        glDisable(GL_TEXTURE_2D);
+
+        glFlush();
+
+//        glBindTexture(GL_TEXTURE_2D, 0);
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+
+        ImTextureID id = (ImTextureID) ((long)m_miniFrameTexture); // first cast as long to avoid warning
         ImGui::Image(id, screenSize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
     }
 
@@ -523,7 +645,6 @@ public:
                 draw_tool.drawSphere(point_cloud[i], m_radius, Vec4f(1,0,0,1));
         }
     }
-
 
     void drawImage() {
 
@@ -711,51 +832,105 @@ public:
         return;
     }
 
+    void doCalibrateCamera() {
+        // Defining the world coordinates for 3D points
+//         std::vector<cv::Point3f> objp;
+//         for(int i{0}; i<CHECKERBOARD[1]; i++)
+//         {
+//           for(int j{0}; j<CHECKERBOARD[0]; j++)
+//             objp.push_back(cv::Point3f(j,i,0));
+//         }
+
+//         cv::calibrateCamera()
+    }
+
     void drawMenuCalibIntrinsic() {
-        if (ImGui::Button("Take Picture")) {
-            cv::Mat gray;
+        if (m_image == NULL) return;
+        if (m_image->getValue().asCVMat().cols == 0 || m_image->getValue().asCVMat().rows == 0) return;
 
-            cv::cvtColor(m_image->getValue().asCVMat(),gray,cv::COLOR_BGR2GRAY);
+        if (m_search_intrinsic) {
+            if (ImGui::Button("Stop")) {
+                m_search_intrinsic = false;
+            }
+        } else {
+            if (ImGui::Button("Start")) {
+                m_search_intrinsic = true;
+            }
 
-
-            m_image_calib_intrinsic.push_back(gray);
-
-            GLuint newtex;
-            glGenTextures(1, &newtex);
-            m_image_calib_texid.push_back(newtex);
-
-            glBindTexture(GL_TEXTURE_2D, newtex);
-
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-            // Set texture clamping method
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
-
-            // use fast 4-byte alignment (default anyway) if possible
-            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-
-            glTexImage2D(GL_TEXTURE_2D,       // Type of texture
-                         0,                   // Pyramid level (for mip-mapping) - 0 is the top level
-                         GL_LUMINANCE,        // Internal colour format to convert to
-                         gray.cols,            // Image width  i.e. 640 for Kinect in standard mode
-                         gray.rows,            // Image height i.e. 480 for Kinect in standard mode
-                         0,                   // Border width in pixels (can either be 1 or 0)
-                         GL_LUMINANCE,        // Input image format (i.e. GL_RGB, GL_RGBA, GL_BGR etc.)
-                         GL_UNSIGNED_BYTE,    // Image data type
-                         gray.data);  // The actual image data itself
-
-            glGenerateMipmap(GL_TEXTURE_2D);
-            glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-        }
-
-        for (unsigned i=0;i<m_image_calib_intrinsic.size();i++) {
-            if (ImGui::Selectable("Image",m_select_intrisic_calib==i)) {
-                m_select_intrisic_calib = i;
+            if (m_image_calib_intrinsic.size()>=10) {
+                ImGui::SameLine();
+                if (ImGui::Button("Calibrate")) doCalibrateCamera();
             }
         }
 
+        std::chrono::high_resolution_clock::time_point time = helper::AdvancedTimer::getTime();
+
+        if (m_search_intrinsic && std::chrono::duration_cast<std::chrono::microseconds>(time - m_last_capture).count() > 1000000) {
+            cv::Mat gray;
+            cv::cvtColor(m_image->getValue().asCVMat(),gray,cv::COLOR_BGR2GRAY);
+            cv::vector<cv::Point2d> points;
+            bool find = cv::findChessboardCorners(gray, m_chess_board_size, points);
+
+            if (find) {
+//                cv::Size corners_size(11,11);
+//                cv::Size zero_zone(-1,-1);
+//                cv::TermCriteria criteria( cv::TermCriteria::EPS + cv::TermCriteria::COUNT, 40, 0.001 );
+//                cv::cornerSubPix(gray,points,corners_size,zero_zone,criteria);
+
+                take_picture(gray,points);
+                m_last_capture = time;
+            }
+        }
+
+
+
+        int szx = m_chess_board_size.width;
+        int szy = m_chess_board_size.height;
+
+        ImGui::Text("Chesboard Size :");
+//        ImGui::SameLine();
+//        ImGui::PushItemWidth(80);
+        if (ImGui::InputInt("##cbx",&szx)) {
+            if (szx>2) m_chess_board_size.width = szx;
+        }
+//        ImGui::PopItemWidth();
+//        ImGui::SameLine();
+//        ImGui::PushItemWidth(80);
+        if (ImGui::InputInt("##cby",&szy)) {
+            if (szy>2) m_chess_board_size.height = szy;
+        }
+//        ImGui::PopItemWidth();
+        ImGui::Separator();
+
+        for (unsigned i=0;i<m_image_calib_intrinsic.size();i++) {
+            bool b = m_select_intrisic_calib == i;
+
+            ImGui::BeginChild("##intrinsic",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+
+            ImGui::PushID(m_image_calib_intrinsic.data()+i);
+            if (ImGui::RadioButton("##selecmage",b)) {
+                m_select_intrisic_calib = i;
+            }
+            ImGui::SameLine();
+            ImGui::Text("Image %d", i);
+
+            ImGui::SameLine();
+            if (ImGui::Button("Delete")) {
+                glDeleteTextures(1,&m_image_calib_texid[i]);
+
+                m_image_calib_intrinsic.erase(m_image_calib_intrinsic.begin()+i);
+                m_image_calib_points.erase(m_image_calib_points.begin()+i);
+                m_image_calib_texid.erase(m_image_calib_texid.begin()+i);
+                if (m_select_intrisic_calib == (int) i) m_select_intrisic_calib = -1;
+
+                ImGui::PopID();
+                ImGui::EndChild();
+                return;
+            }
+
+            ImGui::PopID();
+            ImGui::EndChild();
+        }
     }
 
     void drawMenuCalibExtrinsic() {
@@ -854,6 +1029,7 @@ public:
                 ImGui::BeginTabBar("calibtab");
 
                 if (ImGui::BeginTabItem("View")) {
+                    m_search_intrinsic = false;
                     drawMenuView();
                     ImGui::EndTabItem();
                 }
@@ -865,6 +1041,7 @@ public:
                 }
 
                 if (ImGui::BeginTabItem("Extrinsic")) {
+                    m_search_intrinsic = false;
                     drawMenuCalibExtrinsic();
                     m_show_2d = m_binding_click == -1;
                     ImGui::EndTabItem();
@@ -878,8 +1055,14 @@ public:
 
             ImGui::BeginChild("GLGlobalCamera", ImVec2(m_menu_panel_width, upMenu), false);
                 ImVec2 screenSizeMini = ImGui::GetContentRegionAvail();
-                if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" ))
-                    doDrawMiniGl(screenSizeMini);
+
+                if (show_intrinsic) {
+                    if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" ))
+                        drawMiniIntrisic(screenSizeMini);
+                } else {
+                    if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" ))
+                        doDrawMiniGl(screenSizeMini);
+                }
             ImGui::EndChild();
         ImGui::EndChild();
         ImGui::SameLine();
@@ -1128,9 +1311,16 @@ private:
 
     bool m_show_2d;
 
+    cv::Size m_chess_board_size;
+
     std::vector<cv::Mat> m_image_calib_intrinsic;
     std::vector<GLuint> m_image_calib_texid;
+    std::vector<cv::vector<cv::Point2d> > m_image_calib_points;
+
     int m_select_intrisic_calib;
+    bool m_search_intrinsic;
+
+    std::chrono::high_resolution_clock::time_point m_last_capture;
 };
 
 
