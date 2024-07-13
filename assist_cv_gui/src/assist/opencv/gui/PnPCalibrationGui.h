@@ -79,10 +79,13 @@ public:
         if (m_frameBuff) glDeleteFramebuffers(1,&m_frameBuff);
 
         if (m_miniFrameTexture) glDeleteTextures(1,&m_miniFrameTexture);
-        if (m_miniFrameDepth) glDeleteFramebuffers(1,&m_miniFrameDepth);
+        if (m_miniFrameDepth) glDeleteTextures(1,&m_miniFrameDepth);
         if (m_miniFrameBuff) glDeleteFramebuffers(1,&m_miniFrameBuff);
 
-        if (m_textureImage) glDeleteFramebuffers(1,&m_textureImage);
+        if (m_textureImage) glDeleteTextures(1,&m_textureImage);
+
+        for (unsigned i=0;i<m_image_calib_texid.size();i++)
+            glDeleteTextures(1,m_image_calib_texid.data()+i);
 
         m_textureImage = 0;
 
@@ -350,9 +353,15 @@ public:
 //        glBindTexture(GL_TEXTURE_2D, 0);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
+
+        ImTextureID id = (ImTextureID) ((long)m_miniFrameTexture); // first cast as long to avoid warning
+        ImGui::Image(id, screenSize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
+
+        ImGui::SetCursorPosY(0);
+        ImGui::Text("Dist : %f Euler : %f %f %f",m_mini_cam_dist, m_mini_cam_euler[0], m_mini_cam_euler[1], m_mini_cam_euler[2]);
     }
 
-    void doDraw(const ImVec2 & screenSize,bool show_2d,bool show3d) {
+    void drawIntrisic(const ImVec2 & screenSize) {
         if (m_3d_pos == NULL || m_intrinsicData == NULL || m_image==NULL || m_projection_matrix==NULL) {
             ImGui::Text("You Must select all components for calibration/rendering");
             return;
@@ -381,8 +390,73 @@ public:
         glClearDepth(1.0);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+        glMatrixMode(GL_MODELVIEW);  // Select The Projection Matrix
+        glLoadIdentity();
+        glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
+        glLoadIdentity();
+        glOrtho( 0,screenSize.x,screenSize.y,0,0.0f,100.0f);
 
 
+        GLuint tex = m_textureImage;
+        if (m_select_intrisic_calib!=-1 && m_select_intrisic_calib<m_image_calib_texid.size())
+            tex = m_image_calib_texid[m_select_intrisic_calib];
+//        else
+
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glEnable(GL_TEXTURE_2D);
+        glBindTexture(GL_TEXTURE_2D, tex);
+        glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+
+        glColor3f(1,1,1);
+
+        glBegin(GL_QUADS);
+            glTexCoord2f(0, 0);glVertex2f(0,0);
+            glTexCoord2f(0, 1);glVertex2f(0,screenSize.y);
+            glTexCoord2f(1, 1);glVertex2f(screenSize.x,screenSize.y);
+            glTexCoord2f(1, 0);glVertex2f(screenSize.x,0);
+        glEnd();
+        glDisable(GL_TEXTURE_2D);
+
+
+        glFlush();
+
+//        glBindTexture(GL_TEXTURE_2D, 0);
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+
+        ImTextureID id = (ImTextureID) ((long)m_frameTexture); // first cast as long to avoid warning
+        ImGui::Image(id, screenSize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
+    }
+
+    void doDraw3D(const ImVec2 & screenSize) {
+        if (m_3d_pos == NULL || m_intrinsicData == NULL || m_image==NULL || m_projection_matrix==NULL) {
+            ImGui::Text("You Must select all components for calibration/rendering");
+            return;
+        }
+
+//        ImVec2 screenSize = ImGui::GetWindowSize();
+
+        if (m_viewportSize.x != screenSize.x || m_viewportSize.y != screenSize.y) {
+            initVisual(screenSize,m_frameBuff,m_frameTexture,m_frameDepth,m_viewportSize);
+        }
+
+        glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
+//        glBindTexture(GL_TEXTURE_2D, m_frameTexture);
+
+        glViewport(0, 0, m_viewportSize.x,m_viewportSize.y);
+
+        // Poor filtering. Needed !
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+
+        glDisable(GL_LIGHTING);
+        glDisable(GL_DEPTH_TEST);
+
+        glClearColor(0,0,0,1);
+        glClearDepth(1.0);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         compute_camera_opengl();
 
@@ -396,12 +470,10 @@ public:
 
         drawImage();
 
-
-        if (show3d)
-            drawPointCloud();
+        drawPointCloud();
 
 
-        if (show_2d) {
+        if (m_show_2d) {
 //            glDisable(GL_DEPTH_TEST);
             glMatrixMode(GL_MODELVIEW);  // Select The Projection Matrix
             glLoadIdentity();
@@ -434,6 +506,10 @@ public:
 
 //        glBindTexture(GL_TEXTURE_2D, 0);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+
+        ImTextureID id = (ImTextureID) ((long)m_frameTexture); // first cast as long to avoid warning
+        ImGui::Image(id, screenSize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
     }
 
     void drawPointCloud() {
@@ -564,7 +640,7 @@ public:
         ImGui::Text("Resolution : %d %d",m_image_width,m_image_height);
     }
 
-    void doCalibration() {
+    void doCalibrationPnP() {
         cv::vector<cv::Point3d> pos3d;
         cv::vector<cv::Point2d> pos2d;
 
@@ -587,10 +663,10 @@ public:
             return;
         }
 
-        calibrationOpenCV(pos3d, pos2d);
+        calibrationOpenCVPNP(pos3d, pos2d);
     }
 
-    void calibrationOpenCV(const cv::vector<cv::Point3d>& pos3d, const cv::vector<cv::Point2d>& pos2d) {
+    void calibrationOpenCVPNP(const cv::vector<cv::Point3d>& pos3d, const cv::vector<cv::Point2d>& pos2d) {
 //        if (m_intrinsicData->getValue().getX0() == 0 || m_intrinsicData->getValue().getY0() == 0) return;
 
         // model matrix based on img size
@@ -643,6 +719,35 @@ public:
 
 
             m_image_calib_intrinsic.push_back(gray);
+
+            GLuint newtex;
+            glGenTextures(1, &newtex);
+            m_image_calib_texid.push_back(newtex);
+
+            glBindTexture(GL_TEXTURE_2D, newtex);
+
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+            // Set texture clamping method
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+
+            // use fast 4-byte alignment (default anyway) if possible
+            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+            glTexImage2D(GL_TEXTURE_2D,       // Type of texture
+                         0,                   // Pyramid level (for mip-mapping) - 0 is the top level
+                         GL_LUMINANCE,        // Internal colour format to convert to
+                         gray.cols,            // Image width  i.e. 640 for Kinect in standard mode
+                         gray.rows,            // Image height i.e. 480 for Kinect in standard mode
+                         0,                   // Border width in pixels (can either be 1 or 0)
+                         GL_LUMINANCE,        // Input image format (i.e. GL_RGB, GL_RGBA, GL_BGR etc.)
+                         GL_UNSIGNED_BYTE,    // Image data type
+                         gray.data);  // The actual image data itself
+
+            glGenerateMipmap(GL_TEXTURE_2D);
+            glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
         }
 
         for (unsigned i=0;i<m_image_calib_intrinsic.size();i++) {
@@ -678,7 +783,7 @@ public:
         if (m_binding_click==-1 && select>=6) {
             ImGui::SameLine();
             if (ImGui::Button("Calibrate")) {
-                doCalibration();
+                doCalibrationPnP();
             }
         }
 
@@ -733,14 +838,13 @@ public:
     }
 
     void draw(visual::MainWindow * /*mw*/) override {
-        if (isDirty()) updateTexture();
+        if (isDirty())
+            updateTexture();
 
         float rightMenu = ImGui::GetWindowWidth()-10-m_menu_panel_width;
         visual::Splitter("##Splitter", true, 4.0f, &m_menu_panel_width, &rightMenu, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
 
-        bool show_2d = false;
-        bool show_3d = true;
-
+        bool show_intrinsic = false;
         ImGui::BeginChild("LeftPanel", ImVec2(m_menu_panel_width, 0), false);
             float upMenu = ImGui::GetWindowHeight()-m_menu_panel_height-10;
             visual::Splitter("##SplitterHeight", false, 4.0f, &m_menu_panel_height, &upMenu, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
@@ -755,14 +859,14 @@ public:
                 }
 
                 if (ImGui::BeginTabItem("Intrinsic")) {
+                    show_intrinsic = true;
                     drawMenuCalibIntrinsic();
-                    show_3d = false;
                     ImGui::EndTabItem();
                 }
 
                 if (ImGui::BeginTabItem("Extrinsic")) {
                     drawMenuCalibExtrinsic();
-                    show_2d = m_binding_click == -1;
+                    m_show_2d = m_binding_click == -1;
                     ImGui::EndTabItem();
                 }
 
@@ -774,31 +878,24 @@ public:
 
             ImGui::BeginChild("GLGlobalCamera", ImVec2(m_menu_panel_width, upMenu), false);
                 ImVec2 screenSizeMini = ImGui::GetContentRegionAvail();
-                if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) {
+                if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" ))
                     doDrawMiniGl(screenSizeMini);
-
-                    ImTextureID id = (ImTextureID) ((long)m_miniFrameTexture); // first cast as long to avoid warning
-                    ImGui::Image(id, screenSizeMini, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
-
-                    ImGui::SetCursorPosY(0);
-                    ImGui::Text("Dist : %f Euler : %f %f %f",m_mini_cam_dist, m_mini_cam_euler[0], m_mini_cam_euler[1], m_mini_cam_euler[2]);
-                }
             ImGui::EndChild();
         ImGui::EndChild();
         ImGui::SameLine();
 
 
         ImGui::BeginChild("OpenGL", ImVec2(rightMenu, 0));
-              gl_corner=ImGui::GetCursorScreenPos();
-//            ImGui::BeginChild("Render",ImVec2(0,0),false,ImGuiWindowFlags_NoMove);
-                ImVec2 screenSize = ImGui::GetContentRegionAvail();
-                if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) {
-                    doDraw(screenSize, show_2d, show_3d);
+            ImVec2 screenSize = ImGui::GetContentRegionAvail();
 
-                    ImTextureID id = (ImTextureID) ((long)m_frameTexture); // first cast as long to avoid warning
-                    ImGui::Image(id, screenSize, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
+            if (show_intrinsic) {
+                if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" ))
+                    drawIntrisic(screenSize);
+            } else {
+                gl_corner=ImGui::GetCursorScreenPos();
+                if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" ))
+                    doDraw3D(screenSize);
             }
-//            ImGui::EndChild();
         ImGui::EndChild();
 
 
@@ -1029,8 +1126,10 @@ private:
 
     ImVec2 gl_corner;
 
+    bool m_show_2d;
+
     std::vector<cv::Mat> m_image_calib_intrinsic;
-    std::vector<GLint> m_image_calib_texid;
+    std::vector<GLuint> m_image_calib_texid;
     int m_select_intrisic_calib;
 };
 
