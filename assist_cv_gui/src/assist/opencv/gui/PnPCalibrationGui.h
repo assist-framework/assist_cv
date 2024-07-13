@@ -42,18 +42,16 @@ public:
         m_image_channel = 0;
         m_image_nmodifs = 0;
 
+        m_frameDepth= 0;
         m_frameTexture = 0;
         m_frameBuff = 0;
 
         m_miniFrameTexture = 0;
         m_miniFrameBuff = 0;
+        m_miniFrameDepth = 0;
 
         m_mini_viewportSize = ImVec2(0,0);
         m_viewportSize = ImVec2(0,0);
-
-        m_rcam_dist = 0.1;
-        m_rcam_mouse = Vec3d();
-        m_rcam_mouse_click = Vec3d();
 
         m_menu_panel_width = 200;
         m_menu_panel_height = 600;
@@ -66,13 +64,17 @@ public:
         m_binding_click = -1;
 
         m_depth = 50;
+
+        m_mini_cam_dist = 1.0;
     }
 
     virtual ~PnPCalibrationGui()	{
         if (m_imageTexture) glDeleteTextures(1,&m_imageTexture);
+        if (m_frameDepth) glDeleteTextures(1,&m_frameDepth);
         if (m_frameBuff) glDeleteFramebuffers(1,&m_frameBuff);
 
         if (m_miniFrameTexture) glDeleteTextures(1,&m_miniFrameTexture);
+        if (m_miniFrameDepth) glDeleteFramebuffers(1,&m_miniFrameDepth);
         if (m_miniFrameBuff) glDeleteFramebuffers(1,&m_miniFrameBuff);
 
         if (m_textureImage) glDeleteFramebuffers(1,&m_textureImage);
@@ -101,10 +103,11 @@ public:
         return false;
     }
 
-    void initVisual(const ImVec2 & screenSize,GLuint & fb,GLuint & ft,ImVec2 & vp) {
+    void initVisual(const ImVec2 & screenSize,GLuint & fb,GLuint & ft,GLuint & fd,ImVec2 & vp) {
         std::cout << "INIT VISUAL" << std::endl;
-        if (fb) glDeleteTextures(1,&ft);
-        if (ft) glDeleteFramebuffers(1,&fb);
+        if (ft) glDeleteTextures(1,&ft);
+        if (fd) glDeleteTextures(1,&fd);
+        if (fb) glDeleteFramebuffers(1,&fb);
 
         glGenFramebuffers(1, &fb);
         glBindFramebuffer(GL_FRAMEBUFFER, fb);
@@ -121,6 +124,13 @@ public:
         // Set the list of draw buffers.
         GLenum DrawBuffers[1] = {GL_COLOR_ATTACHMENT0};
         glDrawBuffers(1, DrawBuffers); // "1" is the size of DrawBuffers
+
+        glGenTextures(1, &fd);
+        glBindTexture(GL_TEXTURE_2D, fd);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, screenSize.x, screenSize.y, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_BYTE, NULL);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, fd, 0);
 
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         vp = screenSize;
@@ -146,6 +156,16 @@ public:
 
 //        std::cout << m_viewmatrix << std::endl;
 
+        Vector3 C = P.get3DFrom2DPosition(0,0,m_depth);
+        Vector3 X = P.get3DFrom2DPosition(m_viewportSize.x,0,m_depth) - C;
+        Vector3 Y = P.get3DFrom2DPosition(0,m_viewportSize.y,m_depth) - C;
+
+        m_c0 = C;
+        m_c1 = C + Y;
+        m_c2 = C + X + Y;
+        m_c3 = C + X;
+
+
         m_projection_matrix->endEdit();
     }
 
@@ -162,7 +182,7 @@ public:
         if (m_image == NULL) return;
 
         const auto & image = m_image->getValue();
-        m_nmodifs = m_image->getNumberOfModification();
+        m_image_nmodifs = m_image->getNumberOfModification();
 
         if (m_image_width != image.width() ||
             m_image_height != image.height() ||
@@ -241,14 +261,17 @@ public:
     }
 
     void doDrawMiniGl(const ImVec2 & screenSize) {
+        if (m_extrinsic ==NULL) return;
+
 //        ImVec2 screenSize = ImGui::GetContentRegionAvail();
 
         if (m_mini_viewportSize.x != screenSize.x || m_mini_viewportSize.y != screenSize.y) {
-            initVisual(screenSize,m_miniFrameBuff,m_miniFrameTexture,m_mini_viewportSize);
+            initVisual(screenSize,m_miniFrameBuff,m_miniFrameTexture,m_miniFrameDepth,m_mini_viewportSize);
         }
 
         glBindFramebuffer(GL_FRAMEBUFFER, m_miniFrameBuff);
         glBindTexture(GL_TEXTURE_2D, m_miniFrameTexture);
+//        glBindTexture(GL_TEXTURE_2D, m_miniDepthTexture);
 
         glViewport(0, 0, m_mini_viewportSize.x,m_mini_viewportSize.y);
 
@@ -258,7 +281,7 @@ public:
         glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
 
         glClearColor(0,0,0,1);
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
 
         glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
         glLoadIdentity();                // Reset The Projection Matrix
@@ -271,13 +294,22 @@ public:
                        100.0 * m_bbox.norm());
 
 
-        const Quat & ori = m_mini_cam_orientation;
-        const Vector3 & pos = m_mini_cam_position;
+//        const Quat & ori = m_mini_cam_orientation;
+//        const Vector3 & pos = m_mini_cam_position;
 
-        Vector3 Y = ori.rotate(Vector3(0, 1, 0));
-        Vector3 Z = ori.rotate(Vector3(0, 0, -1));
+//        Vector3 Y = ori.rotate(Vector3(0, 1, 0));
+//        Vector3 Z = ori.rotate(Vector3(0, 0, -1));
 
-        Vector3 camera_lookAt = pos + Z;
+//        Vector3 camera_lookAt;//
+
+
+        Quat ori = Quat::fromEuler(m_mini_cam_euler[0],m_mini_cam_euler[1],m_mini_cam_euler[2]);
+
+        Vec3d Y = ori.rotate(Vec3d(0,1,0));
+        Vec3d z = ori.rotate(Vec3d(0,0,1));
+
+        Vec3d camera_lookAt = m_extrinsic->getValue().getCenter();
+        Vec3d pos = camera_lookAt - z * m_mini_cam_dist;
 
         gluLookAt(pos[0], pos[1], pos[2],
                   camera_lookAt[0], camera_lookAt[1], camera_lookAt[2],
@@ -285,6 +317,23 @@ public:
 
         glDisable(GL_LIGHTING);
         glEnable(GL_DEPTH_TEST);
+
+
+        Vec3d Pcam = m_extrinsic->getValue().getCenter();
+        Quat Rcam = m_extrinsic->getValue().getOrientation();
+        Vec4f color(1,1,1,1);
+        assist::gl::DrawTool draw_tool;
+        draw_tool.drawLine(Pcam,m_c0,color);
+        draw_tool.drawLine(Pcam,m_c1,color);
+        draw_tool.drawLine(Pcam,m_c2,color);
+        draw_tool.drawLine(Pcam,m_c3,color);
+
+        double size = m_bbox.norm()*0.5;
+        glLineWidth(5.0);
+        draw_tool.drawLine(Pcam,Pcam+Rcam.rotate(Vec3d(1,0,0))*size,Vec4f(1,0,0,1));
+        draw_tool.drawLine(Pcam,Pcam+Rcam.rotate(Vec3d(0,1,0))*size,Vec4f(0,1,0,1));
+        draw_tool.drawLine(Pcam,Pcam+Rcam.rotate(Vec3d(0,0,1))*size,Vec4f(0,0,1,1));
+        glLineWidth(1.0);
 
 
         drawImage();
@@ -305,7 +354,7 @@ public:
 //        ImVec2 screenSize = ImGui::GetWindowSize();
 
         if (m_viewportSize.x != screenSize.x || m_viewportSize.y != screenSize.y) {
-            initVisual(screenSize,m_frameBuff,m_frameTexture,m_viewportSize);
+            initVisual(screenSize,m_frameBuff,m_frameTexture,m_frameDepth,m_viewportSize);
         }
 
         glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
@@ -319,7 +368,7 @@ public:
         glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
 
         glClearColor(0,0,0,1);
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
 
         compute_camera_opengl();
 
@@ -357,27 +406,6 @@ public:
 
 
     void drawImage() {
-        Vec3d Pcam = m_extrinsic->getValue().getCenter();
-
-        Vec3d m_c0,m_c1,m_c2,m_c3;
-        Vector3 C = m_projection_matrix->getValue().get3DFrom2DPosition(0,0,m_depth);
-        Vector3 X = m_projection_matrix->getValue().get3DFrom2DPosition(m_viewportSize.x,0,m_depth) - C;
-        Vector3 Y = m_projection_matrix->getValue().get3DFrom2DPosition(0,m_viewportSize.y,m_depth) - C;
-
-        m_c0 = C;
-        m_c1 = C + Y;
-        m_c2 = C + X + Y;
-        m_c3 = C + X;
-
-
-        Vec4f color(1,1,1,1);
-        assist::gl::DrawTool draw_tool;
-        draw_tool.drawLine(Pcam,m_c0,color);
-        draw_tool.drawLine(Pcam,m_c1,color);
-        draw_tool.drawLine(Pcam,m_c2,color);
-        draw_tool.drawLine(Pcam,m_c3,color);
-
-
 
         if (m_textureImage)
         {
@@ -441,6 +469,12 @@ public:
 
         if (selection==NULL) return;
         auto w = selection->internalData().template get<visual::BaseWidgetData>();
+        if (w==NULL) {
+            w = visual::WidgetFactory::getFactory()->create(selection);
+            if (w) selection->internalData().template set<visual::BaseWidgetData>(w);
+        }
+
+
         if (w) {
             ImGui::PushID(w.get());
             w->draw_widget(0,0);
@@ -449,29 +483,41 @@ public:
     }
 
     void drawMenuView() {
+        ImGui::BeginChild("##intrinsic",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
         ImGui::Text("Intrinsic Data:");
         ShowSelection<core::DataNode<image::IntrinsicMatrixData> >("Intrinsic Matrix",m_intrinsicData);
-        ImGui::Separator();
+        ImGui::EndChild();
+//        ImGui::Separator();
 
+        ImGui::BeginChild("##extrinsic",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
         ImGui::Text("Extrinsic Data:");
         ShowSelection<core::DataNode<Rigid3d> >("Extrinsic Matrix",m_extrinsic);
-        ImGui::Separator();
+        ImGui::EndChild();
+//        ImGui::Separator();
 
+        ImGui::BeginChild("##3dposition",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
         ImGui::Text("3D position:");
         ShowSelection<core::DataNode<std::vector<Vec3d> > >("3D Position",m_3d_pos);
-        ImGui::Separator();
+        ImGui::EndChild();
+//        ImGui::Separator();
 
+        ImGui::BeginChild("##projection",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
         ImGui::Text("ProjectionMatrix:");
         ShowSelection<core::DataNode<image::ProjectionMatrixData > >("ProjectionMatrix",m_projection_matrix);
-        ImGui::Separator();
+        ImGui::EndChild();
+//        ImGui::Separator();
 
+        ImGui::BeginChild("##image",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
         ImGui::Text("Image:");
         ShowSelection<core::DataNode<opencv::OpenCVImageData> >("Image",m_image);
-        ImGui::Separator();
+        ImGui::EndChild();
+//        ImGui::Separator();
 
         ImGui::InputDouble("zNear",&m_znear);
         ImGui::InputDouble("zFar",&m_zfar);
         ImGui::InputDouble("radius",&m_radius);
+        ImGui::InputDouble("depth",&m_depth);
+        ImGui::Text("Resolution : %d %d",m_image_width,m_image_height);
     }
 
     void doCalibration() {
@@ -535,9 +581,9 @@ public:
             }
         }
 
-        for (unsigned i=0;i<m_select_calib.size();i++) {
-            m_select_calib[i] = 1;
-        }
+//        for (unsigned i=0;i<m_select_calib.size();i++) {
+//            m_select_calib[i] = 1;
+//        }
         //finished binding
         m_binding_click = -1;
         return;
@@ -552,19 +598,24 @@ public:
         m_select_calib.resize(m_3d_pos->getValue().size(),true);
         m_select_2d.resize(m_3d_pos->getValue().size());
 
-
-        if (ImGui::Button("Select All")) {
-            for (unsigned i=0;i<m_select_calib.size();i++) m_select_calib[i] = 1;
+        if (m_binding_click == -1) {
+            if (ImGui::Button("Bind")) {
+                doBinding();
+            }
+        } else {
+            if (ImGui::Button("Stop")) {
+                m_binding_click = -1;
+            }
         }
 
-        ImGui::SameLine();
-        if (ImGui::Button("Bind")) {
-            doBinding();
-        }
-
-        ImGui::SameLine();
-        if (ImGui::Button("Calibrate")) {
-            doCalibration();
+        unsigned select = 0;
+        for (unsigned i=0;i<m_select_calib.size();i++)
+            if (m_select_calib[i]) select++;
+        if (m_binding_click==-1 && select>=6) {
+            ImGui::SameLine();
+            if (ImGui::Button("Calibrate")) {
+                doCalibration();
+            }
         }
 
         int * data = m_select_calib.data();
@@ -601,6 +652,20 @@ public:
                 ImGui::Separator();
             ImGui::PopID();
         }
+
+        if (m_binding_click==-1 && select<6) {
+            ImGui::SetCursorPosY(m_menu_panel_height-40);
+            ImGui::Text("You need at least 6 points to perform PNP");
+        }
+
+        ImGui::SetCursorPosY(m_menu_panel_height-20);
+        if (ImGui::Button("Select All")) {
+            for (unsigned i=0;i<m_select_calib.size();i++) m_select_calib[i] = 1;
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Deselect All")) {
+            for (unsigned i=0;i<m_select_calib.size();i++) m_select_calib[i] = 0;
+        }
     }
 
     void draw(visual::MainWindow * /*mw*/) override {
@@ -634,16 +699,15 @@ public:
 
 
             ImGui::BeginChild("GLGlobalCamera", ImVec2(m_menu_panel_width, upMenu), false);
-                if (ImGui::Button("Reset View"))
-                    resetMiniCamera();
-                ImGui::Separator();
-
                 ImVec2 screenSizeMini = ImGui::GetContentRegionAvail();
                 if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" )) {
                     doDrawMiniGl(screenSizeMini);
 
                     ImTextureID id = (ImTextureID) ((long)m_miniFrameTexture); // first cast as long to avoid warning
                     ImGui::Image(id, screenSizeMini, ImVec2(0, 1), ImVec2(1, 0)); //Draw opengl texture
+
+                    ImGui::SetCursorPosY(0);
+                    ImGui::Text("Dist : %f Euler : %f %f %f",m_mini_cam_dist, m_mini_cam_euler[0], m_mini_cam_euler[1], m_mini_cam_euler[2]);
                 }
             ImGui::EndChild();
         ImGui::EndChild();
@@ -691,30 +755,34 @@ public:
     }
 
     inline void mouseLeftPressed(int x, int y) {
+        m_camera_mode = 0;
+        m_x = x;
+        m_y = y;
+
         if (m_binding_click != -1) {
+            if (x<m_menu_panel_width) return;
+
             m_select_calib[m_binding_click] = 0;
             m_select_2d[m_binding_click] = Vec2d(x-m_menu_panel_width,y);
             doBinding();
             return;
-        }
-
-
-        m_x = x;
-        m_y = y;
-
-        if (x>m_menu_panel_width) {
-            m_rcam_mouse_click = m_rcam_mouse;
+        } else if (x>m_menu_panel_width) {
+            if (m_extrinsic==NULL) return;
+            auto & cam = m_extrinsic->getValue();
+            m_clicked_position = cam.getCenter();
+            m_clicked_orientation = cam.getOrientation();
             m_camera_mode = 1;
         } else if (y>m_menu_panel_height) {
-            m_mini_cam_clicked_position = m_mini_cam_position;
-            m_mini_cam_clicked_orientation = m_mini_cam_orientation;
+            m_clicked_position = m_mini_cam_euler;
             m_camera_mode = 3;
         }
     }
 
     void wheelEvent(int x, int y,double delta) {
+        m_camera_mode = 0;
+
         if (x>m_menu_panel_width) {
-//            m_camera_mode = 0;
+            if (m_extrinsic==NULL) return;
             zoomCamera(delta * 50);
         } else if (y>m_menu_panel_height) {
             zoomMiniCamera(delta * 50);
@@ -722,15 +790,19 @@ public:
     }
 
     void mouseRightPressed(int x, int y) {
+        m_camera_mode = 0;
         m_x = x;
         m_y = y;
 
         if (x>m_menu_panel_width) {
-            m_rcam_mouse_click = m_rcam_mouse;
+            if (m_extrinsic == NULL)  return;
+
+            auto & cam = m_extrinsic->getValue();
+            m_clicked_position = cam.getCenter();
+            m_clicked_orientation = cam.getOrientation();
             m_camera_mode = 2;
         } else if (y>m_menu_panel_height) {
-            m_mini_cam_clicked_position = m_mini_cam_position;
-            m_mini_cam_clicked_orientation = m_mini_cam_orientation;
+            m_clicked_position = m_mini_cam_euler;
             m_camera_mode = 4;
         }
     }
@@ -750,12 +822,9 @@ public:
         int dy = y-m_y;
 
         if (m_camera_mode == 1) {
-            m_rcam_mouse[0] = m_rcam_mouse_click[0] + dx;
-            m_rcam_mouse[1] = m_rcam_mouse_click[1] + dy;
-            rebuild_position();
+            rotateCamera(dx, dy);
         } else if (m_camera_mode == 2) {
-            m_rcam_mouse[2] = m_rcam_mouse_click[2] + dx;
-            rebuild_position();
+            translateCamera(dx, dy);
         } else if (m_camera_mode == 3) {
             rotateMiniCamera(dx, dy);
         } else if (m_camera_mode == 4) {
@@ -767,83 +836,58 @@ public:
 
     void zoomCamera(int dy) {
         double simulation_size = m_bbox.norm();
-        m_rcam_dist += dy*simulation_size*0.001;
-        if (m_rcam_dist<0.0001) m_rcam_dist = 0.0001;
-        rebuild_position();
-//        m_rcam_dist = 0;
-    }
-
-
-    virtual void rotateMiniCamera(int dx, int dy) {
-        Vector3 Z = m_mini_cam_clicked_orientation.rotate(Vector3(0, 0, 1));
-        Quat qx = Quat(Vector3(0, 1, 0), dx * -0.002);
-        Quat qy = Quat(Vector3(1, 0, 0), dy * -0.002);
-
-        m_mini_cam_orientation = m_mini_cam_clicked_orientation * qx * qy;
-        Vector3 newZ = m_mini_cam_orientation.rotate(Vector3(0, 0, 1));
-
-        double simulation_size = m_bbox.norm();
-        m_mini_cam_position = m_mini_cam_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5;
-    }
-
-    virtual void translateMiniCamera(int dx, int dy) {
-        double simulation_size = m_bbox.norm();
-
-        Vector3 X = m_mini_cam_clicked_orientation.rotate(Vector3(1, 0, 0)) * 0.001 * simulation_size;
-        Vector3 Y = m_mini_cam_clicked_orientation.rotate(Vector3(0, 1, 0)) * 0.001 * simulation_size;
-
-        m_mini_cam_position = m_mini_cam_clicked_position - X * dx + Y * dy;
-    }
-
-    virtual void zoomMiniCamera(int dy) {
-        double simulation_size = m_bbox.norm();
-
-        Vector3 Z = m_mini_cam_orientation.rotate(Vector3(0, 0, -1));
-
-        m_mini_cam_position = m_mini_cam_position + Z*dy*simulation_size*0.0002;
-    }
-
-    void resetMiniCamera() {
-        auto bbox = m_bbox;
-
-        const image::ProjectionMatrixData & P = m_projection_matrix->getValue();
-        Vec3d pcam;
-        Matrix3 rcam;
-        Matrix3 k;
-        P.decompose(pcam,rcam,k);
-        bbox.include(pcam);
-
-        auto & pos = m_mini_cam_position;
-        pos = Vector3(bbox.minBBoxPtr()[0] + bbox.maxBBoxPtr()[0],
-                      bbox.minBBoxPtr()[1] + bbox.maxBBoxPtr()[1],
-                      bbox.minBBoxPtr()[2] + bbox.maxBBoxPtr()[2]) * 0.5f  ;
-
-
-
-        pos[2] = bbox.maxBBoxPtr()[2];
-        pos.end();
-
-        m_mini_cam_orientation = Quat::identity();
-    }
-
-    void rebuild_position() {
-        Vec3d g;
-        for (unsigned i=0;i<m_3d_pos->getValue().size();i++) {
-            g += m_3d_pos->getValue()[i];
-        }
-        g*= 1.0 / m_3d_pos->getValue().size();
 
         auto & cam = m_extrinsic->beginEdit();
-        cam.getOrientation() = Quat(Vec3d(1,0,0),m_rcam_mouse[0]*0.001) *
-                               Quat(Vec3d(0,1,0),m_rcam_mouse[1]*0.001) *
-                               Quat(Vec3d(0,0,1),m_rcam_mouse[2]*0.001);
-
-
-        Vec3d z = cam.getOrientation().rotate(Vec3d(0,0,1));
-        cam.getCenter() = z * m_rcam_dist;
+        Vector3 Z = cam.getOrientation().rotate(Vector3(0, 0, -1));
+        cam.getCenter() = cam.getCenter() + Z*dy*simulation_size*0.0002;
         m_extrinsic->endEdit();
     }
 
+    void rotateCamera(int dx, int dy) {
+//        Vector3 Z = m_orientation.rotate(Vector3(0, 0, 1));
+        Quat qx = Quat(Vector3(0, 1, 0), dx * -0.002);
+        Quat qy = Quat(Vector3(1, 0, 0), dy * -0.002);
+
+        auto & cam = m_extrinsic->beginEdit();
+        cam.getOrientation() = m_clicked_orientation * qx * qy;
+//        Vector3 newZ = cam.getOrientation().rotate(Vector3(0, 0, 1));
+
+//        double simulation_size = m_bbox.norm();
+//        cam.getCenter() = m_cam_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5;
+
+        m_extrinsic->endEdit();
+    }
+
+    void translateCamera(int dx, int dy) {
+        double simulation_size = m_bbox.norm();
+
+        Vector3 X = m_clicked_orientation.rotate(Vector3(1, 0, 0)) * 0.001 * simulation_size;
+        Vector3 Y = m_clicked_orientation.rotate(Vector3(0, 1, 0)) * 0.001 * simulation_size;
+
+        auto & cam = m_extrinsic->beginEdit();
+        cam.getCenter() = m_clicked_position - X * dx + Y * dy;
+        m_extrinsic->endEdit();
+    }
+
+
+    void rotateMiniCamera(int dx, int dy) {
+        Quat ori = Quat::fromEuler(m_clicked_position[0],m_clicked_position[1],m_clicked_position[2]);
+
+        ori=ori * Quat(Vec3d(0,1,0),-dx*0.01) * Quat(Vec3d(1,0,0),dy*0.01);
+        m_mini_cam_euler = ori.toEulerVector();
+    }
+
+    void translateMiniCamera(int dx, int dy) {
+        Quat ori = Quat::fromEuler(m_clicked_position[0],m_clicked_position[1],m_clicked_position[2]);
+
+        ori=ori * Quat(Vec3d(0,0,1),dy*0.01);
+        m_mini_cam_euler = ori.toEulerVector();
+    }
+
+    void zoomMiniCamera(int dy) {
+        m_mini_cam_dist += 0.01*dy;
+        if (m_mini_cam_dist<0.01) m_mini_cam_dist = 0.01;
+    }
 
 private:
     unsigned m_textureImage;
@@ -852,8 +896,8 @@ private:
     unsigned m_image_channel;
     unsigned m_image_nmodifs;
 
-    GLuint m_frameBuff,m_frameTexture;
-    GLuint m_miniFrameBuff,m_miniFrameTexture;
+    GLuint m_frameBuff,m_frameTexture,m_frameDepth;
+    GLuint m_miniFrameBuff,m_miniFrameTexture,m_miniFrameDepth;
     GLuint m_imageTexture;
 
     ImVec2 m_viewportSize;
@@ -862,10 +906,6 @@ private:
     float m_menu_panel_width;
     float m_menu_panel_height;
 
-    unsigned m_width;
-    unsigned m_height;
-    unsigned m_channel;
-    unsigned m_nmodifs;
     core::DataNode<image::IntrinsicMatrixData>::SPtr m_intrinsicData;
     core::DataNode<std::vector<Vec3d> >::SPtr m_3d_pos;
     core::DataNode<image::ProjectionMatrixData >::SPtr m_projection_matrix;
@@ -882,21 +922,24 @@ private:
 
     int m_camera_mode;
     int m_x,m_y;
-    double m_rcam_dist;
-    Vec3d m_rcam_mouse;
-    Vec3d m_rcam_mouse_click;
+
+    Vector3 m_clicked_position;
+    Quat    m_clicked_orientation;
 
     gl::BoundingBox m_bbox;
 
     std::vector<int> m_select_calib;
     std::vector<Vec2d> m_select_2d;
 
-    Vec3d m_mini_cam_position;
-    Quatd m_mini_cam_orientation;
-    Vector3 m_mini_cam_clicked_position;
-    Quat    m_mini_cam_clicked_orientation;
+//    Vec3d m_mini_cam_position;
+//    Quatd m_mini_cam_orientation;
 
     int m_binding_click;
+
+    double m_mini_cam_dist;
+    Vec3d m_mini_cam_euler;
+
+    Vec3d m_c0,m_c1,m_c2,m_c3;
 };
 
 
