@@ -164,19 +164,10 @@ public:
         Matrix3 ori;
         camera.getOrientation().toMatrix(ori);
 
-        P.build_opengl_projection_matrix(m_intrinsicData->getValue().getCameraMatrix(),m_projmatrix.ptr(),m_viewportSize.x,m_viewportSize.y,m_znear,m_zfar);
+        P.build_opengl_projection_matrix(m_intrinsicData->getValue().getCameraMatrix(),m_projmatrix.ptr(),m_image_width,m_image_height,m_znear,m_zfar);
         P.build_opengl_modelview_matrix(camera.getCenter(),ori,m_viewmatrix.ptr());
 
-//        std::cout << m_viewmatrix << std::endl;
 
-        Vector3 C = P.get3DFrom2DPosition(0,0,m_depth);
-        Vector3 X = P.get3DFrom2DPosition(m_viewportSize.x,0,m_depth) - C;
-        Vector3 Y = P.get3DFrom2DPosition(0,m_viewportSize.y,m_depth) - C;
-
-        m_c0 = C;
-        m_c1 = C + Y;
-        m_c2 = C + X + Y;
-        m_c3 = C + X;
     }
 
     bool isDirty() {
@@ -190,6 +181,8 @@ public:
 
     void updateTexture() {
         if (m_image == NULL) return;
+        if (m_intrinsicData == NULL) return;
+        if (m_extrinsic == NULL) return;
 
         const auto & image = m_image->getValue();
         m_image_nmodifs = m_image->getNumberOfModification();
@@ -268,6 +261,19 @@ public:
 
 //        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
         glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+
+
+
+
+        image::ProjectionMatrixData P = image::ProjectionMatrixData(m_intrinsicData->getValue(),m_extrinsic->getValue());
+        Vector3 C = P.get3DFrom2DPosition(0,0,m_depth);
+        Vector3 X = P.get3DFrom2DPosition(m_image_width,0,m_depth) - C;
+        Vector3 Y = P.get3DFrom2DPosition(0,m_image_height,m_depth) - C;
+
+        m_c0 = C;
+        m_c1 = C + Y;
+        m_c2 = C + X + Y;
+        m_c3 = C + X;
     }
 
     void doDrawMiniGl(const ImVec2 & screenSize) {
