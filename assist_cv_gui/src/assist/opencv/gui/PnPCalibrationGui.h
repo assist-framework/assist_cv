@@ -430,7 +430,6 @@ public:
 
         glLineWidth(2.0);
         auto & vec = m_image_calib_points[m_select_intrisic_calib];
-        auto & image_size = m_image_calib_image_size[m_select_intrisic_calib];
 
         for (unsigned i=0;i<vec.size();i++) {
             const cv::Point2f & p = vec[i];
@@ -440,17 +439,17 @@ public:
 
             glColor4f(r,0,b,1);
             glBegin(GL_LINES);
-                glVertex2f(screenSize.x*(p.x-5)/image_size.width,
-                           screenSize.y*(p.y-5)/image_size.height);
+                glVertex2f(screenSize.x*(p.x-5)/m_image_width,
+                           screenSize.y*(p.y-5)/m_image_height);
 
-                glVertex2f(screenSize.x*(p.x+5)/image_size.width,
-                           screenSize.y*(p.y+5)/image_size.height);
+                glVertex2f(screenSize.x*(p.x+5)/m_image_width,
+                           screenSize.y*(p.y+5)/m_image_height);
 
-                glVertex2f(screenSize.x*(p.x-5)/image_size.width,
-                           screenSize.y*(p.y+5)/image_size.height);
+                glVertex2f(screenSize.x*(p.x-5)/m_image_width,
+                           screenSize.y*(p.y+5)/m_image_height);
 
-                glVertex2f(screenSize.x*(p.x+5)/image_size.width,
-                           screenSize.y*(p.y-5)/image_size.height);
+                glVertex2f(screenSize.x*(p.x+5)/m_image_width,
+                           screenSize.y*(p.y-5)/m_image_height);
             glEnd();
         }
 
@@ -467,7 +466,6 @@ public:
     void take_picture(const cv::Size & patternSize, const cv::Mat & gray,const cv::vector<cv::Point2f> & points) {
        m_select_intrisic_calib = m_image_calib_texid.size();
        m_image_calib_pattern_size.push_back(patternSize);
-       m_image_calib_image_size.push_back(cv::Size(gray.cols,gray.rows));
 
        GLuint newtex;
        glGenTextures(1, &newtex);
@@ -890,7 +888,7 @@ public:
             cv::vector<cv::Point3f> point_im;
             for (int i=0;i<sz.width;i++) {
                 for (int j=0;j<sz.height;j++) {
-                    point_im.push_back(cv::Point3f(j,i,0));
+                    point_im.push_back(cv::Point3f(i,j,0));
                 }
             }
             objp.push_back(point_im);
@@ -921,13 +919,17 @@ public:
 //                            distCoeffs,
 //                            rvecs, tvecs);
 
-        cv::Mat cameraMatrix,distCoeffs;
+        auto K = m_intrinsicData->getValue().getCameraMatrix();
+        cv::Mat cameraMatrix = sofa2cv(K);
+        cv::Mat distCoeffs;
 
         m_intrisic_reprojection_error = cv::calibrateCamera(objp,
                                                             m_image_calib_points,
-                                                            m_image_calib_image_size[0],
+                                                            cv::Size(m_image_width,m_image_height),
                                                             cameraMatrix, distCoeffs, rvecs, tvecs);
 
+
+        std::cout << "cameraMatrix = " << cameraMatrix << std::endl;
         m_intrinsicData->beginEdit() = image::IntrinsicMatrixData(
                     cameraMatrix.at<double>(0,0),
                     cameraMatrix.at<double>(0,1),
@@ -951,7 +953,7 @@ public:
             }
 
             ImGui::SameLine();
-            if (m_image_calib_image_size.size()>=10) {
+            if (m_image_calib_pattern_size.size()>=10) {
                 if (ImGui::Button("Calibrate")) doCalibrateCamera();
             } else {
                 ImGui::Text("You need at least 10 images captured");
@@ -967,10 +969,10 @@ public:
             bool find = cv::findChessboardCorners(gray, m_chess_board_size, points);
 
             if (find) {
-//                cv::Size corners_size(11,11);
-//                cv::Size zero_zone(-1,-1);
-//                cv::TermCriteria criteria( cv::TermCriteria::EPS + cv::TermCriteria::COUNT, 40, 0.001 );
-//                cv::cornerSubPix(gray,points,corners_size,zero_zone,criteria);
+                cv::Size corners_size(11,11);
+                cv::Size zero_zone(-1,-1);
+                cv::TermCriteria criteria( cv::TermCriteria::EPS + cv::TermCriteria::COUNT, 40, 0.001 );
+                cv::cornerSubPix(gray,points,corners_size,zero_zone,criteria);
 
                 take_picture(m_chess_board_size,gray,points);
                 m_last_capture = time;
@@ -1013,12 +1015,12 @@ public:
         }
         ImGui::Separator();
 
-        for (unsigned i=0;i<m_image_calib_image_size.size();i++) {
+        for (unsigned i=0;i<m_image_calib_pattern_size.size();i++) {
             bool b = m_select_intrisic_calib == (int) i;
 
             ImGui::BeginChild("##intrinsic",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
 
-            ImGui::PushID(m_image_calib_image_size.data()+i);
+            ImGui::PushID(m_image_calib_pattern_size.data()+i);
             if (ImGui::RadioButton("##selecmage",b)) {
                 m_select_intrisic_calib = i;
             }
@@ -1029,7 +1031,6 @@ public:
             if (ImGui::Button("Delete")) {
                 glDeleteTextures(1,&m_image_calib_texid[i]);
 
-                m_image_calib_image_size.erase(m_image_calib_image_size.begin()+i);
                 m_image_calib_pattern_size.erase(m_image_calib_pattern_size.begin()+i);
                 m_image_calib_points.erase(m_image_calib_points.begin()+i);
                 m_image_calib_texid.erase(m_image_calib_texid.begin()+i);
@@ -1452,7 +1453,6 @@ private:
 
     cv::Size m_chess_board_size;
 
-    std::vector<cv::Size> m_image_calib_image_size;
     std::vector<cv::Size> m_image_calib_pattern_size;
     std::vector<GLuint> m_image_calib_texid;
     std::vector<cv::vector<cv::Point2f> > m_image_calib_points;
