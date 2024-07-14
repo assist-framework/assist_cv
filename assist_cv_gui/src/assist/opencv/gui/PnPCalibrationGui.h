@@ -37,8 +37,6 @@ public:
     PnPCalibrationGui()
     : m_intrinsicData(NULL)
     , m_3d_pos(NULL)
-    , m_projection_matrix(NULL)
-
     {
         m_textureImage = 0;
         m_image_width = 0;
@@ -153,8 +151,7 @@ public:
     }
 
     void compute_camera_opengl() {
-        image::ProjectionMatrixData & P = m_projection_matrix->beginEdit();
-        P = image::ProjectionMatrixData(m_intrinsicData->getValue(),m_extrinsic->getValue());
+        image::ProjectionMatrixData P = image::ProjectionMatrixData(m_intrinsicData->getValue(),m_extrinsic->getValue());
 
 
         m_bbox.clear();
@@ -180,9 +177,6 @@ public:
         m_c1 = C + Y;
         m_c2 = C + X + Y;
         m_c3 = C + X;
-
-
-        m_projection_matrix->endEdit();
     }
 
     bool isDirty() {
@@ -374,7 +368,7 @@ public:
     void drawIntrisic(const ImVec2 & screenSize) {
         if (m_select_intrisic_calib==-1) return;
 
-        if (m_3d_pos == NULL || m_intrinsicData == NULL || m_image==NULL || m_projection_matrix==NULL) {
+        if (m_3d_pos == NULL || m_intrinsicData == NULL || m_image==NULL) {
             ImGui::Text("You Must select all components for calibration/rendering");
             return;
         }
@@ -559,7 +553,7 @@ public:
     }
 
     void doDraw3D(const ImVec2 & screenSize) {
-        if (m_3d_pos == NULL || m_intrinsicData == NULL || m_image==NULL || m_projection_matrix==NULL) {
+        if (m_3d_pos == NULL || m_intrinsicData == NULL || m_image==NULL) {
             ImGui::Text("You Must select all components for calibration/rendering");
             return;
         }
@@ -716,10 +710,11 @@ public:
         ImGui::PushItemWidth(ImGui::CalcTextSize("Minimum-size").x * 1.5);
         if(visual::comboSelection(names,selected,title)) {
             if (selected == 0) {
-                typename TYPE::SPtr obj(new TYPE());
-                obj->setName(core::helper::NameDecoder::decodeFullName(typeid(TYPE)));
-                core::Context::getRootContext()->addNode(obj);
-                selection = obj;
+                auto node = core::ObjectFactory::create<TYPE>();
+                if (auto obj = std::dynamic_pointer_cast<TYPE>(node)) {
+                    core::Context::getRootContext()->addNode(obj);
+                    selection = obj;
+                }
             } else if (selected<objects.size()) {
                 selection = objects[selected];
             }
@@ -736,14 +731,13 @@ public:
 
         if (w) {
             ImGui::PushID(w.get());
-            w->draw_widget(ImGui::GetContentRegionAvail().x,200);
+            w->draw_widget(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
             ImGui::PopID();
         }
     }
 
     void drawViewSelection() {
-        double height = 0;
-        ImGui::BeginChild("##intrinsic",ImVec2(0,height),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+        ImGui::BeginChild("##intrinsic",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
 //        ImGui::Text("Intrinsic Data:");
         ShowSelection<core::DataNode<image::IntrinsicMatrixData> >("Intrinsic Matrix",m_intrinsicData);
         ImGui::EndChild();
@@ -752,7 +746,7 @@ public:
         ImGui::Separator();
         ImGui::Spacing();
 
-        ImGui::BeginChild("##extrinsic",ImVec2(0,height),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+        ImGui::BeginChild("##extrinsic",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
 //        ImGui::Text("Extrinsic Data:");
         ShowSelection<core::DataNode<Rigid3d> >("Extrinsic Matrix",m_extrinsic);
         ImGui::EndChild();
@@ -761,7 +755,7 @@ public:
         ImGui::Separator();
         ImGui::Spacing();
 
-        ImGui::BeginChild("##3dposition",ImVec2(0,height),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+        ImGui::BeginChild("##3dposition",ImVec2(0,200),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
 //        ImGui::Text("3D position:");
         ShowSelection<core::DataNode<std::vector<Vec3d> > >("3D Position",m_3d_pos);
         ImGui::EndChild();
@@ -770,7 +764,7 @@ public:
         ImGui::Separator();
         ImGui::Spacing();
 
-        ImGui::BeginChild("##2dposition",ImVec2(0,height),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+        ImGui::BeginChild("##2dposition",ImVec2(0,200),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
 //        ImGui::Text("2D position:");
         ShowSelection<core::DataNode<std::vector<Vec2d> > >("2D Position",m_2d_pos);
         ImGui::EndChild();
@@ -779,16 +773,8 @@ public:
         ImGui::Separator();
         ImGui::Spacing();
 
-        ImGui::BeginChild("##projection",ImVec2(0,height),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
-//        ImGui::Text("ProjectionMatrix:");
-        ShowSelection<core::DataNode<image::ProjectionMatrixData > >("ProjectionMatrix",m_projection_matrix);
-        ImGui::EndChild();
-
-        ImGui::Spacing();
-        ImGui::Separator();
-        ImGui::Spacing();
-
-        ImGui::BeginChild("##image",ImVec2(0,height),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+        double min = std::min(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
+        ImGui::BeginChild("##image",ImVec2(min,min),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
 //        ImGui::Text("Image:");
         ShowSelection<core::DataNode<opencv::OpenCVImageData> >("Image",m_image);
         ImGui::EndChild();
@@ -824,7 +810,7 @@ public:
         if (pos3d.empty()) return;
         if (pos2d.empty()) return;
 
-        if (pos3d.size() != pos2d.size() || pos2d.size() < 6)
+        if (pos3d.size() != pos2d.size() || pos2d.size() < 4)
         {
             std::cerr << "Cannot calibrate with different size of 2D/3D points" << std::endl;
             return;
@@ -837,9 +823,13 @@ public:
 //        if (m_intrinsicData->getValue().getX0() == 0 || m_intrinsicData->getValue().getY0() == 0) return;
 
         // model matrix based on img size
-        cv::Mat cvCameraMatrix(3, 3, CV_64F);
+//        3, 3, CV_64F);
+        auto K = m_intrinsicData->getValue().getCameraMatrix();
+
+        cv::Mat cvCameraMatrix = sofa2cv(K);
 
         cvCameraMatrix = sofa2cv(m_intrinsicData->getValue().getCameraMatrix());
+        cv::Mat distCoeffs = cv::Mat(1, 4, CV_64F, 0.0);
 
 //                std::cout<< "pos3d :: " << pos3d << std::endl;
 //                std::cout<< "pos2d :: " << pos2d << std::endl;
@@ -849,12 +839,14 @@ public:
         //        cv::Mat rvec(4,4,CV_64F),tvec(1,3,CV_64F);
         //        cv::solvePnP(pos3d, pos2d, camMatrix, cv::Mat(1,4,CV_64F,0.0), rvec, tvec, false, CV_EPNP ); // use if opencv2
 
-        cv::solvePnP(pos3d, pos2d, cvCameraMatrix, cv::Mat(1, 4, CV_64F, 0.0), rvec, tvec, false, cv::SOLVEPNP_EPNP);
+        cv::solvePnP(pos3d, pos2d, cvCameraMatrix, distCoeffs, rvec, tvec, false, cv::SOLVEPNP_EPNP);
 //        std::cout << "Calibration performed" << std::endl;
-//        std::cout<< "rvec :: " << rvec << std::endl;
-//        std::cout<< "tvec :: " << tvec << std::endl;
+        std::cout<< "rvec :: " << rvec << std::endl;
+        std::cout<< "tvec :: " << tvec << std::endl;
 
 //        PoseData camera_pose(rvec, tvec);
+
+
 
 
 
@@ -1048,7 +1040,7 @@ public:
     }
 
     void drawMenuCalibExtrinsic() {
-        if (m_2d_pos == NULL || m_3d_pos == NULL || m_intrinsicData == NULL || m_image==NULL || m_projection_matrix==NULL) {
+        if (m_2d_pos == NULL || m_3d_pos == NULL || m_intrinsicData == NULL || m_image==NULL) {
             ImGui::Text("You Must select all components for calibration/rendering");
             return;
         }
@@ -1073,7 +1065,7 @@ public:
             if (m_select_calib[i]) select++;
 
         ImGui::SameLine();
-        if (m_binding_click==-1 && select>=6) {
+        if (m_binding_click==-1 && select>=4) {
             if (ImGui::Button("Calibrate")) {
                 doCalibrationPnP();
             }
@@ -1416,7 +1408,6 @@ private:
     core::DataNode<image::IntrinsicMatrixData>::SPtr m_intrinsicData;
     core::DataNode<std::vector<Vec2d> >::SPtr m_2d_pos;
     core::DataNode<std::vector<Vec3d> >::SPtr m_3d_pos;
-    core::DataNode<image::ProjectionMatrixData >::SPtr m_projection_matrix;
     core::DataNode<opencv::OpenCVImageData>::SPtr m_image;
     core::DataNode<Rigid3d>::SPtr m_extrinsic;
 
