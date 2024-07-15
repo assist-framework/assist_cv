@@ -726,10 +726,10 @@ public:
         ImGui::PopItemWidth();
 
         if (selection==NULL) return;
-        auto w = selection->internalData().template get<visual::BaseWidgetData>();
+        auto w = selection->internalData().template get<visual::BaseWidget>();
         if (w==NULL) {
             w = visual::WidgetFactory::getFactory()->create(selection);
-            if (w) selection->internalData().template set<visual::BaseWidgetData>(w);
+            if (w) selection->internalData().template set<visual::BaseWidget>(w);
         }
 
 
@@ -1003,10 +1003,10 @@ public:
         }
 
         ImGui::Text("Intrinsic Matrix :");
-        auto w = m_intrinsicData->internalData().get<visual::BaseWidgetData>();
+        auto w = m_intrinsicData->internalData().get<visual::BaseWidget>();
         if (w==NULL) {
             w = visual::WidgetFactory::getFactory()->create(m_intrinsicData);
-            if (w) m_intrinsicData->internalData().template set<visual::BaseWidgetData>(w);
+            if (w) m_intrinsicData->internalData().template set<visual::BaseWidget>(w);
         }
         if (w) {
             ImGui::PushID(w.get());
@@ -1081,10 +1081,10 @@ public:
         }
 
         ImGui::Text("Extrinsic Matrix :");
-        auto w = m_extrinsic->internalData().get<visual::BaseWidgetData>();
+        auto w = m_extrinsic->internalData().get<visual::BaseWidget>();
         if (w==NULL) {
             w = visual::WidgetFactory::getFactory()->create(m_extrinsic);
-            if (w) m_extrinsic->internalData().template set<visual::BaseWidgetData>(w);
+            if (w) m_extrinsic->internalData().template set<visual::BaseWidget>(w);
         }
         if (w) {
             ImGui::PushID(w.get());
