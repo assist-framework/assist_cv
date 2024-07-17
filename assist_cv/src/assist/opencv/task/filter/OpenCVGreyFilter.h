@@ -26,7 +26,7 @@
 namespace assist::opencv::filter {
 
 
-class OpenCVGreyFilter : public core::TaskNode {
+class OpenCVGreyFilter : public BaseOpenCVFilter {
 public:
     SignalIn<core::RTEvent> d_scheduler;
 
@@ -48,18 +48,63 @@ public:
     , d_image_in(initLink(&d_image_in,"imageIn", "Image input"))
     {
         m_connected = false;
+    }
 
-        installTask("execute",std::bind(&OpenCVGreyFilter::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
-        .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        ;
+    virtual void apply(const cv::Mat & image,cv::Mat & image_out){
 
-        installTask("connection",std::bind(&OpenCVGreyFilter::connection,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
-        .addInputs(core::TaskInput_OnAnyEvent::create({&d_image_in}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        ;
+        cv::Mat image_mat;
+        cv::Mat gray_image;
+        image.copyTo(image_mat);
+        gray_image.convertTo(gray_image, CV_64F);
+        if(image_mat.empty()){
+            if(m_connected)
+            {
+                m_connected = false;
+                std::cout <<"Error : OpenCVGreyFilter input image is empty" << std::endl;
+            }
+            image_out = image_mat;
+        }
+        else {
+
+            if (image_mat.channels() == 3) {
+                cv::cvtColor(image_mat, gray_image, cv::COLOR_BGR2GRAY);
+                cv::Mat image_gray_invert;
+                cv::Mat image_gray_invert_normalization;
+                cv::Mat image_gray_normalization;
+                cv::bitwise_not(gray_image, image_gray_invert);
+                double minVal, maxVal;
+                cv::minMaxLoc(image_gray_invert, &minVal, &maxVal);
+                image_gray_invert.convertTo(image_gray_invert_normalization, CV_8U, 255.0 / (maxVal - minVal), -minVal * 255.0 / (maxVal - minVal));
+                cv::minMaxLoc(gray_image, &minVal, &maxVal);
+                gray_image.convertTo(image_gray_normalization, CV_8U, 255.0 / (maxVal - minVal), -minVal * 255.0 / (maxVal - minVal));
+                if(d_inverse.getValue()){
+                    if(d_normalization.getValue()){
+                        image_out = image_gray_invert_normalization;
+                    }
+                    else{
+                        image_out = image_gray_invert;
+                    }
+                }
+                else{
+                    if(d_normalization.getValue()){
+                        image_out = image_gray_normalization;
+                    }
+                    else{
+                        image_out= gray_image;
+                    }
+                }
+            }
+            else {
+                if(m_connected)
+                {
+                    int imgType = image_mat.type();
+                    std::string imgTypeString = getImageType(imgType);
+                    std::cout << "The image is not in BGR format" << std::endl;
+                    std::cout << "Image type: " << imgTypeString << std::endl;
+                    m_connected = false;
+                }
+            }
+        }
     }
 
     void connection(core::TaskEvent *){
@@ -86,70 +131,6 @@ public:
         type << "CV_" << imgTypeString << "C" << channels;
 
         return type.str();
-    }
-
-
-    void execute(core::TaskEvent *){
-        OpenCVImageData image_out = d_image_out.beginEdit();
-        OpenCVImageData image = d_image_in.getValue();
-
-        cv::Mat image_mat;
-        cv::Mat gray_image;
-        image.asCVMat().copyTo(image_mat);
-        gray_image.convertTo(gray_image, CV_64F);
-        if(image_mat.empty()){
-            if(m_connected)
-            {
-                m_connected = false;
-                std::cout <<"Error : OpenCVGreyFilter input image is empty" << std::endl;
-            }
-            image_out.asCVMat() = image_mat;
-        }
-        else {
-
-            if (image_mat.channels() == 3) {
-                cv::cvtColor(image_mat, gray_image, cv::COLOR_BGR2GRAY);
-                cv::Mat image_gray_invert;
-                cv::Mat image_gray_invert_normalization;
-                cv::Mat image_gray_normalization;
-                cv::bitwise_not(gray_image, image_gray_invert);
-                double minVal, maxVal;
-                cv::minMaxLoc(image_gray_invert, &minVal, &maxVal);
-                image_gray_invert.convertTo(image_gray_invert_normalization, CV_8U, 255.0 / (maxVal - minVal), -minVal * 255.0 / (maxVal - minVal));
-                cv::minMaxLoc(gray_image, &minVal, &maxVal);
-                gray_image.convertTo(image_gray_normalization, CV_8U, 255.0 / (maxVal - minVal), -minVal * 255.0 / (maxVal - minVal));
-                if(d_inverse.getValue()){
-                    if(d_normalization.getValue()){
-                        image_out.asCVMat() = image_gray_invert_normalization;
-                    }
-                    else{
-                        image_out.asCVMat() = image_gray_invert;
-                    }
-                }
-                else{
-                    if(d_normalization.getValue()){
-                        image_out.asCVMat() = image_gray_normalization;
-                    }
-                    else{
-                        image_out.asCVMat() = gray_image;
-                    }
-                }
-            }
-            else {
-                if(m_connected)
-                {
-                    int imgType = image_mat.type();
-                    std::string imgTypeString = getImageType(imgType);
-                    std::cout << "The image is not in BGR format" << std::endl;
-                    std::cout << "Image type: " << imgTypeString << std::endl;
-                    m_connected = false;
-                }
-
-            }
-
-        }
-        d_image_out.setValue(image_out);
-        d_image_out.endEdit();
     }
 
 private:
