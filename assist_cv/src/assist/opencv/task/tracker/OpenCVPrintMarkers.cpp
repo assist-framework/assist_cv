@@ -4,7 +4,7 @@
 
 namespace assist::opencv::LiverMarkerTracker  {
 
-int OpenCVOpenCVPrintMarkers= core::RegisterObject("OpenCVPrintMarkers")
+int OpenCVPrintMarkersClass= core::RegisterObject("OpenCVPrintMarkers")
 .add_task<OpenCVPrintMarkers>();
 
 }

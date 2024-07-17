@@ -17,7 +17,7 @@
 #include <assist/opencv/data/OpenCVImageData.h>
 #include <chrono>
 
-#include <assist/opencv/task/BaseOpenCVFilter.h>
+#include <assist/opencv/task/BaseOpenCVTracker.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
@@ -30,7 +30,7 @@
 namespace assist::opencv::LiverMarkerTracker {
 
 
-class OpenCVLiverMarkerTracker : public core::TaskNode {
+class OpenCVLiverMarkerTracker : public BaseOpenCVTracker {
 public:
 
     SignalIn<core::RTEvent> d_scheduler;
@@ -55,8 +55,6 @@ public:
     core::DataLinkOut<OpenCVImageData> d_image_simple_out;
     core::DataLinkOut<OpenCVImageData> d_image_threshold_out;
     core::DataLinkOut<int> d_number_of_markers;
-    core::DataLinkOut<std::vector<Vec2i> > d_positions_of_the_markers;
-
 
     /*!
      * \fn OpenCVCropImage()
@@ -85,7 +83,6 @@ public:
         , d_image_simple_out(initLink(&d_image_simple_out,"imageSimpleOut", "Image output"))
         , d_image_threshold_out(initLink(&d_image_threshold_out,"threshold", "Image output"))
         , d_number_of_markers(initLink(&d_number_of_markers, "Number of markers", "Number of markers"))
-        , d_positions_of_the_markers(initLink(&d_positions_of_the_markers, "Position of the markers", "It is a std::vector<cv::Point>, which contains all the position of the markers"))
 
 //        , centerX(0)
 //        , centerY(0)
@@ -519,16 +516,16 @@ public:
                 d_number_of_markers.setValue(centre.size());
                 d_number_of_markers.endEdit();
             }
-            if (d_positions_of_the_markers.isConnected()){
+            if (d_out.isConnected()){
                 Position_Points.clear();
                 Position_Points.resize(index_list.size());
                 for (size_t m = 0;m<centre.size();m++) {
                     Vec2i point_vec(centre[index_list[m]].x, centre[index_list[m]].y);
                     Position_Points[m] = point_vec;
                 }
-                d_positions_of_the_markers.beginEdit();
-                d_positions_of_the_markers.setValue(Position_Points);
-                d_positions_of_the_markers.endEdit();
+                d_out.beginEdit();
+                d_out.setValue(Position_Points);
+                d_out.endEdit();
             }
         }
         else{

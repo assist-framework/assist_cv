@@ -4,7 +4,7 @@
 
 namespace assist::opencv::LiverMarkerTracker  {
 
-int OpenCVOpenCVStdVectortoCvImage= core::RegisterObject("OpenCVStdVectortoCvImage")
+int OpenCVStdVectortoCvImageClass= core::RegisterObject("OpenCVStdVectortoCvImage")
 .add_task<OpenCVStdVectortoCvImage>();
 
 }

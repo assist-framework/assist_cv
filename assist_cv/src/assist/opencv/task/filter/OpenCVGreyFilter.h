@@ -28,12 +28,9 @@ namespace assist::opencv::filter {
 
 class OpenCVGreyFilter : public BaseOpenCVFilter {
 public:
-    SignalIn<core::RTEvent> d_scheduler;
 
     core::Params<bool> d_normalization;
     core::Params<bool> d_inverse;
-    core::DataLinkOut<OpenCVImageData> d_image_out;
-    core::DataLinkIn<OpenCVImageData> d_image_in;
 
     /*!
      * \fn OpenCVCropImage()
@@ -41,33 +38,28 @@ public:
      *
      */
     OpenCVGreyFilter()
-    : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
-    , d_normalization(initParams(&d_normalization, false, "Normalization", "Normalize the output image"))
-    , d_inverse(initParams(&d_inverse, false, "Inverse", "Inverse black and white"))
-    , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
-    , d_image_in(initLink(&d_image_in,"imageIn", "Image input"))
+        : d_normalization(initParams(&d_normalization, false, "Normalization", "Normalize the output image"))
+        , d_inverse(initParams(&d_inverse, false, "Inverse", "Inverse black and white"))
     {
         m_connected = false;
     }
 
     virtual void apply(const cv::Mat & image,cv::Mat & image_out){
 
-        cv::Mat image_mat;
         cv::Mat gray_image;
-        image.copyTo(image_mat);
         gray_image.convertTo(gray_image, CV_64F);
-        if(image_mat.empty()){
+        if(image.empty()){
             if(m_connected)
             {
                 m_connected = false;
                 std::cout <<"Error : OpenCVGreyFilter input image is empty" << std::endl;
             }
-            image_out = image_mat;
+            image_out = image;
         }
         else {
 
-            if (image_mat.channels() == 3) {
-                cv::cvtColor(image_mat, gray_image, cv::COLOR_BGR2GRAY);
+            if (image.channels() == 3) {
+                cv::cvtColor(image, gray_image, cv::COLOR_BGR2GRAY);
                 cv::Mat image_gray_invert;
                 cv::Mat image_gray_invert_normalization;
                 cv::Mat image_gray_normalization;
@@ -97,7 +89,7 @@ public:
             else {
                 if(m_connected)
                 {
-                    int imgType = image_mat.type();
+                    int imgType = image.type();
                     std::string imgTypeString = getImageType(imgType);
                     std::cout << "The image is not in BGR format" << std::endl;
                     std::cout << "Image type: " << imgTypeString << std::endl;
@@ -116,14 +108,14 @@ public:
         std::string imgTypeString;
 
         switch (imgTypeInt) {
-            case 0: imgTypeString = "8U"; break;
-            case 1: imgTypeString = "8S"; break;
-            case 2: imgTypeString = "16U"; break;
-            case 3: imgTypeString = "16S"; break;
-            case 4: imgTypeString = "32S"; break;
-            case 5: imgTypeString = "32F"; break;
-            case 6: imgTypeString = "64F"; break;
-            default: imgTypeString = "User"; break;
+        case 0: imgTypeString = "8U"; break;
+        case 1: imgTypeString = "8S"; break;
+        case 2: imgTypeString = "16U"; break;
+        case 3: imgTypeString = "16S"; break;
+        case 4: imgTypeString = "32S"; break;
+        case 5: imgTypeString = "32F"; break;
+        case 6: imgTypeString = "64F"; break;
+        default: imgTypeString = "User"; break;
         }
 
         int channels = (number / 8) + 1;

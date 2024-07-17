@@ -3,7 +3,7 @@
 
 namespace assist::opencv::streamer {
 
-int OpenCVOpenCVPngStreamer= core::RegisterObject("OpenCVPngStreamer")
+int OpenCVPngStreamerClass= core::RegisterObject("OpenCVPngStreamer")
 .add_task<OpenCVPngStreamer>();
 }
 

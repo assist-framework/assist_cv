@@ -4,7 +4,7 @@
 
 namespace assist::opencv::LiverMarkerTracker  {
 
-int OpenCVOpenCVLiverMarkerTracker= core::RegisterObject("OpenCVLiverMarkerTracker")
+int OpenCVLiverMarkerTrackerClass= core::RegisterObject("OpenCVLiverMarkerTracker")
 .add_task<OpenCVLiverMarkerTracker>();
 
 }

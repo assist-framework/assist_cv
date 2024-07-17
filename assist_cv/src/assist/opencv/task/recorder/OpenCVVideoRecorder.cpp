@@ -4,6 +4,7 @@
 
 namespace assist::opencv::recorder  {
 
-int OpenCVOpenCVVideoRecorder= core::RegisterObject("OpenCVVideoRecorder")
+int OpenCVVideoRecorderClass= core::RegisterObject("OpenCVVideoRecorder")
 .add_task<OpenCVVideoRecorder>();
+
 }

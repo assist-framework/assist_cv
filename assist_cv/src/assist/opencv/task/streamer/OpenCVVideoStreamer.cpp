@@ -4,6 +4,6 @@
 
 namespace assist::opencv::streamer  {
 
-int OpenCVOpenCVVideoStreamer= core::RegisterObject("OpenCVVideoStreamer")
+int OpenCVVideoStreamerClass= core::RegisterObject("OpenCVVideoStreamer")
 .add_task<OpenCVVideoStreamer>();
 }

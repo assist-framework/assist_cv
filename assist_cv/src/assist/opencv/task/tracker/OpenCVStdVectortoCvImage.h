@@ -99,13 +99,10 @@ public:
         {
             cv::normalize(image_mat, image_mat, 0, 255, cv::NORM_MINMAX, CV_8UC1);
         }
+        OpenCVImageData & image_out = d_image_out.beginEdit();
         image_out.asCVMat() = image_mat;
-        d_image_out.beginEdit();
-        d_image_out.setValue(image_out);
         d_image_out.endEdit();
     }
-private :
-    OpenCVImageData image_out;
 };
 }
 

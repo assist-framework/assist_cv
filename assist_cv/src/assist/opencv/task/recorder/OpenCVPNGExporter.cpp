@@ -4,6 +4,7 @@
 
 namespace assist::opencv::recorder  {
 
-int OpenCVOpenCVPNGExporter= core::RegisterObject("OpenCVPNGExporter")
+int OpenCVPNGExporterClass= core::RegisterObject("OpenCVPNGExporter")
 .add_task<OpenCVPNGExporter>();
+
 }
