@@ -17,7 +17,6 @@
 #include <assist/core/ObjectFactory.h>
 
 #include <assist/core/type/FileName.h>
-//#include <sofa/helper/system/FileRepository.h>
 #include <assist/utils/data/Button.h>
 
 namespace assist::opencv::recorder {

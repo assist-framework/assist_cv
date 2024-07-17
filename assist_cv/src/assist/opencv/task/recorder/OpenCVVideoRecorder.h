@@ -39,6 +39,7 @@ public:
     SignalIn<core::RTEvent> d_scheduler;
     core::DataLinkIn<OpenCVImageData> d_image_in;
     core::DataLinkIn<std::string> d_filename;
+    core::Params<Vec2u> d_resolution;
     core::DataLinkIn<utils::Button> d_button_save;
     core::DataLinkIn<utils::Button> d_button_discard;
 
@@ -50,6 +51,7 @@ public:
         : d_scheduler(initLink(&d_scheduler,"scheduler", "scheduler"))
         , d_image_in(initLink(&d_image_in,"image in", "Image in"))
         , d_filename(initLink(&d_filename,"Filename", "Name of your file, example : /home/.../nameofyourimage.avi"))
+        , d_resolution(initParams(&d_resolution,"resolution", "resolution of your video, {0,@} iff you don't want to cchange the rezolution of the image"))
         , d_button_save(initLink(&d_button_save,"Save", "Click once to begin the recording and a second time to save it"))
         , d_button_discard(initLink(&d_button_discard,"Discard", "Click to stop the record and delete it"))
     {
@@ -118,6 +120,9 @@ public:
             }
             OpenCVImageData image = d_image_in.getValue();
             cv::Mat image_mat = image.asCVMat();
+            if(d_resolution.getValue()[0]==0 or d_resolution.getValue()[1]==0){
+                image_mat.resize(d_resolution.getValue()[0],d_resolution.getValue()[1]);
+            }
             std::string filename = "frame_" + std::to_string(frameCount++) + ".jpg";
             cv::imwrite(filename, image_mat);
             list_image.push_back(filename);
