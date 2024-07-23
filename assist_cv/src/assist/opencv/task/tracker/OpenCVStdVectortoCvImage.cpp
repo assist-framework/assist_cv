@@ -2,7 +2,7 @@
 #include <assist/opencv/task/tracker/OpenCVStdVectortoCvImage.h>
 #include <assist/image/data/ImageFactory.h>
 
-namespace assist::opencv::LiverMarkerTracker  {
+namespace assist::opencv::Tools  {
 
 int OpenCVStdVectortoCvImageClass= core::RegisterObject("OpenCVStdVectortoCvImage")
 .add_task<OpenCVStdVectortoCvImage>();
