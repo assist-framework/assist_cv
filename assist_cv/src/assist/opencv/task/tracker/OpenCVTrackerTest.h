@@ -55,7 +55,7 @@ public:
      *
      */
     OpenCVTrackerTest()
-        : d_scheduler(initLink(&d_scheduler,"scheduler", "scheduler"))
+        : d_scheduler(initSignal(&d_scheduler,"scheduler", "scheduler"))
         , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
         , d_image_in(initLink(&d_image_in, "imageIn", "imageIn"))
         , d_image_size(initParams(&d_image_size,"Image_Size", "Index of the markers that will be sitch"))
@@ -69,7 +69,7 @@ public:
 
         installTask("execute",std::bind(&OpenCVTrackerTest::execute,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_out}))
-                .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
+                .addInputs(core::TaskInput_OnSignal::create({&d_scheduler}))
                 .addInputs(core::TaskInput_OnTaskValidation::create())
                 ;
     }

@@ -33,7 +33,7 @@ namespace assist::opencv::LiverMarkerTracker {
 class OpenCVLiverMarkerTracker : public BaseOpenCVTracker {
 public:
 
-    SignalIn<core::RTEvent> d_scheduler;
+    SignalIn<TaskEvent_Any> d_scheduler;
     core::Params<int> d_cameraId;
 
     core::DataLinkIn<utils::Button> d_button_launch;
@@ -62,7 +62,7 @@ public:
      *
      */
     OpenCVLiverMarkerTracker()
-        : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
+        : d_scheduler(initSignal(&d_scheduler, "scheduler", "Scheduler"))
         , d_cameraId(initParams(&d_cameraId, 0, "cameraID", "this"))
 
         , d_button_launch(initLink(&d_button_launch, "Launch Button", "Launch the tracking algorithm"))
@@ -108,7 +108,7 @@ public:
 
         installTask("execute",std::bind(&OpenCVLiverMarkerTracker::execute,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
-                .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
+                .addInputs(core::TaskInput_OnSignal::create({&d_scheduler}))
                 .addInputs(core::TaskInput_OnTaskValidation::create())
                 ;
 

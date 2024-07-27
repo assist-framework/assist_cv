@@ -18,7 +18,7 @@ namespace assist::opencv::recorder {
 class OpenCVPNGExporter : public core::TaskNode {
 public:
 
-    SignalIn<core::RTEvent> d_scheduler;
+    SignalIn<TaskEvent_Any> d_scheduler;
     core::DataLinkIn<OpenCVImageData> d_image_in;
     core::DataLinkIn<std::string> d_filename;
     core::Params<bool> d_save;
@@ -29,7 +29,7 @@ public:
      * \brief Basic constructor
      */
     OpenCVPNGExporter()
-        : d_scheduler(initLink(&d_scheduler,"scheduler", "scheduler"))
+        : d_scheduler(initSignal(&d_scheduler,"scheduler", "scheduler"))
         , d_image_in(initLink(&d_image_in,"image in", "Image in"))
         , d_filename(initLink(&d_filename,"Filename", "Name of your file, example : /home/.../nameofyourimage.jpg"))
         , d_save(initParams(&d_save,false,"Save", "True : Save, False : don't save"))
@@ -38,7 +38,7 @@ public:
 
         installTask("save",std::bind(&OpenCVPNGExporter::save,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_filename}))
-                .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
+                .addInputs(core::TaskInput_OnSignal::create({&d_scheduler}))
                 ;
     }
 

@@ -48,7 +48,7 @@ public:
      * \brief Basic constructor
      */
     OpenCVVideoRecorder()
-        : d_scheduler(initLink(&d_scheduler,"scheduler", "scheduler"))
+        : d_scheduler(initSignal(&d_scheduler,"scheduler", "scheduler"))
         , d_image_in(initLink(&d_image_in,"image in", "Image in"))
         , d_filename(initLink(&d_filename,"Filename", "Name of your file, example : /home/.../nameofyourimage.avi"))
         , d_resolution(initParams(&d_resolution,"resolution", "resolution of your video, {0,@} iff you don't want to cchange the rezolution of the image"))
@@ -67,7 +67,7 @@ public:
                 ;
         installTask("execute",std::bind(&OpenCVVideoRecorder::execute,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_filename,&d_button_save,&d_button_discard}))
-                .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
+                .addInputs(core::TaskInput_OnSignal::create({&d_scheduler}))
                 ;
         installTask("discard_detection",std::bind(&OpenCVVideoRecorder::discard_detection,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_filename,&d_button_save,&d_button_discard}))

@@ -11,7 +11,7 @@ namespace assist::opencv::streamer {
  */
 class BaseOpenCVStreamer : public core::TaskNode {
 public:
-    SignalIn<core::RTEvent> d_scheduler;
+    SignalIn<TaskEvent_Any> d_scheduler;
     core::DataLinkOut<OpenCVImageData> d_image;
     core::DataOut<Vec2u> d_resolution;
 
@@ -20,14 +20,14 @@ public:
 	 * \brief Basic constructor
 	 */
 	BaseOpenCVStreamer()
-    : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
+    : d_scheduler(initSignal(&d_scheduler, "scheduler", "Scheduler"))
     , d_image(initLink(&d_image,"image", "Image"))
     , d_resolution(initParams(&d_resolution, "resolution", "Image resolution"))
     {
 
         installTask("update",std::bind(&BaseOpenCVStreamer::update,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_image}))
-        .addInputs(core::TaskInput_OnAnyEvent::create({&d_scheduler}))
+        .addInputs(core::TaskInput_OnSignal::create({&d_scheduler}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
     }
