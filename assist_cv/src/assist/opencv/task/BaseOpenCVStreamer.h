@@ -15,11 +15,11 @@ public:
     core::DataLinkOut<OpenCVImageData> d_image;
     core::DataOut<Vec2u> d_resolution;
 
-	/*!
-	 * \fn BaseOpenCVStreamer()
-	 * \brief Basic constructor
-	 */
-	BaseOpenCVStreamer()
+    /*!
+     * \fn BaseOpenCVStreamer()
+     * \brief Basic constructor
+     */
+    BaseOpenCVStreamer()
     : d_scheduler(initSignal(&d_scheduler, "scheduler", "Scheduler"))
     , d_image(initLink(&d_image,"image", "Image"))
     , d_resolution(initParams(&d_resolution, "resolution", "Image resolution"))
@@ -32,10 +32,10 @@ public:
         ;
     }
 
-	/*!
-	 * \fn update()
-	 * \brief update function
-	 */
+    /*!
+     * \fn update()
+     * \brief update function
+     */
     virtual void update(core::TaskEvent *) {
         cv::Mat & imgData = d_image.beginEdit().asCVMat();
         decodeImage(imgData);
