@@ -173,7 +173,7 @@ public:
     bool isDirty() {
         const auto & image = m_image->getValue();
         return m_textureImage == 0 ||
-               m_image->getNumberOfModification() != m_image_nmodifs ||
+               m_image->getNbModification() != m_image_nmodifs ||
                image.width() != m_image_width ||
                image.height() != m_image_height ||
                image.channels() != m_image_channel;
@@ -185,7 +185,7 @@ public:
         if (m_extrinsic == NULL) return;
 
         const auto & image = m_image->getValue();
-        m_image_nmodifs = m_image->getNumberOfModification();
+        m_image_nmodifs = m_image->getNbModification();
 
         if (m_image_width != image.width() ||
             m_image_height != image.height() ||
