@@ -1,27 +1,16 @@
 ﻿#pragma once
 
 #include "assist/core/model/TaskNode.h"
-#include <assist/core/type/RigidTypes.h>
-#include <assist/core/model/Base.h>
 #include <assist/core/model/TaskPolicy.h>
-#include <opencv2/calib3d.hpp>
-#include <assist/core/type/Mat.h>
-#include <assist/core/type/Vec.h>
 #include <assist/opencv/data/OpenCVImageData.h>
-#include <assist/core/components/RTScheduler.h>
-#include <chrono>
 
-#include <assist/opencv/task/BaseOpenCVFilter.h>
-#include <opencv2/highgui.hpp>
-#include <opencv2/opencv.hpp>
-#include <assist/core/ObjectFactory.h>
-
-namespace assist::opencv::Tools {
+namespace assist::opencv::utils {
 
 /*!
  * \class OpenCVCropImage
- * \brief Abstract class for streaming images from different sources
+ * \brief class to crop image and keep pixel between the first and the second point.
  */
+
 class OpenCVCropImage : public core::TaskNode {
 public:
     core::DataLinkIn<OpenCVImageData> d_image_in;
@@ -43,7 +32,6 @@ public:
         installTask("update",std::bind(&OpenCVCropImage::update,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in,&d_firstpoint,&d_secondpoint}))
                 .addInputs(core::TaskInput_OnModification::create({&d_image_in,&d_firstpoint,&d_secondpoint}))
-                .addInputs(core::TaskInput_OnTaskValidation::create())
                 ;
     }
 

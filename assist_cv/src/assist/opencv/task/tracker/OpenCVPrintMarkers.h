@@ -25,19 +25,7 @@
 
 namespace assist::opencv::LiverMarkerTracker {
 
-void drawStar(cv::Mat &image, cv::Point center, int size, cv::Scalar color, int starNumber) {
-    std::vector<cv::Point> points;
-    for (int i = 0; i < 10; ++i) {
-        double angle = i * CV_PI / 5.0;
-        double radius = (i % 2 == 0) ? size : size / 2.5;
-        points.push_back(center + cv::Point(cv::Point2f(radius * cos(angle), radius * sin(angle))));
-    }
-    for (int i = 0; i < 10; ++i) {
-        cv::line(image, points[i], points[(i + 2) % 10], color, 2);
-    }
 
-    cv::putText(image, std::to_string(starNumber), center+cv::Point(50,0), cv::FONT_HERSHEY_SIMPLEX, 1.0, color, 2);
-}
 
 class OpenCVPrintMarkers : public core::TaskNode {
 public:
@@ -49,6 +37,7 @@ public:
 
     /*!
      * \brief Basic constructor
+     * Tool to draw to set of points on an image
      *
      */
     OpenCVPrintMarkers()
@@ -87,6 +76,21 @@ public:
         image_out.asCVMat() = copy_mat;
         d_image_out.endEdit();
     }
+
+    void drawStar(cv::Mat &image, cv::Point center, int size, cv::Scalar color, int starNumber) {
+        std::vector<cv::Point> points;
+        for (int i = 0; i < 10; ++i) {
+            double angle = i * CV_PI / 5.0;
+            double radius = (i % 2 == 0) ? size : size / 2.5;
+            points.push_back(center + cv::Point(cv::Point2f(radius * cos(angle), radius * sin(angle))));
+        }
+        for (int i = 0; i < 10; ++i) {
+            cv::line(image, points[i], points[(i + 2) % 10], color, 2);
+        }
+
+        cv::putText(image, std::to_string(starNumber), center+cv::Point(50,0), cv::FONT_HERSHEY_SIMPLEX, 1.0, color, 2);
+    }
+
 };
 }
 

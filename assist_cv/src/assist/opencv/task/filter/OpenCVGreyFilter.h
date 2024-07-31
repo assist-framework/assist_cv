@@ -41,6 +41,10 @@ public:
         : d_normalization(initParams(&d_normalization, false, "Normalization", "Normalize the output image"))
         , d_inverse(initParams(&d_inverse, false, "Inverse", "Inverse black and white"))
     {
+        core::LocalTask::TaskConstructor(m_localTask)
+                .addInputs(core::TaskInput_OnModification::create({&d_normalization,&d_inverse}))
+                ;
+
         m_connected = false;
     }
 
