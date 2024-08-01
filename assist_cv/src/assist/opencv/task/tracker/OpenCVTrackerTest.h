@@ -42,7 +42,7 @@ public:
     core::DataLinkOut<OpenCVImageData> d_image_out;
     core::DataLinkIn<OpenCVImageData> d_image_in;
 
-    core::Params<Vec2d> d_image_size;
+    core::Params<Vec4u> d_image_size;
     core::Params<int> d_number_marker;
     core::Params<int> d_size_markers;
     core::Params<int> d_speed_markers;
@@ -138,17 +138,37 @@ public:
                             time_direction[i] = dis4(gen4);
                         }
 
-                        if(position_marker[i][0] > image_mat.size().width){
-                            position_marker[i][0] = image_mat.size().width;
+                        Vec4u square = d_image_size.getValue();
+
+                        if((square[0]!=0) and (square[1]!=0) and (square[2]!=0) and (square[3]!=0)){
+
+                            if(position_marker[i][0] > square[3]){
+                                position_marker[i][0] = square[3];
+                            }
+                            if(position_marker[i][1] > square[2]){
+                                position_marker[i][1] = square[2];
+                            }
+                            if(position_marker[i][0] < square[0]){
+                                position_marker[i][0] = square[0];
+                            }
+                            if(position_marker[i][1] < square[1]){
+                                position_marker[i][1] = square[1];
+                            }
                         }
-                        if(position_marker[i][1] > image_mat.size().height){
-                            position_marker[i][1] = image_mat.size().height;
-                        }
-                        if(position_marker[i][0] < 0){
-                            position_marker[i][0] = 0;
-                        }
-                        if(position_marker[i][1] < 0){
-                            position_marker[i][1] = 0;
+                        else{
+                            if(position_marker[i][0] > image_mat.size().width){
+                                position_marker[i][0] = image_mat.size().width;
+                            }
+                            if(position_marker[i][1] > image_mat.size().height){
+                                position_marker[i][1] = image_mat.size().height;
+                            }
+
+                            if(position_marker[i][0] < 0){
+                                position_marker[i][0] = 0;
+                            }
+                            if(position_marker[i][1] < 0){
+                                position_marker[i][1] = 0;
+                            }
                         }
                     }
 
@@ -205,12 +225,13 @@ public:
                                 time_direction[i] = dis4(gen4);
                             }
 
-                            if(position_marker[i][0] > 2048){
-                                position_marker[i][0] = 2048;
+                            if(position_marker[i][0] > image_mat.size().width){
+                                position_marker[i][0] = image_mat.size().width;
                             }
-                            if(position_marker[i][1] > 2048){
-                                position_marker[i][1] = 2048;
+                            if(position_marker[i][1] > image_mat.size().height){
+                                position_marker[i][1] = image_mat.size().height;
                             }
+
                             if(position_marker[i][0] < 0){
                                 position_marker[i][0] = 0;
                             }

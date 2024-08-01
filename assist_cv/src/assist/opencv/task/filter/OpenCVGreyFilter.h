@@ -45,7 +45,7 @@ public:
                 .addInputs(core::TaskInput_OnModification::create({&d_normalization,&d_inverse}))
                 ;
 
-        m_connected = false;
+        m_connected = true;
     }
 
     virtual void apply(const cv::Mat & image,cv::Mat & image_out){
@@ -64,6 +64,34 @@ public:
 
             if (image.channels() == 3) {
                 cv::cvtColor(image, gray_image, cv::COLOR_BGR2GRAY);
+                cv::Mat image_gray_invert;
+                cv::Mat image_gray_invert_normalization;
+                cv::Mat image_gray_normalization;
+                cv::bitwise_not(gray_image, image_gray_invert);
+                double minVal, maxVal;
+                cv::minMaxLoc(image_gray_invert, &minVal, &maxVal);
+                image_gray_invert.convertTo(image_gray_invert_normalization, CV_8U, 255.0 / (maxVal - minVal), -minVal * 255.0 / (maxVal - minVal));
+                cv::minMaxLoc(gray_image, &minVal, &maxVal);
+                gray_image.convertTo(image_gray_normalization, CV_8U, 255.0 / (maxVal - minVal), -minVal * 255.0 / (maxVal - minVal));
+                if(d_inverse.getValue()){
+                    if(d_normalization.getValue()){
+                        image_out = image_gray_invert_normalization;
+                    }
+                    else{
+                        image_out = image_gray_invert;
+                    }
+                }
+                else{
+                    if(d_normalization.getValue()){
+                        image_out = image_gray_normalization;
+                    }
+                    else{
+                        image_out= gray_image;
+                    }
+                }
+            }
+            else if(image.channels() == 1){
+                gray_image = image;
                 cv::Mat image_gray_invert;
                 cv::Mat image_gray_invert_normalization;
                 cv::Mat image_gray_normalization;

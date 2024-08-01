@@ -95,69 +95,69 @@ public:
 
     virtual void execute(core::TaskEvent *)
 	{
-        //check for illegal values
-        if (!parametersChecked ())
-        {
-            return ;
-        }
-        if(d_initImage.getLinked()->getNbModification() != m_init_imageChanges)
-		{
-            m_init_imageChanges = d_initImage.getLinked()->getNbModification();
-			callback_init_image();
-		}
+//        //check for illegal values
+//        if (!parametersChecked ())
+//        {
+//            return ;
+//        }
+//        if(d_initImage.getLinked()->getNbModification() != m_init_imageChanges)
+//		{
+//            m_init_imageChanges = d_initImage.getLinked()->getNbModification();
+//			callback_init_image();
+//		}
 
-        if(d_currImage.getLinked()->getNbModification() != m_curr_imageChanges)
-		{
-            m_curr_imageChanges = d_currImage.getLinked()->getNbModification();
-			callback_curr_image();
-		}
+//        if(d_currImage.getLinked()->getNbModification() != m_curr_imageChanges)
+//		{
+//            m_curr_imageChanges = d_currImage.getLinked()->getNbModification();
+//			callback_curr_image();
+//		}
 
-        //get points to track
-        auto input = d_in.getValue() ;
-        if (input.size() == 0) {
-            return ;
-        }
-        cv::vector<cv::Point2f> features_in ;
-        for (const auto pt : input) {
-            features_in.push_back(cv::Point2f(pt[0], pt[1])) ;
-        }
+//        //get points to track
+//        auto input = d_in.getValue() ;
+//        if (input.size() == 0) {
+//            return ;
+//        }
+//        cv::vector<cv::Point2f> features_in ;
+//        for (const auto pt : input) {
+//            features_in.push_back(cv::Point2f(pt[0], pt[1])) ;
+//        }
 
-        //algorithm
-        cv::vector<uchar> status;
-        cv::vector<float> error;
-        status.resize(features_in.size());
-        error.resize(features_in.size());
+//        //algorithm
+//        cv::vector<uchar> status;
+//        cv::vector<float> error;
+//        status.resize(features_in.size());
+//        error.resize(features_in.size());
 
-        cv::Size size(p_opticalsize.getValue()[0],p_opticalsize.getValue()[1]);
-        cv::TermCriteria criteria (
-            cv::TermCriteria::COUNT + cv::TermCriteria::EPS,
-            p_opticaliter.getValue(),
-            std::numeric_limits<double>::epsilon()
-        ) ;
+//        cv::Size size(p_opticalsize.getValue()[0],p_opticalsize.getValue()[1]);
+//        cv::TermCriteria criteria (
+//            cv::TermCriteria::COUNT + cv::TermCriteria::EPS,
+//            p_opticaliter.getValue(),
+//            std::numeric_limits<double>::epsilon()
+//        ) ;
 
-        unsigned level = p_opticallevel.getValue();
-        cv::vector<cv::Point2f> features_out = features_in;
+//        unsigned level = p_opticallevel.getValue();
+//        cv::vector<cv::Point2f> features_out = features_in;
 
-        //actual optical tracking
-        cv::calcOpticalFlowPyrLK(
-            m_first_image,
-            m_curr_image ,
-            features_in,
-            features_out, // => output
-            status,
-            error,
-            size,
-            level,
-            criteria
-        );
+//        //actual optical tracking
+//        cv::calcOpticalFlowPyrLK(
+//            m_first_image,
+//            m_curr_image ,
+//            features_in,
+//            features_out, // => output
+//            status,
+//            error,
+//            size,
+//            level,
+//            criteria
+//        );
 
-        //push results to out vector
-        std::vector<Vector2> & out = d_out.beginEdit();
-        out.clear();
-        for (unsigned i=0;i<features_out.size();i++) {
-            out.push_back(Vector2(features_out[i].x,features_out[i].y));
-        }
-        d_out.endEdit();
+//        //push results to out vector
+//        std::vector<Vector2> & out = d_out.beginEdit();
+//        out.clear();
+//        for (unsigned i=0;i<features_out.size();i++) {
+//            out.push_back(Vector2(features_out[i].x,features_out[i].y));
+//        }
+//        d_out.endEdit();
     }
 
 protected:

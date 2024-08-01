@@ -84,27 +84,27 @@ public:
         , d_image_threshold_out(initLink(&d_image_threshold_out,"threshold", "Image output"))
         , d_number_of_markers(initLink(&d_number_of_markers, "Number of markers", "Number of markers"))
 
-//        , centerX(0)
-//        , centerY(0)
-//        , compte(0)
+        //        , centerX(0)
+        //        , centerY(0)
+        //        , compte(0)
         , initialisation(true)
     {
-         launching_compte = 0;
-         validation_compte = 0;
-         next_compte = 0;
-         deletion_compte = 0;
-         indice_target = 0;
-         index_compte = 0;
-         reset_compte = 0;
-         delete_marker = false;
-         launching = false;
-         validation = false;
-         index = false;
-         min = 7.5;
-         max = 12.5;
-         max_size = 100;
-         lowThreshold = 250;
-         highThreshold = 254;
+        launching_compte = 0;
+        validation_compte = 0;
+        next_compte = 0;
+        deletion_compte = 0;
+        indice_target = 0;
+        index_compte = 0;
+        reset_compte = 0;
+        delete_marker = false;
+        launching = false;
+        validation = false;
+        index = false;
+        min = 7.5;
+        max = 12.5;
+        max_size = 100;
+        lowThreshold = 250;
+        highThreshold = 254;
 
         installTask("execute",std::bind(&OpenCVLiverMarkerTracker::execute,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
@@ -140,6 +140,34 @@ public:
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_image_in}))
                 .addInputs(core::TaskInput_OnAnyEvent::create({&d_button_index}))
                 ;
+    }
+
+    double findMinimumDistance(const cv::Point& point, const std::vector<cv::Point>& points, int index) {
+        if(not points.empty()){
+            double min = cv::norm(point - points[0]);
+            for(size_t i=0;i<points.size();i++){
+                if(i!=index){
+                    double dist = cv::norm(point - points[0]);
+                    if(min>dist){
+                        min = dist;
+                    }
+                }
+            }
+            return min;
+        }
+        else{
+            return 1000;
+        }
+    }
+
+    std::pair<bool, size_t> findElementIndex(const std::vector<int>& vec, int element) {
+        auto it = std::find(vec.begin(), vec.end(), element);
+
+        if (it != vec.end()) {
+            return {true, std::distance(vec.begin(), it)};
+        } else {
+            return {false, static_cast<size_t>(-1)};
+        }
     }
 
     int find_index(std::vector<int> list, int valeur){
@@ -184,11 +212,11 @@ public:
 
     void reset(core::TaskEvent *){
         if(reset_compte != 0){
-        std::cout << "Reset of the markers" << std::endl;
-        initialisation = true;
-        validation = false;
-        index_list.clear();
-        centre.clear();
+            std::cout << "Reset of the markers" << std::endl;
+            initialisation = true;
+            validation = false;
+            index_list.clear();
+            centre.clear();
         }
         else{
             reset_compte++;
@@ -282,50 +310,50 @@ public:
             if (d_image_threshold_out.isConnected()){
                 if(not edges.empty()){
                     if(initialisation){
-//                        int m = 50;
-//                        std::cout << "Debut initialisation : " << std::endl;
-//                        while(m!=0){
-//                            m = m - 1;
-//                            std::cout << "Iteration : " << 50-m << std::endl;
-                            initialisation = false;
-                            cv::cvtColor(image_mat, image_mat_brg, cv::COLOR_GRAY2BGR);
-                            if (d_image_threshold_out.isConnected()){
-                                OpenCVImageData image_out_threshold = d_image_threshold_out.beginEdit();
-                                image_out_threshold.asCVMat() = edges;
-                                d_image_threshold_out.setValue(image_out_threshold);
-                                d_image_threshold_out.endEdit();
-                            }
+                        //                        int m = 50;
+                        //                        std::cout << "Debut initialisation : " << std::endl;
+                        //                        while(m!=0){
+                        //                            m = m - 1;
+                        //                            std::cout << "Iteration : " << 50-m << std::endl;
+                        initialisation = false;
+                        cv::cvtColor(image_mat, image_mat_brg, cv::COLOR_GRAY2BGR);
+                        if (d_image_threshold_out.isConnected()){
+                            OpenCVImageData image_out_threshold = d_image_threshold_out.beginEdit();
+                            image_out_threshold.asCVMat() = edges;
+                            d_image_threshold_out.setValue(image_out_threshold);
+                            d_image_threshold_out.endEdit();
+                        }
 
-                            std::vector<std::vector<cv::Point>> contours;
-                            std::vector<cv::Vec4i> hierarchy;
-                            cv::findContours(edges, contours, hierarchy, cv::RETR_CCOMP, cv::CHAIN_APPROX_SIMPLE );
-                            cv::Mat contourImage = cv::Mat::zeros(edges.size(), CV_8UC3);
-                            for (size_t i = 0; i < contours.size(); i++) {
-                                cv::Rect r= cv::boundingRect(contours[i]);
-                                if(hierarchy[i][2]<0){
-                                    double area = cv::contourArea(contours[i]);
-                                    if ((area<max) and (area>min)){
-                                        double area_2 = (r.width) * (r.height);
-                                        if(area_2 < max_size){
-                                            rectangle(image_mat_brg,cv::Point(r.x-10,r.y-10), cv::Point(r.x+r.width+10,r.y+r.height+10), cv::Scalar(0,0,255),2,8,0);
-                                            std::ostringstream ss;
-                                            index_list.push_back(j);
-                                            ss << j;
-                                            cv::putText(image_mat_brg, ss.str(), cv::Point(r.x + r.width / 2, r.y - 10),cv::FONT_HERSHEY_SIMPLEX, 0.75, cv::Scalar(0, 255, 0), 2);
-                                            cv::Moments moments = cv::moments(contours[i]);
-                                            cv::Point centroid(moments.m10 / moments.m00, moments.m01 / moments.m00);
-                                            auto it = std::find(centre.begin(), centre.end(), centroid);
-                                            if(it == centre.end()){
-                                                centre.push_back(centroid);
-                                                j++;
-                                            }
+                        std::vector<std::vector<cv::Point>> contours;
+                        std::vector<cv::Vec4i> hierarchy;
+                        cv::findContours(edges, contours, hierarchy, cv::RETR_CCOMP, cv::CHAIN_APPROX_SIMPLE );
+                        cv::Mat contourImage = cv::Mat::zeros(edges.size(), CV_8UC3);
+                        for (size_t i = 0; i < contours.size(); i++) {
+                            cv::Rect r= cv::boundingRect(contours[i]);
+                            if(hierarchy[i][2]<0){
+                                double area = cv::contourArea(contours[i]);
+                                if ((area<max) and (area>min)){
+                                    double area_2 = (r.width) * (r.height);
+                                    if(area_2 < max_size){
+                                        rectangle(image_mat_brg,cv::Point(r.x-10,r.y-10), cv::Point(r.x+r.width+10,r.y+r.height+10), cv::Scalar(0,0,255),2,8,0);
+                                        std::ostringstream ss;
+                                        index_list.push_back(j);
+                                        ss << j;
+                                        cv::putText(image_mat_brg, ss.str(), cv::Point(r.x + r.width / 2, r.y - 10),cv::FONT_HERSHEY_SIMPLEX, 0.75, cv::Scalar(0, 255, 0), 2);
+                                        cv::Moments moments = cv::moments(contours[i]);
+                                        cv::Point centroid(moments.m10 / moments.m00, moments.m01 / moments.m00);
+                                        auto it = std::find(centre.begin(), centre.end(), centroid);
+                                        if(it == centre.end()){
+                                            centre.push_back(centroid);
+                                            j++;
                                         }
                                     }
                                 }
                             }
-//                            std::cout << "Nombre de contour : " << contours.size() << std::endl;
-//                            std::cout << "Nombre de markers : " << centre.size() << std::endl;
-//                        }
+                        }
+                        std::cout << "Nombre de contour : " << contours.size() << std::endl;
+                        std::cout << "Nombre de markers : " << centre.size() << std::endl;
+                        //                        }
                     }
                     else{
                         cv::cvtColor(image_mat, image_mat_brg, cv::COLOR_GRAY2BGR);
@@ -438,6 +466,7 @@ public:
 
 
                         std::vector<int> index;
+                        std::vector<cv::Point> list_centroid;
                         for(size_t i = 0;i<centre.size();i++){
                             min = 100;
                             int indice = -1;
@@ -446,19 +475,26 @@ public:
                                 cv::Point centroid(moments.m10 / moments.m00, moments.m01 / moments.m00);
                                 double distance = cv::norm(centroid - centre[i]);
                                 if (distance < min){
-//                                    std::vector find_k = findIndices(index,k);
-//                                    auto it = std::find(centre.begin(), centre.end(), centroid);
-//                                    if(it == centre.end()){
-                                        indice = k;
-                                        index.push_back(k);
-                                        min = distance;
-//                                    }
+                                    if(not findElementIndex(index,k).first){
+                                        if(findMinimumDistance(centroid,centre,i)>100 or index.empty()){
+                                            std::cout << findMinimumDistance(centroid,centre,i) << std::endl;
+                                            //                                    std::vector find_k = findIndices(index,k);
+                                            //                                    auto it = std::find(centre.begin(), centre.end(), centroid);
+                                            //                                    if(it == centre.end()){
+                                            indice = k;
+                                            //                                        index.push_back(k);
+                                            min = distance;
+                                            //                                    }
+                                        }
+                                    }
                                 }
                             }
                             if (indice != -1){
+                                index.push_back(indice);
                                 contours_indice.push_back(indice);
                                 cv::Moments moments = cv::moments(contours[indice]);
                                 cv::Point centroid(moments.m10 / moments.m00, moments.m01 / moments.m00);
+                                list_centroid.push_back(centroid);
                                 centre[i] = centroid;
                                 cv::Rect r= cv::boundingRect(contours[indice]);
                                 if(i == indice_target){
@@ -595,9 +631,9 @@ public:
 
     }
 private :
-//    int centerX;
-//    int centerY;
-//    int compte;
+    //    int centerX;
+    //    int centerY;
+    //    int compte;
     int launching_compte;
     int validation_compte;
     int next_compte;
