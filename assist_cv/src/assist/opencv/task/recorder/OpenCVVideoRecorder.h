@@ -51,7 +51,7 @@ public:
         : d_scheduler(initSignal(&d_scheduler,"scheduler", "scheduler"))
         , d_image_in(initLink(&d_image_in,"image in", "Image in"))
         , d_filename(initLink(&d_filename,"Filename", "Name of your file, example : /home/.../nameofyourimage.avi"))
-        , d_resolution(initParams(&d_resolution,"resolution", "resolution of your video, {0,@} iff you don't want to cchange the rezolution of the image"))
+        , d_resolution(initParams(&d_resolution,Vec2u(0,0),"resolution", "resolution of your video, {0,0} iff you don't want to change the rezolution of the image"))
         , d_button_save(initLink(&d_button_save,"Save", "Click once to begin the recording and a second time to save it"))
         , d_button_discard(initLink(&d_button_discard,"Discard", "Click to stop the record and delete it"))
     {
@@ -118,14 +118,20 @@ public:
                 start = std::chrono::high_resolution_clock::now();
                 isrecording = true;
             }
+            std::cout << "Phase 1" << std::endl;
             OpenCVImageData image = d_image_in.getValue();
-            cv::Mat image_mat = image.asCVMat();
-            if(d_resolution.getValue()[0]==0 or d_resolution.getValue()[1]==0){
-                image_mat.resize(d_resolution.getValue()[0],d_resolution.getValue()[1]);
+            std::cout << "Phase 2" << std::endl;
+            if(not image.empty()){
+                std::cout << "Phase 3" << std::endl;
+                cv::Mat image_mat = image.asCVMat();
+                if(d_resolution.getValue()[0]!=0 and d_resolution.getValue()[1]!=0){
+                    image_mat.resize(d_resolution.getValue()[0],d_resolution.getValue()[1]);
+                }
+                std::cout << "Phase 4" << std::endl;
+                std::string filename = "frame_" + std::to_string(frameCount++) + ".jpg";
+                cv::imwrite(filename, image_mat);
+                list_image.push_back(filename);
             }
-            std::string filename = "frame_" + std::to_string(frameCount++) + ".jpg";
-            cv::imwrite(filename, image_mat);
-            list_image.push_back(filename);
         }
         else if(save_compte == 2){
             std::cout << "End of the recording" << std::endl;

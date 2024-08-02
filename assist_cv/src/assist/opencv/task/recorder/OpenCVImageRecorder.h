@@ -49,21 +49,50 @@ public:
                 ;
     }
 
+    bool isValidFilename(const std::string& filename) {
+        // Check if filename is not empty
+        if (filename.empty()) {
+            std::cerr << "Filename is empty." << std::endl;
+            return false;
+        }
+
+        // Check if filename has a valid image extension
+        std::string validExtensions[] = {".jpg", ".jpeg", ".png", ".bmp", ".tiff"};
+        std::string::size_type idx = filename.rfind('.');
+
+        if (idx == std::string::npos) {
+            std::cerr << "Filename does not have an extension." << std::endl;
+            return false;
+        }
+
+        std::string extension = filename.substr(idx);
+        for (const std::string& ext : validExtensions) {
+            if (extension == ext) {
+                return true;
+            }
+        }
+
+        std::cerr << "Filename has an invalid extension." << std::endl;
+        return false;
+    }
+
     void save(core::TaskEvent *){
         if(save_compte > 0){
             std::string fn = d_filename.getValue();
             OpenCVImageData image = d_image_in.getValue();
-            cv::Mat image_mat = image.asCVMat();
+//            cv::Mat image_mat = image.asCVMat();
 
-            if (image_mat.empty()) {
+            if (image.empty()) {
                 std::cerr << "The image is empty and cannot be saved." << std::endl;
                 return;
             }
 
-            if (cv::imwrite(fn, image_mat)) {
-                std::cerr << "Image saved successfully as " << fn << std::endl;
-            } else {
-                std::cout << "Failed to save the image." << std::endl;
+            if(isValidFilename(fn)){
+                if (cv::imwrite(fn, image.asCVMat())) {
+                    std::cerr << "Image saved successfully as " << fn << std::endl;
+                } else {
+                    std::cout << "Failed to save the image." << std::endl;
+                }
             }
         }
         else{

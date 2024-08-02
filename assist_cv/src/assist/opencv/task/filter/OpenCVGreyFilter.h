@@ -31,6 +31,7 @@ public:
 
     core::Params<bool> d_normalization;
     core::Params<bool> d_inverse;
+    core::Params<bool> d_color;
 
     /*!
      * \fn OpenCVCropImage()
@@ -40,9 +41,10 @@ public:
     OpenCVGreyFilter()
         : d_normalization(initParams(&d_normalization, false, "Normalization", "Normalize the output image"))
         , d_inverse(initParams(&d_inverse, false, "Inverse", "Inverse black and white"))
+        , d_color(initParams(&d_color, false, "Color", "if image input is grey, will change it into color"))
     {
         core::LocalTask::TaskConstructor(m_localTask)
-                .addInputs(core::TaskInput_OnModification::create({&d_normalization,&d_inverse}))
+                .addInputs(core::TaskInput_OnModification::create({&d_normalization,&d_inverse,&d_color}))
                 ;
 
         m_connected = true;
@@ -116,6 +118,9 @@ public:
                     else{
                         image_out= gray_image;
                     }
+                }
+                if(d_color.getValue()){
+                    cv::cvtColor(image_out, image_out, cv::COLOR_GRAY2BGR);
                 }
             }
             else {
