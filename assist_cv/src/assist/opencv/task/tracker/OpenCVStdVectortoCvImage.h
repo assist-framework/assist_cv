@@ -42,8 +42,8 @@ public:
     core::DataLinkIn<std::vector<double>> d_vector_in;
     core::Params<bool> d_transposition;
     core::Params<bool> d_normalization;
-    core::Params<Vec2i> d_resolution;
-    core::Params<Vec2i> d_size;
+    core::Params<Vec2u> d_resolution;
+    core::Params<Vec2u> d_size;
     core::DataLinkOut<OpenCVImageData> d_image_out;
 
     bool changeresolution = false;
@@ -57,8 +57,8 @@ public:
     : d_vector_in(initLink(&d_vector_in,"Std::Vector Input", "Image input"))
     , d_transposition(initParams(&d_transposition,true,"Transpose", "Transpose the output image"))
     , d_normalization(initParams(&d_normalization,false,"Normalization", "Normalize the output image"))
-    , d_resolution(initParams(&d_resolution, Vec2i(2048,2048), "Resolution", "Set to change resolution"))
-    , d_size( initParams(&d_size, Vec2i(2048,2048), "Size", "Size of the std::vector/input image"))
+    , d_resolution(initParams(&d_resolution, Vec2u(2048,2048), "Resolution", "Set to change resolution"))
+    , d_size( initParams(&d_size, Vec2u(2048,2048), "Size", "Size of the std::vector/input image"))
     , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
     {
 
@@ -79,9 +79,9 @@ public:
     }
 
     void execute(core::TaskEvent *){
-        Vec2i resolution = d_resolution.getValue();
+        Vec2u resolution = d_resolution.getValue();
         std::vector vec = d_vector_in.getValue();
-        Vec2i sizeofimage = d_size.getValue();
+        Vec2u sizeofimage = d_size.getValue();
         cv::Mat image_mat(sizeofimage[0],sizeofimage[1],CV_64FC1);
         memcpy(image_mat.data, vec.data(), vec.size() * sizeof(double));
         if((resolution[0] != sizeofimage[0]) or (resolution[1] != sizeofimage[1])){
