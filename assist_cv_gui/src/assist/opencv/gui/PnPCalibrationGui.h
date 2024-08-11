@@ -4,13 +4,10 @@
 #include <assist/core/type/Vec.h>
 #include <assist/core/model/TaskNode.h>
 #include <assist/image/data/ImageData.h>
-#include <imgui.h>
-#include <imgui_impl_glfw.h>
-#include <imgui_internal.h>
+#include <assist/visual/imgui.h>
 #include <assist/visual/Utils.h>
 #include <assist/visual/window/ImguiWindow.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
-#include <list>
 #include <assist/core/model/TaskPolicy.h>
 #include <assist/visual/window/MainWindow.h>
 #include <assist/image/data/ProjectionTypes.h>
@@ -171,12 +168,12 @@ public:
     }
 
     bool isDirty() {
-//        const auto & image = m_image->getValue();
-//        return m_textureImage == 0 ||
-//               m_image->getNbModification() != m_image_nmodifs ||
-//               image.width() != m_image_width ||
-//               image.height() != m_image_height ||
-//               image.channels() != m_image_channel;
+        const auto & image = m_image->getValue();
+        return m_textureImage == 0 ||
+               m_image->getNbModification() != m_image_nmodifs ||
+               image.width() != m_image_width ||
+               image.height() != m_image_height ||
+               image.channels() != m_image_channel;
     }
 
     void updateTexture() {
@@ -185,7 +182,7 @@ public:
         if (m_extrinsic == NULL) return;
 
         const auto & image = m_image->getValue();
-//        m_image_nmodifs = m_image->getNbModification();
+        m_image_nmodifs = m_image->getNbModification();
 
         if (m_image_width != image.width() ||
             m_image_height != image.height() ||
