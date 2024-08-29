@@ -26,4 +26,8 @@ find_package(OpenCV REQUIRED)
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} assist_image assist_image_widget assist_cv ${OpenCV_LIBS})
 
-create_package()
+assist_create_autoload(${PROJECT_NAME}
+    assist_cv
+    assist_imgui
+)
+            

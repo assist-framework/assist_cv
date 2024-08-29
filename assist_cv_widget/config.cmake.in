@@ -1,9 +1,0 @@
-# CMake package configuration file for the plugin
-
-@PACKAGE_GUARD@
-@PACKAGE_INIT@
-
-find_package(assist_image_data REQUIRED)
-find_package(assist_image_widget REQUIRED)
-find_package(assist_cv_data REQUIRED)
-find_package(OpenCV REQUIRED)
