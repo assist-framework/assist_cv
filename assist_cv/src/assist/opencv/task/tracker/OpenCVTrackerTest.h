@@ -76,15 +76,15 @@ public:
 
     void execute(core::TaskEvent *){
 
-        OpenCVImageData image_out = d_image_out.beginEdit();
+        OpenCVImageData & image_out = d_image_out.beginEdit();
 
         std::random_device rd;
         std::mt19937 gen(rd());
         std::uniform_int_distribution<> dis(0, 2048);
 
-        std::random_device rd2;
-        std::mt19937 gen2(rd());
-        std::uniform_int_distribution<> dis2(0, 1);
+        // std::random_device rd2;
+        // std::mt19937 gen2(rd());
+        // std::uniform_int_distribution<> dis2(0, 1);
 
         std::random_device rd3;
         std::mt19937 gen3(rd3());
