@@ -1216,7 +1216,7 @@ public:
 
     void handleMouseEvents(const ImVec2 & mouse_pos) {
         //Capture mouse event for GL camera settings
-        ImGui::SetItemUsingMouseWheel();
+        ImGui::SetItemKeyOwner(ImGuiKey_MouseWheelY);
 
         if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
             mouseLeftPressed(mouse_pos.x,mouse_pos.y);
