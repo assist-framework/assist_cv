@@ -142,7 +142,7 @@ public:
     double findMinimumDistance(const cv::Point& point, const std::vector<cv::Point>& points, int index) {
         if(not points.empty()){
             double min = cv::norm(point - points[0]);
-            for(size_t i=0;i<points.size();i++){
+            for(unsigned i=0;i<points.size();i++){
                 if(i!=index){
                     double dist = cv::norm(point - points[0]);
                     if(min>dist){

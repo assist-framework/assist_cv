@@ -258,8 +258,8 @@ public:
     }
 private :
     int lenght;
-    std::vector<Vec2i> position_marker;
-    std::vector<Vec2i> direction;
+    std::vector<Vec2u> position_marker;
+    std::vector<Vec2u> direction;
     std::vector<int> time_direction;
 
 };
