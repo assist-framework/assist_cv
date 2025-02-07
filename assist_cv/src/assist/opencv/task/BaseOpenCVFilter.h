@@ -1,7 +1,7 @@
 #pragma once
 
 
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/type/Vec.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>

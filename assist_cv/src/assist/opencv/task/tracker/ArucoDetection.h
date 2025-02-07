@@ -4,7 +4,7 @@
 #include <opencv2/aruco/charuco.hpp>
 #include <opencv2/calib3d.hpp>
 #include <opencv2/core/types.hpp>
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 #include <assist/image/data/ImageData.h>
 #include <assist/core/components/RTScheduler.h>
 #include <assist/image/data/ProjectionTypes.h>

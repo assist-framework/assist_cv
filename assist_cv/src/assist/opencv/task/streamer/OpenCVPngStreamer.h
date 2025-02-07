@@ -2,7 +2,7 @@
 
 #include <assist/core/helper/FileRepository.h>
 #include <assist/core/model/Base.h>
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/type/RangeData.h>
 #include <assist/core/type/DataListOption.h>
 #include <assist/core/components/RTScheduler.h>

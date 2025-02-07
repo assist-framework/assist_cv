@@ -2,7 +2,7 @@
 
 #include <assist/core/model/Base.h>
 #include <assist/core/type/Vec.h>
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 #include <assist/image/data/ImageData.h>
 #include <assist/visual/imgui.h>
 #include <assist/visual/Utils.h>

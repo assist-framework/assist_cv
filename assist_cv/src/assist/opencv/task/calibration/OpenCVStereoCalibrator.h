@@ -3,13 +3,13 @@
 #include <assist/core/type/RigidTypes.h>
 #include <assist/opencv/data/BaseOpenCVData.h>
 #include <assist/core/type/Mat.h>
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/TaskNode.h>
 
 #include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 
-#include "assist/core/model/TaskNode.h"
+#include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/model/TaskPolicy.h>
 
 namespace assist::opencv::calibration {
