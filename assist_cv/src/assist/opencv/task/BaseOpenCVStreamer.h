@@ -22,7 +22,7 @@ public:
     BaseOpenCVStreamer()
     : d_scheduler(initSignal(&d_scheduler, "scheduler", "Scheduler"))
     , d_image(initLink(&d_image,"image", "Image"))
-    , d_resolution(initParams(&d_resolution, "resolution", "Image resolution"))
+    , d_resolution(initDataOut(&d_resolution, "resolution", "Image resolution"))
     {
 
         installTask("update",std::bind(&BaseOpenCVStreamer::update,this,std::placeholders::_1))
