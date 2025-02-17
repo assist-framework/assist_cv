@@ -49,7 +49,7 @@ public:
 
 
     core::DataLinkIn<std::vector<Vec2i>> d_manual_markers;
-
+    core::DataLinkOut<std::vector<Vec2i>> d_detected_markers;
 
     core::Params<int> d_template_size;
     core::Params<int> d_template_matching_size;
@@ -70,12 +70,14 @@ public:
         , d_image_out_template(initLink(&d_image_out_template,"imageOutTemplate", "Image output Template"))
         , d_number_of_markers(initLink(&d_number_of_markers, "Number of markers", "Number of markers"))
         , d_manual_markers(initLink(&d_manual_markers, "Manual markers", "Manual markers"))
+        , d_detected_markers(initLink(&d_detected_markers, "detected markers", "Detected markers"))
         , d_template_size(initParams(&d_template_size, 10, "template_size", "templatesize"))
         , d_template_matching_size(initParams(&d_template_matching_size, 50, "template_matching_size", "search window"))
     {
 
         installTask("tracking",std::bind(&OpenCVLiverMarkerTracker::execute,this,std::placeholders::_1))
-                .addRequirements(core::TaskRequirement_Connected::create({&d_image_in_track,&d_image_out_matching, &d_manual_markers}))
+                .addRequirements(core::TaskRequirement_Connected::create({&d_image_in_track,&d_image_out_matching,
+                                                                          &d_manual_markers,&d_detected_markers}))
                 .addInputs(core::TaskInput_OnSignal::create({&d_scheduler}))
                 .addInputs(core::TaskInput_OnTaskValidation::create())
                 ;
@@ -179,18 +181,12 @@ public:
 
         if (!d_image_in_track.getValue().asCVMat().empty()){
 
-            //Invert Xray Image
-//            cv::Mat inverted;
-//            inverted = 255 - d_image_in_track.getValue().asCVMat();
-
-
             //Do gradient on Image
             cv::Mat grad, bwnImage;
             if (!d_image_in_track.getValue().asCVMat().empty()){
                 grad = applyScharr(d_image_in_track.getValue().asCVMat());
                 cv::bitwise_not(grad,bwnImage);
             }
-
 
             float Threshold = 0.5;// How much percentage the Template should Present in the Range: 0.0 to 1.0
             float Closeness = 20;// How much close Two Templates can be Range: 0-100
@@ -204,22 +200,33 @@ public:
             for (unsigned i = 0; i < d_manual_markers.getValue().size(); i++)
                 markersPoints.push_back(cv::Point(markers[i][0],markers[i][1]));
 
-
 //            std::cout << "Markers Points Size:" << markersPoints.size() << std::endl;
             //Matching templates with markers on gradiant Image
+            std::vector<cv::Point2f> List_Matches;
             for (size_t j = 0; j < templateMarkersList.size(); j++)
             {
-                std::vector<cv::Point2f> List_Matches;
+
                 NMultipleTemplateMatching(bwnImage,templateMarkersList[j],Threshold,Closeness, List_Matches
                                           ,markersPoints[j], m_template_matching_size);
 
-                for (size_t i = 0; i < List_Matches.size(); i++)
-                {
-                    rectangle(matchingImageMat,List_Matches[i],
-                          cv::Point(List_Matches[i].x + templateMarkersList[0].cols, List_Matches[i].y + templateMarkersList[0].rows),
-                          cv::Scalar(0,0,255), 2);
-                }
+
             }
+
+            std::vector<Vec2i> & detectedMarkers = d_detected_markers.beginEdit();
+            detectedMarkers.clear();
+
+            for (size_t i = 0; i < List_Matches.size(); i++)
+            {
+                rectangle(matchingImageMat,List_Matches[i],
+                      cv::Point(List_Matches[i].x + templateMarkersList[0].cols, List_Matches[i].y + templateMarkersList[0].rows),
+                      cv::Scalar(0,0,255), 2);
+                detectedMarkers.push_back(Vec2i(List_Matches[i].x,List_Matches[i].y));
+            }
+
+            d_number_of_markers.setValue(List_Matches.size());
+            d_detected_markers.endEdit();
+
+
 
             //Write to image to show matching
             OpenCVImageData & matchingImage = d_image_out_matching.beginEdit();
@@ -254,65 +261,30 @@ public:
         return grad;
     }
 
-    bool NMultipleTemplateMatching(cv::Mat Img_Input,cv::Mat Img_Template,float Threshold,float Closeness, std::vector<cv::Point2f> &List_Matches)
-    {
-        cv::Mat Img_Result;
-        cv::Size Size_Template= Img_Template.size();
-        cv::Size Size_TemplateCloseRadius((Size_Template.width/2)* Closeness,(Size_Template.height/2)* Closeness);
-
-        matchTemplate(Img_Input, Img_Template, Img_Result,  cv::TM_CCOEFF_NORMED);
-        threshold(Img_Result, Img_Result, Threshold, 1.0, cv::THRESH_TOZERO);
-        while (true)
-        {
-            double minval, maxval ;
-            cv::Point minloc, maxloc;
-            minMaxLoc(Img_Result, &minval, &maxval, &minloc, &maxloc);
-
-            if (maxval >= Threshold)
-            {
-                List_Matches.push_back(maxloc);
-                rectangle(Img_Result,cv::Point2f(maxloc.x-Size_TemplateCloseRadius.width,maxloc.y-Size_TemplateCloseRadius.height),
-                          cv::Point2f(maxloc.x+Size_TemplateCloseRadius.width,maxloc.y+Size_TemplateCloseRadius.height),cv::Scalar(0),-1);
-            }
-            else
-                break;
-        }
-        return true;
-    }
-
 
     bool NMultipleTemplateMatching(cv::Mat Img_Input, cv::Mat Img_Template, float Threshold, float Closeness, std::vector<cv::Point2f> &List_Matches,
                                    cv::Point template_original_location, int template_match_size)
     {
-        // Ensure the template can be accommodated in the proposed ROI
+        // Ensure the template can fit within the proposed ROI
         if (template_match_size < Img_Template.cols || template_match_size < Img_Template.rows) {
-            std::cout << "The requested match size is too small to contain the template" << std::endl;
-            return false;
+            return false; // The requested match size is too small
         }
 
-        // Calculate the top-left corner of the ROI based on the center point and size
+        // Define ROI centered at template_original_location with size template_match_size
         int half_size = template_match_size / 2;
         int x_start = std::max(template_original_location.x - half_size, 0);
         int y_start = std::max(template_original_location.y - half_size, 0);
-
-        // Ensure the ROI does not exceed the image boundaries
         int x_end = std::min(template_original_location.x + half_size, Img_Input.cols);
         int y_end = std::min(template_original_location.y + half_size, Img_Input.rows);
 
-        // Adjusted to make sure the ROI is square and within bounds
         int roi_width = std::min(x_end - x_start, template_match_size);
         int roi_height = std::min(y_end - y_start, template_match_size);
 
-        // Check for valid ROI dimensions
         if (roi_width < Img_Template.cols || roi_height < Img_Template.rows) {
-            return false; // Return false if ROI is too small for the template
+            return false; // ROI is too small for the template
         }
 
         cv::Rect roi(x_start, y_start, roi_width, roi_height);
-        if (roi.width <= 0 || roi.height <= 0) {
-            return false; // Additionally check if the calculated ROI is valid
-        }
-
         cv::Mat Img_ROI = Img_Input(roi); // Cropped image for focused matching
 
         cv::Mat Img_Result;
@@ -325,20 +297,20 @@ public:
             minMaxLoc(Img_Result, &minval, &maxval, &minloc, &maxloc);
 
             if (maxval >= Threshold) {
-                // Adjust match location relative to the original image coordinates
                 cv::Point match_location = cv::Point(minloc.x + x_start, minloc.y + y_start);
-                List_Matches.push_back(cv::Point2f(match_location.x + Img_Template.cols / 2, match_location.y + Img_Template.rows / 2));
+                cv::Point2f match_center(match_location.x + Img_Template.cols / 2.0, match_location.y + Img_Template.rows / 2.0);
+                List_Matches.push_back(match_center); // Add center of the match to List_Matches
 
-                // Suppress the area around the found match to prevent overlapping detections
+                std::cout << "Suppress the area around the found match" << std::endl;
                 cv::rectangle(Img_Result,
                               cv::Point(maxloc.x - (Img_Template.cols / 2) * Closeness, maxloc.y - (Img_Template.rows / 2) * Closeness),
                               cv::Point(maxloc.x + (Img_Template.cols / 2) * Closeness, maxloc.y + (Img_Template.rows / 2) * Closeness),
                               cv::Scalar(0), cv::FILLED);
             } else {
-                break; // Exit the loop if no matches are found above the threshold
+                break; // No more matches above the threshold
             }
         }
-        return true;
+        return true; // Successful completion
     }
 
 
