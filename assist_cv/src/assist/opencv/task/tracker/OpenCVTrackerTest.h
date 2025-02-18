@@ -225,18 +225,11 @@ public:
                                 time_direction[i] = dis4(gen4);
                             }
 
-                            if(position_marker[i][0] > image_mat.size().width){
-                                position_marker[i][0] = image_mat.size().width;
+                            if(position_marker[i][0] > (unsigned) image_mat.size().width){
+                                position_marker[i][0] = (unsigned) image_mat.size().width;
                             }
-                            if(position_marker[i][1] > image_mat.size().height){
-                                position_marker[i][1] = image_mat.size().height;
-                            }
-
-                            if(position_marker[i][0] < 0){
-                                position_marker[i][0] = 0;
-                            }
-                            if(position_marker[i][1] < 0){
-                                position_marker[i][1] = 0;
+                            if(position_marker[i][1] > (unsigned) image_mat.size().height){
+                                position_marker[i][1] = (unsigned) image_mat.size().height;
                             }
                         }
 
