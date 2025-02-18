@@ -56,7 +56,7 @@ public:
         use_seq_image = false;
 
         installTask("update",std::bind(&OpenCVPngStreamer::update,this,std::placeholders::_1))
-                .addRequirements(core::TaskRequirement_Connected::create({&d_directoryname,&d_image,&d_file}))
+                .addRequirements(core::TaskRequirement_Connected::create({&d_directoryname,&d_file}))
                 .addInputs(core::TaskInput_OnSignal::create({&d_scheduler}))
                 .addInputs(core::TaskInput_OnTaskValidation::create())
                 ;

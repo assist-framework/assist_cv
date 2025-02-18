@@ -47,7 +47,7 @@ public:
         initialisation = true;
 
         installTask("stream",std::bind(&OpenCVVideoStreamer::stream,this,std::placeholders::_1))
-                .addRequirements(core::TaskRequirement_Connected::create({&d_image,&d_filename}))
+                .addRequirements(core::TaskRequirement_Connected::create({&d_filename}))
                 .addInputs(core::TaskInput_OnAnyEvent::create({&d_filename}))
                 ;
     }
