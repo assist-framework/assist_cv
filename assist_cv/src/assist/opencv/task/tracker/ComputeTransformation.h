@@ -73,13 +73,9 @@ public:
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
 
-
-
-        d_computeHandEye.addCallback([=](){
+        installTask("calibrate", [this](core::TaskEvent*) {
             this->CalibrateHandEye();
-         });
-
-
+        }).addInputs(core::TaskInput_OnModification::create({&d_computeHandEye}));
 
         m_lastCapturedPosition = {{0,0,0},{0,0,0}};
         m_lastPosition = {{0,0,0},{0,0,0}};

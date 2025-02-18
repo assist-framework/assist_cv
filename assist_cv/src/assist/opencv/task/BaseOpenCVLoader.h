@@ -19,7 +19,7 @@ public:
 	 */
     BaseOpenCVLoader()
     : d_image(initLink(&d_image,"image", "Image"))
-    , d_resolution(initParams(&d_resolution, "resolution", "Image resolution"))
+    , d_resolution(initDataOut(&d_resolution, "resolution", "Image resolution"))
     {
 
         m_localTask = installTask("update",std::bind(&BaseOpenCVLoader::update,this,std::placeholders::_1))
