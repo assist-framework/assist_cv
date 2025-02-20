@@ -21,6 +21,7 @@ public:
 
     core::DataLinkIn<OpenCVImageData> d_currImage;
 	core::DataLinkIn<OpenCVImageData> d_initImage;
+    core::DataLinkOut<OpenCVImageData> d_outImage;
 	core::DataLinkIn<std::vector<Vec2i> > d_in;
 
     core::Params<core::intRange2> p_opticalsize;
@@ -36,15 +37,16 @@ public:
     OpenCVOpticalFlowTracker()
     : d_currImage(initLink(&d_currImage,"imageCurr", "Current image"))
     , d_initImage(initLink(&d_initImage,"imagePrev", "Initial image"))
+    , d_outImage(initLink(&d_outImage,"outImage", "Output image"))
     , d_in(initLink(&d_in, "in", "input position"))
-    , p_opticalsize( initParams(&p_opticalsize, core::intRange2({64,64}), "winsize", "this"))
+    , p_opticalsize( initParams(&p_opticalsize, core::intRange2({20,20}), "winsize", "this"))
 	, p_opticaliter( initParams(&p_opticaliter, 100, "iter", "this"))
-	, p_opticallevel( initParams(&p_opticallevel, 3, "level", "this"))
+    , p_opticallevel( initParams(&p_opticallevel, 4, "level", "this"))
 	, p_draw_features_out (initParams(&p_draw_features_out, "draw_pts", "draw tracked points"))
 	, m_curr_imageChanges(0)
     , m_init_imageChanges(0) {
         installTask("execute", std::bind(&OpenCVOpticalFlowTracker::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_in,&d_out,&d_initImage,&d_currImage}))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_in,&d_out,&d_initImage,&d_currImage,&d_outImage}))
         .addRequirements(core::TaskRequirement_DataValid::create({&d_in}))
         .addInputs(core::TaskInput_OnModification::create({&p_opticalsize, &p_opticallevel, &p_opticaliter, &d_in,&d_initImage,&d_currImage}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
@@ -62,6 +64,9 @@ public:
     bool parametersChecked () {
         if((!d_in.isConnected()) || (!d_initImage.isConnected()) || (!d_currImage.isConnected()) || (!d_out.isConnected()))
             return false;
+
+        m_curr_image = d_currImage.getValue().asCVMat();
+
         if (m_curr_image.empty()) {
             std::cerr << "Current image is empty" << std::endl ;
             return false ;
@@ -95,69 +100,92 @@ public:
 
     virtual void execute(core::TaskEvent *)
 	{
-//        //check for illegal values
-//        if (!parametersChecked ())
-//        {
-//            return ;
-//        }
-//        if(d_initImage.getLinked()->getNbModification() != m_init_imageChanges)
-//		{
-//            m_init_imageChanges = d_initImage.getLinked()->getNbModification();
-//			callback_init_image();
-//		}
+        //check for illegal values
+        if (!parametersChecked ())
+        {
+            return ;
+        }
+        if(d_initImage.getLinked()->getNbModification() != m_init_imageChanges)
+        {
+            m_init_imageChanges = d_initImage.getLinked()->getNbModification();
+            callback_init_image();
+        }
 
-//        if(d_currImage.getLinked()->getNbModification() != m_curr_imageChanges)
-//		{
-//            m_curr_imageChanges = d_currImage.getLinked()->getNbModification();
-//			callback_curr_image();
-//		}
+        if(d_currImage.getLinked()->getNbModification() != m_curr_imageChanges)
+        {
+            m_curr_imageChanges = d_currImage.getLinked()->getNbModification();
+            callback_curr_image();
+        }
 
-//        //get points to track
-//        auto input = d_in.getValue() ;
-//        if (input.size() == 0) {
-//            return ;
-//        }
-//        cv::vector<cv::Point2f> features_in ;
-//        for (const auto pt : input) {
-//            features_in.push_back(cv::Point2f(pt[0], pt[1])) ;
-//        }
+        //get points to track
+        auto input = d_in.getValue() ;
+        if (input.size() == 0) {
+            return ;
+        }
+        cv::vector<cv::Point2f> features_in ;
+        for (const auto pt : input) {
+            features_in.push_back(cv::Point2f(pt[0], pt[1])) ;
+        }
 
-//        //algorithm
-//        cv::vector<uchar> status;
-//        cv::vector<float> error;
-//        status.resize(features_in.size());
-//        error.resize(features_in.size());
+        //algorithm
+        cv::vector<uchar> status;
+        cv::vector<float> error;
+        status.resize(features_in.size());
+        error.resize(features_in.size());
 
-//        cv::Size size(p_opticalsize.getValue()[0],p_opticalsize.getValue()[1]);
-//        cv::TermCriteria criteria (
-//            cv::TermCriteria::COUNT + cv::TermCriteria::EPS,
-//            p_opticaliter.getValue(),
-//            std::numeric_limits<double>::epsilon()
-//        ) ;
+        cv::Size size(p_opticalsize.getValue()[0],p_opticalsize.getValue()[1]);
+        cv::TermCriteria criteria (
+            cv::TermCriteria::COUNT + cv::TermCriteria::EPS,
+            p_opticaliter.getValue(),
+            std::numeric_limits<double>::epsilon()
+        ) ;
 
-//        unsigned level = p_opticallevel.getValue();
-//        cv::vector<cv::Point2f> features_out = features_in;
+        unsigned level = p_opticallevel.getValue();
+        cv::vector<cv::Point2f> features_out = features_in;
 
-//        //actual optical tracking
-//        cv::calcOpticalFlowPyrLK(
-//            m_first_image,
-//            m_curr_image ,
-//            features_in,
-//            features_out, // => output
-//            status,
-//            error,
-//            size,
-//            level,
-//            criteria
-//        );
+        //actual optical tracking
+        cv::calcOpticalFlowPyrLK(
+            m_first_image,
+            m_curr_image ,
+            features_in,
+            features_out, // => output
+            status,
+            error,
+            size,
+            level,
+            criteria
+        );
 
-//        //push results to out vector
-//        std::vector<Vector2> & out = d_out.beginEdit();
-//        out.clear();
-//        for (unsigned i=0;i<features_out.size();i++) {
-//            out.push_back(Vector2(features_out[i].x,features_out[i].y));
-//        }
-//        d_out.endEdit();
+        //push results to out vector
+        std::vector<Vector2> & out = d_out.beginEdit();
+        out.clear();
+
+
+
+
+        for (unsigned i=0;i<features_out.size();i++) {
+            out.push_back(Vector2(features_out[i].x,features_out[i].y));
+        }
+        d_out.endEdit();
+
+        OpenCVImageData & outImg  = d_outImage.beginEdit();
+        cv::Mat currentImage;
+        m_curr_image.copyTo(currentImage);
+        outImg.asCVMat() = 255 - currentImage;
+        drawRectangle(outImg,features_out, 20);
+        d_outImage.endEdit();
+    }
+
+    void drawRectangle(OpenCVImageData & image, std::vector<cv::Point2f> points, unsigned recSize){
+        for (unsigned i = 0; i < points.size(); i++){
+
+            // top left and bottom Right of the square to draw
+            cv::Point topLeft(points[i].x -  recSize / 2, points[i].y - recSize / 2);
+            cv::Point bottomRight(points[i].x + recSize / 2, points[i].y + recSize / 2);
+
+            // Draw the square
+            rectangle(image.asCVMat(),topLeft, bottomRight, cv::Scalar(0,0,255),2,8,0);
+        }
     }
 
 protected:

@@ -20,8 +20,8 @@ namespace assist::opencv {
 class BaseOpenCVFilter : public core::TaskNode {
 public:
 
-    core::DataLinkIn<image::BaseImageData> d_imageIn;
-    core::DataOut<OpenCVImageData> d_imageOut;
+    core::DataLinkIn<OpenCVImageData> d_imageIn;
+    core::DataLinkOut<OpenCVImageData> d_imageOut;
 
 	/*!
 	* \fn BaseOpenCVFilter
@@ -29,10 +29,10 @@ public:
 	*/
 	BaseOpenCVFilter()
     : d_imageIn(initLink(&d_imageIn,"in", "ImageFiltered"))
-    , d_imageOut(initData(&d_imageOut,"out", "ImageFiltered"))
+    , d_imageOut(initLink(&d_imageOut,"out", "ImageFiltered"))
 	{
         m_localTask = installTask("execute", std::bind(&BaseOpenCVFilter::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_imageIn}))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_imageIn, &d_imageOut}))
         .addRequirements(core::TaskRequirement_DataValid::create({&d_imageIn}))
         .addInputs(core::TaskInput_OnModification::create({&d_imageIn}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
@@ -46,6 +46,7 @@ public:
 	*/
     void execute (core::TaskEvent *) {
         const image::BaseImageData & image = d_imageIn.getValue();
+
         if (image.empty()) return;
 
         if (const OpenCVImageData * cv_image = dynamic_cast<const OpenCVImageData*>(&image)) {

@@ -75,7 +75,7 @@ public:
         , d_template_matching_size(initParams(&d_template_matching_size, 50, "template_matching_size", "search window"))
     {
 
-        installTask("tracking",std::bind(&OpenCVLiverMarkerTracker::execute,this,std::placeholders::_1))
+        installTask("tracking",std::bind(&OpenCVLiverMarkerTracker::tracking,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_in_track,&d_image_out_matching,
                                                                           &d_manual_markers,&d_detected_markers,&d_image_out_gradient}))
                 //                .addInputs(core::TaskInput_OnSignal::create({&d_scheduler}))
@@ -207,7 +207,68 @@ public:
             //Matching templates with markers on gradiant Image
             std::vector<cv::Point2f> List_Matches;
             //            std::cout << " templateMarkersList.size: " <<  templateMarkersList.size() << std::endl;
-            for (size_t j = 0; j <1 ; j++)
+            for (size_t j = 4; j < 4 ; j++)
+            {
+
+                NMultipleMatching(firstGrayImage, matchingImageMat, List_Matches, markersPoints[j], m_template_size);
+
+            }
+
+
+            std::vector<Vec2i> & detectedMarkers = d_detected_markers.beginEdit();
+            detectedMarkers.clear();
+
+            for (size_t i = 0; i < List_Matches.size(); i++)
+            {
+                rectangle(matchingImageMat,List_Matches[i],
+                          cv::Point(List_Matches[i].x + templateMarkersList[0].cols, List_Matches[i].y + templateMarkersList[0].rows),
+                        cv::Scalar(0,0,255), 2);
+                detectedMarkers.push_back(Vec2i(List_Matches[i].x,List_Matches[i].y));
+            }
+
+            d_number_of_markers.setValue(List_Matches.size());
+            d_detected_markers.endEdit();
+
+
+
+            //Write to image to show matching
+//            OpenCVImageData & matchingImage = d_image_out_matching.beginEdit();
+//            matchingImage.asCVMat() = matchingImageMat;
+//            d_image_out_matching.endEdit();
+        }
+
+    }
+
+
+    void tracking(core::TaskEvent *){
+
+        if (!d_image_in_track.getValue().asCVMat().empty() && !d_image_out_gradient.getValue().empty()){
+
+            cv::Mat firstGrayImage = d_image_out_gradient.getValue().asCVMat();
+            //Do gradient on Image
+            cv::Mat grad, bwnImage;
+            if (!d_image_in_track.getValue().asCVMat().empty()){
+                grad = applyScharr(d_image_in_track.getValue().asCVMat());
+                cv::bitwise_not(grad,bwnImage);
+            }
+
+            float Threshold = 0.1;// How much percentage the Template should Present in the Range: 0.0 to 1.0
+            float Closeness = 20;// How much close Two Templates can be Range: 0-100
+
+
+            cv::Mat matchingImageMat;
+            bwnImage.copyTo(matchingImageMat);
+
+            std::vector<cv::Point> markersPoints;
+            std::vector<Vec2i> markers = d_manual_markers.getValue();
+            for (unsigned i = 0; i < d_manual_markers.getValue().size(); i++)
+                markersPoints.push_back(cv::Point(markers[i][0],markers[i][1]));
+
+            //            std::cout << "Markers Points Size:" << markersPoints.size() << std::endl;
+            //Matching templates with markers on gradiant Image
+            std::vector<cv::Point2f> List_Matches;
+            //            std::cout << " templateMarkersList.size: " <<  templateMarkersList.size() << std::endl;
+            for (size_t j = 3; j < 4 ; j++)
             {
 
                 NMultipleMatching(firstGrayImage, matchingImageMat, List_Matches, markersPoints[j], m_template_size);
