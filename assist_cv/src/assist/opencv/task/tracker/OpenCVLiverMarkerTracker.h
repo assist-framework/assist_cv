@@ -22,7 +22,7 @@
 #include <opencv2/opencv.hpp>
 #include "opencv2/core.hpp"
 #include "opencv2/highgui.hpp"
-
+#include <string>
 
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/components/RTScheduler.h>
@@ -90,6 +90,12 @@ public:
                 .addInputs(core::TaskInput_OnTaskValidation::create())
                 ;
 
+        installTask("drawer",std::bind(&OpenCVLiverMarkerTracker::draweMarkersOnImage,this,std::placeholders::_1))
+                .addRequirements(core::TaskRequirement_Connected::create({&d_image_in, &d_manual_markers, &d_image_out}))
+                .addInputs(core::TaskInput_OnModification::create({&d_image_in}))
+                .addInputs(core::TaskInput_OnTaskValidation::create())
+                ;
+
         templateMarkersList.clear();
         m_template_size = d_template_size.getValue();
         m_template_matching_size = d_template_matching_size.getValue();
@@ -105,8 +111,34 @@ public:
 
             // Draw the square
             rectangle(image.asCVMat(),topLeft, bottomRight, cv::Scalar(0,0,255),2,8,0);
+
+//            CV_EXPORTS_W void putText( InputOutputArray img, const String& text, Point org,
+//                                     int fontFace, double fontScale, Scalar color,
+//                                     int thickness = 1, int lineType = LINE_8,
+//                                     bool bottomLeftOrigin = false );
+            cv::putText(image.asCVMat(), std::to_string(i),points[i], cv::FONT_HERSHEY_DUPLEX,
+                        1.0,
+                        CV_RGB(118, 185, 0), //font color
+                        2);
         }
     }
+
+      void draweMarkersOnImage(core::TaskEvent *){
+//          OpenCVImageData & imageOut = d_image_out.getValue();
+          std::vector<cv::Point> markersPoints;
+          std::vector<Vec2i> markers = d_manual_markers.getValue();
+          for (unsigned i = 0; i < d_manual_markers.getValue().size(); i++)
+              markersPoints.push_back(cv::Point(markers[i][0],markers[i][1]));
+          OpenCVImageData imageOut = d_image_in.getValue();
+
+          drawRectangle(imageOut,markersPoints,20);
+
+          d_image_out.beginEdit();
+          d_image_out.setValue(imageOut);
+          d_image_out.endEdit();
+
+      }
+
 
 
     void templateExtractor(core::TaskEvent *){
