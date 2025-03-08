@@ -29,9 +29,10 @@ public:
 	OpenCVSharpeningFilter()
 	: p_kernel(initParams(&p_kernel, TrackBar(1,2,1), "kernel", "this"))
     {
-        core::LocalTask::TaskConstructor(m_localTask)
-        .addInputs(core::TaskInput_OnModification::create({&p_kernel}))
-        ;
+        p_kernel.addCallback([this]() {
+            if (m_localTask->isRequirementMet())
+                m_localTask->execute(NULL);
+        });
     }
 
 	/*!

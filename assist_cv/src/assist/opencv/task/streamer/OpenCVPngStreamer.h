@@ -60,10 +60,8 @@ public:
                 .addInputs(core::TaskInput_OnSignal::create({&d_scheduler}))
                 .addInputs(core::TaskInput_OnTaskValidation::create())
                 ;
-        installTask("update_seq_image",std::bind(&OpenCVPngStreamer::update_seq_image,this,std::placeholders::_1))
-                .addInputs(core::TaskInput_OnAnyEvent::create({&d_seqImage}))
-                .addInputs(core::TaskInput_OnTaskValidation::create())
-                ;
+
+        d_seqImage.addCallback([this]() {update_seq_image();});
     }
     bool startsWith(const std::string& str, const std::string& prefix) {
         return str.rfind(prefix, 0) == 0; // str.rfind(prefix, 0) returns 0 if prefix is at the start of str
@@ -97,7 +95,7 @@ public:
         data = tempData;
     }
 
-    virtual void update_seq_image(core::TaskEvent *) {
+    virtual void update_seq_image() {
         seq_image = d_seqImage.getValue();
         if((seq_image[0]!=0 or seq_image[1]!=0) and not(seq_image[0]>seq_image[1]) and (not(seq_image[0]<d_extremum.getValue()[0]) and not(seq_image[0]<d_extremum.getValue()[0]))){
             initialisation = true;

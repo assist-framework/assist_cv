@@ -62,20 +62,28 @@ public:
     , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
     {
 
-        installTask("execute",std::bind(&OpenCVStdVectortoCvImage::execute,this,std::placeholders::_1))
+        m_localTask = installTask("execute",std::bind(&OpenCVStdVectortoCvImage::execute,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_vector_in}))
-                .addInputs(core::TaskInput_OnModification::create({&d_vector_in,&d_transposition,&d_normalization,&d_resolution}))
+                .addInputs(core::TaskInput_OnModification::create({&d_vector_in}))
                 .addInputs(core::TaskInput_OnTaskValidation::create())
                 ;
-        installTask("resolution",std::bind(&OpenCVStdVectortoCvImage::resolution,this,std::placeholders::_1))
-                .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_vector_in}))
-                .addInputs(core::TaskInput_OnModification::create({&d_resolution}))
-                .addInputs(core::TaskInput_OnTaskValidation::create())
-                ;
+
+        auto callback = [this]() {
+            if (m_localTask->isRequirementMet())
+                m_localTask->execute(NULL);
+        };
+
+        d_transposition.addCallback(callback);
+        d_normalization.addCallback(callback);
+
+        d_resolution.addCallback([this](){changeresolution = true;});
+        d_resolution.addCallback(callback);
+        d_size.addCallback(callback);
+
     }
 
     void resolution(core::TaskEvent *){
-        changeresolution = true;
+
     }
 
     void execute(core::TaskEvent *){
@@ -103,6 +111,10 @@ public:
         image_out.asCVMat() = image_mat;
         d_image_out.endEdit();
     }
+
+private:
+    core::LocalTask::SPtr m_localTask;
+
 };
 }
 

@@ -24,9 +24,13 @@ public:
 	*/
 	OpenCVCannyFilter()
     : d_cannyRangeThreshold(initParams(&d_cannyRangeThreshold,TrackBar2(Vector2(80,250)), "range", "range of canny filter"))	{
-        core::LocalTask::TaskConstructor(m_localTask)
-        .addInputs(core::TaskInput_OnModification::create({&d_cannyRangeThreshold}))
-        ;
+        auto callback = [this]() {
+            if (m_localTask->isRequirementMet())
+                m_localTask->execute(NULL);
+        };
+
+        d_cannyRangeThreshold.addCallback(callback);
+
 	}
 
 	/*!

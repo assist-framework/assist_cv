@@ -24,9 +24,10 @@ public:
 	*/
     OpenCVFlipper()
     : p_axis(initParams(&p_axis,-1 , "axis", "axis to flip [-1 .. 1]"))	{
-        core::LocalTask::TaskConstructor(m_localTask)
-        .addInputs(core::TaskInput_OnModification::create({&p_axis}))
-        ;
+        p_axis.addCallback([this]() {
+            if (m_localTask->isRequirementMet())
+                m_localTask->execute(NULL);
+        });
 	}
 
 	/*!

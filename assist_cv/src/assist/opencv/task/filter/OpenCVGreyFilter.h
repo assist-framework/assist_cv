@@ -40,9 +40,15 @@ public:
         , d_inverse(initParams(&d_inverse, false, "Inverse", "Inverse black and white"))
         , d_color(initParams(&d_color, false, "Color", "if image input is grey, will change it into color"))
     {
-        core::LocalTask::TaskConstructor(m_localTask)
-                .addInputs(core::TaskInput_OnModification::create({&d_normalization,&d_inverse,&d_color}))
-                ;
+
+        auto callback = [this]() {
+            if (m_localTask->isRequirementMet())
+                m_localTask->execute(NULL);
+        };
+
+        d_normalization.addCallback(callback);
+        d_inverse.addCallback(callback);
+        d_color.addCallback(callback);
 
         m_connected = true;
     }

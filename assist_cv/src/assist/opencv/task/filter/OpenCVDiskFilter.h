@@ -27,9 +27,14 @@ public:
     : p_diskCenters(initParams(&p_diskCenters, "diskCenters", "disk coordinates"))
     , p_diskRadius(initParams(&p_diskRadius, 0.0,"diskRadius", "disk radius, the first one is used for every disk if #radius != #coordinates"))
     {
-        core::LocalTask::TaskConstructor(m_localTask)
-        .addInputs(core::TaskInput_OnModification::create({&p_diskCenters,&p_diskRadius}))
-        ;
+        p_diskCenters.addCallback([this]() {
+            if (m_localTask->isRequirementMet())
+                m_localTask->execute(NULL);
+        });
+        p_diskRadius.addCallback([this]() {
+            if (m_localTask->isRequirementMet())
+                m_localTask->execute(NULL);
+        });
 	}
 
 	/*!

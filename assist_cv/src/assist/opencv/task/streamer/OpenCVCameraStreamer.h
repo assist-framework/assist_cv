@@ -49,8 +49,12 @@ public:
     , d_height(initParams(&d_height, 640, "Height", "Height of the image"))
     , d_width(initParams(&d_width, 480, "Width", "Width of the image"))
     {
-        installTask("createCapture",[this](core::TaskEvent*){ createCapture(); })
-        .addInputs(core::TaskInput_OnModification::create({&d_cameraId,&d_height,&d_width}));
+        auto callback = [this]() { createCapture(); };
+
+        d_cameraId.addCallback(callback);
+        d_height.addCallback(callback);
+        d_width.addCallback(callback);
+
         m_cap_thread = NULL;
         m_run_thread = 0;
 
