@@ -30,7 +30,7 @@ public:
     : p_color(initParams(&p_color, Vec4i(255,255,255,255), "color", "color of the mask"))
     , p_colorReplace( initParams(&p_colorReplace, Vec4i(0,0,0,255), "colorReplace", "color replaced"))
     , d_mask(initLink(&d_mask,"mask", "masked image"))	{
-        core::LocalTask::TaskConstructor(m_localTask)
+        core::TaskConstructor(m_localTask)
         .addRequirements(core::TaskRequirement_Connected::create({&d_mask}))
         .addInputs(core::TaskInput_OnModification::create({&d_mask}))
         ;

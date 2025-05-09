@@ -44,7 +44,7 @@ public:
     {
         brgtorgb = true;
 
-        core::LocalTask::TaskConstructor(m_localTask)
+        core::TaskConstructor(m_localTask)
                 .addRequirements(core::TaskRequirement_Connected::create({&d_image,&d_filename}))
                 .addInputs(core::TaskInput_OnModification::create({&d_filename}))
                 .addInputs(core::TaskInput_OnTaskValidation::create())
