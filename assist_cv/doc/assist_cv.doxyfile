@@ -1,5 +1,5 @@
 PROJECT_NAME = assist_cv
-INPUT = src doc README.md 
+INPUT = assist_cv/src assist_cv/doc README.md 
 USE_MDFILE_AS_MAINPAGE = README.md 
 OUTPUT_DIRECTORY = public/assist_cv
 IMAGE_PATH = doc/img
