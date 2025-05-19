@@ -45,12 +45,21 @@ public:
 	, p_draw_features_out (initParams(&p_draw_features_out, "draw_pts", "draw tracked points"))
 	, m_curr_imageChanges(0)
     , m_init_imageChanges(0) {
-        installTask("execute", std::bind(&OpenCVOpticalFlowTracker::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_in,&d_out,&d_initImage,&d_currImage,&d_outImage}))
+        m_localTask = installTask("execute", std::bind(&OpenCVOpticalFlowTracker::execute,this,std::placeholders::_1))
+        .addRequirements(core::TaskRequirement_Connected::create({&d_in,&d_out,&d_initImage,&d_currImage}))
         .addRequirements(core::TaskRequirement_DataValid::create({&d_in}))
-        .addInputs(core::TaskInput_OnModification::create({&p_opticalsize, &p_opticallevel, &p_opticaliter, &d_in,&d_initImage,&d_currImage}))
+        .addInputs(core::TaskInput_OnModification::create({&d_in,&d_initImage,&d_currImage}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
+
+        auto callback = [this]() {
+            if (m_localTask->isRequirementMet())
+                m_localTask->execute(NULL);
+        };
+
+        p_opticalsize.addCallback(callback);
+        p_opticallevel.addCallback(callback);
+        p_opticaliter.addCallback(callback);
 	}
 
     void callback_curr_image() {
@@ -194,6 +203,10 @@ protected:
 
 	unsigned m_curr_imageChanges;
 	unsigned m_init_imageChanges;
+
+private:
+    core::LocalTask::SPtr m_localTask;
+
 };
 
 ///*!
@@ -356,5 +369,4 @@ protected:
 //        }
 //    }
 //};
-
 }

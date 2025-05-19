@@ -25,11 +25,16 @@ public:
 	* \brief Constructor
 	*/
     OpenCVLinearTransform()
-        : p_contrast(initParams(&p_contrast,TrackBar1(100,300, 100), "contrast", "contrast"))
-        , p_brightness(initParams(&p_brightness,TrackBar1(0,100, 0), "brightness", "brightness"))	{
-        core::LocalTask::TaskConstructor(m_localTask)
-        .addInputs(core::TaskInput_OnModification::create({&p_contrast,&p_brightness}))
-        ;
+    : p_contrast(initParams(&p_contrast,TrackBar1(100,300, 100), "contrast", "contrast"))
+    , p_brightness(initParams(&p_brightness,TrackBar1(0,100, 0), "brightness", "brightness"))	{
+
+        auto callback = [this]() {
+            if (m_localTask->isRequirementMet())
+                m_localTask->execute(NULL);
+        };
+
+        p_contrast.addCallback(callback);
+        p_brightness.addCallback(callback);
 	}
 
 	/*!

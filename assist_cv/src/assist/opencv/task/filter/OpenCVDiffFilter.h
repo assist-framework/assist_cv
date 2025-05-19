@@ -25,7 +25,7 @@ public:
 	*/
 	OpenCVDiffFilter()
     : d_diff(initLink(&d_diff,"image2", "second image"))	{
-        core::LocalTask::TaskConstructor(m_localTask)
+        core::TaskConstructor(m_localTask)
         .addRequirements(core::TaskRequirement_Connected::create({&d_diff}))
         .addInputs(core::TaskInput_OnModification::create({&d_diff}))
         ;

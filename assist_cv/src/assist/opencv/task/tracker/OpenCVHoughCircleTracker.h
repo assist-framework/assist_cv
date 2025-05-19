@@ -50,11 +50,22 @@ public:
         , d_image_in (initLink(&d_image_in,"image", "image on which circles shoud be tracked"))
         , d_imageout (initLink(&d_imageout,"circimg", "image with hough circles on it"))
     {
-        installTask("execute",std::bind(&OpenCVHoughCircleTracker::execute,this,std::placeholders::_1))
+        m_localTask = installTask("execute",std::bind(&OpenCVHoughCircleTracker::execute,this,std::placeholders::_1))
                 .addRequirements(core::TaskRequirement_Connected::create({&d_imageout,&d_image_in,&d_out}))
-                .addInputs(core::TaskInput_OnModification::create({&d_image_in,&f_distpoint,&f_cany,&f_center,&f_minradius,&f_maxradius}))
+                .addInputs(core::TaskInput_OnModification::create({&d_image_in}))
                 .addInputs(core::TaskInput_OnTaskValidation::create())
                 ;
+
+        auto callback = [this]() {
+            if (m_localTask->isRequirementMet())
+                m_localTask->execute(NULL);
+        };
+
+        f_distpoint.addCallback(callback);
+        f_cany.addCallback(callback);
+        f_center.addCallback(callback);
+        f_minradius.addCallback(callback);
+        f_maxradius.addCallback(callback);
 
     }
 
@@ -105,7 +116,8 @@ public:
             d_imageout.endEdit();
         }
     }
-
+private:
+    core::LocalTask::SPtr m_localTask;
 };
 }
 

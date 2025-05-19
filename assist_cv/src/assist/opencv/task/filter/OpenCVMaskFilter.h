@@ -30,10 +30,19 @@ public:
     : p_color(initParams(&p_color, Vec4i(255,255,255,255), "color", "color of the mask"))
     , p_colorReplace( initParams(&p_colorReplace, Vec4i(0,0,0,255), "colorReplace", "color replaced"))
     , d_mask(initLink(&d_mask,"mask", "masked image"))	{
-        core::LocalTask::TaskConstructor(m_localTask)
-        .addInputs(core::TaskInput_OnModification::create({&p_color,&p_colorReplace,&d_mask}))
+        core::TaskConstructor(m_localTask)
+        .addRequirements(core::TaskRequirement_Connected::create({&d_mask}))
+        .addInputs(core::TaskInput_OnModification::create({&d_mask}))
         ;
-	}
+
+        auto callback = [this]() {
+            if (m_localTask->isRequirementMet())
+                m_localTask->execute(NULL);
+        };
+
+        p_color.addCallback(callback);
+        p_colorReplace.addCallback(callback);
+    }
 
 	/**
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)
