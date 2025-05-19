@@ -29,7 +29,7 @@ public:
 	*/
 	BaseOpenCVFilter()
     : d_imageIn(initLink(&d_imageIn,"in", "ImageFiltered"))
-    , d_imageOut(initDataOut(&d_imageOut,"out", "ImageFiltered"))
+    , d_imageOut(initLink(&d_imageOut,"out", "ImageFiltered"))
 	{
         m_localTask = installTask("execute", std::bind(&BaseOpenCVFilter::execute,this,std::placeholders::_1))
         .addRequirements(core::TaskRequirement_Connected::create({&d_imageIn, &d_imageOut}))
