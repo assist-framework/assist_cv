@@ -51,21 +51,10 @@ public:
         , d_imageout (initLink(&d_imageout,"circimg", "image with hough circles on it"))
     {
         m_localTask = installTask("execute",std::bind(&OpenCVHoughCircleTracker::execute,this,std::placeholders::_1))
-                .addRequirements(core::TaskRequirement_Connected::create({&d_imageout,&d_image_in,&d_out}))
-                .addInputs(core::TaskInput_OnModification::create({&d_image_in}))
-                .addInputs(core::TaskInput_OnTaskValidation::create())
-                ;
-
-        auto callback = [this]() {
-            if (m_localTask->isRequirementMet())
-                m_localTask->execute(NULL);
-        };
-
-        f_distpoint.addCallback(callback);
-        f_cany.addCallback(callback);
-        f_center.addCallback(callback);
-        f_minradius.addCallback(callback);
-        f_maxradius.addCallback(callback);
+        .addRequirements(core::TaskRequirement_Connected::create({&d_imageout,&d_image_in,&d_out}))
+        .addInputs(core::TaskInput_OnModification::create({&d_image_in}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        .addInputs(core::TaskInput_OnParamModification::create({&f_distpoint,&f_cany,&f_center,&f_minradius,&f_maxradius}));
 
     }
 

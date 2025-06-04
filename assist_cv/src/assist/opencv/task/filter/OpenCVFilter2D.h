@@ -25,7 +25,7 @@ public:
     OpenCVFilter2D()
         : p_kernelSize (initParams(&p_kernelSize, 2, "kernelsize", "size of convolution kernel"))
     {
-        p_kernelSize.addCallback([this]() {
+        p_kernelSize.addCallback(this,[this]() {
             if (m_localTask->isRequirementMet())
                 m_localTask->execute(NULL);
         });

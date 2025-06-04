@@ -31,13 +31,7 @@ public:
     : p_threshold_value( initParams(&p_threshold_value,TrackBar(0), "value", "threshold value"))
     , p_threshold_type( initParams(&p_threshold_type,TrackBar(3,4), "threshold_type", "threshold type"))
     {
-        auto callback = [this]() {
-            if (m_localTask->isRequirementMet())
-                m_localTask->execute(NULL);
-        };
-
-        p_threshold_value.addCallback(callback);
-        p_threshold_type.addCallback(callback);
+        m_localTask->addInput(core::TaskInput_OnParamModification::create({&p_threshold_value,&p_threshold_type}));
 	}
 
 	/*!

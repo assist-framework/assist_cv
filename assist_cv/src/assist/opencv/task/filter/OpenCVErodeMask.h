@@ -23,11 +23,7 @@ public:
     */
     OpenCVErodeMask()
     : p_kernel_size(initParams(&p_kernel_size, "kernel", "kernel size"))	{
-        p_kernel_size.addCallback([this]() {
-            if (m_localTask->isRequirementMet())
-                m_localTask->execute(NULL);
-        });
-
+        m_localTask->addInput(core::TaskInput_OnParamModification::create({&p_kernel_size}));
     }
 
     /*!

@@ -50,16 +50,7 @@ public:
         .addRequirements(core::TaskRequirement_DataValid::create({&d_in}))
         .addInputs(core::TaskInput_OnModification::create({&d_in,&d_initImage,&d_currImage}))
         .addInputs(core::TaskInput_OnTaskValidation::create())
-        ;
-
-        auto callback = [this]() {
-            if (m_localTask->isRequirementMet())
-                m_localTask->execute(NULL);
-        };
-
-        p_opticalsize.addCallback(callback);
-        p_opticallevel.addCallback(callback);
-        p_opticaliter.addCallback(callback);
+        .addInputs(core::TaskInput_OnParamModification::create({&p_opticalsize,&p_opticallevel,&p_opticaliter}));
 	}
 
     void callback_curr_image() {

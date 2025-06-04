@@ -34,17 +34,7 @@ public:
     , p_colorInside(initParams(&p_colorInside, Vec4i(255,255,255,255), "colorInside",  ""))
     , p_changeOutside(initParams(&p_changeOutside, false, "changeOutside", ""))
     , p_colorOutside(initParams(&p_colorOutside,  Vec4i(0,0,0,255), "colorOutside", "")) {
-        auto callback = [this]() {
-            if (m_localTask->isRequirementMet())
-                m_localTask->execute(NULL);
-        };
-
-        p_colorMin.addCallback(callback);
-        p_colorMax.addCallback(callback);
-        p_changeInside.addCallback(callback);
-        p_colorInside.addCallback(callback);
-        p_changeOutside.addCallback(callback);
-        p_colorOutside.addCallback(callback);
+        m_localTask->addInput(core::TaskInput_OnParamModification::create({&p_colorMin,&p_colorMax,&p_changeInside,&p_colorInside,&p_changeOutside,&p_colorOutside}));
 	}
 
 	/*!

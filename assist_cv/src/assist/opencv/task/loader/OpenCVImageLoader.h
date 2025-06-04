@@ -45,17 +45,10 @@ public:
         brgtorgb = true;
 
         core::TaskConstructor(m_localTask)
-                .addRequirements(core::TaskRequirement_Connected::create({&d_image,&d_filename}))
-                .addInputs(core::TaskInput_OnModification::create({&d_filename}))
-                .addInputs(core::TaskInput_OnTaskValidation::create())
-                ;
-
-        auto callback = [this]() {
-            if (m_localTask->isRequirementMet())
-                m_localTask->execute(NULL);
-        };
-
-        d_BGRtoRGB.addCallback(callback);
+        .addRequirements(core::TaskRequirement_Connected::create({&d_image,&d_filename}))
+        .addInputs(core::TaskInput_OnModification::create({&d_filename}))
+        .addInputs(core::TaskInput_OnTaskValidation::create())
+        .addInputs(core::TaskInput_OnParamModification::create({&d_BGRtoRGB}));
 
     }
 

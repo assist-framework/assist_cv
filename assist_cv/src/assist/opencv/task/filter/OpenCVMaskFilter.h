@@ -33,15 +33,7 @@ public:
         core::TaskConstructor(m_localTask)
         .addRequirements(core::TaskRequirement_Connected::create({&d_mask}))
         .addInputs(core::TaskInput_OnModification::create({&d_mask}))
-        ;
-
-        auto callback = [this]() {
-            if (m_localTask->isRequirementMet())
-                m_localTask->execute(NULL);
-        };
-
-        p_color.addCallback(callback);
-        p_colorReplace.addCallback(callback);
+        .addInputs(core::TaskInput_OnParamModification::create({&p_color,&p_colorReplace}));
     }
 
 	/**

@@ -27,14 +27,7 @@ public:
     : p_diskCenters(initParams(&p_diskCenters, "diskCenters", "disk coordinates"))
     , p_diskRadius(initParams(&p_diskRadius, 0.0,"diskRadius", "disk radius, the first one is used for every disk if #radius != #coordinates"))
     {
-        p_diskCenters.addCallback([this]() {
-            if (m_localTask->isRequirementMet())
-                m_localTask->execute(NULL);
-        });
-        p_diskRadius.addCallback([this]() {
-            if (m_localTask->isRequirementMet())
-                m_localTask->execute(NULL);
-        });
+        m_localTask->addInput(core::TaskInput_OnParamModification::create({&p_diskCenters,&p_diskRadius}));
 	}
 
 	/*!
