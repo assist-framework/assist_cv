@@ -711,7 +711,8 @@ public:
         ImGui::PushItemWidth(ImGui::CalcTextSize("Minimum-size").x * 1.5);
         if(visual::comboSelection(names,selected,title)) {
             if (selected == 0) {
-                auto node = core::ObjectFactory::create<TYPE>();
+                auto entry = core::NodeClassEntry<TYPE>::create_node_entry("Camera created dynamically");
+                auto node = core::ObjectFactory::create(&entry);
                 if (auto obj = std::dynamic_pointer_cast<TYPE>(node)) {
                     core::Context::getRootContext()->addNode(obj);
                     selection = obj;
