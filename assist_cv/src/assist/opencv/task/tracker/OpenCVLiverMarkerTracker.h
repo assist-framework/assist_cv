@@ -223,8 +223,8 @@ public:
                 cv::bitwise_not(grad,bwnImage);
             }
 
-            float Threshold = 0.1;// How much percentage the Template should Present in the Range: 0.0 to 1.0
-            float Closeness = 20;// How much close Two Templates can be Range: 0-100
+//            float Threshold = 0.1;// How much percentage the Template should Present in the Range: 0.0 to 1.0
+//            float Closeness = 20;// How much close Two Templates can be Range: 0-100
 
 
             cv::Mat matchingImageMat;
@@ -285,7 +285,7 @@ public:
             }
 
             float Threshold = 0.1;// How much percentage the Template should Present in the Range: 0.0 to 1.0
-            float Closeness = 20;// How much close Two Templates can be Range: 0-100
+//            float Closeness = 20;// How much close Two Templates can be Range: 0-100
 
 
             cv::Mat matchingImageMat;
