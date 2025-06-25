@@ -26,9 +26,12 @@ public:
     {
 
         installTask("update",std::bind(&BaseOpenCVStreamer::update,this,std::placeholders::_1))
-        .addInputs(core::TaskInput_OnSignal::create({&d_scheduler}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
+//            .addRequirements(core::TaskRequirement_Connected::create({&d_scheduler, &d_scheduler, &d_resolution})
+            .addInputs(core::TaskInput_OnSignal::create({&d_scheduler}))
+            .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
+
+
     }
 
     /*!
@@ -36,14 +39,16 @@ public:
      * \brief update function
      */
     virtual void update(core::TaskEvent *) {
+
         cv::Mat & imgData = d_image.beginEdit().asCVMat();
-        decodeImage(imgData);
-        d_image.endEdit();
-
-        if ((int) d_resolution.getValue()[0] != imgData.cols ||
-            (int) d_resolution.getValue()[1] != imgData.rows)
-            d_resolution.setValue(Vec2i(imgData.cols,imgData.rows));
-
+        if (imgData.rows != 0)
+        {
+            decodeImage(imgData);
+            d_image.endEdit();
+            if ((int) d_resolution.getValue()[0] != imgData.cols ||
+                (int) d_resolution.getValue()[1] != imgData.rows)
+                d_resolution.setValue(Vec2i(imgData.cols,imgData.rows));
+        }
     }
 
 protected:
