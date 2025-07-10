@@ -724,18 +724,8 @@ public:
         ImGui::PopItemWidth();
 
         if (selection==NULL) return;
-        auto w = selection->internalData().template get<visual::BaseWidget>();
-        if (w==NULL) {
-            w = visual::WidgetFactory::getFactory()->create(selection);
-            if (w) selection->internalData().template set<visual::BaseWidget>(w);
-        }
-
-
-        if (w) {
-            ImGui::PushID(w.get());
-            w->draw_widget(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
-            ImGui::PopID();
-        }
+        auto w = visual::get_widget(selection);
+        if (w) visual::WidgetFactory::draw(w);
     }
 
     void drawViewSelection() {
@@ -1001,16 +991,8 @@ public:
         }
 
         ImGui::Text("Intrinsic Matrix :");
-        auto w = m_intrinsicData->internalData().get<visual::BaseWidget>();
-        if (w==NULL) {
-            w = visual::WidgetFactory::getFactory()->create(m_intrinsicData);
-            if (w) m_intrinsicData->internalData().template set<visual::BaseWidget>(w);
-        }
-        if (w) {
-            ImGui::PushID(w.get());
-            w->draw_widget(m_menu_panel_width,0);
-            ImGui::PopID();
-        }
+        auto w = visual::get_widget(m_intrinsicData);
+        if (w) visual::WidgetFactory::draw(w);
         ImGui::Separator();
 
         for (unsigned i=0;i<m_image_calib_pattern_size.size();i++) {
@@ -1079,16 +1061,8 @@ public:
         }
 
         ImGui::Text("Extrinsic Matrix :");
-        auto w = m_extrinsic->internalData().get<visual::BaseWidget>();
-        if (w==NULL) {
-            w = visual::WidgetFactory::getFactory()->create(m_extrinsic);
-            if (w) m_extrinsic->internalData().template set<visual::BaseWidget>(w);
-        }
-        if (w) {
-            ImGui::PushID(w.get());
-            w->draw_widget(m_menu_panel_width,0);
-            ImGui::PopID();
-        }
+        auto w = visual::get_widget(m_extrinsic);
+        if (w) visual::WidgetFactory::draw(w);
 
         int * data = m_select_calib.data();
         ImGui::Separator();
