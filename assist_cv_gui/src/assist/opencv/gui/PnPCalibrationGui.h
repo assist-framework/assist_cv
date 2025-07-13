@@ -724,8 +724,8 @@ public:
         ImGui::PopItemWidth();
 
         if (selection==NULL) return;
-        auto w = visual::get_widget(selection);
-        if (w) visual::WidgetFactory::draw(w);
+        auto widget = visual::get_widget(selection);
+        if (widget) widget->draw();
     }
 
     void drawViewSelection() {
@@ -991,8 +991,8 @@ public:
         }
 
         ImGui::Text("Intrinsic Matrix :");
-        auto w = visual::get_widget(m_intrinsicData);
-        if (w) visual::WidgetFactory::draw(w);
+        auto widget = visual::get_widget(m_intrinsicData);
+        if (widget) widget->draw();
         ImGui::Separator();
 
         for (unsigned i=0;i<m_image_calib_pattern_size.size();i++) {
@@ -1061,8 +1061,8 @@ public:
         }
 
         ImGui::Text("Extrinsic Matrix :");
-        auto w = visual::get_widget(m_extrinsic);
-        if (w) visual::WidgetFactory::draw(w);
+        auto widget = visual::get_widget(m_extrinsic);
+        if (widget) widget->draw();
 
         int * data = m_select_calib.data();
         ImGui::Separator();
