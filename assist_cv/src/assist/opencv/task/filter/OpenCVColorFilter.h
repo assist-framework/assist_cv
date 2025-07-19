@@ -6,6 +6,8 @@
 
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
+#include <assist/opencv/data/BaseOpenCVData.h>
+#include <assist/opencv/data/OpenCVImageData.h>
 
 namespace assist::opencv::filter {
 

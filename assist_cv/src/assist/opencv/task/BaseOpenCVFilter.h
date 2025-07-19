@@ -68,7 +68,7 @@ protected:
 	*/
 	virtual void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) = 0;
 
-	LocalTask::SPtr m_localTask;
+    assist::core::LocalTask::SPtr m_localTask;
     OpenCVImageData m_local_copy;
 
 };
