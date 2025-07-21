@@ -68,7 +68,7 @@ public:
         .addInputs(core::TaskInput_OnTaskValidation::create())
         .addInputs(core::TaskInput_OnParamModification::create({&d_resolution,&d_size,&d_transposition,&d_normalization}));
 
-        d_resolution.addCallback(this,[this](){changeresolution = true;});
+        d_resolution.addCallback([this](){changeresolution = true;});
     }
 
     void execute(core::TaskEvent *){

@@ -50,9 +50,9 @@ public:
     , d_width(initParams(&d_width, 480, "Width", "Width of the image"))
     {
         auto callback = [this]() { createCapture(); };
-        d_cameraId.addCallback(this,callback);
-        d_height.addCallback(this,callback);
-        d_width.addCallback(this,callback);
+        d_cameraId.addCallback(callback);
+        d_height.addCallback(callback);
+        d_width.addCallback(callback);
 
         m_cap_thread = NULL;
         m_run_thread = 0;
