@@ -23,8 +23,8 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVGaussianFilter()
-    : p_gaussianSize( initParams(&p_gaussianSize, TrackBar2(Vector2(3,3)), "winsize", "window size of the filter")) {
-        m_localTask->addInput(core::TaskInput_OnParamModification::create({&p_gaussianSize}));
+    : p_gaussianSize(_init(TrackBar2(Vector2(3,3)), "winsize", "window size of the filter")) {
+        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&p_gaussianSize}));
 	}
 
 	/**

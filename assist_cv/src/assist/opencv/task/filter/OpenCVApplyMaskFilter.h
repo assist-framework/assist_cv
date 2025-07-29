@@ -27,9 +27,9 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVApplyMaskFilter()
-    :  d_mask( initLink(&d_mask,"mask", "masked image"))
+    :  d_mask(_init("mask", "masked image"))
 	{
-        core::TaskConstructor(m_localTask)
+        m_localTask
         .addRequirements(core::TaskRequirement_Connected::create({&d_mask}))
         .addInputs(core::TaskInput_OnModification::create({&d_mask}));
 	}

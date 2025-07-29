@@ -39,16 +39,15 @@ public:
      * \brief Basic constructor
      */
     OpenCVImageLoader()
-        : d_BGRtoRGB(initParams(&d_BGRtoRGB,false,"BGRtoRGB", "BGR to RGB"))
-        , d_filename(initLink(&d_filename,"Filename", "Name of your file"))
+    : d_BGRtoRGB(_init(false,"BGRtoRGB", "BGR to RGB"))
+    , d_filename(_init("Filename", "Name of your file"))
     {
         brgtorgb = true;
 
-        core::TaskConstructor(m_localTask)
-        .addRequirements(core::TaskRequirement_Connected::create({&d_image,&d_filename}))
-        .addInputs(core::TaskInput_OnModification::create({&d_filename}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        .addInputs(core::TaskInput_OnParamModification::create({&d_BGRtoRGB}));
+        m_localTask.addRequirements(core::TaskRequirement_Connected::create({&d_image,&d_filename}))
+                   .addInputs(core::TaskInput_OnModification::create({&d_filename}))
+                   .addInputs(core::TaskInput_OnTaskValidation::create())
+                   .addInputs(core::TaskInput_OnParamModification::create({&d_BGRtoRGB}));
 
     }
 

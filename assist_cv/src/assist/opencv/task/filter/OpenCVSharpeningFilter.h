@@ -27,9 +27,9 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVSharpeningFilter()
-	: p_kernel(initParams(&p_kernel, TrackBar(1,2,1), "kernel", "this"))
+    : p_kernel(_init(TrackBar(1,2,1), "kernel", "this"))
     {
-        m_localTask->addInput(core::TaskInput_OnParamModification::create({&p_kernel}));
+        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&p_kernel}));
     }
 
 	/*!

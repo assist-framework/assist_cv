@@ -30,13 +30,13 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVColorFilter()
-    : p_colorMin(initParams(&p_colorMin, TrackBar3(Vector3(0,0,0)), "color_min", ""))
-    , p_colorMax(initParams(&p_colorMax, TrackBar3(Vector3(255,255,255)), "color_max", ""))
-    , p_changeInside(initParams(&p_changeInside, true, "changeInside", ""))
-    , p_colorInside(initParams(&p_colorInside, Vec4i(255,255,255,255), "colorInside",  ""))
-    , p_changeOutside(initParams(&p_changeOutside, false, "changeOutside", ""))
-    , p_colorOutside(initParams(&p_colorOutside,  Vec4i(0,0,0,255), "colorOutside", "")) {
-        m_localTask->addInput(core::TaskInput_OnParamModification::create({&p_colorMin,&p_colorMax,&p_changeInside,&p_colorInside,&p_changeOutside,&p_colorOutside}));
+    : p_colorMin(_init(TrackBar3(Vector3(0,0,0)), "color_min", ""))
+    , p_colorMax(_init(TrackBar3(Vector3(255,255,255)), "color_max", ""))
+    , p_changeInside(_init(true, "changeInside", ""))
+    , p_colorInside(_init(Vec4i(255,255,255,255), "colorInside",  ""))
+    , p_changeOutside(_init(false, "changeOutside", ""))
+    , p_colorOutside(_init(Vec4i(0,0,0,255), "colorOutside", "")) {
+        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&p_colorMin,&p_colorMax,&p_changeInside,&p_colorInside,&p_changeOutside,&p_colorOutside}));
 	}
 
 	/*!

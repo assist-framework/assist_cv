@@ -22,8 +22,8 @@ public:
     * \brief Constructor
     */
     OpenCVErodeMask()
-    : p_kernel_size(initParams(&p_kernel_size, "kernel", "kernel size"))	{
-        m_localTask->addInput(core::TaskInput_OnParamModification::create({&p_kernel_size}));
+    : p_kernel_size(_init("kernel", "kernel size"))	{
+        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&p_kernel_size}));
     }
 
     /*!

@@ -23,28 +23,20 @@
 #include <assist/core/ObjectFactory.h>
 #include <assist/core/components/RTScheduler.h>
 
-#include "assist/opencv/task/BaseOpenCVStreamer.h"
-#include <stdio.h>
-
-#include <atomic>
-#include <string>
-#include <thread>
-#include <mutex>
-
-#include "opencv2/opencv.hpp"
-
 namespace assist::opencv::Tools {
 
 
 class OpenCVStdVectortoCvImage : public core::TaskNode {
 public:
 
-    core::DataLinkIn<std::vector<double>> d_vector_in;
-    core::Params<bool> d_transposition;
-    core::Params<bool> d_normalization;
-    core::Params<Vec2u> d_resolution;
-    core::Params<Vec2u> d_size;
-    core::DataLinkOut<OpenCVImageData> d_image_out;
+    DataLinkIn<std::vector<double>> d_vector_in;
+    Params<bool> d_transposition;
+    Params<bool> d_normalization;
+    Params<Vec2u> d_resolution;
+    Params<Vec2u> d_size;
+    DataLinkOut<OpenCVImageData> d_image_out;
+
+    LocalTask m_localTask;
 
     bool changeresolution = false;
 
@@ -54,19 +46,19 @@ public:
      *
      */
     OpenCVStdVectortoCvImage()
-    : d_vector_in(initLink(&d_vector_in,"Std::Vector Input", "Image input"))
-    , d_transposition(initParams(&d_transposition,true,"Transpose", "Transpose the output image"))
-    , d_normalization(initParams(&d_normalization,false,"Normalization", "Normalize the output image"))
-    , d_resolution(initParams(&d_resolution, Vec2u(2048,2048), "Resolution", "Set to change resolution"))
-    , d_size( initParams(&d_size, Vec2u(2048,2048), "Size", "Size of the std::vector/input image"))
-    , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
+    : d_vector_in(_init("Std::Vector Input", "Image input"))
+    , d_transposition(_init(true,"Transpose", "Transpose the output image"))
+    , d_normalization(_init(false,"Normalization", "Normalize the output image"))
+    , d_resolution(_init(Vec2u(2048,2048), "Resolution", "Set to change resolution"))
+    , d_size(_init(Vec2u(2048,2048), "Size", "Size of the std::vector/input image"))
+    , d_image_out(_init("imageOut", "Image output"))
+    , m_localTask(_init(&OpenCVStdVectortoCvImage::execute,"execute","Execute OpenCVStdVectortoCvImage"))
     {
 
-        m_localTask = installTask("execute",std::bind(&OpenCVStdVectortoCvImage::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_vector_in}))
-        .addInputs(core::TaskInput_OnModification::create({&d_vector_in}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        .addInputs(core::TaskInput_OnParamModification::create({&d_resolution,&d_size,&d_transposition,&d_normalization}));
+        m_localTask.addRequirements(core::TaskRequirement_Connected::create({&d_image_out,&d_vector_in}))
+                   .addInputs(core::TaskInput_OnModification::create({&d_vector_in}))
+                   .addInputs(core::TaskInput_OnTaskValidation::create())
+                   .addInputs(core::TaskInput_OnParamModification::create({&d_resolution,&d_size,&d_transposition,&d_normalization}));
 
         d_resolution.signal_modification.add_callback([this](core::TaskEvent_Modification*){changeresolution = true;});
     }
@@ -97,8 +89,6 @@ public:
         d_image_out.endEdit();
     }
 
-private:
-    core::LocalTask::SPtr m_localTask;
 
 };
 }

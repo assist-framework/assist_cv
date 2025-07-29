@@ -20,18 +20,20 @@ namespace assist::opencv {
 class BaseOpenCVFilter : public core::TaskNode {
 public:
 
-    core::DataLinkIn<OpenCVImageData> d_imageIn;
-    core::DataLinkOut<OpenCVImageData> d_imageOut;
+    DataLinkIn<OpenCVImageData> d_imageIn;
+    DataLinkOut<OpenCVImageData> d_imageOut;
+    LocalTask m_localTask;
 
 	/*!
 	* \fn BaseOpenCVFilter
 	* \brief default class constructor
 	*/
 	BaseOpenCVFilter()
-    : d_imageIn(initLink(&d_imageIn,"in", "ImageFiltered"))
-    , d_imageOut(initLink(&d_imageOut,"out", "ImageFiltered"))
+    : d_imageIn(_init("in", "ImageFiltered"))
+    , d_imageOut(_init("out", "ImageFiltered"))
+    , m_localTask(_init(&BaseOpenCVFilter::execute,"execute","Execute filter"))
 	{
-        m_localTask = installTask("execute", std::bind(&BaseOpenCVFilter::execute,this,std::placeholders::_1))
+        m_localTask
         .addRequirements(core::TaskRequirement_Connected::create({&d_imageIn, &d_imageOut}))
         .addRequirements(core::TaskRequirement_DataValid::create({&d_imageIn}))
         .addInputs(core::TaskInput_OnModification::create({&d_imageIn}))
@@ -68,7 +70,6 @@ protected:
 	*/
 	virtual void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) = 0;
 
-    assist::core::LocalTask::SPtr m_localTask;
     OpenCVImageData m_local_copy;
 
 };

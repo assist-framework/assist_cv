@@ -27,11 +27,11 @@ public:
 	* \brief Constructor
 	*/
     OpenCVDilateMask()
-    : p_kernel_size(initParams(&p_kernel_size, "kernel", "kernel size"))
+    : p_kernel_size(_init("kernel", "kernel size"))
 	{
         p_kernel_size.signal_modification.add_callback([this](core::TaskEvent_Modification*) {
-            if (m_localTask->isRequirementMet())
-                m_localTask->execute(NULL);
+            if (m_localTask.isRequirementMet())
+                m_localTask.execute(NULL);
         });
 
 	}

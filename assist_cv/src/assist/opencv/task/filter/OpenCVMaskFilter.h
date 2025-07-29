@@ -27,10 +27,10 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVImageMaskFilter()
-    : p_color(initParams(&p_color, Vec4i(255,255,255,255), "color", "color of the mask"))
-    , p_colorReplace( initParams(&p_colorReplace, Vec4i(0,0,0,255), "colorReplace", "color replaced"))
-    , d_mask(initLink(&d_mask,"mask", "masked image"))	{
-        core::TaskConstructor(m_localTask)
+    : p_color(_init(Vec4i(255,255,255,255), "color", "color of the mask"))
+    , p_colorReplace(_init(Vec4i(0,0,0,255), "colorReplace", "color replaced"))
+    , d_mask(_init("mask", "masked image"))	{
+        m_localTask
         .addRequirements(core::TaskRequirement_Connected::create({&d_mask}))
         .addInputs(core::TaskInput_OnModification::create({&d_mask}))
         .addInputs(core::TaskInput_OnParamModification::create({&p_color,&p_colorReplace}));

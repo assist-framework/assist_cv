@@ -25,9 +25,9 @@ public:
 	* \brief Constructor
 	*/
     OpenCVLinearTransform()
-    : p_contrast(initParams(&p_contrast,TrackBar1(100,300, 100), "contrast", "contrast"))
-    , p_brightness(initParams(&p_brightness,TrackBar1(0,100, 0), "brightness", "brightness"))	{
-        m_localTask->addInput(core::TaskInput_OnParamModification::create({&p_contrast,&p_brightness}));
+    : p_contrast(_init(TrackBar1(100,300, 100), "contrast", "contrast"))
+    , p_brightness(_init(TrackBar1(0,100, 0), "brightness", "brightness"))	{
+        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&p_contrast,&p_brightness}));
 	}
 
 	/*!

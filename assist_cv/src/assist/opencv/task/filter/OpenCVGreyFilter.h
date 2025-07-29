@@ -36,11 +36,11 @@ public:
      *
      */
     OpenCVGreyFilter()
-        : d_normalization(initParams(&d_normalization, false, "Normalization", "Normalize the output image"))
-        , d_inverse(initParams(&d_inverse, false, "Inverse", "Inverse black and white"))
-        , d_color(initParams(&d_color, false, "Color", "if image input is grey, will change it into color"))
+        : d_normalization(_init(false, "Normalization", "Normalize the output image"))
+        , d_inverse(_init(false, "Inverse", "Inverse black and white"))
+        , d_color(_init(false, "Color", "if image input is grey, will change it into color"))
     {
-        m_localTask->addInput(core::TaskInput_OnParamModification::create({&d_normalization,&d_inverse,&d_color}));
+        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&d_normalization,&d_inverse,&d_color}));
 
         m_connected = true;
     }

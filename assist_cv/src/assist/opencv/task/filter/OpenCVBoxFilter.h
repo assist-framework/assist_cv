@@ -27,9 +27,9 @@ public:
 	 * \brief Constructor
 	 */
 	OpenCVBoxFilter()
-    : d_boxes(initLink(&d_boxes, "boxes", "boxes coordinates"))
+    : d_boxes(_init("boxes", "boxes coordinates"))
 	{
-        core::TaskConstructor(m_localTask)
+        m_localTask
         .addRequirements(core::TaskRequirement_Connected::create({&d_boxes}))
         .addInputs(core::TaskInput_OnModification::create({&d_boxes}))
         ;

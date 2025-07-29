@@ -12,7 +12,7 @@ class BaseOpenCVLoader : public core::TaskNode {
 public:
     core::DataLinkOut<OpenCVImageData> d_image;
     core::DataOut<Vec2u> d_resolution;
-
+    LocalTask m_localTask;
 	/*!
      * \fn BaseOpenCVLoader()
 	 * \brief Basic constructor
@@ -20,12 +20,11 @@ public:
     BaseOpenCVLoader()
     : d_image(initLink(&d_image,"image", "Image"))
     , d_resolution(initDataOut(&d_resolution, "resolution", "Image resolution"))
+    , m_localTask(_init(&BaseOpenCVLoader::update,"update","Task to load image"))
     {
 
-        m_localTask = installTask("update",std::bind(&BaseOpenCVLoader::update,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_image}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        ;
+        m_localTask.addRequirements(core::TaskRequirement_Connected::create({&d_image}))
+                   .addInputs(core::TaskInput_OnTaskValidation::create());
     }
 
 	/*!
@@ -45,7 +44,7 @@ public:
 
 protected:
     virtual void decodeImage(cv::Mat & /*img*/) = 0;
-    LocalTask::SPtr m_localTask;
+
 };
 
 }

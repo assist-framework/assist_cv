@@ -23,8 +23,8 @@ public:
 	* \brief Constructor
 	*/
     OpenCVFlipper()
-    : p_axis(initParams(&p_axis,-1 , "axis", "axis to flip [-1 .. 1]"))	{
-        m_localTask->addInput(core::TaskInput_OnParamModification::create({&p_axis}));
+    : p_axis(_init(-1 , "axis", "axis to flip [-1 .. 1]"))	{
+        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&p_axis}));
 	}
 
 	/*!

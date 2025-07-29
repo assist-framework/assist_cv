@@ -28,12 +28,12 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVPointMaskFilter()
-    : p_dist(initParams(&p_dist, (TrackBar)15, "dist", "distance between points"))
-    , p_decrease(initParams(&p_decrease,  (TrackBar)0.2, "decrease","decrease fade factor"))
-    , p_increase(initParams(&p_increase, (TrackBar)0.5, "increase", "increase fade factor"))
-    , p_colorInside(initParams(&p_colorInside, TrackBar3(Vector3(0,255,0)), "colorInside", "change color inside mask"))
-    , p_colorOutside(initParams(&p_colorOutside, TrackBar3(Vector3(255,255,255)), "colorOutside", "change color outsidemask"))
-    , p_maskPoints(initParams(&p_maskPoints, "points", "list of mask points")) {
+    : p_dist(_init((TrackBar)15, "dist", "distance between points"))
+    , p_decrease(_init((TrackBar)0.2, "decrease","decrease fade factor"))
+    , p_increase(_init((TrackBar)0.5, "increase", "increase fade factor"))
+    , p_colorInside(_init(TrackBar3(Vector3(0,255,0)), "colorInside", "change color inside mask"))
+    , p_colorOutside(_init(TrackBar3(Vector3(255,255,255)), "colorOutside", "change color outsidemask"))
+    , p_maskPoints(_init("points", "list of mask points")) {
 
 	}
 

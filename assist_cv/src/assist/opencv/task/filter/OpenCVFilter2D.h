@@ -23,11 +23,11 @@ public:
 	* \brief Constructor
 	*/
     OpenCVFilter2D()
-        : p_kernelSize (initParams(&p_kernelSize, 2, "kernelsize", "size of convolution kernel"))
+    : p_kernelSize (_init(2, "kernelsize", "size of convolution kernel"))
     {
         p_kernelSize.signal_modification.add_callback([this](core::TaskEvent_Modification*) {
-            if (m_localTask->isRequirementMet())
-                m_localTask->execute(NULL);
+            if (m_localTask.isRequirementMet())
+                m_localTask.execute(NULL);
         });
     }
 

@@ -23,8 +23,8 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVCannyFilter()
-    : d_cannyRangeThreshold(initParams(&d_cannyRangeThreshold,TrackBar2(Vector2(80,250)), "range", "range of canny filter"))	{
-        m_localTask->addInput(core::TaskInput_OnParamModification::create({&d_cannyRangeThreshold}));
+    : d_cannyRangeThreshold(_init(TrackBar2(Vector2(80,250)), "range", "range of canny filter")) {
+        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&d_cannyRangeThreshold}));
 	}
 
 	/*!

@@ -24,10 +24,10 @@ public:
 	 * \brief Constructor
 	 */
 	OpenCVDiskFilter()
-    : p_diskCenters(initParams(&p_diskCenters, "diskCenters", "disk coordinates"))
-    , p_diskRadius(initParams(&p_diskRadius, 0.0,"diskRadius", "disk radius, the first one is used for every disk if #radius != #coordinates"))
+    : p_diskCenters(_init("diskCenters", "disk coordinates"))
+    , p_diskRadius(_init(0.0,"diskRadius", "disk radius, the first one is used for every disk if #radius != #coordinates"))
     {
-        m_localTask->addInput(core::TaskInput_OnParamModification::create({&p_diskCenters,&p_diskRadius}));
+        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&p_diskCenters,&p_diskRadius}));
 	}
 
 	/*!

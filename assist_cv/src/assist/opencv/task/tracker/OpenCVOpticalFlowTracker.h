@@ -30,27 +30,31 @@ public:
 
 	core::Params<bool> p_draw_features_out ;
 
+    core::LocalTask m_localTask;
+
     /*!
     * \fn OpenCVOpticalFlowTracker()
     * \brief component constructor
     */
     OpenCVOpticalFlowTracker()
-    : d_currImage(initLink(&d_currImage,"imageCurr", "Current image"))
-    , d_initImage(initLink(&d_initImage,"imagePrev", "Initial image"))
-    , d_outImage(initLink(&d_outImage,"outImage", "Output image"))
-    , d_in(initLink(&d_in, "in", "input position"))
-    , p_opticalsize( initParams(&p_opticalsize, core::intRange2({20,20}), "winsize", "this"))
-	, p_opticaliter( initParams(&p_opticaliter, 100, "iter", "this"))
-    , p_opticallevel( initParams(&p_opticallevel, 4, "level", "this"))
-	, p_draw_features_out (initParams(&p_draw_features_out, "draw_pts", "draw tracked points"))
+    : d_currImage(_init("imageCurr", "Current image"))
+    , d_initImage(_init("imagePrev", "Initial image"))
+    , d_outImage(_init("outImage", "Output image"))
+    , d_in(_init("in", "input position"))
+    , p_opticalsize(_init(core::intRange2({20,20}), "winsize", "this"))
+    , p_opticaliter(_init(100, "iter", "this"))
+    , p_opticallevel(_init(4, "level", "this"))
+    , p_draw_features_out(_init("draw_pts", "draw tracked points"))
+    , m_localTask(_init(&OpenCVOpticalFlowTracker::execute,"execute","Optical flow execution"))
 	, m_curr_imageChanges(0)
     , m_init_imageChanges(0) {
-        m_localTask = installTask("execute", std::bind(&OpenCVOpticalFlowTracker::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_in,&d_out,&d_initImage,&d_currImage}))
-        .addRequirements(core::TaskRequirement_DataValid::create({&d_in}))
-        .addInputs(core::TaskInput_OnModification::create({&d_in,&d_initImage,&d_currImage}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        .addInputs(core::TaskInput_OnParamModification::create({&p_opticalsize,&p_opticallevel,&p_opticaliter}));
+
+        m_localTask.addRequirements(core::TaskRequirement_Connected::create({&d_in,&d_out,&d_initImage,&d_currImage}))
+                   .addRequirements(core::TaskRequirement_DataValid::create({&d_in}))
+                   .addInputs(core::TaskInput_OnModification::create({&d_in,&d_initImage,&d_currImage}))
+                   .addInputs(core::TaskInput_OnTaskValidation::create())
+                   .addInputs(core::TaskInput_OnParamModification::create({&p_opticalsize,&p_opticallevel,&p_opticaliter}));
+
 	}
 
     void callback_curr_image() {
@@ -195,8 +199,7 @@ protected:
 	unsigned m_curr_imageChanges;
 	unsigned m_init_imageChanges;
 
-private:
-    core::LocalTask::SPtr m_localTask;
+
 
 };
 

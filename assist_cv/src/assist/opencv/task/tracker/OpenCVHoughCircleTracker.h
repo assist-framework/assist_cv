@@ -41,20 +41,22 @@ public:
     DataLinkIn<OpenCVImageData> d_image_in ;
     DataLinkOut<OpenCVImageData> d_imageout;
 
+    core::LocalTask m_localTask;
+
     OpenCVHoughCircleTracker()
-        : f_distpoint(initParams(&f_distpoint, (double) 1.0, "distpoint", "Minimum distance between detected centers"))
-        , f_cany(initParams(&f_cany, 200.0, "cany", "Upper threshold for the internal Canny edge detector"))
-        , f_center(initParams(&f_center, 100.0, "center", "Threshold for center detection."))
-        , f_minradius(initParams(&f_minradius, 1.0, "minradius", "Minimum radio to be detected. If unknown, put 1.0 as default."))
-        , f_maxradius(initParams(&f_maxradius, 10.0, "maxradius", "Maximum radius to be detected. If unknown, put 10.0 as default"))
-        , d_image_in (initLink(&d_image_in,"image", "image on which circles shoud be tracked"))
-        , d_imageout (initLink(&d_imageout,"circimg", "image with hough circles on it"))
+    : f_distpoint(_init((double) 1.0, "distpoint", "Minimum distance between detected centers"))
+    , f_cany(_init(200.0, "cany", "Upper threshold for the internal Canny edge detector"))
+    , f_center(_init(100.0, "center", "Threshold for center detection."))
+    , f_minradius(_init(1.0, "minradius", "Minimum radio to be detected. If unknown, put 1.0 as default."))
+    , f_maxradius(_init(10.0, "maxradius", "Maximum radius to be detected. If unknown, put 10.0 as default"))
+    , d_image_in (_init("image", "image on which circles shoud be tracked"))
+    , d_imageout (_init("circimg", "image with hough circles on it"))
+    , m_localTask(_init(&OpenCVHoughCircleTracker::execute,"execute","Execute the HoughCircleTracker"))
     {
-        m_localTask = installTask("execute",std::bind(&OpenCVHoughCircleTracker::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_imageout,&d_image_in,&d_out}))
-        .addInputs(core::TaskInput_OnModification::create({&d_image_in}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        .addInputs(core::TaskInput_OnParamModification::create({&f_distpoint,&f_cany,&f_center,&f_minradius,&f_maxradius}));
+        m_localTask.addRequirements(core::TaskRequirement_Connected::create({&d_imageout,&d_image_in,&d_out}))
+                   .addInputs(core::TaskInput_OnModification::create({&d_image_in}))
+                   .addInputs(core::TaskInput_OnTaskValidation::create())
+                   .addInputs(core::TaskInput_OnParamModification::create({&f_distpoint,&f_cany,&f_center,&f_minradius,&f_maxradius}));
 
     }
 
@@ -105,8 +107,7 @@ public:
             d_imageout.endEdit();
         }
     }
-private:
-    core::LocalTask::SPtr m_localTask;
+
 };
 }
 
