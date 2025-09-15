@@ -73,7 +73,7 @@ public:
         .addInputs(core::TaskInput_OnTaskValidation::create())
         ;
 
-        d_computeHandEye.signal_modification.add_callback([this](core::TaskEvent_Modification*) { this->CalibrateHandEye(); });
+        d_computeHandEye.add_callback([this]() { this->CalibrateHandEye(); });
 
         m_lastCapturedPosition = {{0,0,0},{0,0,0}};
         m_lastPosition = {{0,0,0},{0,0,0}};

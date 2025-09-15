@@ -29,7 +29,7 @@ public:
     OpenCVDilateMask()
     : p_kernel_size(_init("kernel", "kernel size"))
 	{
-        p_kernel_size.signal_modification.add_callback([this](core::TaskEvent_Modification*) {
+        p_kernel_size.add_callback([this]() {
             if (m_localTask.isRequirementMet())
                 m_localTask.execute(NULL);
         });

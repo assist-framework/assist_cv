@@ -61,7 +61,7 @@ public:
                 .addInputs(core::TaskInput_OnTaskValidation::create())
                 ;
 
-        d_seqImage.signal_modification.add_callback([this](core::TaskEvent_Modification*) {update_seq_image();});
+        d_seqImage.add_callback([this]() {update_seq_image();});
     }
     bool startsWith(const std::string& str, const std::string& prefix) {
         return str.rfind(prefix, 0) == 0; // str.rfind(prefix, 0) returns 0 if prefix is at the start of str
