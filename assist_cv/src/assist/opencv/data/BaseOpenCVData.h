@@ -438,7 +438,7 @@ class TTrackBar {
 
     int interval() const { return m_interval; }
 
-    void setInterval(double min, double max, int interval) const {
+    void setInterval(double min, double max, int interval) {
         m_min      = min;
         m_max      = max;
         m_interval = interval;
