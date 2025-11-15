@@ -3,7 +3,6 @@
 #include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/model/Base.h>
-#include <assist/core/model/TaskPolicy.h>
 #include <opencv2/calib3d.hpp>
 #include <assist/core/type/Mat.h>
 #include <assist/core/type/Vec.h>
@@ -32,25 +31,21 @@ namespace assist::opencv::streamer {
  */
 class OpenCVVideoStreamer : public BaseOpenCVStreamer {
 public:
-    core::DataLinkIn<Filename> d_filename;
+    core::Params<Filename> d_filename;
 
     /*!
      * \fn OpenCVVideoStreamer()
      * \brief Basic constructor
      */
     OpenCVVideoStreamer()
-        : d_filename(initLink(&d_filename,"Filename", "Name of your file"))
+    : d_filename(_init("Filename", "Name of your file"))
     {
         isstreaming = true;
         update_filename = false;
         video_too_large = false;
         initialisation = true;
-
-        installTask("stream",std::bind(&OpenCVVideoStreamer::stream,this,std::placeholders::_1))
-                .addRequirements(core::TaskRequirement_Connected::create({&d_filename}))
-                .addInputs(core::TaskInput_OnAnyEvent::create({&d_filename}))
-                ;
     }
+
     void stream(core::TaskEvent *){
         isstreaming = true;
         update_filename = true;
@@ -116,7 +111,7 @@ public:
 
 private :
     size_t i;
-    double isstreaming;
+    bool isstreaming;
     bool update_filename;
     bool video_too_large;
     std::vector<cv::Mat> list_image;

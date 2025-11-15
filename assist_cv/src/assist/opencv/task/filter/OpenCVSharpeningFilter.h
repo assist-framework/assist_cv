@@ -29,8 +29,7 @@ public:
 	OpenCVSharpeningFilter()
     : p_kernel(_init(TrackBar(1,2,1), "kernel", "this"))
     {
-        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&p_kernel}));
-    }
+        addInputModification({&p_kernel});    }
 
 	/*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)

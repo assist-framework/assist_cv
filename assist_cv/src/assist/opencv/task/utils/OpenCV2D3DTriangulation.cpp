@@ -4,6 +4,9 @@
 
 namespace assist::opencv::utils  {
 
-int OpenCV2D3DTriangulationClass= core::RegisterObject("OpenCV2D3DTriangulation")
-.add_task<OpenCV2D3DTriangulation>();
+int OpenCV2D3DTriangulationClass= core::RegisterObject()
+.add_task<OpenCV2D3DTriangulation>(R"(* The OpenCV2D3DTriangulation node triangulates corresponding 2D points from two camera views
+* into 3D coordinates. It takes two sets of 2D points and their respective projection matrices,
+* performs homogeneous coordinate triangulation using OpenCV, and outputs a vector of 3D points
+* suitable for downstream processing in a 3D reconstruction or tracking pipeline.)");
 }

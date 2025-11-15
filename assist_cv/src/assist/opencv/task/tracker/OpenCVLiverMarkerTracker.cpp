@@ -1,3 +1,5 @@
+#ifdef NOINPUT
+
 #include <assist/core/ObjectFactory.h>
 #include <assist/opencv/task/tracker/OpenCVLiverMarkerTracker.h>
 #include <assist/image/data/ImageFactory.h>
@@ -8,3 +10,5 @@ int OpenCVLiverMarkerTrackerClass= core::RegisterObject("OpenCVLiverMarkerTracke
 .add_task<OpenCVLiverMarkerTracker>();
 
 }
+
+#endif

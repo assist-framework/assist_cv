@@ -16,10 +16,6 @@ namespace assist::opencv::filter {
 class OpenCVSobelFilter : public BaseOpenCVFilter {
 public:
 
-	OpenCVSobelFilter() {
-
-	}
-
     /*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)
 	* \brief 'apply' method implementation of virtual 'apply' method in BaseOpenCVFilter

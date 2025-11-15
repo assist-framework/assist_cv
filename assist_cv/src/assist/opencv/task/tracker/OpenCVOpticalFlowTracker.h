@@ -8,7 +8,6 @@
 #include <assist/core/type/RangeData.h>
 #include <assist/core/ObjectFactory.h>
 #include <GL/glew.h>
-#include <assist/core/model/TaskPolicy.h>
 
 namespace assist::opencv {
 
@@ -30,8 +29,6 @@ public:
 
 	core::Params<bool> p_draw_features_out ;
 
-    core::LocalTask m_localTask;
-
     /*!
     * \fn OpenCVOpticalFlowTracker()
     * \brief component constructor
@@ -45,16 +42,12 @@ public:
     , p_opticaliter(_init(100, "iter", "this"))
     , p_opticallevel(_init(4, "level", "this"))
     , p_draw_features_out(_init("draw_pts", "draw tracked points"))
-    , m_localTask(_init(&OpenCVOpticalFlowTracker::execute,"execute","Optical flow execution"))
 	, m_curr_imageChanges(0)
     , m_init_imageChanges(0) {
 
-        m_localTask.addRequirements(core::TaskRequirement_Connected::create({&d_in,&d_out,&d_initImage,&d_currImage}))
-                   .addRequirements(core::TaskRequirement_DataValid::create({&d_in}))
-                   .addInputs(core::TaskInput_OnModification::create({&d_in,&d_initImage,&d_currImage}))
-                   .addInputs(core::TaskInput_OnTaskValidation::create())
-                   .addInputs(core::TaskInput_OnParamModification::create({&p_opticalsize,&p_opticallevel,&p_opticaliter}));
-
+        addRequirementsConnected({&d_in,&d_out,&d_initImage,&d_currImage});
+        addRequirementsDataValid({&d_in});
+        addInputModification({&d_in,&d_initImage,&d_currImage,&p_opticalsize,&p_opticallevel,&p_opticaliter});
 	}
 
     void callback_curr_image() {
@@ -102,8 +95,7 @@ public:
         return true ;
     }
 
-    virtual void execute(core::TaskEvent *)
-	{
+    void execute() {
         //check for illegal values
         if (!parametersChecked ())
         {

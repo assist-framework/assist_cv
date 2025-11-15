@@ -4,7 +4,12 @@
 
 namespace assist::opencv::LiverMarkerTracker  {
 
-int OpenCVTrackerTestClass= core::RegisterObject("OpenCVTrackerTest")
-.add_task<OpenCVTrackerTest>();
+int OpenCVTrackerTestClass= core::RegisterObject()
+.add_task<OpenCVTrackerTest>(R"(* The OpenCVTrackerTest node simulates and/or overlays moving markers onto an image.
+* It accepts an optional input image and produces an output OpenCV image with
+* drawn markers. If no input image is connected it will create a blank image using
+* configured image size. Marker count, size, speed, travel distance and intensity are
+* configurable via parameters. The node reacts to a scheduler real-time event and
+* to task validation events to update marker positions and render them each tick. *)");
 
 }

@@ -3,14 +3,12 @@
 #include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/model/Base.h>
-#include <assist/core/model/TaskPolicy.h>
 #include <opencv2/calib3d.hpp>
 #include <chrono>
 
 #include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/model/Base.h>
-#include <assist/core/model/TaskPolicy.h>
 #include <opencv2/calib3d.hpp>
 #include <assist/core/type/Mat.h>
 #include <assist/core/type/Vec.h>
@@ -41,8 +39,6 @@ public:
     DataLinkIn<OpenCVImageData> d_image_in ;
     DataLinkOut<OpenCVImageData> d_imageout;
 
-    core::LocalTask m_localTask;
-
     OpenCVHoughCircleTracker()
     : f_distpoint(_init((double) 1.0, "distpoint", "Minimum distance between detected centers"))
     , f_cany(_init(200.0, "cany", "Upper threshold for the internal Canny edge detector"))
@@ -51,16 +47,12 @@ public:
     , f_maxradius(_init(10.0, "maxradius", "Maximum radius to be detected. If unknown, put 10.0 as default"))
     , d_image_in (_init("image", "image on which circles shoud be tracked"))
     , d_imageout (_init("circimg", "image with hough circles on it"))
-    , m_localTask(_init(&OpenCVHoughCircleTracker::execute,"execute","Execute the HoughCircleTracker"))
     {
-        m_localTask.addRequirements(core::TaskRequirement_Connected::create({&d_imageout,&d_image_in,&d_out}))
-                   .addInputs(core::TaskInput_OnModification::create({&d_image_in}))
-                   .addInputs(core::TaskInput_OnTaskValidation::create())
-                   .addInputs(core::TaskInput_OnParamModification::create({&f_distpoint,&f_cany,&f_center,&f_minradius,&f_maxradius}));
-
+        addRequirementsConnected({&d_imageout,&d_image_in,&d_out});
+        addInputModification({&d_image_in,&f_distpoint,&f_cany,&f_center,&f_minradius,&f_maxradius});
     }
 
-    void execute (core::TaskEvent *) {
+    void execute() override {
         const cv::Mat imageFrom = d_image_in.getValue().asCVMat();
         std::vector<Vec2i> & vec_out = d_out.beginEdit();
         vec_out.clear();

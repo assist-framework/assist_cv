@@ -3,12 +3,10 @@
 #include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/model/Base.h>
-#include <assist/core/model/TaskPolicy.h>
 #include <opencv2/calib3d.hpp>
 #include <chrono>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/model/Base.h>
-#include <assist/core/model/TaskPolicy.h>
 #include <opencv2/calib3d.hpp>
 #include <assist/core/type/Mat.h>
 #include <assist/core/type/Vec.h>
@@ -40,7 +38,7 @@ public:
         , d_inverse(_init(false, "Inverse", "Inverse black and white"))
         , d_color(_init(false, "Color", "if image input is grey, will change it into color"))
     {
-        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&d_normalization,&d_inverse,&d_color}));
+        addInputModification({&d_normalization,&d_inverse,&d_color});
 
         m_connected = true;
     }

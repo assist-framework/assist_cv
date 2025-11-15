@@ -2,7 +2,12 @@
 
 namespace assist::opencv::filter {
 
-int OpenCVSobelFilterClass = core::RegisterObject("OpenCVSobelFilter : OpenCV's sobel filter wrapper")
-.add_task<OpenCVSobelFilter>();
+int OpenCVSobelFilterClass = core::RegisterObject()
+.add_task<OpenCVSobelFilter>(R"(* The `OpenCVSobelFilter` component applies the Sobel operator to an input image to approximate
+     * its derivatives in the horizontal and vertical directions. It first converts the image to
+     * grayscale, computes the gradients along X and Y axes using Sobel, converts them to absolute
+     * values, and then combines them to produce an output image that highlights edges and intensity
+     * changes.)"
+);
 
 }

@@ -4,7 +4,11 @@
 
 namespace assist::opencv::LiverMarkerTracker  {
 
-int OpenCVPrintMarkersClass= core::RegisterObject("OpenCVPrintMarkers")
-.add_task<OpenCVPrintMarkers>();
+int OpenCVPrintMarkersClass= core::RegisterObject()
+.add_task<OpenCVPrintMarkers>(R"(* The `OpenCVPrintMarkers` component draws two sets of markers—real and tracked—onto
+     * an input image, annotating them with distinct colors and index numbers. The resulting
+     * image is output for visualization, updating automatically when the input image or
+     * marker sets change.)"
+);
 
 }

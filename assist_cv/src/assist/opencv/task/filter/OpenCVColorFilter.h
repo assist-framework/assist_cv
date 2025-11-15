@@ -36,7 +36,7 @@ public:
     , p_colorInside(_init(Vec4i(255,255,255,255), "colorInside",  ""))
     , p_changeOutside(_init(false, "changeOutside", ""))
     , p_colorOutside(_init(Vec4i(0,0,0,255), "colorOutside", "")) {
-        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&p_colorMin,&p_colorMax,&p_changeInside,&p_colorInside,&p_changeOutside,&p_colorOutside}));
+        addInputModification({&p_colorMin,&p_colorMax,&p_changeInside,&p_colorInside,&p_changeOutside,&p_colorOutside});
 	}
 
 	/*!

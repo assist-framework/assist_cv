@@ -24,7 +24,7 @@ public:
 	*/
 	OpenCVGaussianFilter()
     : p_gaussianSize(_init(TrackBar2(Vector2(3,3)), "winsize", "window size of the filter")) {
-        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&p_gaussianSize}));
+        addInputModification({&p_gaussianSize});
 	}
 
 	/**

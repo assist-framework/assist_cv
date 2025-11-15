@@ -1,50 +1,55 @@
 #pragma once
 
 #include <assist/core/type/RigidTypes.h>
-#include <assist/core/model/nodes/TaskNode.h>
+#include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/core/type/Vec.h>
 #include <assist/core/type/Mat.h>
-
 #include <opencv2/calib3d.hpp>
-#include <assist/core/model/TaskPolicy.h>
+#include <vector>
 
 namespace assist::opencv::calibration {
 
-class HandEyeCalibration : public core::TaskNode {
+class HandEyeCalibration
+    : public core::SimpleTaskNode
+    , public core::TaskRequirement<core::TaskRequirement_Connected>
+    , public core::TaskInput<core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
+{
 public:
-
-    core::DataLinkIn<std::vector<Rigid3d> > d_robotBase_endEffector;
-    core::DataLinkIn<std::vector<Rigid3d> > d_opticalBase_marker;
+    core::DataLinkIn<std::vector<Rigid3d>> d_robotBase_endEffector;
+    core::DataLinkIn<std::vector<Rigid3d>> d_opticalBase_marker;
     core::DataLinkOut<Rigid3d> d_outTransform;
 
     HandEyeCalibration()
-    : d_robotBase_endEffector(initLink(&d_robotBase_endEffector, "robotBase_endEffector", "vector of Rigid from robot base to end effector samples"))
-    , d_opticalBase_marker(initLink(&d_opticalBase_marker, "opticalBase_marker", "vector of Rigid from optical base to optical marker"))
-    , d_outTransform(initLink(&d_outTransform, "outTransform", "output transform, the meaning is depending on calibration type"))
+        : d_robotBase_endEffector(_init("robotBase_endEffector", "Vector of Rigid transforms from robot base to end effector samples"))
+        , d_opticalBase_marker(_init("opticalBase_marker", "Vector of Rigid transforms from optical base to optical marker"))
+        , d_outTransform(_init("outTransform", "Output transform computed from calibration"))
     {
-        installTask("execute", std::bind(&HandEyeCalibration::execute,this,std::placeholders::_1))
-        .addRequirements(core::TaskRequirement_Connected::create({&d_robotBase_endEffector,&d_opticalBase_marker,&d_outTransform}))
-        .addInputs(core::TaskInput_OnModification::create({&d_robotBase_endEffector,&d_opticalBase_marker}))
-        .addInputs(core::TaskInput_OnTaskValidation::create())
-        ;
+        addRequirementsConnected({&d_robotBase_endEffector, &d_opticalBase_marker, &d_outTransform});
     }
 
+protected:
+    void on_modification(core::TaskEvent_Modification *) override {
+        execute();
+    }
 
+    void on_validation(core::TaskEvent_TaskValidation *) override {
+        execute();
+    }
 
-    void execute(core::TaskEvent *)
-    {
-        if(d_robotBase_endEffector.getValue().size() == d_opticalBase_marker.getValue().size() && d_robotBase_endEffector.getValue().size() > 2)
-        {
-            cv::Mat rot,trans;
-            std::vector<cv::Mat> R_robotBase_endEffector = RigidToRotMat(d_robotBase_endEffector.getValue());
-            std::vector<cv::Mat> t_robotBase_endEffector = RigidToPosMat(d_robotBase_endEffector.getValue());
-            std::vector<cv::Mat> R_opticalBase_marker = RigidToRotMat(d_opticalBase_marker.getValue(), true);
-            std::vector<cv::Mat> t_opticalBase_marker = RigidToPosMat(d_opticalBase_marker.getValue(), true);
-            cv::calibrateHandEye(R_robotBase_endEffector,t_robotBase_endEffector,R_opticalBase_marker,t_opticalBase_marker,rot,trans);
-            d_outTransform.setValue(CvMatToRigid(rot,trans));
+private:
+    void execute() {
+        const auto & robot = d_robotBase_endEffector.getValue();
+        const auto & optical = d_opticalBase_marker.getValue();
+        if (robot.size() == optical.size() && robot.size() > 2) {
+            cv::Mat rot, trans;
+            std::vector<cv::Mat> R_robot = RigidToRotMat(robot);
+            std::vector<cv::Mat> t_robot = RigidToPosMat(robot);
+            std::vector<cv::Mat> R_optical = RigidToRotMat(optical, true);
+            std::vector<cv::Mat> t_optical = RigidToPosMat(optical, true);
+            cv::calibrateHandEye(R_robot, t_robot, R_optical, t_optical, rot, trans);
+            d_outTransform.setValue(CvMatToRigid(rot, trans));
         }
     }
-
     std::vector<cv::Mat> RigidToPosMat(const std::vector<Rigid3d>& v, bool invert = false){
         std::vector<cv::Mat> result;
         int numberVectors = v.size();
@@ -90,10 +95,6 @@ public:
         result_rot.fromMatrix(mat_rot);
         return Rigid3d(result_trans,result_rot);
     }
+};
 
-
-
-
-};  // HandEyeCalibration
-
-}
+} // namespace assist::opencv::calibration

@@ -24,7 +24,7 @@ public:
 	*/
 	OpenCVCannyFilter()
     : d_cannyRangeThreshold(_init(TrackBar2(Vector2(80,250)), "range", "range of canny filter")) {
-        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&d_cannyRangeThreshold}));
+        addInputModification({&d_cannyRangeThreshold});
 	}
 
 	/*!

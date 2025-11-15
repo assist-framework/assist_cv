@@ -27,7 +27,7 @@ public:
     OpenCVLinearTransform()
     : p_contrast(_init(TrackBar1(100,300, 100), "contrast", "contrast"))
     , p_brightness(_init(TrackBar1(0,100, 0), "brightness", "brightness"))	{
-        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&p_contrast,&p_brightness}));
+        addInputModification({&p_contrast,&p_brightness});
 	}
 
 	/*!

@@ -33,9 +33,7 @@ public:
     , p_increase(_init((TrackBar)0.5, "increase", "increase fade factor"))
     , p_colorInside(_init(TrackBar3(Vector3(0,255,0)), "colorInside", "change color inside mask"))
     , p_colorOutside(_init(TrackBar3(Vector3(255,255,255)), "colorOutside", "change color outsidemask"))
-    , p_maskPoints(_init("points", "list of mask points")) {
-
-	}
+    , p_maskPoints(_init("points", "list of mask points")) {}
 
 	/*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)

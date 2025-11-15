@@ -31,7 +31,7 @@ public:
     : p_threshold_value(_init(TrackBar(0), "value", "threshold value"))
     , p_threshold_type(_init(TrackBar(3,4), "threshold_type", "threshold type"))
     {
-        m_localTask.addInputs(core::TaskInput_OnParamModification::create({&p_threshold_value,&p_threshold_type}));
+        addInputModification({&p_threshold_value,&p_threshold_type});
 	}
 
 	/*!

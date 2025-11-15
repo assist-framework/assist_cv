@@ -1,67 +1,71 @@
 #pragma once
 
+#include <assist/core/components/RTScheduler.h>
+#include <assist/core/model/Base.h>
+#include <assist/core/model/nodes/SimpleTaskNode.h>
+#include <assist/core/model/tasks/TaskRequirements.h>
+#include <assist/core/type/Vec.h>
 #include <assist/opencv/data/OpenCVImageData.h>
+#include <assist/core/type/Mat.h>
+#include <assist/core/ObjectFactory.h>
 
-#include <assist/core/model/nodes/TaskNode.h>
-#include <assist/core/model/TaskPolicy.h>
+#include <opencv2/highgui.hpp>
+#include <opencv2/opencv.hpp>
+#include <vector>
+#include <iostream>
 
 namespace assist::opencv::utils {
 
 /*!
  * \class OpenCV2D3DTriangulation
- * \brief Tracker to convert 2D positions to 3D
+ * \brief Converts 2D positions from two cameras into 3D points using triangulation
  */
-
-class OpenCV2D3DTriangulation : public core::TaskNode {
+class OpenCV2D3DTriangulation
+    : public core::SimpleTaskNode
+    , public core::TaskRequirement<core::TaskRequirement_Connected>
+    , public core::TaskInput<core::TaskInput_OnModification>
+{
 public:
-
-    DataLinkIn<std::vector<Vector2>> d_cam1_points;
-    DataLinkIn<std::vector<Vector2>> d_cam2_points;
-    DataLinkIn<assist::image::ProjectionMatrixData> d_projectionMatrix1;
-    DataLinkIn<assist::image::ProjectionMatrixData> d_projectionMatrix2;
-    DataLinkOut<std::vector<Vector3>> d_output;
-
-//    Data<double> d_drawRadius;
-//    Data<Vector4> d_drawColor;
-
-
-    /*!
-     * \fn OpenCV2D3DTriangulation()
-     * \brief component constructor
-     */
+    core::DataLinkIn<std::vector<Vector2>> d_cam1_points;
+    core::DataLinkIn<std::vector<Vector2>> d_cam2_points;
+    core::DataLinkIn<assist::image::ProjectionMatrixData> d_projectionMatrix1;
+    core::DataLinkIn<assist::image::ProjectionMatrixData> d_projectionMatrix2;
+    core::DataLinkOut<std::vector<Vector3>> d_output;
 
     OpenCV2D3DTriangulation()
-    : d_cam1_points(initLink(&d_cam1_points, "cam1_points", "input 2D position"))
-    , d_cam2_points(initLink(&d_cam2_points, "cam2_points", "input 2D position"))
-    , d_projectionMatrix1(initLink(&d_projectionMatrix1, "projectionMatrix1", "First camera projection matrix"))
-    , d_projectionMatrix2(initLink(&d_projectionMatrix2, "projectionMatrix2", "Second camera projection matrix"))
-    , d_output(initLink(&d_output, "output", "output 3D position"))
-
-//    , d_drawRadius(initData(&d_drawRadius, "drawRadius", "size of drawing (debug)"))
-//    , d_drawColor(initData(&d_drawColor, Vector4(1, 1, 0, 1), "drawColor", "color of drawing (debug)"))
-
+        : d_cam1_points(_init("cam1_points", "2D positions from camera 1"))
+        , d_cam2_points(_init("cam2_points", "2D positions from camera 2"))
+        , d_projectionMatrix1(_init("projectionMatrix1", "Projection matrix of camera 1"))
+        , d_projectionMatrix2(_init("projectionMatrix2", "Projection matrix of camera 2"))
+        , d_output(_init("output", "Output 3D positions"))
     {
-        installTask("update",std::bind(&OpenCV2D3DTriangulation::update,this,std::placeholders::_1))
-                .addRequirements(core::TaskRequirement_Connected::create({&d_cam1_points,&d_cam2_points,&d_projectionMatrix1,&d_projectionMatrix2,&d_output}))
-                .addInputs(core::TaskInput_OnModification::create({&d_cam1_points,&d_cam2_points,&d_projectionMatrix1,&d_projectionMatrix2}))
-                ;
+        addRequirementsConnected({&d_cam1_points, &d_cam2_points, &d_projectionMatrix1, &d_projectionMatrix2, &d_output});
+        addInputModification({&d_cam1_points, &d_cam2_points, &d_projectionMatrix1, &d_projectionMatrix2});
     }
 
-    void update(core::TaskEvent *)
-    {
+protected:
+    //-----------------------------------------------------------------
+    // Executed when inputs are modified
+    //-----------------------------------------------------------------
+    void on_modification(core::TaskEvent_Modification *) override {
+        update(nullptr);
+    }
+
+    //-----------------------------------------------------------------
+    // Core processing
+    //-----------------------------------------------------------------
+    void update(core::TaskEvent *) {
         const std::vector<Vector2>& cam1_pts = d_cam1_points.getValue();
         const std::vector<Vector2>& cam2_pts = d_cam2_points.getValue();
 
         if (cam1_pts.empty() || cam2_pts.empty()) return;
-
-        if (cam1_pts.size() != cam2_pts.size())
-        {
-            std::cout << "Cannot calibrate with different size of 2D/3D points" << std::endl;
+        if (cam1_pts.size() != cam2_pts.size()) {
+            std::cout << "Cannot triangulate with different number of 2D points" << std::endl;
             return;
         }
-        auto cam1_points = sofa2cv_points2f(d_cam1_points.getValue());
-        auto cam2_points = sofa2cv_points2f(d_cam2_points.getValue());
 
+        auto cam1_points = sofa2cv_points2f(cam1_pts);
+        auto cam2_points = sofa2cv_points2f(cam2_pts);
         auto projection_matrix1 = sofa2cv(d_projectionMatrix1.getValue().getMatrix());
         auto projection_matrix2 = sofa2cv(d_projectionMatrix2.getValue().getMatrix());
 
@@ -69,14 +73,13 @@ public:
         cv::triangulatePoints(projection_matrix1, projection_matrix2, cam1_points, cam2_points, points_4d);
 
         std::vector<Vector3>& output = d_output.beginEdit();
-        for (auto i = 0; i < points_4d.cols; i++)
-        {
+        output.clear();
+        for (int i = 0; i < points_4d.cols; i++) {
             auto point4d = points_4d.col(i);
             output.push_back(Vector3(point4d.at<float>(0), point4d.at<float>(1), point4d.at<float>(2)) / point4d.at<float>(3));
         }
         d_output.endEdit();
     }
-
 };
 
-}
+} // namespace assist::opencv::utils

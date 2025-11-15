@@ -1,3 +1,5 @@
+#ifdef NOINPUT
+
 #pragma once
 
 #include <assist/opencv/data/OpenCVImageData.h>
@@ -17,7 +19,7 @@ public:
 
     DataLinkIn<Vec2u> d_resolution;
     DataLinkIn<OpenCVImageData> d_image_in;
-    DataLinkOut<assist::image::IntrinsicMatrixData> d_intrinsicMatrix;
+    DataOut<assist::image::IntrinsicMatrixData> d_intrinsicMatrix;
 
     OpenCVDefaultIntrinsicMatrix()
         : d_resolution(initLink(&d_resolution, "Resolution Point","Resolution"))
@@ -74,3 +76,5 @@ public:
 };
 
 }
+
+#endif

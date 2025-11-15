@@ -1,9 +1,8 @@
 ﻿#pragma once
 
-#include <assist/core/model/nodes/TaskNode.h>
+#include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/model/Base.h>
-#include <assist/core/model/TaskPolicy.h>
 #include <opencv2/calib3d.hpp>
 #include <assist/core/type/Mat.h>
 #include <assist/core/type/Vec.h>
@@ -15,63 +14,59 @@
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
-
 #include <assist/core/type/FileName.h>
 
 #include "assist/opencv/task/BaseOpenCVLoader.h"
 
 namespace assist::opencv::loader {
 
-
 /*!
  * \class OpenCVImageLoader
  * \brief Abstract class for streaming images from different sources
  */
-
 class OpenCVImageLoader : public BaseOpenCVLoader {
 public:
-
     core::Params<bool> d_BGRtoRGB;
     core::DataLinkIn<Filename> d_filename;
 
-    /*!
-     * \fn OpenCVImageLoader()
-     * \brief Basic constructor
-     */
     OpenCVImageLoader()
-    : d_BGRtoRGB(_init(false,"BGRtoRGB", "BGR to RGB"))
-    , d_filename(_init("Filename", "Name of your file"))
+        : d_BGRtoRGB(_init(false, "BGRtoRGB", "Convert BGR image to RGB"))
+        , d_filename(_init("Filename", "Name of the file to load"))
     {
-        brgtorgb = true;
-
-        m_localTask.addRequirements(core::TaskRequirement_Connected::create({&d_image,&d_filename}))
-                   .addInputs(core::TaskInput_OnModification::create({&d_filename}))
-                   .addInputs(core::TaskInput_OnTaskValidation::create())
-                   .addInputs(core::TaskInput_OnParamModification::create({&d_BGRtoRGB}));
-
+        addRequirementsConnected({&d_filename});
+        addInputModification({&d_filename, &d_BGRtoRGB});
     }
 
-    /*!
-     * \fn update()
-     * \brief update function
-     */
+    //-----------------------------------------------------------------
+    // Exécuté à chaque modification
+    //-----------------------------------------------------------------
+    void on_modification(core::TaskEvent_Modification *) override {
+        // Ici le traitement à faire en cas de modification
+    }
+
+    //-----------------------------------------------------------------
+    // Validation = même comportement
+    //-----------------------------------------------------------------
+    void on_validation(core::TaskEvent_TaskValidation *) override {
+        // Ici le traitement à faire lors de la validation de la tâche
+    }
+
     void decodeImage(cv::Mat & img) override {
         Filename fn = d_filename.getValue();
-        if(d_BGRtoRGB.getValue()){
+        if(d_BGRtoRGB.getValue()) {
             cv::Mat imgRGB;
             img = cv::imread(fn);
-            if(not img.empty()){
+            if(!img.empty()){
                 cv::cvtColor(img, imgRGB, cv::COLOR_BGR2RGB);
                 img = imgRGB;
             }
-        }
-        else{
+        } else {
             img = cv::imread(fn);
         }
     }
 
-private :
-    bool brgtorgb;
+private:
+    bool brgtorgb = true;
 };
-}
 
+} // namespace assist::opencv::loader

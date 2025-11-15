@@ -20,7 +20,7 @@ namespace assist::opencv::filter {
 class OpenCVBoxFilter : public BaseOpenCVFilter {
 public:
 
-	core::DataLinkIn<std::vector<Vec4i> > d_boxes;
+    core::Params<std::vector<Vec4i> > d_boxes;
 
 	/*!
 	 * \fn OpenCVBoxFilter ()
@@ -29,10 +29,7 @@ public:
 	OpenCVBoxFilter()
     : d_boxes(_init("boxes", "boxes coordinates"))
 	{
-        m_localTask
-        .addRequirements(core::TaskRequirement_Connected::create({&d_boxes}))
-        .addInputs(core::TaskInput_OnModification::create({&d_boxes}))
-        ;
+        addInputModification({&d_boxes});
 	}
 
 	/*!

@@ -2,6 +2,8 @@
 #include <assist/opencv/data/BaseOpenCVData.h>
 #include <assist/core/components/RTScheduler.h>
 #include <assist/opencv/data/OpenCVImageData.h>
+#include <assist/core/model/nodes/SimpleTaskNode.h>
+#include <assist/core/model/tasks/TaskRequirements.h>
 
 namespace assist::opencv::streamer {
 
@@ -9,40 +11,40 @@ namespace assist::opencv::streamer {
  * \class BaseOpenCVStreamer
  * \brief Abstract class for streaming images from different sources
  */
-class BaseOpenCVStreamer : public core::TaskNode {
+class BaseOpenCVStreamer
+    : public core::SimpleTaskNode
+    , public core::TaskRequirement<core::TaskRequirement_Connected>
+    , public core::TaskInput<core::TaskInput_OnAnySignal,core::TaskInput_OnTaskValidation>
+{
 public:
-    SignalIn<TaskEvent_Any> d_scheduler;
     core::DataOut<OpenCVImageData> d_image;
     core::DataOut<Vec2u> d_resolution;
 
-    /*!
-     * \fn BaseOpenCVStreamer()
-     * \brief Basic constructor
-     */
     BaseOpenCVStreamer()
-    : d_scheduler(initSignal(&d_scheduler, "scheduler", "Scheduler"))
-    , d_image(initDataOut(&d_image,"image", "Image"))
-    , d_resolution(initDataOut(&d_resolution, "resolution", "Image resolution"))
+    : d_image(_init("image", "Image output for streaming"))
+    , d_resolution(_init("resolution", "Image resolution (width, height)"))
     {
-        installTask("update",std::bind(&BaseOpenCVStreamer::update,this,std::placeholders::_1))
-        .addInputs(core::TaskInput_OnSignal::create({&d_scheduler}))
-        ;
-    }
-
-    /*!
-     * \fn update()
-     * \brief update function
-     */
-    virtual void update(core::TaskEvent *) {
-        cv::Mat & imgData = d_image.beginEdit().asCVMat();
-        decodeImage(imgData);
-        d_image.endEdit();
-        d_resolution.setValue(Vec2i(imgData.cols,imgData.rows));
+        core::TaskInput_OnAnySignal::setAnySignalName("scheduler");
     }
 
 protected:
-    virtual void decodeImage(cv::Mat & /*img*/) = 0;
 
+    void on_validation(core::TaskEvent_TaskValidation *) override {
+        on_any_signal();
+    }
+
+    //-----------------------------------------------------------------
+    // Called on scheduler signal
+    //-----------------------------------------------------------------
+    void on_any_signal() override
+    {
+        cv::Mat & imgData = d_image.beginEdit().asCVMat();
+        decodeImage(imgData);
+        d_image.endEdit();
+        d_resolution.setValue(Vec2i(imgData.cols, imgData.rows));
+    }
+
+    virtual void decodeImage(cv::Mat & /*img*/) = 0;
 };
 
-}
+} // namespace assist::opencv::streamer

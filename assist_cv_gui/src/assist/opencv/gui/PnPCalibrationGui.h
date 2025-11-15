@@ -8,7 +8,6 @@
 #include <assist/visual/Utils.h>
 #include <assist/visual/window/ImguiWindow.h>
 #include <assist/visual/custom_gui/BaseCustomGUI.h>
-#include <assist/core/model/TaskPolicy.h>
 #include <assist/visual/window/MainWindow.h>
 #include <assist/image/data/ProjectionTypes.h>
 #include <assist/gl/camera/BaseCamera.h>
@@ -729,7 +728,7 @@ public:
     }
 
     void drawViewSelection() {
-        ImGui::BeginChild("##intrinsic",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+        ImGui::BeginChild("##intrinsic",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
 //        ImGui::Text("Intrinsic Data:");
         ShowSelection<core::DataNode<image::IntrinsicMatrixData> >("Intrinsic Matrix",m_intrinsicData);
         ImGui::EndChild();
@@ -738,7 +737,7 @@ public:
         ImGui::Separator();
         ImGui::Spacing();
 
-        ImGui::BeginChild("##extrinsic",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+        ImGui::BeginChild("##extrinsic",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
 //        ImGui::Text("Extrinsic Data:");
         ShowSelection<core::DataNode<Rigid3d> >("Extrinsic Matrix",m_extrinsic);
         ImGui::EndChild();
@@ -747,7 +746,7 @@ public:
         ImGui::Separator();
         ImGui::Spacing();
 
-        ImGui::BeginChild("##3dposition",ImVec2(0,200),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+        ImGui::BeginChild("##3dposition",ImVec2(0,200),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
 //        ImGui::Text("3D position:");
         ShowSelection<core::DataNode<std::vector<Vec3d> > >("3D Position",m_3d_pos);
         ImGui::EndChild();
@@ -756,7 +755,7 @@ public:
         ImGui::Separator();
         ImGui::Spacing();
 
-        ImGui::BeginChild("##2dposition",ImVec2(0,200),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+        ImGui::BeginChild("##2dposition",ImVec2(0,200),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
 //        ImGui::Text("2D position:");
         ShowSelection<core::DataNode<std::vector<Vec2d> > >("2D Position",m_2d_pos);
         ImGui::EndChild();
@@ -766,7 +765,7 @@ public:
         ImGui::Spacing();
 
         double min = std::min(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
-        ImGui::BeginChild("##image",ImVec2(min,min),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+        ImGui::BeginChild("##image",ImVec2(min,min),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
 //        ImGui::Text("Image:");
         ShowSelection<core::DataNode<opencv::OpenCVImageData> >("Image",m_image);
         ImGui::EndChild();
@@ -998,7 +997,7 @@ public:
         for (unsigned i=0;i<m_image_calib_pattern_size.size();i++) {
             bool b = m_select_intrisic_calib == (int) i;
 
-            ImGui::BeginChild("##intrinsic",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Border|ImGuiChildFlags_FrameStyle);
+            ImGui::BeginChild("##intrinsic",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
 
             ImGui::PushID(m_image_calib_pattern_size.data()+i);
             if (ImGui::RadioButton("##selecmage",b)) {

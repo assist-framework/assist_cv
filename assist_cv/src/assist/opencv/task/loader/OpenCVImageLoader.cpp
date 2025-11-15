@@ -4,7 +4,11 @@
 
 namespace assist::opencv::loader  {
 
-int OpenCVImageLoaderClass= core::RegisterObject("OpenCVImageLoader")
-.add_task<OpenCVImageLoader>();
+int OpenCVImageLoaderClass= core::RegisterObject()
+.add_task<OpenCVImageLoader>(R"(* The `OpenCVImageLoader` component provides a base class for loading images
+     * from a file source. It optionally converts images from BGR to RGB and
+     * streams them as OpenCV matrices for further processing in the task graph.
+     * Inputs include the filename and a parameter controlling BGR-to-RGB conversion.)"
+);
 
 }

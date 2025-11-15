@@ -1,3 +1,5 @@
+#ifdef NOINPUT
+
 #pragma once
 
 #include <assist/core/model/nodes/TaskNode.h>
@@ -648,3 +650,4 @@ private :
 };
 }
 
+#endif
