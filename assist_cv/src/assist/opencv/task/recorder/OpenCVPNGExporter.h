@@ -24,7 +24,8 @@ public:
     core::Params<Vec2u> d_resolution;
 
     OpenCVPNGExporter()
-        : d_image_in(_init("image in", "Input image to export"))
+        : core::TaskInput_OnSignal<TaskEvent_Any>("signal")
+        , d_image_in(_init("image in", "Input image to export"))
         , d_filename(_init("Filename", "Output filename prefix for exported PNG"))
         , d_save(_init(false, "Save", "True to save image, False to skip"))
         , d_resolution(_init(Vec2u(0,0), "resolution", "Resize image to this resolution, {0,0} to keep original"))

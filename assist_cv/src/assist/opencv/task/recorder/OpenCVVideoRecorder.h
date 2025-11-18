@@ -29,7 +29,8 @@ public:
     core::Params<utils::Button> d_button_discard;
 
     OpenCVVideoRecorder()
-        : d_image_in(_init("image in", "Input image for video recording"))
+        : core::TaskInput_OnSignal<core::RTEvent>("signal")
+        , d_image_in(_init("image in", "Input image for video recording"))
         , d_filename(_init("Filename", "Output filename for the recorded video"))
         , d_resolution(_init(Vec2u(0,0), "resolution", "Resolution of video, {0,0} to keep input image size"))
         , d_button_save(_init("Save", "Click once to start recording, second time to save video"))

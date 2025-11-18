@@ -43,7 +43,8 @@ public:
  * \brief Basic constructor
  */
     OpenCVTrackerTest()
-        : d_image_out(_init("imageOut", "Image output (single-channel OpenCV image used as output)"))
+        : core::TaskInput_OnSignal<core::RTEvent>("signal")
+        , d_image_out(_init("imageOut", "Image output (single-channel OpenCV image used as output)"))
         , d_image_in(_init("imageIn", "Optional input image to draw markers on"))
         , d_image_size(_init("Image_Size", "Image size as Vec4u: [xmin,ymin,width,height] (use to create image when no input provided)"))
         , d_number_marker(_init("Number_of_Markers", "Number of markers to simulate/draw"))

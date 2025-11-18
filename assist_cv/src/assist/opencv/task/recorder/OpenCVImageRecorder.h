@@ -28,7 +28,8 @@ public:
     core::DataLinkIn<std::string> d_filename;
 
     OpenCVImageRecorder()
-        : d_image_in(_init("image_in", "Input image to save"))
+        : core::TaskInput_OnAnySignal("signal")
+        , d_image_in(_init("image_in", "Input image to save"))
         , d_filename(_init("filename", "Name of the file to save, e.g., /home/.../image.jpg"))
     {
         addRequirementsConnected({&d_image_in, &d_filename});

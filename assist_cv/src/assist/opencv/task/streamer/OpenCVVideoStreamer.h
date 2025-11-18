@@ -18,6 +18,7 @@
 //#include <sofa/helper/system/FileRepository.h>
 #include <assist/core/type/FileName.h>
 
+#include "assist/core/model/tasks/TaskInputs.h"
 #include "assist/opencv/task/BaseOpenCVStreamer.h"
 
 #include <sys/sysinfo.h>
@@ -38,7 +39,8 @@ public:
      * \brief Basic constructor
      */
     OpenCVVideoStreamer()
-    : d_filename(_init("Filename", "Name of your file"))
+    : core::TaskInput_OnAnySignal("signal")
+    , d_filename(_init("Filename", "Name of your file"))
     {
         isstreaming = true;
         update_filename = false;
