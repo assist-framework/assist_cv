@@ -20,20 +20,18 @@ namespace assist::opencv::recorder {
  */
 class OpenCVImageRecorder
     : public core::SimpleTaskNode
-    , public core::TaskRequirement<core::TaskRequirement_Connected>
-    , public core::TaskInput<core::TaskInput_OnAnySignal>
+, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal>
 {
 public:
     core::DataLinkIn<OpenCVImageData> d_image_in;
     core::DataLinkIn<std::string> d_filename;
 
     OpenCVImageRecorder()
-        : core::TaskInput_OnAnySignal("signal")
+        : core::TaskInput_OnAnySignal("Save")
         , d_image_in(_init("image_in", "Input image to save"))
         , d_filename(_init("filename", "Name of the file to save, e.g., /home/.../image.jpg"))
     {
         addRequirementsConnected({&d_image_in, &d_filename});
-        TaskInput_OnAnySignal::setAnySignalName("Save");
         save_compte = 0;
     }
 

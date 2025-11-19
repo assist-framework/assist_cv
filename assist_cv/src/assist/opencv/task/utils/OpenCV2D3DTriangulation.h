@@ -20,10 +20,8 @@ namespace assist::opencv::utils {
  * \class OpenCV2D3DTriangulation
  * \brief Converts 2D positions from two cameras into 3D points using triangulation
  */
-class OpenCV2D3DTriangulation
-    : public core::SimpleTaskNode
-    , public core::TaskRequirement<core::TaskRequirement_Connected>
-    , public core::TaskInput<core::TaskInput_OnModification>
+class OpenCV2D3DTriangulation : public core::SimpleTaskNode
+    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification>
 {
 public:
     core::DataLinkIn<std::vector<Vector2>> d_cam1_points;

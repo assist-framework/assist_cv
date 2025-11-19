@@ -14,8 +14,7 @@ namespace assist::opencv::calibration {
 
 class OpenCVStereoCalibrator
     : public core::SimpleTaskNode
-    , public core::TaskRequirement<core::TaskRequirement_Connected>
-    , public core::TaskInput<core::TaskInput_OnModification>
+, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification>
 {
 public:
     DataLinkIn<std::vector<Vector3>> d_obj_points;

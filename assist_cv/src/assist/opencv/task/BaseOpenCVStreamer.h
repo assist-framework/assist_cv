@@ -1,4 +1,5 @@
 #pragma once
+#include "assist/core/model/tasks/TaskInputs.h"
 #include <assist/opencv/data/BaseOpenCVData.h>
 #include <assist/core/components/RTScheduler.h>
 #include <assist/opencv/data/OpenCVImageData.h>
@@ -13,19 +14,17 @@ namespace assist::opencv::streamer {
  */
 class BaseOpenCVStreamer
     : public core::SimpleTaskNode
-    , public core::TaskRequirement<core::TaskRequirement_Connected>
-    , public core::TaskInput<core::TaskInput_OnAnySignal,core::TaskInput_OnTaskValidation>
+, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal,core::TaskInput_OnTaskValidation>
 {
 public:
     core::DataOut<OpenCVImageData> d_image;
     core::DataOut<Vec2u> d_resolution;
 
     BaseOpenCVStreamer()
-    : d_image(_init("image", "Image output for streaming"))
+    : core::TaskInput_OnAnySignal("scheduler")
+    , d_image(_init("image", "Image output for streaming"))
     , d_resolution(_init("resolution", "Image resolution (width, height)"))
-    {
-        core::TaskInput_OnAnySignal::setAnySignalName("scheduler");
-    }
+    {}
 
 protected:
 

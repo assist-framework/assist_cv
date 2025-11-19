@@ -12,10 +12,8 @@
 
 namespace assist::opencv::recorder {
 
-class OpenCVPNGExporter
-    : public core::SimpleTaskNode
-    , public core::TaskRequirement<core::TaskRequirement_Connected>
-    , public core::TaskInput<core::TaskInput_OnSignal<TaskEvent_Any>>
+class OpenCVPNGExporter : public core::SimpleTaskNode
+    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnSignal<TaskEvent_Any>>
 {
 public:
     core::DataLinkIn<OpenCVImageData> d_image_in;
@@ -24,14 +22,13 @@ public:
     core::Params<Vec2u> d_resolution;
 
     OpenCVPNGExporter()
-        : core::TaskInput_OnSignal<TaskEvent_Any>("signal")
+        : core::TaskInput_OnSignal<TaskEvent_Any>("scheduler")
         , d_image_in(_init("image in", "Input image to export"))
         , d_filename(_init("Filename", "Output filename prefix for exported PNG"))
         , d_save(_init(false, "Save", "True to save image, False to skip"))
         , d_resolution(_init(Vec2u(0,0), "resolution", "Resize image to this resolution, {0,0} to keep original"))
     {
         addRequirementsConnected({&d_image_in, &d_filename});
-        core::TaskInput_OnSignal<TaskEvent_Any>::setSignalName("scheduler");
     }
 
 protected:

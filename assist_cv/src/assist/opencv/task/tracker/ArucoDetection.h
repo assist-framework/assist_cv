@@ -23,10 +23,8 @@ namespace assist::opencv::aruco {
 typedef enum { ARUCO, CHARUCO } Generate;
 typedef enum { MANUAL, AUTOMATIC } Calibration;
 
-class ArucoDetection
-    : public core::SimpleTaskNode
-    , public core::TaskRequirement<core::TaskRequirement_Connected>
-    , public core::TaskInput<core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
+class ArucoDetection : public core::SimpleTaskNode
+    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
 {
 public:
     core::DataLinkIn<OpenCVImageData> d_inputImage;

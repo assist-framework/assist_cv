@@ -43,7 +43,9 @@ public:
         initialisation = true;
         use_seq_image = false;
 
+        #ifdef NOINPUT
         d_seqImage.add_callback([this]() { update_seq_image(); });
+        #endif
     }
 
     void update_seq_image() {

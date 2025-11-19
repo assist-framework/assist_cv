@@ -22,8 +22,7 @@ typedef enum {
 
 class ComputeTransformation
     : public core::SimpleTaskNode
-    , public core::TaskRequirement<core::TaskRequirement_Connected>
-    , public core::TaskInput<core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
+, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
 {
 public:
     core::DataLinkIn<std::vector<double>> d_rotationBase;
@@ -63,7 +62,9 @@ public:
     {
         addRequirementsConnected({&d_rotationBase, &d_translationBase});
         addInputModification({&d_rotationBase, &d_translationBase});
+        #ifdef NOINPUT
         d_computeHandEye.add_callback([this]() { this->CalibrateHandEye(); });
+        #endif
     }
 
     //-----------------------------------------------------------------

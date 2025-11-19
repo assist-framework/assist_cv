@@ -12,8 +12,7 @@ namespace assist::opencv {
 * \brief Abstract base class for OpenCV filters. Inherit from this to implement custom filters.
 */
 class BaseOpenCVFilter : public core::SimpleTaskNode
-    , public core::TaskRequirement<core::TaskRequirement_Connected, core::TaskRequirement_DataValid>
-    , public core::TaskInput<core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
+, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskRequirement_DataValid, core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
 {
 public:
     core::DataLinkIn<OpenCVImageData> d_imageIn;

@@ -24,10 +24,8 @@
 
 namespace assist::opencv::LiverMarkerTracker {
 
-class OpenCVTrackerTest
-        : public core::SimpleTaskNode
-        , public core::TaskRequirement<core::TaskRequirement_Connected>
-        , public core::TaskInput<core::TaskInput_OnSignal<core::RTEvent>, core::TaskInput_OnTaskValidation> {
+class OpenCVTrackerTest : public core::SimpleTaskNode
+    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnSignal<core::RTEvent>, core::TaskInput_OnTaskValidation> {
 public:
     core::DataLinkOut<OpenCVImageData> d_image_out;
     core::DataLinkIn<OpenCVImageData> d_image_in;
@@ -43,7 +41,7 @@ public:
  * \brief Basic constructor
  */
     OpenCVTrackerTest()
-        : core::TaskInput_OnSignal<core::RTEvent>("signal")
+        : core::TaskInput_OnSignal<core::RTEvent>("scheduler")
         , d_image_out(_init("imageOut", "Image output (single-channel OpenCV image used as output)"))
         , d_image_in(_init("imageIn", "Optional input image to draw markers on"))
         , d_image_size(_init("Image_Size", "Image size as Vec4u: [xmin,ymin,width,height] (use to create image when no input provided)"))
@@ -55,7 +53,6 @@ public:
     {
         lenght = 0;
         addRequirementsConnected({&d_image_out});
-        core::TaskInput_OnSignal<core::RTEvent>::setSignalName("scheduler");
     }
 
     // Called when scheduler signal arrives

@@ -16,10 +16,8 @@
 
 namespace assist::opencv::recorder {
 
-class OpenCVVideoRecorder
-    : public core::SimpleTaskNode
-    , public core::TaskRequirement<core::TaskRequirement_Connected>
-    , public core::TaskInput<core::TaskInput_OnSignal<core::RTEvent>>
+class OpenCVVideoRecorder : public core::SimpleTaskNode
+    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnSignal<core::RTEvent>>
 {
 public:
     core::DataLinkIn<OpenCVImageData> d_image_in;
@@ -29,7 +27,7 @@ public:
     core::Params<utils::Button> d_button_discard;
 
     OpenCVVideoRecorder()
-        : core::TaskInput_OnSignal<core::RTEvent>("signal")
+        : core::TaskInput_OnSignal<core::RTEvent>("scheduler")
         , d_image_in(_init("image in", "Input image for video recording"))
         , d_filename(_init("Filename", "Output filename for the recorded video"))
         , d_resolution(_init(Vec2u(0,0), "resolution", "Resolution of video, {0,0} to keep input image size"))
@@ -37,7 +35,6 @@ public:
         , d_button_discard(_init("Discard", "Click to cancel recording and delete current frames"))
     {
         addRequirementsConnected({&d_image_in});
-        core::TaskInput_OnSignal<core::RTEvent>::setSignalName("scheduler");
 
         save_compte = -1;
         discard_compte = 0;
@@ -45,8 +42,10 @@ public:
         isrecording = false;
         discard = false;
 
+        #ifdef NOINPUT
         d_button_save.add_callback([this]() { save(); });
         d_button_discard.add_callback([this]() { discard_detection(); });
+        #endif
     }
 
 protected:
