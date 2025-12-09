@@ -42,10 +42,8 @@ public:
         isrecording = false;
         discard = false;
 
-        #ifdef NOINPUT
         d_button_save.add_callback([this]() { save(); });
         d_button_discard.add_callback([this]() { discard_detection(); });
-        #endif
     }
 
 protected:

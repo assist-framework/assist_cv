@@ -62,9 +62,8 @@ public:
     {
         addRequirementsConnected({&d_rotationBase, &d_translationBase});
         addInputModification({&d_rotationBase, &d_translationBase});
-        #ifdef NOINPUT
+
         d_computeHandEye.add_callback([this]() { this->CalibrateHandEye(); });
-        #endif
     }
 
     //-----------------------------------------------------------------

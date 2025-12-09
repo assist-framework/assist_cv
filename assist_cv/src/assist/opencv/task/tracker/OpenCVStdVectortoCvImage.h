@@ -50,9 +50,8 @@ public:
         addRequirementsConnected({&d_image_out,&d_vector_in});
         addInputModification({&d_vector_in,&d_resolution,&d_size,&d_transposition,&d_normalization});
         // bind scheduler/name not required for modification inputs
-        #ifdef NOINPUT
+
         d_resolution.add_callback([this](){ changeresolution = true; });
-        #endif
     }
 
     //-----------------------------------------------------------------
