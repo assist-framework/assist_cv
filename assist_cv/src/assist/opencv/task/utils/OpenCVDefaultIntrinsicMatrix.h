@@ -1,11 +1,9 @@
-#ifdef NOINPUT
-
 #pragma once
 
 #include <assist/opencv/data/OpenCVImageData.h>
 
 #include <assist/core/model/nodes/TaskNode.h>
-#include <assist/core/model/TaskPolicy.h>
+#include <assist/core/model/tasks/TaskPolicy.h>
 
 namespace assist::opencv::utils {
 
@@ -22,22 +20,20 @@ public:
     DataOut<assist::image::IntrinsicMatrixData> d_intrinsicMatrix;
 
     OpenCVDefaultIntrinsicMatrix()
-        : d_resolution(initLink(&d_resolution, "Resolution Point","Resolution"))
-        , d_image_in(initLink(&d_image_in, "Image In","Image In"))
-        , d_intrinsicMatrix(initLink(&d_intrinsicMatrix,"imageIn", "Image input"))
+        : d_resolution(_init("Resolution Point","Resolution"))
+        , d_image_in(_init("Image In","Image In"))
+        , d_intrinsicMatrix(_init("imageIn", "Image input"))
     {
-        installTask("setIntrinsicsMatrixwithResolution",std::bind(&OpenCVDefaultIntrinsicMatrix::setIntrinsicsMatrixwithResolution,this,std::placeholders::_1))
-                .addRequirements(core::TaskRequirement_Connected::create({&d_resolution,&d_intrinsicMatrix}))
-                .addInputs(core::TaskInput_OnModification::create({&d_resolution}))
-                ;
+        installTask("setFromResolution","set Intrinsics Matrix with Resolution")
+        .addRequirement<core::TaskRequirement_Connected>(&d_resolution)
+        .addInput<core::TaskInput_OnModification>(core::make_trampoline<&OpenCVDefaultIntrinsicMatrix::setIntrinsicsMatrixwithResolution>(),this,&d_resolution);
 
-        installTask("setIntrinsicsMatrixwithImage",std::bind(&OpenCVDefaultIntrinsicMatrix::setIntrinsicsMatrixwithImage,this,std::placeholders::_1))
-                .addRequirements(core::TaskRequirement_Connected::create({&d_image_in,&d_intrinsicMatrix}))
-                .addInputs(core::TaskInput_OnModification::create({&d_image_in}))
-                ;
+        installTask("setFromImage","set Intrinsics Matrix with Image")
+        .addRequirement<core::TaskRequirement_Connected>(&d_image_in)
+        .addInput<core::TaskInput_OnModification>(core::make_trampoline<&OpenCVDefaultIntrinsicMatrix::setIntrinsicsMatrixwithResolution>(),this,&d_image_in);
     }
 
-    void setIntrinsicsMatrixwithResolution(core::TaskEvent *) {
+    void setIntrinsicsMatrixwithResolution(core::TaskEvent_Modification *) {
 
         int w = d_resolution.getValue()[0];
         int h = d_resolution.getValue()[1];
@@ -55,7 +51,7 @@ public:
         d_intrinsicMatrix.setValue(M);
     }
 
-    void setIntrinsicsMatrixwithImage(core::TaskEvent *) {
+    void setIntrinsicsMatrixwithImage(core::TaskEvent_Modification *) {
 
         int w = d_image_in.getValue().width();
         int h = d_image_in.getValue().height();
@@ -76,5 +72,3 @@ public:
 };
 
 }
-
-#endif
