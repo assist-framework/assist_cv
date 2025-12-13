@@ -26,11 +26,11 @@ public:
     {
         installTask("setFromResolution","set Intrinsics Matrix with Resolution")
         .addRequirement<core::TaskRequirement_Connected>(&d_resolution)
-        .addInput<core::TaskInput_OnModification>(core::make_trampoline<&OpenCVDefaultIntrinsicMatrix::setIntrinsicsMatrixwithResolution>(),this,&d_resolution);
+        .addInput<core::TaskInput_OnModification>(core::make_trampoline<&OpenCVDefaultIntrinsicMatrix::setIntrinsicsMatrixwithResolution>(this),&d_resolution);
 
         installTask("setFromImage","set Intrinsics Matrix with Image")
         .addRequirement<core::TaskRequirement_Connected>(&d_image_in)
-        .addInput<core::TaskInput_OnModification>(core::make_trampoline<&OpenCVDefaultIntrinsicMatrix::setIntrinsicsMatrixwithResolution>(),this,&d_image_in);
+        .addInput<core::TaskInput_OnModification>(core::make_trampoline<&OpenCVDefaultIntrinsicMatrix::setIntrinsicsMatrixwithResolution>(this),&d_image_in);
     }
 
     void setIntrinsicsMatrixwithResolution(core::TaskEvent_Modification *) {
