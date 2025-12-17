@@ -18,16 +18,15 @@ namespace assist::opencv::recorder {
  * \class OpenCVImageRecorder
  * \brief Node for saving images to disk when a button is pressed
  */
-class OpenCVImageRecorder
-    : public core::SimpleTaskNode
-, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal>
+class OpenCVImageRecorder : public core::SimpleTaskNode
+                          , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal>
 {
 public:
     core::DataLinkIn<OpenCVImageData> d_image_in;
     core::DataLinkIn<std::string> d_filename;
 
     OpenCVImageRecorder()
-        : core::TaskInput_OnAnySignal("Save")
+        : core::TaskInput_OnAnySignal("Save","Signal running the task")
         , d_image_in(_init("image_in", "Input image to save"))
         , d_filename(_init("filename", "Name of the file to save, e.g., /home/.../image.jpg"))
     {

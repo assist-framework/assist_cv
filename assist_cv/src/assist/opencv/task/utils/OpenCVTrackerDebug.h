@@ -37,20 +37,20 @@ protected:
     // Executed when input image or positions are modified
     //-----------------------------------------------------------------
     void on_modification(core::TaskEvent_Modification *) override {
-        execute(nullptr);
+        execute();
     }
 
     //-----------------------------------------------------------------
     // Executed on task validation (same behaviour)
     //-----------------------------------------------------------------
     void on_validation(core::TaskEvent_TaskValidation *) override {
-        execute(nullptr);
+        execute();
     }
 
     //-----------------------------------------------------------------
     // Core processing
     //-----------------------------------------------------------------
-    void execute(core::TaskEvent *) {
+    void execute() {
         const std::vector<Vec2i> & in = d_in.getValue();
         const cv::Mat & in_image = d_imageIn.getValue().asCVMat();
         cv::Mat & out_image = d_imageOut.beginEdit().asCVMat();

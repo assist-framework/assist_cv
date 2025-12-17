@@ -129,7 +129,7 @@ public:
         }
     }
 
-    void connection(core::TaskEvent *){
+    void connection(){
         m_connected = true;
     }
 

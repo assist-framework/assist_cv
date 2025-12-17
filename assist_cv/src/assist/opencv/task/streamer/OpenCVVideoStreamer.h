@@ -39,7 +39,7 @@ public:
      * \brief Basic constructor
      */
     OpenCVVideoStreamer()
-    : core::TaskInput_OnAnySignal("signal")
+    : core::TaskInput_OnAnySignal("signal","Signal running the task")
     , d_filename(_init("Filename", "Name of your file"))
     {
         isstreaming = true;
@@ -48,7 +48,7 @@ public:
         initialisation = true;
     }
 
-    void stream(core::TaskEvent *){
+    void stream() {
         isstreaming = true;
         update_filename = true;
         initialisation = true;

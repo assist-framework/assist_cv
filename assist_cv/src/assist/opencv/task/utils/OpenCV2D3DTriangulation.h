@@ -21,7 +21,7 @@ namespace assist::opencv::utils {
  * \brief Converts 2D positions from two cameras into 3D points using triangulation
  */
 class OpenCV2D3DTriangulation : public core::SimpleTaskNode
-    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification>
+                              , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification>
 {
 public:
     core::DataLinkIn<std::vector<Vector2>> d_cam1_points;
@@ -46,13 +46,6 @@ protected:
     // Executed when inputs are modified
     //-----------------------------------------------------------------
     void on_modification(core::TaskEvent_Modification *) override {
-        update(nullptr);
-    }
-
-    //-----------------------------------------------------------------
-    // Core processing
-    //-----------------------------------------------------------------
-    void update(core::TaskEvent *) {
         const std::vector<Vector2>& cam1_pts = d_cam1_points.getValue();
         const std::vector<Vector2>& cam2_pts = d_cam2_points.getValue();
 

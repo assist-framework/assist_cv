@@ -17,7 +17,7 @@
 namespace assist::opencv::recorder {
 
 class OpenCVVideoRecorder : public core::SimpleTaskNode
-    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnSignal<core::RTEvent>>
+                          , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal>
 {
 public:
     core::DataLinkIn<OpenCVImageData> d_image_in;
@@ -27,7 +27,7 @@ public:
     core::Params<utils::Button> d_button_discard;
 
     OpenCVVideoRecorder()
-        : core::TaskInput_OnSignal<core::RTEvent>("scheduler")
+        : core::TaskInput_OnAnySignal("scheduler","Signal running the task")
         , d_image_in(_init("image in", "Input image for video recording"))
         , d_filename(_init("Filename", "Output filename for the recorded video"))
         , d_resolution(_init(Vec2u(0,0), "resolution", "Resolution of video, {0,0} to keep input image size"))
@@ -47,7 +47,7 @@ public:
     }
 
 protected:
-    void on_signal(core::RTEvent *) override {
+    void on_any_signal() override {
         if(save_compte == 1){
             if(!isrecording){
                 std::cout << "\n____________________________________________________________________" << std::endl;

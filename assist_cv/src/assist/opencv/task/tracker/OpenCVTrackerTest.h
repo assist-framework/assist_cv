@@ -25,7 +25,7 @@
 namespace assist::opencv::LiverMarkerTracker {
 
 class OpenCVTrackerTest : public core::SimpleTaskNode
-    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnSignal<core::RTEvent>, core::TaskInput_OnTaskValidation> {
+    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal, core::TaskInput_OnTaskValidation> {
 public:
     core::DataLinkOut<OpenCVImageData> d_image_out;
     core::DataLinkIn<OpenCVImageData> d_image_in;
@@ -41,7 +41,7 @@ public:
  * \brief Basic constructor
  */
     OpenCVTrackerTest()
-        : core::TaskInput_OnSignal<core::RTEvent>("scheduler")
+        : core::TaskInput_OnAnySignal("scheduler","Signal running the task")
         , d_image_out(_init("imageOut", "Image output (single-channel OpenCV image used as output)"))
         , d_image_in(_init("imageIn", "Optional input image to draw markers on"))
         , d_image_size(_init("Image_Size", "Image size as Vec4u: [xmin,ymin,width,height] (use to create image when no input provided)"))
@@ -56,7 +56,7 @@ public:
     }
 
     // Called when scheduler signal arrives
-    void on_signal(core::RTEvent *) override {
+    void on_any_signal() override {
         OpenCVImageData & image_out = d_image_out.beginEdit();
 
         std::random_device rd;
@@ -225,7 +225,7 @@ public:
 
     // Validation triggers same behavior as a scheduler signal
     void on_validation(core::TaskEvent_TaskValidation *) override {
-        on_signal(nullptr);
+        on_any_signal();
     }
 
 private:

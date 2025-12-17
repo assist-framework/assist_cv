@@ -23,7 +23,7 @@
 namespace assist::opencv::Tools {
 
 class OpenCVStdVectortoCvImage : public core::SimpleTaskNode
-    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
+                               , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
 {
 public:
     core::DataLinkIn<std::vector<double>> d_vector_in;
@@ -58,20 +58,20 @@ public:
     // Executed when vector or parameters are modified
     //-----------------------------------------------------------------
     void on_modification(core::TaskEvent_Modification *) override {
-        execute(nullptr);
+        execute();
     }
 
     //-----------------------------------------------------------------
     // Executed on task validation (same behaviour)
     //-----------------------------------------------------------------
     void on_validation(core::TaskEvent_TaskValidation *) override {
-        execute(nullptr);
+        execute();
     }
 
     //-----------------------------------------------------------------
     // Core processing (kept as in original)
     //-----------------------------------------------------------------
-    void execute(core::TaskEvent *) {
+    void execute() {
         Vec2u resolution = d_resolution.getValue();
         std::vector<double> vec = d_vector_in.getValue();
         Vec2u sizeofimage = d_size.getValue();

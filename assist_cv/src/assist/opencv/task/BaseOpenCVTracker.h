@@ -10,9 +10,8 @@
 
 namespace assist::opencv {
 
-class BaseOpenCVTracker
-    : public core::SimpleTaskNode
-, public core::TaskPolicy<core::TaskRequirement_Connected,core::TaskRequirement_DataValid, core::TaskInput_OnModification,core::TaskInput_OnTaskValidation>
+class BaseOpenCVTracker : public core::SimpleTaskNode
+                        , public core::TaskPolicy<core::TaskRequirement_Connected,core::TaskRequirement_DataValid, core::TaskInput_OnModification,core::TaskInput_OnTaskValidation>
 {
 public:
 
@@ -23,9 +22,6 @@ public:
     BaseOpenCVTracker()
     : d_out(_init("out", "Output 2D positions of the tracker"))
 	{
-//        installTask({ &d_out}, std::bind(&BaseOpenCVTracker::execute,this));
-//                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_imageOut});
-
 //        d_out.addOption(core::LinkOption::REQUIRED);
 	}
 

@@ -13,7 +13,7 @@
 namespace assist::opencv::recorder {
 
 class OpenCVPNGExporter : public core::SimpleTaskNode
-    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnSignal<TaskEvent_Any>>
+                        , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal>
 {
 public:
     core::DataLinkIn<OpenCVImageData> d_image_in;
@@ -22,7 +22,7 @@ public:
     core::Params<Vec2u> d_resolution;
 
     OpenCVPNGExporter()
-        : core::TaskInput_OnSignal<TaskEvent_Any>("scheduler")
+        : core::TaskInput_OnAnySignal("scheduler","Signal running the task")
         , d_image_in(_init("image in", "Input image to export"))
         , d_filename(_init("Filename", "Output filename prefix for exported PNG"))
         , d_save(_init(false, "Save", "True to save image, False to skip"))
@@ -32,7 +32,7 @@ public:
     }
 
 protected:
-    void on_signal(TaskEvent_Any *) override {
+    void on_any_signal() override {
         if(!d_save.getValue())
             return;
 
