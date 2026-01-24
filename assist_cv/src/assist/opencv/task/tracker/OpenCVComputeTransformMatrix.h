@@ -10,10 +10,10 @@
 
 namespace assist::opencv::LiverMarkerTracker {
 
-class OpenCVComputeTransformMatrix
-    : public core::SimpleTaskNode
-, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
-{
+class OpenCVComputeTransformMatrix : public core::SimpleTaskNode
+                                   , public core::TaskRequirement_Connected
+                                   , public core::TaskInput_OnModification
+                                   , public core::TaskInput_OnTaskValidation {
 public:
     core::DataLinkIn<std::vector<Vec3d>> d_tracker_markers_3D_old;
     core::DataLinkIn<std::vector<Vec3d>> d_tracker_markers_3D_new;

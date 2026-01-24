@@ -10,10 +10,10 @@ namespace assist::opencv::loader {
  * \class BaseOpenCVLoader
  * \brief Abstract class for loading images from different sources
  */
-class BaseOpenCVLoader
-    : public core::SimpleTaskNode
-, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnTaskValidation,core::TaskInput_OnModification>
-{
+class BaseOpenCVLoader : public core::SimpleTaskNode
+                       , public core::TaskRequirement_Connected
+                       , public core::TaskInput_OnTaskValidation
+                       , public core::TaskInput_OnModification {
 public:
     core::DataLinkOut<OpenCVImageData> d_image;
     core::DataOut<Vec2u> d_resolution;

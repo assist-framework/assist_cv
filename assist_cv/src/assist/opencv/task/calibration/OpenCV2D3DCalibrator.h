@@ -14,10 +14,10 @@ namespace assist::opencv::calibration {
  * \class OpenCV2D3DCalibrator
  * \brief Computes the extrinsic camera matrix from 3D-2D point correspondences using OpenCV's solvePnP.
  */
-class OpenCV2D3DCalibrator
-    : public core::SimpleTaskNode
-, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
-{
+class OpenCV2D3DCalibrator : public core::SimpleTaskNode
+                           , public core::TaskRequirement_Connected
+                           , public core::TaskInput_OnModification
+                           , public core::TaskInput_OnTaskValidation {
 public:
     core::DataLinkIn<std::vector<Vector3>> d_markers3d;
     core::DataLinkIn<std::vector<Vec2i>> d_markers2d;

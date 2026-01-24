@@ -1,9 +1,7 @@
 #pragma once
 
 #include <assist/opencv/data/OpenCVImageData.h>
-
 #include <assist/core/model/nodes/TaskNode.h>
-#include <assist/core/model/tasks/TaskPolicy.h>
 
 namespace assist::opencv::utils {
 
@@ -23,7 +21,8 @@ public:
     // Task: from resolution
     // ==============================
     class SetFromResolutionTask : public core::LocalTask
-                                , public core::TaskPolicy<core::TaskRequirement_Connected,core::TaskInput_OnModification> {
+                                , public core::TaskRequirement_Connected
+                                , public core::TaskInput_OnModification {
     public:
         DataLinkIn<Vec2u>& d_resolution;
         DataOut<assist::image::IntrinsicMatrixData>& d_intrinsicMatrix;
@@ -57,7 +56,8 @@ public:
     // Task: from image
     // ==============================
     class SetFromImageTask : public core::LocalTask
-                           , public core::TaskPolicy<core::TaskRequirement_Connected,core::TaskInput_OnModification> {
+                           , public core::TaskRequirement_Connected
+                           , public core::TaskInput_OnModification {
     public:
         DataLinkIn<OpenCVImageData>& d_image_in;
         DataOut<assist::image::IntrinsicMatrixData>& d_intrinsicMatrix;

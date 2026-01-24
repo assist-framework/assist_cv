@@ -43,8 +43,7 @@ public:
      * \brief default constructor
      */
     OpenCVCameraStreamer()
-    : core::TaskInput_OnAnySignal("signal","Signal running the task")
-    , d_cameraId(initParams(&d_cameraId, 0, "cameraID", "this"))
+    : d_cameraId(initParams(&d_cameraId, 0, "cameraID", "this"))
     , d_autofocusOff(initParams(&d_autofocusOff, true, "autofocusOff", "disable autofocus"))
     , d_colorSpaceConvert(initParams(&d_colorSpaceConvert, 4, "colorSpaceConvert", "color Space Convert"))
     , d_height(initParams(&d_height, 640, "Height", "Height of the image"))

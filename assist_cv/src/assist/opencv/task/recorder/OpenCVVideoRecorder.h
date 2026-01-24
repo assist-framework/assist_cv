@@ -17,8 +17,8 @@
 namespace assist::opencv::recorder {
 
 class OpenCVVideoRecorder : public core::SimpleTaskNode
-                          , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal>
-{
+                          , public core::TaskRequirement_Connected
+                          , public core::TaskInput_OnAnySignal {
 public:
     core::DataLinkIn<OpenCVImageData> d_image_in;
     core::Params<std::string> d_filename;

@@ -23,8 +23,9 @@
 namespace assist::opencv::Tools {
 
 class OpenCVStdVectortoCvImage : public core::SimpleTaskNode
-                               , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
-{
+                               , public core::TaskRequirement_Connected
+                               , public core::TaskInput_OnModification
+                               , public core::TaskInput_OnTaskValidation {
 public:
     core::DataLinkIn<std::vector<double>> d_vector_in;
     core::Params<bool> d_transposition;

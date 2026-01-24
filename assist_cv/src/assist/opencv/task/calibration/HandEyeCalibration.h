@@ -9,10 +9,10 @@
 
 namespace assist::opencv::calibration {
 
-class HandEyeCalibration
-    : public core::SimpleTaskNode
-    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
-{
+class HandEyeCalibration : public core::SimpleTaskNode
+                         , public core::TaskRequirement_Connected
+                         , public core::TaskInput_OnModification
+                         , public core::TaskInput_OnTaskValidation {
 public:
     core::DataLinkIn<std::vector<Rigid3d>> d_robotBase_endEffector;
     core::DataLinkIn<std::vector<Rigid3d>> d_opticalBase_marker;

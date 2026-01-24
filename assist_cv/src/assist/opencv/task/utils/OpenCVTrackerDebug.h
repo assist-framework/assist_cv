@@ -15,8 +15,10 @@
 namespace assist::opencv {
 
 class OpenCVTrackerDebug : public core::SimpleTaskNode
-    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskRequirement_DataValid, core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
-{
+                         , public core::TaskRequirement_Connected
+                         , public core::TaskRequirement_DataValid
+                         , public core::TaskInput_OnModification
+                         , public core::TaskInput_OnTaskValidation {
 public:
     core::DataLinkIn<OpenCVImageData> d_imageIn;
     core::DataLinkOut<OpenCVImageData> d_imageOut;

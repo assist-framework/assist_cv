@@ -17,8 +17,9 @@ namespace assist::opencv::LiverMarkerTracker {
  * \brief Draws real and tracker marker points on an input image and outputs the annotated image.
  */
 class OpenCVPrintMarkers : public core::SimpleTaskNode
-    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
-{
+                         , public core::TaskRequirement_Connected
+                         , public core::TaskInput_OnModification
+                         , public core::TaskInput_OnTaskValidation {
 public:
     core::DataLinkIn<std::vector<Vec2i>> d_real_markers;
     core::DataLinkIn<std::vector<Vec2i>> d_tracker_markers;

@@ -13,8 +13,8 @@
 namespace assist::opencv::recorder {
 
 class OpenCVPNGExporter : public core::SimpleTaskNode
-                        , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal>
-{
+                        , public core::TaskRequirement_Connected
+                        , public core::TaskInput_OnAnySignal {
 public:
     core::DataLinkIn<OpenCVImageData> d_image_in;
     core::DataLinkIn<std::string> d_filename;

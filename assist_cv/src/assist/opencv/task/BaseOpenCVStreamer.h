@@ -12,16 +12,16 @@ namespace assist::opencv::streamer {
  * \class BaseOpenCVStreamer
  * \brief Abstract class for streaming images from different sources
  */
-class BaseOpenCVStreamer
-    : public core::SimpleTaskNode
-, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnAnySignal,core::TaskInput_OnTaskValidation>
-{
+class BaseOpenCVStreamer : public core::SimpleTaskNode
+                         , public core::TaskRequirement_Connected
+                         , public core::TaskInput_OnAnySignal
+                         , public core::TaskInput_OnTaskValidation {
 public:
     core::DataOut<OpenCVImageData> d_image;
     core::DataOut<Vec2u> d_resolution;
 
     BaseOpenCVStreamer()
-    : core::TaskInput_OnAnySignal("scheduler")
+    : core::TaskInput_OnAnySignal("scheduler","scheduler runnin the streamer")
     , d_image(_init("image", "Image output for streaming"))
     , d_resolution(_init("resolution", "Image resolution (width, height)"))
     {}

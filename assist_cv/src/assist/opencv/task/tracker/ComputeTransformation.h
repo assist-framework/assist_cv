@@ -20,10 +20,10 @@ typedef enum {
     AUTOMATIC
 } Calibration;
 
-class ComputeTransformation
-    : public core::SimpleTaskNode
-, public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification, core::TaskInput_OnTaskValidation>
-{
+class ComputeTransformation : public core::SimpleTaskNode
+                            , public core::TaskRequirement_Connected
+                            , public core::TaskInput_OnModification
+                            , public core::TaskInput_OnTaskValidation {
 public:
     core::DataLinkIn<std::vector<double>> d_rotationBase;
     core::DataLinkIn<std::vector<double>> d_translationBase;

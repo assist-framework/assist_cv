@@ -32,11 +32,10 @@ public:
     core::Params<std::string> d_file;
 
     OpenCVPngStreamer()
-        : core::TaskInput_OnAnySignal("signal","Signal running the task")
-        , d_directoryname(_init("directory", "Directory name containing PNG images"))
-        , d_seqImage(_init(Vec2u(0,0), "seqImage", "Range of image sequence to stream"))
-        , d_extremum(_init(Vec2u(0,0), "extremum", "Min and max of image sequence"))
-        , d_file(_init("file", "Base name of the current file sequence"))
+    : d_directoryname(_init("directory", "Directory name containing PNG images"))
+    , d_seqImage(_init(Vec2u(0,0), "seqImage", "Range of image sequence to stream"))
+    , d_extremum(_init(Vec2u(0,0), "extremum", "Min and max of image sequence"))
+    , d_file(_init("file", "Base name of the current file sequence"))
     {
         number_of_png_file = 0;
         index = 0;

@@ -11,8 +11,8 @@ namespace assist::opencv::utils {
  * \brief Crop an input image between two specified points and output the result.
  */
 class OpenCVCropImage : public core::SimpleTaskNode
-    , public core::TaskPolicy<core::TaskRequirement_Connected, core::TaskInput_OnModification>
-{
+                      , public core::TaskRequirement_Connected
+                      , public core::TaskInput_OnModification {
 public:
     core::DataLinkIn<OpenCVImageData> d_image_in;
     core::DataLinkIn<Vec2u> d_firstpoint;
