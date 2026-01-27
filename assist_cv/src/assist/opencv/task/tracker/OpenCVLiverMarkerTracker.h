@@ -62,7 +62,7 @@ public:
      */
     OpenCVLiverMarkerTracker()
         : d_scheduler(initSignal(&d_scheduler, "scheduler", "Scheduler"))
-        , d_cameraId(initParams(&d_cameraId, 0, "cameraID", "this"))
+        , d_cameraId(_init(0, "cameraID", "this"))
         , d_image_in(initLink(&d_image_in,  "imageIn", "Image input"))
         , d_image_in_track(initLink(&d_image_in_track,"imageInTrack", "Image input to track"))
         , d_image_out(initLink(&d_image_out,"imageOut", "Image output"))
@@ -73,8 +73,8 @@ public:
         , d_number_of_markers(initLink(&d_number_of_markers, "Number of markers", "Number of markers"))
         , d_manual_markers(initLink(&d_manual_markers, "Manual markers", "Manual markers"))
         , d_detected_markers(initLink(&d_detected_markers, "detected markers", "Detected markers"))
-        , d_template_size(initParams(&d_template_size, 20, "template_size", "templatesize"))
-        , d_template_matching_size(initParams(&d_template_matching_size, 50, "template_matching_size", "search window"))
+        , d_template_size(_init(20, "template_size", "templatesize"))
+        , d_template_matching_size(_init(50, "template_matching_size", "search window"))
     {
 
         installTask("tracking",std::bind(&OpenCVLiverMarkerTracker::tracking,this,std::placeholders::_1))

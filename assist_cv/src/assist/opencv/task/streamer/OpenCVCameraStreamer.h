@@ -43,11 +43,11 @@ public:
      * \brief default constructor
      */
     OpenCVCameraStreamer()
-    : d_cameraId(initParams(&d_cameraId, 0, "cameraID", "this"))
-    , d_autofocusOff(initParams(&d_autofocusOff, true, "autofocusOff", "disable autofocus"))
-    , d_colorSpaceConvert(initParams(&d_colorSpaceConvert, 4, "colorSpaceConvert", "color Space Convert"))
-    , d_height(initParams(&d_height, 640, "Height", "Height of the image"))
-    , d_width(initParams(&d_width, 480, "Width", "Width of the image"))
+    : d_cameraId(_init(0, "cameraID", "this"))
+    , d_autofocusOff(_init(true, "autofocusOff", "disable autofocus"))
+    , d_colorSpaceConvert(_init(4, "colorSpaceConvert", "color Space Convert"))
+    , d_height(_init(640, "Height", "Height of the image"))
+    , d_width(_init(480, "Width", "Width of the image"))
     {
         auto callback = [this]() { createCapture(); };
         d_cameraId.add_callback(callback);
