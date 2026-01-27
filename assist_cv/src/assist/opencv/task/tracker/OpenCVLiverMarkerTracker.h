@@ -61,7 +61,7 @@ public:
      *
      */
     OpenCVLiverMarkerTracker()
-        : d_scheduler(initSignal(&d_scheduler, "scheduler", "Scheduler"))
+        : d_scheduler(_init(&d_scheduler, "scheduler", "Scheduler"))
         , d_cameraId(_init(0, "cameraID", "this"))
         , d_image_in(initLink(&d_image_in,  "imageIn", "Image input"))
         , d_image_in_track(initLink(&d_image_in_track,"imageInTrack", "Image input to track"))
