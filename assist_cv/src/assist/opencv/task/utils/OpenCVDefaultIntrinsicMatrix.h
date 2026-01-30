@@ -60,7 +60,8 @@ public:
         DataOut<assist::image::IntrinsicMatrixData>& d_intrinsicMatrix;
 
         SetFromImageTask(core::InitTask<OpenCVDefaultIntrinsicMatrix> const& init)
-        : core::TaskRequirement_Connected(&init.owner->d_image_in)
+        : LocalTask(init)
+        , core::TaskRequirement_Connected(&init.owner->d_image_in)
         , core::TaskInput_OnModification(&init.owner->d_image_in)
         , d_image_in(init.owner->d_image_in)
         , d_intrinsicMatrix(init.owner->d_intrinsicMatrix)
