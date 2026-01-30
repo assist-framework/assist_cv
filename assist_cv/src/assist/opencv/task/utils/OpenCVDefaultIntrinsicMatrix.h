@@ -13,10 +13,6 @@ public:
      * \brief class to give the basic intrasec matrix from an OpenCVImage or the resolution, do not use both at the same time
      */
 
-    DataLinkIn<Vec2u> d_resolution;
-    DataLinkIn<OpenCVImageData> d_image_in;
-    DataOut<assist::image::IntrinsicMatrixData> d_intrinsicMatrix;
-
     // ==============================
     // Task: from resolution
     // ==============================
@@ -27,11 +23,12 @@ public:
         DataLinkIn<Vec2u>& d_resolution;
         DataOut<assist::image::IntrinsicMatrixData>& d_intrinsicMatrix;
 
-        SetFromResolutionTask(OpenCVDefaultIntrinsicMatrix * owner)
-        : core::TaskRequirement_Connected(&owner->d_resolution)
-        , core::TaskInput_OnModification(&owner->d_resolution)
-        , d_resolution(owner->d_resolution)
-        , d_intrinsicMatrix(owner->d_intrinsicMatrix)
+        SetFromResolutionTask(core::InitTask<OpenCVDefaultIntrinsicMatrix> const& init)
+        : core::LocalTask(init)
+        , core::TaskRequirement_Connected(&init.owner->d_resolution)
+        , core::TaskInput_OnModification(&init.owner->d_resolution)
+        , d_resolution(init.owner->d_resolution)
+        , d_intrinsicMatrix(init.owner->d_intrinsicMatrix)
         {}
 
         void on_modification(core::TaskEvent_Modification*) override {
@@ -62,11 +59,11 @@ public:
         DataLinkIn<OpenCVImageData>& d_image_in;
         DataOut<assist::image::IntrinsicMatrixData>& d_intrinsicMatrix;
 
-        SetFromImageTask(OpenCVDefaultIntrinsicMatrix * owner)
-        : core::TaskRequirement_Connected(&owner->d_image_in)
-        , core::TaskInput_OnModification(&owner->d_image_in)
-        , d_image_in(owner->d_image_in)
-        , d_intrinsicMatrix(owner->d_intrinsicMatrix)
+        SetFromImageTask(core::InitTask<OpenCVDefaultIntrinsicMatrix> const& init)
+        : core::TaskRequirement_Connected(&init.owner->d_image_in)
+        , core::TaskInput_OnModification(&init.owner->d_image_in)
+        , d_image_in(init.owner->d_image_in)
+        , d_intrinsicMatrix(init.owner->d_intrinsicMatrix)
         {}
 
         void on_modification(core::TaskEvent_Modification*) override {
@@ -87,14 +84,19 @@ public:
         }
     };
 
+    DataLinkIn<Vec2u> d_resolution;
+    DataLinkIn<OpenCVImageData> d_image_in;
+    DataOut<assist::image::IntrinsicMatrixData> d_intrinsicMatrix;
+    SetFromResolutionTask t_resolution;
+    SetFromImageTask t_image;
+
     OpenCVDefaultIntrinsicMatrix()
     : d_resolution(_init("Resolution Point","Resolution"))
     , d_image_in(_init("Image In","Image In"))
     , d_intrinsicMatrix(_init("imageIn", "Image input"))
-    {
-        installTask<SetFromResolutionTask>("setFromResolution","set Intrinsics Matrix with Resolution",this);
-        installTask<SetFromImageTask>("setFromImage","set Intrinsics Matrix with Image",this);
-    }
+    , t_resolution(_init("setFromResolution","set Intrinsics Matrix with Resolution"))
+    , t_image(_init("setFromImage","set Intrinsics Matrix with Image"))
+    {}
 
 };
 
