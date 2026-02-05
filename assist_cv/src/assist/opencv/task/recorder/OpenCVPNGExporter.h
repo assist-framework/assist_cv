@@ -22,7 +22,7 @@ public:
     core::Params<Vec2u> d_resolution;
 
     OpenCVPNGExporter()
-        : core::TaskInput_OnAnySignal("scheduler","Signal running the task")
+        : core::TaskInput_OnAnySignal(this, "scheduler","Signal running the task")
         , d_image_in(_init("image in", "Input image to export"))
         , d_filename(_init("Filename", "Output filename prefix for exported PNG"))
         , d_save(_init(false, "Save", "True to save image, False to skip"))

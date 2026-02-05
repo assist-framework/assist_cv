@@ -21,7 +21,7 @@ public:
     core::DataOut<Vec2u> d_resolution;
 
     BaseOpenCVStreamer()
-    : core::TaskInput_OnAnySignal("scheduler","scheduler runnin the streamer")
+    : core::TaskInput_OnAnySignal(this, "scheduler","scheduler runnin the streamer")
     , d_image(_init("image", "Image output for streaming"))
     , d_resolution(_init("resolution", "Image resolution (width, height)"))
     {}
