@@ -26,7 +26,7 @@ public:
     core::DataLinkIn<std::string> d_filename;
 
     OpenCVImageRecorder()
-        : core::TaskInput_OnAnySignal(this, "Save","Signal running the task")
+        : core::TaskInput_OnAnySignal("Save","Signal running the task")
         , d_image_in(_init("image_in", "Input image to save"))
         , d_filename(_init("filename", "Name of the file to save, e.g., /home/.../image.jpg"))
     {

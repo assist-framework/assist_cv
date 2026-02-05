@@ -27,7 +27,7 @@ public:
     core::Params<utils::Button> d_button_discard;
 
     OpenCVVideoRecorder()
-        : core::TaskInput_OnAnySignal(this, "scheduler","Signal running the task")
+        : core::TaskInput_OnAnySignal("scheduler","Signal running the task")
         , d_image_in(_init("image in", "Input image for video recording"))
         , d_filename(_init("Filename", "Output filename for the recorded video"))
         , d_resolution(_init(Vec2u(0,0), "resolution", "Resolution of video, {0,0} to keep input image size"))
