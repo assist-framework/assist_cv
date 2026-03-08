@@ -689,7 +689,7 @@ public:
         objects.push_back(NULL);
 
         unsigned selected = std::numeric_limits<unsigned>::max();
-        for (auto it=core::Context::getRootContext()->getNodes().cbegin();it!=core::Context::getRootContext()->getNodes().cend();it++) {
+        for (auto it=core::Context::getRootContext()->getNodesSptr().cbegin();it!=core::Context::getRootContext()->getNodesSptr().cend();it++) {
             if (auto d = std::dynamic_pointer_cast<TYPE>(*it)) {
                 if (d.get() == selection.get()) selected = objects.size();
                 names.push_back(d->getName());
