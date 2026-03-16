@@ -713,7 +713,7 @@ public:
                 auto entry = core::NodeClassEntry<TYPE>::create_node_entry("Camera created dynamically");
                 auto node = core::ObjectFactory::create(&entry);
                 if (auto obj = std::dynamic_pointer_cast<TYPE>(node)) {
-                    core::Context::getRootContext()->addNode(obj);
+                    core::Context::getRootContext()->moveNode(obj);
                     selection = obj;
                 }
             } else if (selected<objects.size()) {
