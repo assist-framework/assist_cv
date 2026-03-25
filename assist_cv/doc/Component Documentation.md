@@ -4,6 +4,36 @@
 
  + Data<\ref DataDataassistutilsButton>
 
+ + \ref ComponentassistopencvfilterOpenCVColorFilter
+
+ + \ref ComponentassistopencvfilterOpenCVDiffFilter
+
+ + \ref ComponentassistopencvfilterOpenCVDilateMask
+
+ + \ref ComponentassistopencvfilterOpenCVDiskFilter
+
+ + \ref ComponentassistopencvcalibrationOpenCVStereoCalibrator
+
+ + \ref ComponentassistopencvfilterOpenCVApplyMaskFilter
+
+ + \ref ComponentassistopencvfilterOpenCVBoxFilter
+
+ + \ref ComponentassistopencvfilterOpenCVCannyFilter
+
+ + \ref ComponentassistopencvfilterOpenCVFlipper
+
+ + \ref ComponentassistopencvfilterOpenCVGaussianFilter
+
+ + \ref ComponentassistopencvcalibrationOpenCV2D3DCalibrator
+
+ + \ref ComponentassistopencvfilterOpenCVGreyFilter
+
+ + \ref ComponentassistopencvfilterOpenCVLinearTransform
+
+ + \ref ComponentassistopencvfilterOpenCVImageMaskFilter
+
+ + \ref ComponentassistopencvfilterOpenCVPointMaskFilter
+
  + \ref ComponentassistopencvToolsOpenCVStdVectortoCvImage
 
  + \ref ComponentassistopencvLiverMarkerTrackerOpenCVTrackerTest
@@ -56,36 +86,6 @@
 
  + \ref ComponentassistopencvOpenCVTrackerDebug
 
- + \ref ComponentassistopencvfilterOpenCVColorFilter
-
- + \ref ComponentassistopencvfilterOpenCVDiffFilter
-
- + \ref ComponentassistopencvfilterOpenCVDilateMask
-
- + \ref ComponentassistopencvfilterOpenCVDiskFilter
-
- + \ref ComponentassistopencvcalibrationOpenCVStereoCalibrator
-
- + \ref ComponentassistopencvfilterOpenCVApplyMaskFilter
-
- + \ref ComponentassistopencvfilterOpenCVBoxFilter
-
- + \ref ComponentassistopencvfilterOpenCVCannyFilter
-
- + \ref ComponentassistopencvfilterOpenCVFlipper
-
- + \ref ComponentassistopencvfilterOpenCVGaussianFilter
-
- + \ref ComponentassistopencvcalibrationOpenCV2D3DCalibrator
-
- + \ref ComponentassistopencvfilterOpenCVGreyFilter
-
- + \ref ComponentassistopencvfilterOpenCVLinearTransform
-
- + \ref ComponentassistopencvfilterOpenCVImageMaskFilter
-
- + \ref ComponentassistopencvfilterOpenCVPointMaskFilter
-
 
 \defgroup Component Component
 
@@ -114,7 +114,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>Old 3D positions</strong>: First set of positions in 3D</li><li><strong>New 3D positions</strong>: Second set of positions in 3D</li></ul><h3>Output Links:</h3><ul><li><strong>Transform Matrix</strong>: Output of the 3D transformation matrix</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>Old 3D positions</strong>: First set of positions in 3D</li><li><strong>New 3D positions</strong>: Second set of positions in 3D</li></ul><h3>Output Links:</h3><ul><li><strong>Transform Matrix</strong>: Output of the 3D transformation matrix</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -167,7 +167,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>Position in A</strong>: 2D positions in referential A</li><li><strong>Position in B</strong>: 2D positions in referential B</li></ul><h3>Output Links:</h3><ul><li><strong>Transform Matrix A->B</strong>: Affine transform from A to B as vector</li><li><strong>Transform Matrix</strong>: Affine transform in classic matrix format</li><li><strong>Std::Vector Output</strong>: Transformed 2D points</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>Position in A</strong>: 2D positions in referential A</li><li><strong>Position in B</strong>: 2D positions in referential B</li></ul><h3>Output Links:</h3><ul><li><strong>Transform Matrix A->B</strong>: Affine transform from A to B as vector</li><li><strong>Transform Matrix</strong>: Affine transform in classic matrix format</li><li><strong>Std::Vector Output</strong>: Transformed 2D points</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -218,21 +218,21 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>distpoint</strong> (<em>double</em>): Minimum distance between detected centers</li><li><strong>cany</strong> (<em>double</em>): Upper threshold for the internal Canny edge detector</li><li><strong>center</strong> (<em>double</em>): Threshold for center detection.</li><li><strong>minradius</strong> (<em>double</em>): Minimum radio to be detected. If unknown, put 1.0 as default.</li><li><strong>maxradius</strong> (<em>double</em>): Maximum radius to be detected. If unknown, put 10.0 as default</li></ul><h3>Input Links:</h3><ul><li><strong>image</strong>: image on which circles shoud be tracked</li></ul><h3>Output Links:</h3><ul><li><strong>out</strong>: Output 2D positions of the tracker</li><li><strong>circimg</strong>: image with hough circles on it</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>distpoint</strong> (<em>double</em>): Minimum distance between detected centers</li><li><strong>cany</strong> (<em>double</em>): Upper threshold for the internal Canny edge detector</li><li><strong>center</strong> (<em>double</em>): Threshold for center detection.</li><li><strong>minradius</strong> (<em>double</em>): Minimum radio to be detected. If unknown, put 1.0 as default.</li><li><strong>maxradius</strong> (<em>double</em>): Maximum radius to be detected. If unknown, put 10.0 as default</li></ul><h3>Input Links:</h3><ul><li><strong>image</strong>: image on which circles shoud be tracked</li></ul><h3>Output Links:</h3><ul><li><strong>out</strong>: Output 2D positions of the tracker</li><li><strong>circimg</strong>: image with hough circles on it</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
 <summary><strong>Tasks</strong></summary>
 <div style='margin-left: 1em'>
-<ul><li> <strong></strong>: OpenCVHoughCircleTracker: detects circular markers in an input image using the Hough Circle Transform. Outputs the detected circle centers and a visualization image with drawn circles. Parameters allow tuning the Canny thresholds, min/max radius, and minimum distance between centers.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[image out circimg ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+<ul><li> <strong></strong>: OpenCVHoughCircleTracker: detects circular markers in an input image using the Hough Circle Transform. Outputs the detected circle centers and a visualization image with drawn circles. Parameters allow tuning the Canny thresholds, min/max radius, and minimum distance between centers.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[image out circimg ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
 <summary><strong>Python Binding</strong></summary>
 <p><strong>Attributes</strong></p>
 <ul>
-<li><b>image</b> : image on which circles shoud be tracked</li>
 <li><b>out</b> : Output 2D positions of the tracker</li>
+<li><b>image</b> : image on which circles shoud be tracked</li>
 <li><b>circimg</b> : image with hough circles on it</li>
 <li><b>name</b> : Name of the component</li>
 <li><b>printLog</b> : Print the log of the component on terminal</li>
@@ -269,7 +269,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>RealMarkers</strong>: Positions of the real markers</li><li><strong>TrackerMarkers</strong>: Positions of the tracked markers</li><li><strong>imageIn</strong>: Input image from tracker</li></ul><h3>Output Links:</h3><ul><li><strong>imageOut</strong>: Output image with drawn markers</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>RealMarkers</strong>: Positions of the real markers</li><li><strong>TrackerMarkers</strong>: Positions of the tracked markers</li><li><strong>imageIn</strong>: Input image from tracker</li></ul><h3>Output Links:</h3><ul><li><strong>imageOut</strong>: Output image with drawn markers</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -321,7 +321,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>Image_Size</strong> (<em>assist::core::Vec<4, unsigned int></em>): Image size as Vec4u: [xmin,ymin,width,height] (use to create image when no input provided)</li><li><strong>Number_of_Markers</strong> (<em>int</em>): Number of markers to simulate/draw</li><li><strong>Size_Markers</strong> (<em>int</em>): Radius of each marker in pixels</li><li><strong>Speed_Markers</strong> (<em>int</em>): Maximum per-tick movement magnitude for markers</li><li><strong>Distance_Markers</strong> (<em>int</em>): Range for time-between-direction-change for markers</li><li><strong>Intensity</strong> (<em>int</em>): Grayscale intensity value used to draw markers</li></ul><h3>Input Links:</h3><ul><li><strong>imageIn</strong>: Optional input image to draw markers on</li></ul><h3>Output Links:</h3><ul><li><strong>imageOut</strong>: Image output (single-channel OpenCV image used as output)</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>Image_Size</strong> (<em>assist::core::Vec<4, unsigned int></em>): Image size as Vec4u: [xmin,ymin,width,height] (use to create image when no input provided)</li><li><strong>Number_of_Markers</strong> (<em>int</em>): Number of markers to simulate/draw</li><li><strong>Size_Markers</strong> (<em>int</em>): Radius of each marker in pixels</li><li><strong>Speed_Markers</strong> (<em>int</em>): Maximum per-tick movement magnitude for markers</li><li><strong>Distance_Markers</strong> (<em>int</em>): Range for time-between-direction-change for markers</li><li><strong>Intensity</strong> (<em>int</em>): Grayscale intensity value used to draw markers</li></ul><h3>Input Links:</h3><ul><li><strong>imageIn</strong>: Optional input image to draw markers on</li></ul><h3>Output Links:</h3><ul><li><strong>imageOut</strong>: Image output (single-channel OpenCV image used as output)</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -339,8 +339,8 @@
 <summary><strong>Python Binding</strong></summary>
 <p><strong>Attributes</strong></p>
 <ul>
-<li><b>imageIn</b> : Optional input image to draw markers on</li>
 <li><b>imageOut</b> : Image output (single-channel OpenCV image used as output)</li>
+<li><b>imageIn</b> : Optional input image to draw markers on</li>
 <li><b>name</b> : Name of the component</li>
 <li><b>printLog</b> : Print the log of the component on terminal</li>
 <li><b>Image_Size</b> : Image size as Vec4u: [xmin,ymin,width,height] (use to create image when no input provided)</li>
@@ -379,7 +379,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>winsize</strong> (<em>assist::core::TRange<2, int></em>): this</li><li><strong>iter</strong> (<em>int</em>): this</li><li><strong>level</strong> (<em>int</em>): this</li><li><strong>draw_pts</strong> (<em>bool</em>): draw tracked points</li></ul><h3>Input Links:</h3><ul><li><strong>imageCurr</strong>: Current image</li><li><strong>imagePrev</strong>: Initial image</li><li><strong>in</strong>: input position</li></ul><h3>Output Links:</h3><ul><li><strong>out</strong>: Output 2D positions of the tracker</li><li><strong>outImage</strong>: Output image</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>winsize</strong> (<em>assist::core::TRange<2, int></em>): this</li><li><strong>iter</strong> (<em>int</em>): this</li><li><strong>level</strong> (<em>int</em>): this</li><li><strong>draw_pts</strong> (<em>bool</em>): draw tracked points</li></ul><h3>Input Links:</h3><ul><li><strong>imageCurr</strong>: Current image</li><li><strong>imagePrev</strong>: Initial image</li><li><strong>in</strong>: input position</li></ul><h3>Output Links:</h3><ul><li><strong>out</strong>: Output 2D positions of the tracker</li><li><strong>outImage</strong>: Output image</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -390,18 +390,18 @@
      * configurable window size, iteration count and pyramid levels, and outputs the tracked point
      * positions as well as a visual output image with tracked features highlighted. The component
      * validates inputs, keeps internal grayscale buffers for processing, and produces robust per-frame
-     * tracking results suitable for real-time video or sequence processing.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[imageCurr imagePrev in out ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+     * tracking results suitable for real-time video or sequence processing.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[imageCurr imagePrev in out ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
 <summary><strong>Python Binding</strong></summary>
 <p><strong>Attributes</strong></p>
 <ul>
+<li><b>out</b> : Output 2D positions of the tracker</li>
 <li><b>imageCurr</b> : Current image</li>
 <li><b>imagePrev</b> : Initial image</li>
-<li><b>in</b> : input position</li>
-<li><b>out</b> : Output 2D positions of the tracker</li>
 <li><b>outImage</b> : Output image</li>
+<li><b>in</b> : input position</li>
 <li><b>name</b> : Name of the component</li>
 <li><b>printLog</b> : Print the log of the component on terminal</li>
 <li><b>winsize</b> : this</li>
@@ -436,7 +436,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>image</strong>: Input image for tracker visualization</li><li><strong>in</strong>: Positions of the tracked points</li></ul><h3>Output Links:</h3><ul><li><strong>debugImage</strong>: Output image with tracker debug circles</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>image</strong>: Input image for tracker visualization</li><li><strong>in</strong>: Positions of the tracked points</li></ul><h3>Output Links:</h3><ul><li><strong>debugImage</strong>: Output image with tracker debug circles</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -445,7 +445,7 @@
 <ul><li> <strong></strong>: * The OpenCVTrackerDebug node visualizes tracked positions on an input image.
 * It draws small blue circles at each position from a vector of 2D points.
 * The node reacts to modifications of the input image or tracked positions, and
-* also executes on task validation, producing an annotated OpenCVImageData output.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[image in debugImage ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[image ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+* also executes on task validation, producing an annotated OpenCVImageData output.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[image in debugImage ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -453,8 +453,8 @@
 <p><strong>Attributes</strong></p>
 <ul>
 <li><b>image</b> : Input image for tracker visualization</li>
-<li><b>in</b> : Positions of the tracked points</li>
 <li><b>debugImage</b> : Output image with tracker debug circles</li>
+<li><b>in</b> : Positions of the tracked points</li>
 <li><b>name</b> : Name of the component</li>
 <li><b>printLog</b> : Print the log of the component on terminal</li>
 </ul>
@@ -490,7 +490,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>Transpose</strong> (<em>bool</em>): Transpose the output image</li><li><strong>Normalization</strong> (<em>bool</em>): Normalize values to 0-255 for output</li><li><strong>Resolution</strong> (<em>assist::core::Vec<2, unsigned int></em>): Target resolution; used to resize output</li><li><strong>Size</strong> (<em>assist::core::Vec<2, unsigned int></em>): Original size of the input vector as Vec2u: [rows,cols]</li></ul><h3>Input Links:</h3><ul><li><strong>Std::Vector Input</strong>: Input std::vector<double> representing image pixels (row-major)</li></ul><h3>Output Links:</h3><ul><li><strong>imageOut</strong>: Image output (OpenCV single/double-channel matrix)</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>Transpose</strong> (<em>bool</em>): Transpose the output image</li><li><strong>Normalization</strong> (<em>bool</em>): Normalize values to 0-255 for output</li><li><strong>Resolution</strong> (<em>assist::core::Vec<2, unsigned int></em>): Target resolution; used to resize output</li><li><strong>Size</strong> (<em>assist::core::Vec<2, unsigned int></em>): Original size of the input vector as Vec2u: [rows,cols]</li></ul><h3>Input Links:</h3><ul><li><strong>Std::Vector Input</strong>: Input std::vector<double> representing image pixels (row-major)</li></ul><h3>Output Links:</h3><ul><li><strong>imageOut</strong>: Image output (OpenCV single/double-channel matrix)</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -548,7 +548,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>drawMarkers</strong> (<em>bool</em>): Enable drawing of detected markers</li><li><strong>computeCalibration</strong> (<em>bool</em>): Enable Charuco board calibration</li><li><strong>takePicture</strong> (<em>bool</em>): Take a picture for calibration</li><li><strong>idToTrack</strong> (<em>int</em>): ID of the marker to track</li><li><strong>thresholdCharuco</strong> (<em>double</em>): Pixel difference threshold for charuco detection</li></ul><h3>Input Links:</h3><ul><li><strong>inputImage</strong>: Input image for Aruco/Charuco detection</li><li><strong>drawCircleCoordinates</strong>: Coordinates for drawing circles on markers</li><li><strong>transformationMatrix</strong>: Transformation matrix input</li></ul><h3>Output Links:</h3><ul><li><strong>rotationBoard</strong>: Rotation vector of detected board</li><li><strong>translationBoard</strong>: Translation vector of detected board</li><li><strong>numberOfDetectedCorners</strong>: Number of detected charuco corners</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>drawMarkers</strong> (<em>bool</em>): Enable drawing of detected markers</li><li><strong>computeCalibration</strong> (<em>bool</em>): Enable Charuco board calibration</li><li><strong>takePicture</strong> (<em>bool</em>): Take a picture for calibration</li><li><strong>idToTrack</strong> (<em>int</em>): ID of the marker to track</li><li><strong>thresholdCharuco</strong> (<em>double</em>): Pixel difference threshold for charuco detection</li></ul><h3>Input Links:</h3><ul><li><strong>inputImage</strong>: Input image for Aruco/Charuco detection</li><li><strong>drawCircleCoordinates</strong>: Coordinates for drawing circles on markers</li><li><strong>transformationMatrix</strong>: Transformation matrix input</li></ul><h3>Output Links:</h3><ul><li><strong>rotationBoard</strong>: Rotation vector of detected board</li><li><strong>translationBoard</strong>: Translation vector of detected board</li><li><strong>numberOfDetectedCorners</strong>: Number of detected charuco corners</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -611,7 +611,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>robotBase_endEffector</strong>: Vector of Rigid transforms from robot base to end effector samples</li><li><strong>opticalBase_marker</strong>: Vector of Rigid transforms from optical base to optical marker</li></ul><h3>Output Links:</h3><ul><li><strong>outTransform</strong>: Output transform computed from calibration</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>robotBase_endEffector</strong>: Vector of Rigid transforms from robot base to end effector samples</li><li><strong>opticalBase_marker</strong>: Vector of Rigid transforms from optical base to optical marker</li></ul><h3>Output Links:</h3><ul><li><strong>outTransform</strong>: Output transform computed from calibration</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -661,7 +661,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>markers3D</strong>: 3D points to match with 2D points</li><li><strong>markers2D</strong>: 2D points corresponding to 3D points</li><li><strong>intrinsicMatrix</strong>: Camera intrinsic matrix</li></ul><h3>Output Links:</h3><ul><li><strong>extrinsicMatrix</strong>: Output extrinsic camera matrix</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>markers3D</strong>: 3D points to match with 2D points</li><li><strong>markers2D</strong>: 2D points corresponding to 3D points</li><li><strong>intrinsicMatrix</strong>: Camera intrinsic matrix</li></ul><h3>Output Links:</h3><ul><li><strong>extrinsicMatrix</strong>: Output extrinsic camera matrix</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -712,7 +712,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>obj_points</strong>: 3D positions in object coordinates</li><li><strong>cam1_points</strong>: List of 2D points from camera 1</li><li><strong>cam2_points</strong>: List of 2D points from camera 2</li><li><strong>cam1_intrinsicMatrix</strong>: Camera 1 intrinsic matrix</li><li><strong>cam2_intrinsicMatrix</strong>: Camera 2 intrinsic matrix</li><li><strong>cam1_distortionCoefficients</strong>: Camera 1 distortion coefficients</li><li><strong>cam2_distortionCoefficients</strong>: Camera 2 distortion coefficients</li><li><strong>resolution</strong>: Image resolution</li></ul><h3>Output Links:</h3><ul><li><strong>T_12</strong>: Pose transformation camera 1 -> 2</li><li><strong>fundamentalMatrix</strong>: Fundamental matrix camera 1 -> 2</li><li><strong>essentialMatrix</strong>: Essential matrix camera 1 -> 2</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>obj_points</strong>: 3D positions in object coordinates</li><li><strong>cam1_points</strong>: List of 2D points from camera 1</li><li><strong>cam2_points</strong>: List of 2D points from camera 2</li><li><strong>cam1_intrinsicMatrix</strong>: Camera 1 intrinsic matrix</li><li><strong>cam2_intrinsicMatrix</strong>: Camera 2 intrinsic matrix</li><li><strong>cam1_distortionCoefficients</strong>: Camera 1 distortion coefficients</li><li><strong>cam2_distortionCoefficients</strong>: Camera 2 distortion coefficients</li><li><strong>resolution</strong>: Image resolution</li></ul><h3>Output Links:</h3><ul><li><strong>T_12</strong>: Pose transformation camera 1 -> 2</li><li><strong>fundamentalMatrix</strong>: Fundamental matrix camera 1 -> 2</li><li><strong>essentialMatrix</strong>: Essential matrix camera 1 -> 2</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -775,7 +775,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>computeTransfo</strong> (<em>bool</em>): Enable computation of transformation</li><li><strong>capturePosition</strong> (<em>bool</em>): Enable capture of current position</li><li><strong>computeHandEye</strong> (<em>bool</em>): Trigger hand-eye calibration computation</li></ul><h3>Input Links:</h3><ul><li><strong>rotationBase</strong>: Base rotation vector for calibration</li><li><strong>translationBase</strong>: Base translation vector for calibration</li><li><strong>numberOfDetectedCorners</strong>: Number of corners detected in current frame</li><li><strong>poseTarget</strong>: Target poses for calibration</li></ul><h3>Output Links:</h3><ul><li><strong>transformationMatrix</strong>: Output homogeneous transformation matrix</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>computeTransfo</strong> (<em>bool</em>): Enable computation of transformation</li><li><strong>capturePosition</strong> (<em>bool</em>): Enable capture of current position</li><li><strong>computeHandEye</strong> (<em>bool</em>): Trigger hand-eye calibration computation</li></ul><h3>Input Links:</h3><ul><li><strong>rotationBase</strong>: Base rotation vector for calibration</li><li><strong>translationBase</strong>: Base translation vector for calibration</li><li><strong>numberOfDetectedCorners</strong>: Number of corners detected in current frame</li><li><strong>poseTarget</strong>: Target poses for calibration</li></ul><h3>Output Links:</h3><ul><li><strong>transformationMatrix</strong>: Output homogeneous transformation matrix</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -835,7 +835,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li><li><strong>mask</strong>: masked image</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li><li><strong>mask</strong>: masked image</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -845,7 +845,7 @@
      For each pixel, the image intensity is multiplied by the corresponding mask value
      (normalized between 0 and 1), effectively keeping only the masked regions and
      setting other areas to zero. This is commonly used to isolate regions of interest
-     in an image for further processing.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in mask ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+     in an image for further processing.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in mask ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -885,7 +885,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>boxes</strong> (<em>std::vector<assist::core::Vec<4, int>, std::allocator<assist::core::Vec<4, int> > ></em>): boxes coordinates</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>boxes</strong> (<em>std::vector<assist::core::Vec<4, int>, std::allocator<assist::core::Vec<4, int> > ></em>): boxes coordinates</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -894,7 +894,7 @@
 <ul><li> <strong></strong>: * The `OpenCVBoxFilter` component filters an input image by only keeping pixels that lie within
      * specified rectangular boxes. Pixels outside the defined boxes are set to zero. The boxes are
      * defined as a vector of `Vec4i` representing their coordinates, enabling selective masking of
-     * regions of interest in images for downstream processing.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+     * regions of interest in images for downstream processing.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -934,7 +934,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>range</strong> (<em>assist::opencv::TTrackBar<2></em>): range of canny filter</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>range</strong> (<em>assist::opencv::TTrackBar<2></em>): range of canny filter</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -943,7 +943,7 @@
 <ul><li> <strong></strong>: * The `OpenCVCannyFilter` component applies the Canny edge detection algorithm to an input image.
      * It first converts the image to grayscale if necessary, and then detects edges using the
      * lower and upper thresholds specified by the `d_cannyRangeThreshold` parameter. The output
-     * image highlights detected edges as white lines on a black background.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+     * image highlights detected edges as white lines on a black background.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -983,7 +983,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>color_min</strong> (<em>assist::opencv::TTrackBar<3></em>): </li><li><strong>color_max</strong> (<em>assist::opencv::TTrackBar<3></em>): </li><li><strong>changeInside</strong> (<em>bool</em>): </li><li><strong>colorInside</strong> (<em>assist::core::Vec<4, int></em>): </li><li><strong>changeOutside</strong> (<em>bool</em>): </li><li><strong>colorOutside</strong> (<em>assist::core::Vec<4, int></em>): </li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>color_min</strong> (<em>assist::opencv::TTrackBar<3></em>): </li><li><strong>color_max</strong> (<em>assist::opencv::TTrackBar<3></em>): </li><li><strong>changeInside</strong> (<em>bool</em>): </li><li><strong>colorInside</strong> (<em>assist::core::Vec<4, int></em>): </li><li><strong>changeOutside</strong> (<em>bool</em>): </li><li><strong>colorOutside</strong> (<em>assist::core::Vec<4, int></em>): </li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -992,7 +992,7 @@
 <ul><li> <strong></strong>: * The `OpenCVColorFilter` component performs color-based filtering on input images.
      * It allows defining minimum and maximum color thresholds, and optionally modifies pixels
      * that are inside or outside this color range. The component supports 1, 3, and 4 channel images,
-     * enabling selective color replacement or masking for downstream image processing tasks.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+     * enabling selective color replacement or masking for downstream image processing tasks.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1038,7 +1038,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li><li><strong>image2</strong>: second image</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li><li><strong>image2</strong>: second image</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1048,7 +1048,7 @@
      two images. It takes a primary input image and a secondary input image (`d_diff`),
      converts them to RGB if necessary, and produces an output image highlighting the
      differences. This filter is useful for motion detection, change detection, or any
-     application that requires visualizing differences between two frames.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in image2 ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+     application that requires visualizing differences between two frames.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in image2 ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1089,7 +1089,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>kernel</strong> (<em>unsigned long</em>): kernel size</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>kernel</strong> (<em>unsigned long</em>): kernel size</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1099,7 +1099,7 @@
      input mask. It expands the white regions of the mask according to a user-defined
      elliptical kernel size, effectively enlarging features and filling small gaps
      in the mask. This is commonly used in image preprocessing to strengthen detected
-     regions.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+     regions.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1142,7 +1142,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>diskCenters</strong> (<em>std::vector<assist::core::Vec<2, int>, std::allocator<assist::core::Vec<2, int> > ></em>): disk coordinates</li><li><strong>diskRadius</strong> (<em>double</em>): disk radius, the first one is used for every disk if #radius != #coordinates</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>diskCenters</strong> (<em>std::vector<assist::core::Vec<2, int>, std::allocator<assist::core::Vec<2, int> > ></em>): disk coordinates</li><li><strong>diskRadius</strong> (<em>double</em>): disk radius, the first one is used for every disk if #radius != #coordinates</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1154,7 +1154,7 @@
    * the `apply` method, each pixel is checked against all disks using the `inDisk` function, and
    * pixels outside all disks are set to zero (black). This allows selective filtering of image
    * areas while preserving the content inside defined disks. The filter integrates with Assist's
-   * OpenCV filter framework and supports dynamic updates through parameter modifications.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+   * OpenCV filter framework and supports dynamic updates through parameter modifications.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1195,7 +1195,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>kernel</strong> (<em>unsigned long</em>): kernel size</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>kernel</strong> (<em>unsigned long</em>): kernel size</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1204,7 +1204,7 @@
 <ul><li> <strong></strong>: * The `OpenCVErodeMask` component applies an erosion operation to a binary input mask.
      * It uses a structuring element of configurable kernel size to erode the mask, effectively
      * shrinking white regions and removing small noise. The kernel size can be adjusted via the
-     * `p_kernel_size` parameter.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+     * `p_kernel_size` parameter.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1244,7 +1244,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>kernelsize</strong> (<em>int</em>): size of convolution kernel</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>kernelsize</strong> (<em>int</em>): size of convolution kernel</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1253,7 +1253,7 @@
 <ul><li> <strong></strong>: * The `OpenCVFilter2D` component performs signal enhancement on an input image using a custom
      * 2D convolution kernel. The kernel size is configurable, and the filter is applied via OpenCV's
      * `filter2D` function. This component emphasizes central pixels while suppressing surrounding ones,
-     * effectively enhancing image features.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+     * effectively enhancing image features.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1296,7 +1296,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>axis</strong> (<em>int</em>): axis to flip [-1 .. 1]</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>axis</strong> (<em>int</em>): axis to flip [-1 .. 1]</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1308,7 +1308,7 @@
    * the `apply` method, each pixel is checked against all disks using the `inDisk` function, and
    * pixels outside all disks are set to zero (black). This allows selective filtering of image
    * areas while preserving the content inside defined disks. The filter integrates with Assist's
-   * OpenCV filter framework and supports dynamic updates through parameter modifications.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+   * OpenCV filter framework and supports dynamic updates through parameter modifications.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1351,7 +1351,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>winsize</strong> (<em>assist::opencv::TTrackBar<2></em>): window size of the filter</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>winsize</strong> (<em>assist::opencv::TTrackBar<2></em>): window size of the filter</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1363,7 +1363,7 @@
    * dimensions are even, they are automatically incremented to the nearest odd number to satisfy
    * OpenCV requirements. The `apply` method performs the Gaussian blur on the input image and
    * outputs the smoothed result. This filter integrates seamlessly with Assist's OpenCV filter
-   * framework and supports dynamic parameter adjustments.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+   * framework and supports dynamic parameter adjustments.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1403,7 +1403,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>Normalization</strong> (<em>bool</em>): Normalize the output image</li><li><strong>Inverse</strong> (<em>bool</em>): Inverse black and white</li><li><strong>Color</strong> (<em>bool</em>): if image input is grey, will change it into color</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>Normalization</strong> (<em>bool</em>): Normalize the output image</li><li><strong>Inverse</strong> (<em>bool</em>): Inverse black and white</li><li><strong>Color</strong> (<em>bool</em>): if image input is grey, will change it into color</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1412,7 +1412,7 @@
 <ul><li> <strong></strong>: * The `OpenCVGreyFilter` component converts input images to grayscale, optionally
      * normalizing the pixel values and inverting black/white. For single-channel images,
      * it can convert them to 3-channel color. The task automatically reacts to parameter
-     * modifications and applies the filter when triggered.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+     * modifications and applies the filter when triggered.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1454,7 +1454,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>color</strong> (<em>assist::core::Vec<4, int></em>): color of the mask</li><li><strong>colorReplace</strong> (<em>assist::core::Vec<4, int></em>): color replaced</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li><li><strong>mask</strong>: masked image</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>color</strong> (<em>assist::core::Vec<4, int></em>): color of the mask</li><li><strong>colorReplace</strong> (<em>assist::core::Vec<4, int></em>): color replaced</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li><li><strong>mask</strong>: masked image</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1463,7 +1463,7 @@
 <ul><li> <strong></strong>: * The `OpenCVImageMaskFilter` component applies a color-based mask to an input image.
      * It uses a reference mask image to identify pixels of a specified color and replaces all other
      * pixels with a defined replacement color. This enables selective masking of image regions
-     * based on color, effectively filtering out unwanted parts of the image for further processing.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in mask ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+     * based on color, effectively filtering out unwanted parts of the image for further processing.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in mask ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1505,7 +1505,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>contrast</strong> (<em>assist::opencv::TTrackBar<1></em>): contrast</li><li><strong>brightness</strong> (<em>assist::opencv::TTrackBar<1></em>): brightness</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>contrast</strong> (<em>assist::opencv::TTrackBar<1></em>): contrast</li><li><strong>brightness</strong> (<em>assist::opencv::TTrackBar<1></em>): brightness</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1514,7 +1514,7 @@
 <ul><li> <strong></strong>: * The `OpenCVLinearTransform` component applies a linear intensity transformation to an image.
      Each pixel is adjusted using the formula `out(i,j) = contrast * in(i,j) + brightness`,
      where `contrast` and `brightness` are controlled via the corresponding TrackBar parameters.
-     This allows dynamic adjustment of image contrast and brightness for visualization or preprocessing purposes.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+     This allows dynamic adjustment of image contrast and brightness for visualization or preprocessing purposes.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1559,7 +1559,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>dist</strong> (<em>assist::opencv::TTrackBar<1></em>): distance between points</li><li><strong>decrease</strong> (<em>assist::opencv::TTrackBar<1></em>): decrease fade factor</li><li><strong>increase</strong> (<em>assist::opencv::TTrackBar<1></em>): increase fade factor</li><li><strong>colorInside</strong> (<em>assist::opencv::TTrackBar<3></em>): change color inside mask</li><li><strong>colorOutside</strong> (<em>assist::opencv::TTrackBar<3></em>): change color outsidemask</li><li><strong>points</strong> (<em>std::vector<assist::core::Vec<2, double>, std::allocator<assist::core::Vec<2, double> > ></em>): list of mask points</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>dist</strong> (<em>assist::opencv::TTrackBar<1></em>): distance between points</li><li><strong>decrease</strong> (<em>assist::opencv::TTrackBar<1></em>): decrease fade factor</li><li><strong>increase</strong> (<em>assist::opencv::TTrackBar<1></em>): increase fade factor</li><li><strong>colorInside</strong> (<em>assist::opencv::TTrackBar<3></em>): change color inside mask</li><li><strong>colorOutside</strong> (<em>assist::opencv::TTrackBar<3></em>): change color outsidemask</li><li><strong>points</strong> (<em>std::vector<assist::core::Vec<2, double>, std::allocator<assist::core::Vec<2, double> > ></em>): list of mask points</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1572,7 +1572,7 @@
    * then iterates over the defined mask points and colors pixels within a circular region around
    * each point. Pixels outside the mask are left unchanged or could be modified via `p_colorOutside`.
    * This class integrates easily with the Assist OpenCV filter framework and provides real-time
-   * adjustable parameters via trackbars.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+   * adjustable parameters via trackbars.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1618,7 +1618,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>kernel</strong> (<em>assist::opencv::TTrackBar<1></em>): this</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>kernel</strong> (<em>assist::opencv::TTrackBar<1></em>): this</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1628,7 +1628,7 @@
      kernel. It converts the input image to grayscale, applies a convolution with a
      user-selectable Laplacian kernel, and enhances edges by subtracting the Laplacian
      from the original image. The resulting image has accentuated details and improved
-     contrast along edges.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+     contrast along edges.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1669,7 +1669,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1679,7 +1679,7 @@
      * its derivatives in the horizontal and vertical directions. It first converts the image to
      * grayscale, computes the gradients along X and Y axes using Sobel, converts them to absolute
      * values, and then combines them to produce an output image that highlights edges and intensity
-     * changes.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+     * changes.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1723,7 +1723,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>value</strong> (<em>assist::opencv::TTrackBar<1></em>): threshold value</li><li><strong>threshold_type</strong> (<em>assist::opencv::TTrackBar<1></em>): threshold type</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>value</strong> (<em>assist::opencv::TTrackBar<1></em>): threshold value</li><li><strong>threshold_type</strong> (<em>assist::opencv::TTrackBar<1></em>): threshold type</li></ul><h3>Input Links:</h3><ul><li><strong>in</strong>: Input image for filtering</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1737,7 +1737,7 @@
    * (if needed) and then applies the selected threshold, producing a binary output where pixel
    * values are either zero or the maximum value (255), depending on the threshold logic. This
    * filter is compatible with Assist's OpenCV filter framework and supports dynamic parameter
-   * updates.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li><li><em>TaskRequirement_DataValid</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
+   * updates.<ul><li><strong>Requirements:</strong><ul><li><em>TaskRequirement_Connected</em>: {<strong>[in ]</strong>}</li></ul></li></ul><ul><li><strong>Input:</strong><ul><li><em>TaskInput_OnModification</em>: {<strong>[]</strong>}</li><li><em>TaskInput_OnTaskValidation</em>: {<strong>TaskInput_OnTaskValidation</strong>}</li></ul></li></ul></li></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1782,7 +1782,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>BGRtoRGB</strong> (<em>bool</em>): Convert BGR image to RGB</li></ul><h3>Input Links:</h3><ul><li><strong>Filename</strong>: Name of the file to load</li></ul><h3>Output Links:</h3><ul><li><strong>image</strong>: Image output link</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>BGRtoRGB</strong> (<em>bool</em>): Convert BGR image to RGB</li></ul><h3>Input Links:</h3><ul><li><strong>Filename</strong>: Name of the file to load</li></ul><h3>Output Links:</h3><ul><li><strong>image</strong>: Image output link</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1798,8 +1798,8 @@
 <summary><strong>Python Binding</strong></summary>
 <p><strong>Attributes</strong></p>
 <ul>
-<li><b>Filename</b> : Name of the file to load</li>
 <li><b>image</b> : Image output link</li>
+<li><b>Filename</b> : Name of the file to load</li>
 <li><b>resolution</b> : Image resolution (width, height)</li>
 <li><b>name</b> : Name of the component</li>
 <li><b>printLog</b> : Print the log of the component on terminal</li>
@@ -1836,7 +1836,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>image_in</strong>: Input image to save</li><li><strong>filename</strong>: Name of the file to save, e.g., /home/.../image.jpg</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>image_in</strong>: Input image to save</li><li><strong>filename</strong>: Name of the file to save, e.g., /home/.../image.jpg</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1883,7 +1883,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>Save</strong> (<em>bool</em>): True to save image, False to skip</li><li><strong>resolution</strong> (<em>assist::core::Vec<2, unsigned int></em>): Resize image to this resolution, {0,0} to keep original</li></ul><h3>Input Links:</h3><ul><li><strong>image in</strong>: Input image to export</li><li><strong>Filename</strong>: Output filename prefix for exported PNG</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>Save</strong> (<em>bool</em>): True to save image, False to skip</li><li><strong>resolution</strong> (<em>assist::core::Vec<2, unsigned int></em>): Resize image to this resolution, {0,0} to keep original</li></ul><h3>Input Links:</h3><ul><li><strong>image in</strong>: Input image to export</li><li><strong>Filename</strong>: Output filename prefix for exported PNG</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -1932,7 +1932,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>Filename</strong> (<em>std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> ></em>): Output filename for the recorded video</li><li><strong>resolution</strong> (<em>assist::core::Vec<2, unsigned int></em>): Resolution of video, {0,0} to keep input image size</li><li><strong>Save</strong> (<em>assist::utils::Button</em>): Click once to start recording, second time to save video</li><li><strong>Discard</strong> (<em>assist::utils::Button</em>): Click to cancel recording and delete current frames</li></ul><h3>Input Links:</h3><ul><li><strong>image in</strong>: Input image for video recording</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li><li><strong>Filename</strong> (<em>std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> ></em>): Output filename for the recorded video</li><li><strong>resolution</strong> (<em>assist::core::Vec<2, unsigned int></em>): Resolution of video, {0,0} to keep input image size</li><li><strong>Save</strong> (<em>assist::utils::Button</em>): Click once to start recording, second time to save video</li><li><strong>Discard</strong> (<em>assist::utils::Button</em>): Click to cancel recording and delete current frames</li></ul><h3>Input Links:</h3><ul><li><strong>image in</strong>: Input image for video recording</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -2151,7 +2151,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>cam1_points</strong>: 2D positions from camera 1</li><li><strong>cam2_points</strong>: 2D positions from camera 2</li><li><strong>projectionMatrix1</strong>: Projection matrix of camera 1</li><li><strong>projectionMatrix2</strong>: Projection matrix of camera 2</li></ul><h3>Output Links:</h3><ul><li><strong>output</strong>: Output 3D positions</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>cam1_points</strong>: 2D positions from camera 1</li><li><strong>cam2_points</strong>: 2D positions from camera 2</li><li><strong>projectionMatrix1</strong>: Projection matrix of camera 1</li><li><strong>projectionMatrix2</strong>: Projection matrix of camera 2</li></ul><h3>Output Links:</h3><ul><li><strong>output</strong>: Output 3D positions</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -2202,7 +2202,7 @@
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>imageIn</strong>: Input image to crop</li><li><strong>FirstPoint</strong>: Top-left corner of cropping region</li><li><strong>SecondPoint</strong>: Bottom-right corner of cropping region</li></ul><h3>Output Links:</h3><ul><li><strong>imageOut</strong>: Cropped output image</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>imageIn</strong>: Input image to crop</li><li><strong>FirstPoint</strong>: Top-left corner of cropping region</li><li><strong>SecondPoint</strong>: Bottom-right corner of cropping region</li></ul><h3>Output Links:</h3><ul><li><strong>imageOut</strong>: Cropped output image</li></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>
@@ -2254,7 +2254,7 @@ using centered principal points and focal lengths proportional to the image size
 <details open>
 <summary><strong><h3>Parameters & Links</h3></strong></summary>
 <div style='margin-left: 1em'>
-<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>Resolution Point</strong>: Resolution</li><li><strong>Image In</strong>: Image In</li></ul></div>
+<h3>Parameters:</h3><ul><li><strong>name</strong> (<em>assist::core::BaseNode::NodeNameParam</em>): Name of the component</li><li><strong>printLog</strong> (<em>bool</em>): Print the log of the component on terminal</li></ul><h3>Input Links:</h3><ul><li><strong>Resolution Point</strong>: Resolution</li><li><strong>Image In</strong>: Image In</li></ul><h3>Output Links:</h3><ul></ul><h3>InOutput Links:</h3><ul></ul><h2>Data List Input:</h2><ul></ul></div>
 </details>
 <hr/>
 <details open>

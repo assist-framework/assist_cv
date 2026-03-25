@@ -1,0 +1,241 @@
+{
+    "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv_gui/src/assist/initPlugin.cpp": {
+        "file_timestamp": 1750403865,
+        "include_path": "assist/initPlugin.cpp",
+        "module": "assist_cv_gui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv_gui/src/assist/opencv/gui/PnPCalibrationGui.cpp": {
+        "factory": {
+            "add": {
+                "PnPCalibrationGui": {
+                    "docs": [
+                        "PnPCalibrationGuiClass"
+                    ]
+                }
+            }
+        },
+        "file_timestamp": 1750403865,
+        "include_path": "assist/opencv/gui/PnPCalibrationGui.cpp",
+        "module": "assist_cv_gui"
+    },
+    "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv_gui/src/assist/opencv/gui/PnPCalibrationGui.h": {
+        "classes": {
+            "PnPCalibrationGui": {
+                "bases": [
+                    "visual::BaseCustomGUI"
+                ],
+                "constructors": [
+                    {
+                        "base_calls": [],
+                        "initializers": [
+                            "m_intrinsicData(NULL)",
+                            "m_3d_pos(NULL)"
+                        ]
+                    }
+                ],
+                "members": {
+                    "gl_corner": {
+                        "type": "ImVec2"
+                    },
+                    "m_2d_pos": {
+                        "type": "core::DataNode<std::vector<Vec2d> >::SPtr"
+                    },
+                    "m_3d_pos": {
+                        "type": "core::DataNode<std::vector<Vec3d> >::SPtr"
+                    },
+                    "m_bbox": {
+                        "type": "gl::BoundingBox"
+                    },
+                    "m_binding_click": {
+                        "type": "int"
+                    },
+                    "m_c0": {
+                        "type": "Vec3d"
+                    },
+                    "m_c1": {
+                        "type": "Vec3d"
+                    },
+                    "m_c2": {
+                        "type": "Vec3d"
+                    },
+                    "m_c3": {
+                        "type": "Vec3d"
+                    },
+                    "m_camera_mode": {
+                        "type": "int"
+                    },
+                    "m_chess_board_size": {
+                        "type": "cv::Size"
+                    },
+                    "m_clicked_orientation": {
+                        "type": "Quat"
+                    },
+                    "m_clicked_position": {
+                        "type": "Vector3"
+                    },
+                    "m_depth": {
+                        "type": "double"
+                    },
+                    "m_extrinsic": {
+                        "type": "core::DataNode<Rigid3d>::SPtr"
+                    },
+                    "m_frameBuff": {
+                        "type": "GLuint"
+                    },
+                    "m_frameDepth": {
+                        "type": "GLuint"
+                    },
+                    "m_frameTexture": {
+                        "type": "GLuint"
+                    },
+                    "m_image": {
+                        "type": "core::DataNode<opencv::OpenCVImageData>::SPtr"
+                    },
+                    "m_imageTexture": {
+                        "type": "GLuint"
+                    },
+                    "m_image_calib_pattern_size": {
+                        "type": "std::vector<cv::Size>"
+                    },
+                    "m_image_calib_points": {
+                        "type": "std::vector<cv::vector<cv::Point2f> >"
+                    },
+                    "m_image_calib_texid": {
+                        "type": "std::vector<GLuint>"
+                    },
+                    "m_image_channel": {
+                        "type": "unsigned"
+                    },
+                    "m_image_height": {
+                        "type": "unsigned"
+                    },
+                    "m_image_nmodifs": {
+                        "type": "unsigned"
+                    },
+                    "m_image_width": {
+                        "type": "unsigned"
+                    },
+                    "m_intrinsicData": {
+                        "type": "core::DataNode<image::IntrinsicMatrixData>::SPtr"
+                    },
+                    "m_intrisic_reprojection_error": {
+                        "type": "double"
+                    },
+                    "m_last_capture": {
+                        "type": "std::chrono::high_resolution_clock::time_point"
+                    },
+                    "m_menu_panel_height": {
+                        "type": "float"
+                    },
+                    "m_menu_panel_width": {
+                        "type": "float"
+                    },
+                    "m_miniFrameBuff": {
+                        "type": "GLuint"
+                    },
+                    "m_miniFrameDepth": {
+                        "type": "GLuint"
+                    },
+                    "m_miniFrameTexture": {
+                        "type": "GLuint"
+                    },
+                    "m_mini_cam_dist": {
+                        "type": "double"
+                    },
+                    "m_mini_cam_euler": {
+                        "type": "Vec3d"
+                    },
+                    "m_mini_viewportSize": {
+                        "type": "ImVec2"
+                    },
+                    "m_projmatrix": {
+                        "type": "Mat4x4"
+                    },
+                    "m_radius": {
+                        "type": "double"
+                    },
+                    "m_search_intrinsic": {
+                        "type": "bool"
+                    },
+                    "m_select_calib": {
+                        "type": "std::vector<int>"
+                    },
+                    "m_select_intrisic_calib": {
+                        "type": "int"
+                    },
+                    "m_show_2d": {
+                        "type": "bool"
+                    },
+                    "m_tab_selected": {
+                        "type": "TAB_SELECTED"
+                    },
+                    "m_textureImage": {
+                        "type": "unsigned"
+                    },
+                    "m_viewmatrix": {
+                        "type": "Mat4x4"
+                    },
+                    "m_viewportSize": {
+                        "type": "ImVec2"
+                    },
+                    "m_x": {
+                        "type": "int"
+                    },
+                    "m_y": {
+                        "type": "int"
+                    },
+                    "m_zfar": {
+                        "type": "double"
+                    },
+                    "m_znear": {
+                        "type": "double"
+                    }
+                },
+                "methods": [
+                    "PnPCalibrationGui()",
+                    "~PnPCalibrationGui()",
+                    "char * GetGlExtensionsList()",
+                    "bool CanUseGlExtension(const std::string& ext)",
+                    "void initVisual(const ImVec2 & screenSize,GLuint & fb,GLuint & ft,GLuint & fd,ImVec2 & vp)",
+                    "void compute_camera_opengl()",
+                    "bool isDirty()",
+                    "void updateTexture()",
+                    "void doDrawMiniGl(const ImVec2 & screenSize)",
+                    "void drawIntrisic(const ImVec2 & screenSize)",
+                    "void take_picture(const cv::Size & patternSize, const cv::Mat & gray,const cv::vector<cv::Point2f> & points)",
+                    "void drawMiniIntrisic(const ImVec2 & screenSize)",
+                    "void doDraw3D(const ImVec2 & screenSize)",
+                    "void drawPointCloud()",
+                    "void drawImage()",
+                    "void ShowSelection(const char * title, TYPE::SPtr & selection)",
+                    "void drawViewSelection()",
+                    "void drawMenuView()",
+                    "void doCalibrationPnP()",
+                    "void calibrationOpenCVPNP(const cv::vector<cv::Point3f>& pos3d, const cv::vector<cv::Point2f>& pos2d)",
+                    "void doBinding()",
+                    "void doCalibrateCamera()",
+                    "void drawMenuCalibIntrinsic()",
+                    "void drawMenuCalibExtrinsic()",
+                    "void draw(visual::MainWindow * ) override",
+                    "void handleMouseEvents(const ImVec2 & mouse_pos)",
+                    "void mouseLeftPressed(int x, int y)",
+                    "void wheelEvent(int x, int y,double delta)",
+                    "void mouseRightPressed(int x, int y)",
+                    "void mouseLeftReleased()",
+                    "void mouseRightReleased()",
+                    "void mouseMoveEvent(int x, int y)",
+                    "void zoomCamera(int dy)",
+                    "void rotateCamera(int dx, int dy)",
+                    "void translateCamera(int dx, int dy)",
+                    "void rotateMiniCamera(int dx, int dy)",
+                    "void translateMiniCamera(int , int dy)",
+                    "void zoomMiniCamera(int dy)"
+                ],
+                "namespace": "assist::opencv"
+            }
+        },
+        "file_timestamp": 1773664393,
+        "include_path": "assist/opencv/gui/PnPCalibrationGui.h",
+        "module": "assist_cv_gui"
+    }
+}
