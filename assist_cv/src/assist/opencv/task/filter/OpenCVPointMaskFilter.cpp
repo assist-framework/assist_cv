@@ -2,8 +2,8 @@
 
 namespace assist::opencv::filter {
 
-int OpenCVPointMaskFilterClass = core::RegisterObject()
-.add_task<OpenCVPointMaskFilter>(R"(* The `OpenCVPointMaskFilter` class is an OpenCV-based image filter that applies a mask around a
+int OpenCVPointMaskFilterClass = core::ObjectFactory::RegisterObject()
+.add<OpenCVPointMaskFilter>(R"(* The `OpenCVPointMaskFilter` class is an OpenCV-based image filter that applies a mask around a
    * set of 2D points. The filter allows customization of the mask radius (`p_dist`), fade factors
    * (`p_decrease` and `p_increase`), and colors for pixels inside (`p_colorInside`) and outside
    * (`p_colorOutside`) the mask. The main `apply` method copies the source image to the destination,

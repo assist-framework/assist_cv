@@ -4,8 +4,8 @@
 
 namespace assist::opencv::LiverMarkerTracker  {
 
-int OpenCVOpenCVComputeTransformMatrix2D2D= core::RegisterObject()
-.add_task<OpenCVComputeTransformMatrix2D2D>(R"(* The `OpenCVComputeTransformMatrix2D2D` component computes a 2D affine transformation matrix
+int OpenCVOpenCVComputeTransformMatrix2D2D= core::ObjectFactory::RegisterObject()
+.add<OpenCVComputeTransformMatrix2D2D>(R"(* The `OpenCVComputeTransformMatrix2D2D` component computes a 2D affine transformation matrix
      that maps points from one 2D coordinate system (A) to another (B).
      It takes two sets of corresponding 2D points as input, calculates the affine transformation
      using a pseudo-inverse approach, and outputs the transform in multiple formats:

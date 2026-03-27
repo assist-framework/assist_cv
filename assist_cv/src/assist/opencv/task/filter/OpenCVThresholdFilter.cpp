@@ -2,8 +2,8 @@
 
 namespace assist::opencv::filter {
 
-int OpenCVThresholdFilterClass = core::RegisterObject()
-.add_task<OpenCVThresholdFilter>(R"(* The `OpenCVThresholdFilter` class is an OpenCV-based image filter that applies a threshold
+int OpenCVThresholdFilterClass = core::ObjectFactory::RegisterObject()
+.add<OpenCVThresholdFilter>(R"(* The `OpenCVThresholdFilter` class is an OpenCV-based image filter that applies a threshold
    * operation to convert a grayscale image into a binary image. Users can set the threshold
    * value (`p_threshold_value`) and the thresholding type (`p_threshold_type`) via parameters.
    * Supported threshold types include binary, binary inverted, truncation, tozero, and tozero

@@ -3,8 +3,8 @@
 
 namespace assist::opencv {
 
-int OpenCVOpticalFlowTrackerClass = core::RegisterObject()
-.add_task<OpenCVOpticalFlowTracker >(R"(* The `OpenCVOpticalFlowTracker` component performs pyramidal Lucas–Kanade optical flow tracking
+int OpenCVOpticalFlowTrackerClass = core::ObjectFactory::RegisterObject()
+.add<OpenCVOpticalFlowTracker >(R"(* The `OpenCVOpticalFlowTracker` component performs pyramidal Lucas–Kanade optical flow tracking
      * between an initial image and a current image. It accepts a list of input 2D points to track,
      * configurable window size, iteration count and pyramid levels, and outputs the tracked point
      * positions as well as a visual output image with tracked features highlighted. The component

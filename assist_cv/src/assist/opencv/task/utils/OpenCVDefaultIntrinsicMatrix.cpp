@@ -4,8 +4,8 @@
 
 namespace assist::opencv::utils  {
 
-int OpenCVDefaultIntrinsicMatrixClass= core::RegisterObject()
-.add_task<OpenCVDefaultIntrinsicMatrix>(R"(
+int OpenCVDefaultIntrinsicMatrixClass= core::ObjectFactory::RegisterObject()
+.add<OpenCVDefaultIntrinsicMatrix>(R"(
 The `OpenCVDefaultIntrinsicMatrix` node computes a basic camera intrinsic matrix
 either from an image resolution or directly from an input OpenCV image.
 It updates the output intrinsic matrix whenever the resolution or image changes,

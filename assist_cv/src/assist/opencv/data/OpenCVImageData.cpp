@@ -4,8 +4,8 @@
 
 namespace assist::opencv {
 
-int OpenCVImageDataClass = core::RegisterObject()
-.add_data<OpenCVImageData>(R"(* The `OpenCVImageData` class wraps an `cv::Mat` to provide a `BaseImageData`-compatible
+int OpenCVImageDataClass = core::ObjectFactory::RegisterData()
+.add<OpenCVImageData>(R"(* The `OpenCVImageData` class wraps an `cv::Mat` to provide a `BaseImageData`-compatible
    * image container. It supports construction and copying from raw data buffers, `BufferImageData`,
    * other `BaseImageData` instances, or another `OpenCVImageData`. The class handles multi-channel
    * images, standard pixel depths (8-bit, 16-bit, 32-bit float), and volumetric data by copying
