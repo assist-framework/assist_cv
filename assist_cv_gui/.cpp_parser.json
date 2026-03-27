@@ -2,11 +2,11 @@
     "dependencies": "assist_cv;assist_gl;assist_imgui",
     "module": "assist_cv_gui",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv_gui/src/assist/initPlugin.cpp": {
+        "src/assist/initPlugin.cpp": {
             "file_timestamp": 1750403865,
             "include_path": "assist/initPlugin.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv_gui/src/assist/opencv/gui/PnPCalibrationGui.cpp": {
+        "src/assist/opencv/gui/PnPCalibrationGui.cpp": {
             "factory": {
                 "add": {
                     "PnPCalibrationGui": {
@@ -19,7 +19,7 @@
             "file_timestamp": 1750403865,
             "include_path": "assist/opencv/gui/PnPCalibrationGui.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv_gui/src/assist/opencv/gui/PnPCalibrationGui.h": {
+        "src/assist/opencv/gui/PnPCalibrationGui.h": {
             "classes": {
                 "PnPCalibrationGui": {
                     "bases": [

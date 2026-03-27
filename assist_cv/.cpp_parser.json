@@ -2,11 +2,11 @@
     "dependencies": "assist_image;assist_utils",
     "module": "assist_cv",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/initPlugin.cpp": {
+        "src/assist/initPlugin.cpp": {
             "file_timestamp": 1750403865,
             "include_path": "assist/initPlugin.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/data/BaseOpenCVData.h": {
+        "src/assist/opencv/data/BaseOpenCVData.h": {
             "classes": {
                 "CalibrationDataset": {
                     "members": {
@@ -104,7 +104,7 @@
             "file_timestamp": 1759907551,
             "include_path": "assist/opencv/data/BaseOpenCVData.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/data/OpenCVImageData.cpp": {
+        "src/assist/opencv/data/OpenCVImageData.cpp": {
             "factory": {
                 "add": {
                     "OpenCVImageData": {
@@ -124,7 +124,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/data/OpenCVImageData.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/data/OpenCVImageData.h": {
+        "src/assist/opencv/data/OpenCVImageData.h": {
             "classes": {
                 "OpenCVImageData": {
                     "bases": [
@@ -174,7 +174,7 @@
             "file_timestamp": 1753181197,
             "include_path": "assist/opencv/data/OpenCVImageData.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/BaseOpenCVFilter.h": {
+        "src/assist/opencv/task/BaseOpenCVFilter.h": {
             "classes": {
                 "BaseOpenCVFilter": {
                     "bases": [
@@ -210,7 +210,7 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/BaseOpenCVFilter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/BaseOpenCVLoader.h": {
+        "src/assist/opencv/task/BaseOpenCVLoader.h": {
             "classes": {
                 "BaseOpenCVLoader": {
                     "bases": [
@@ -242,7 +242,7 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/BaseOpenCVLoader.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/BaseOpenCVStreamer.h": {
+        "src/assist/opencv/task/BaseOpenCVStreamer.h": {
             "classes": {
                 "BaseOpenCVStreamer": {
                     "bases": [
@@ -276,7 +276,7 @@
             "file_timestamp": 1770309307,
             "include_path": "assist/opencv/task/BaseOpenCVStreamer.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/BaseOpenCVTracker.h": {
+        "src/assist/opencv/task/BaseOpenCVTracker.h": {
             "classes": {
                 "BaseOpenCVTracker": {
                     "bases": [
@@ -308,7 +308,7 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/BaseOpenCVTracker.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/calibration/HandEyeCalibration.cpp": {
+        "src/assist/opencv/task/calibration/HandEyeCalibration.cpp": {
             "factory": {
                 "add_task": {
                     "HandEyeCalibration": {
@@ -321,7 +321,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/calibration/HandEyeCalibration.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/calibration/HandEyeCalibration.h": {
+        "src/assist/opencv/task/calibration/HandEyeCalibration.h": {
             "classes": {
                 "HandEyeCalibration": {
                     "bases": [
@@ -360,7 +360,7 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/calibration/HandEyeCalibration.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/calibration/OpenCV2D3DCalibrator.cpp": {
+        "src/assist/opencv/task/calibration/OpenCV2D3DCalibrator.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCV2D3DCalibrator": {
@@ -373,7 +373,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/calibration/OpenCV2D3DCalibrator.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/calibration/OpenCV2D3DCalibrator.h": {
+        "src/assist/opencv/task/calibration/OpenCV2D3DCalibrator.h": {
             "classes": {
                 "OpenCV2D3DCalibrator": {
                     "bases": [
@@ -412,7 +412,7 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/calibration/OpenCV2D3DCalibrator.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/calibration/OpenCVStereoCalibrator.cpp": {
+        "src/assist/opencv/task/calibration/OpenCVStereoCalibrator.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVStereoCalibrator": {
@@ -425,7 +425,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/calibration/OpenCVStereoCalibrator.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/calibration/OpenCVStereoCalibrator.h": {
+        "src/assist/opencv/task/calibration/OpenCVStereoCalibrator.h": {
             "classes": {
                 "OpenCVStereoCalibrator": {
                     "bases": [
@@ -474,7 +474,7 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/calibration/OpenCVStereoCalibrator.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVApplyMaskFilter.cpp": {
+        "src/assist/opencv/task/filter/OpenCVApplyMaskFilter.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVApplyMaskFilter": {
@@ -487,7 +487,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVApplyMaskFilter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVApplyMaskFilter.h": {
+        "src/assist/opencv/task/filter/OpenCVApplyMaskFilter.h": {
             "classes": {
                 "OpenCVApplyMaskFilter": {
                     "bases": [
@@ -514,7 +514,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVApplyMaskFilter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVBoxFilter.cpp": {
+        "src/assist/opencv/task/filter/OpenCVBoxFilter.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVBoxFilter": {
@@ -527,7 +527,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVBoxFilter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVBoxFilter.h": {
+        "src/assist/opencv/task/filter/OpenCVBoxFilter.h": {
             "classes": {
                 "OpenCVBoxFilter": {
                     "bases": [
@@ -555,7 +555,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVBoxFilter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVCannyFilter.cpp": {
+        "src/assist/opencv/task/filter/OpenCVCannyFilter.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVCannyFilter": {
@@ -568,7 +568,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVCannyFilter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVCannyFilter.h": {
+        "src/assist/opencv/task/filter/OpenCVCannyFilter.h": {
             "classes": {
                 "OpenCVCannyFilter": {
                     "bases": [
@@ -595,7 +595,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVCannyFilter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVColorFilter.cpp": {
+        "src/assist/opencv/task/filter/OpenCVColorFilter.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVColorFilter": {
@@ -608,7 +608,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVColorFilter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVColorFilter.h": {
+        "src/assist/opencv/task/filter/OpenCVColorFilter.h": {
             "classes": {
                 "OpenCVColorFilter": {
                     "bases": [
@@ -647,7 +647,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVColorFilter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVDiffFilter.cpp": {
+        "src/assist/opencv/task/filter/OpenCVDiffFilter.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVDiffFilter": {
@@ -660,7 +660,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVDiffFilter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVDiffFilter.h": {
+        "src/assist/opencv/task/filter/OpenCVDiffFilter.h": {
             "classes": {
                 "OpenCVDiffFilter": {
                     "bases": [
@@ -688,7 +688,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVDiffFilter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVDilateMask.cpp": {
+        "src/assist/opencv/task/filter/OpenCVDilateMask.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVDilateMask": {
@@ -701,7 +701,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVDilateMask.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVDilateMask.h": {
+        "src/assist/opencv/task/filter/OpenCVDilateMask.h": {
             "classes": {
                 "OpenCVDilateMask": {
                     "bases": [
@@ -728,7 +728,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVDilateMask.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVDiskFilter.cpp": {
+        "src/assist/opencv/task/filter/OpenCVDiskFilter.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVDiskFilter": {
@@ -741,7 +741,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVDiskFilter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVDiskFilter.h": {
+        "src/assist/opencv/task/filter/OpenCVDiskFilter.h": {
             "classes": {
                 "OpenCVDiskFilter": {
                     "bases": [
@@ -771,7 +771,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVDiskFilter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVErodeMask.cpp": {
+        "src/assist/opencv/task/filter/OpenCVErodeMask.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVErodeMask": {
@@ -784,7 +784,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVErodeMask.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVErodeMask.h": {
+        "src/assist/opencv/task/filter/OpenCVErodeMask.h": {
             "classes": {
                 "OpenCVErodeMask": {
                     "bases": [
@@ -811,7 +811,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVErodeMask.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVFilter2D.cpp": {
+        "src/assist/opencv/task/filter/OpenCVFilter2D.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVFilter2D": {
@@ -824,7 +824,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVFilter2D.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVFilter2D.h": {
+        "src/assist/opencv/task/filter/OpenCVFilter2D.h": {
             "classes": {
                 "OpenCVFilter2D": {
                     "bases": [
@@ -851,7 +851,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVFilter2D.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVFlipper.cpp": {
+        "src/assist/opencv/task/filter/OpenCVFlipper.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVFlipper": {
@@ -864,7 +864,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVFlipper.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVFlipper.h": {
+        "src/assist/opencv/task/filter/OpenCVFlipper.h": {
             "classes": {
                 "OpenCVFlipper": {
                     "bases": [
@@ -891,7 +891,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVFlipper.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVGaussianFilter.cpp": {
+        "src/assist/opencv/task/filter/OpenCVGaussianFilter.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVGaussianFilter": {
@@ -904,7 +904,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVGaussianFilter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVGaussianFilter.h": {
+        "src/assist/opencv/task/filter/OpenCVGaussianFilter.h": {
             "classes": {
                 "OpenCVGaussianFilter": {
                     "bases": [
@@ -931,7 +931,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVGaussianFilter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVGreyFilter.cpp": {
+        "src/assist/opencv/task/filter/OpenCVGreyFilter.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVGreyFilter": {
@@ -944,7 +944,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVGreyFilter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVGreyFilter.h": {
+        "src/assist/opencv/task/filter/OpenCVGreyFilter.h": {
             "classes": {
                 "OpenCVGreyFilter": {
                     "bases": [
@@ -978,7 +978,7 @@
             "file_timestamp": 1767600813,
             "include_path": "assist/opencv/task/filter/OpenCVGreyFilter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVLinearTransform.cpp": {
+        "src/assist/opencv/task/filter/OpenCVLinearTransform.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVLinearTransform": {
@@ -991,7 +991,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVLinearTransform.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVLinearTransform.h": {
+        "src/assist/opencv/task/filter/OpenCVLinearTransform.h": {
             "classes": {
                 "OpenCVLinearTransform": {
                     "bases": [
@@ -1020,7 +1020,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVLinearTransform.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVMaskFilter.cpp": {
+        "src/assist/opencv/task/filter/OpenCVMaskFilter.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVImageMaskFilter": {
@@ -1033,7 +1033,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVMaskFilter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVMaskFilter.h": {
+        "src/assist/opencv/task/filter/OpenCVMaskFilter.h": {
             "classes": {
                 "OpenCVImageMaskFilter": {
                     "bases": [
@@ -1064,7 +1064,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVMaskFilter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVPointMaskFilter.cpp": {
+        "src/assist/opencv/task/filter/OpenCVPointMaskFilter.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVPointMaskFilter": {
@@ -1077,7 +1077,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVPointMaskFilter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVPointMaskFilter.h": {
+        "src/assist/opencv/task/filter/OpenCVPointMaskFilter.h": {
             "classes": {
                 "OpenCVPointMaskFilter": {
                     "bases": [
@@ -1114,7 +1114,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVPointMaskFilter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVSharpeningFilter.cpp": {
+        "src/assist/opencv/task/filter/OpenCVSharpeningFilter.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVSharpeningFilter": {
@@ -1127,7 +1127,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVSharpeningFilter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVSharpeningFilter.h": {
+        "src/assist/opencv/task/filter/OpenCVSharpeningFilter.h": {
             "classes": {
                 "OpenCVSharpeningFilter": {
                     "bases": [
@@ -1154,7 +1154,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVSharpeningFilter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVSobelFilter.cpp": {
+        "src/assist/opencv/task/filter/OpenCVSobelFilter.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVSobelFilter": {
@@ -1167,7 +1167,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVSobelFilter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVSobelFilter.h": {
+        "src/assist/opencv/task/filter/OpenCVSobelFilter.h": {
             "classes": {
                 "OpenCVSobelFilter": {
                     "bases": [
@@ -1182,7 +1182,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVSobelFilter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVThresholdFilter.cpp": {
+        "src/assist/opencv/task/filter/OpenCVThresholdFilter.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVThresholdFilter": {
@@ -1195,7 +1195,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVThresholdFilter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/filter/OpenCVThresholdFilter.h": {
+        "src/assist/opencv/task/filter/OpenCVThresholdFilter.h": {
             "classes": {
                 "OpenCVThresholdFilter": {
                     "bases": [
@@ -1224,7 +1224,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/filter/OpenCVThresholdFilter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/loader/OpenCVImageLoader.cpp": {
+        "src/assist/opencv/task/loader/OpenCVImageLoader.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVImageLoader": {
@@ -1237,7 +1237,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/loader/OpenCVImageLoader.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/loader/OpenCVImageLoader.h": {
+        "src/assist/opencv/task/loader/OpenCVImageLoader.h": {
             "classes": {
                 "OpenCVImageLoader": {
                     "bases": [
@@ -1269,7 +1269,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/loader/OpenCVImageLoader.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/recorder/OpenCVImageRecorder.cpp": {
+        "src/assist/opencv/task/recorder/OpenCVImageRecorder.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVImageRecorder": {
@@ -1282,7 +1282,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/recorder/OpenCVImageRecorder.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/recorder/OpenCVImageRecorder.h": {
+        "src/assist/opencv/task/recorder/OpenCVImageRecorder.h": {
             "classes": {
                 "OpenCVImageRecorder": {
                     "bases": [
@@ -1317,7 +1317,7 @@
             "file_timestamp": 1770309307,
             "include_path": "assist/opencv/task/recorder/OpenCVImageRecorder.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/recorder/OpenCVPNGExporter.cpp": {
+        "src/assist/opencv/task/recorder/OpenCVPNGExporter.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVPNGExporter": {
@@ -1330,7 +1330,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/recorder/OpenCVPNGExporter.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/recorder/OpenCVPNGExporter.h": {
+        "src/assist/opencv/task/recorder/OpenCVPNGExporter.h": {
             "classes": {
                 "OpenCVPNGExporter": {
                     "bases": [
@@ -1367,7 +1367,7 @@
             "file_timestamp": 1770309307,
             "include_path": "assist/opencv/task/recorder/OpenCVPNGExporter.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/recorder/OpenCVVideoRecorder.cpp": {
+        "src/assist/opencv/task/recorder/OpenCVVideoRecorder.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVVideoRecorder": {
@@ -1380,7 +1380,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/recorder/OpenCVVideoRecorder.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/recorder/OpenCVVideoRecorder.h": {
+        "src/assist/opencv/task/recorder/OpenCVVideoRecorder.h": {
             "classes": {
                 "OpenCVVideoRecorder": {
                     "bases": [
@@ -1429,7 +1429,7 @@
             "file_timestamp": 1770309307,
             "include_path": "assist/opencv/task/recorder/OpenCVVideoRecorder.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/streamer/OpenCVCameraStreamer.cpp": {
+        "src/assist/opencv/task/streamer/OpenCVCameraStreamer.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVCameraStreamer": {
@@ -1442,7 +1442,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/streamer/OpenCVCameraStreamer.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/streamer/OpenCVCameraStreamer.h": {
+        "src/assist/opencv/task/streamer/OpenCVCameraStreamer.h": {
             "classes": {
                 "OpenCVCameraStreamer": {
                     "bases": [
@@ -1483,7 +1483,7 @@
             "file_timestamp": 1769520473,
             "include_path": "assist/opencv/task/streamer/OpenCVCameraStreamer.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/streamer/OpenCVPngStreamer.cpp": {
+        "src/assist/opencv/task/streamer/OpenCVPngStreamer.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVPngStreamer": {
@@ -1496,7 +1496,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/streamer/OpenCVPngStreamer.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/streamer/OpenCVPngStreamer.h": {
+        "src/assist/opencv/task/streamer/OpenCVPngStreamer.h": {
             "classes": {
                 "OpenCVPngStreamer": {
                     "bases": [
@@ -1544,7 +1544,7 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/streamer/OpenCVPngStreamer.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/streamer/OpenCVVideoStreamer.cpp": {
+        "src/assist/opencv/task/streamer/OpenCVVideoStreamer.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVVideoStreamer": {
@@ -1557,7 +1557,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/streamer/OpenCVVideoStreamer.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/streamer/OpenCVVideoStreamer.h": {
+        "src/assist/opencv/task/streamer/OpenCVVideoStreamer.h": {
             "classes": {
                 "OpenCVVideoStreamer": {
                     "bases": [
@@ -1592,7 +1592,7 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/streamer/OpenCVVideoStreamer.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/ArucoDetection.cpp": {
+        "src/assist/opencv/task/tracker/ArucoDetection.cpp": {
             "factory": {
                 "add_task": {
                     "ArucoDetection": {
@@ -1605,7 +1605,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/tracker/ArucoDetection.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/ArucoDetection.h": {
+        "src/assist/opencv/task/tracker/ArucoDetection.h": {
             "classes": {
                 "ArucoDetection": {
                     "bases": [
@@ -1677,7 +1677,7 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/tracker/ArucoDetection.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/ComputeTransformation.cpp": {
+        "src/assist/opencv/task/tracker/ComputeTransformation.cpp": {
             "factory": {
                 "add_task": {
                     "ComputeTransformation": {
@@ -1690,7 +1690,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/tracker/ComputeTransformation.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/ComputeTransformation.h": {
+        "src/assist/opencv/task/tracker/ComputeTransformation.h": {
             "classes": {
                 "ComputeTransformation": {
                     "bases": [
@@ -1755,7 +1755,7 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/tracker/ComputeTransformation.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVComputeTransformMatrix.cpp": {
+        "src/assist/opencv/task/tracker/OpenCVComputeTransformMatrix.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVComputeTransformMatrix": {
@@ -1768,7 +1768,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/tracker/OpenCVComputeTransformMatrix.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVComputeTransformMatrix.h": {
+        "src/assist/opencv/task/tracker/OpenCVComputeTransformMatrix.h": {
             "classes": {
                 "OpenCVComputeTransformMatrix": {
                     "bases": [
@@ -1804,7 +1804,7 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/tracker/OpenCVComputeTransformMatrix.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVComputeTransformMatrix2D2D.cpp": {
+        "src/assist/opencv/task/tracker/OpenCVComputeTransformMatrix2D2D.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVComputeTransformMatrix2D2D": {
@@ -1817,7 +1817,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/tracker/OpenCVComputeTransformMatrix2D2D.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVComputeTransformMatrix2D2D.h": {
+        "src/assist/opencv/task/tracker/OpenCVComputeTransformMatrix2D2D.h": {
             "classes": {
                 "OpenCVComputeTransformMatrix2D2D": {
                     "bases": [
@@ -1857,11 +1857,11 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/tracker/OpenCVComputeTransformMatrix2D2D.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVHoughCircleTracker.cpp": {
+        "src/assist/opencv/task/tracker/OpenCVHoughCircleTracker.cpp": {
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/tracker/OpenCVHoughCircleTracker.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVHoughCircleTracker.h": {
+        "src/assist/opencv/task/tracker/OpenCVHoughCircleTracker.h": {
             "classes": {
                 "OpenCVHoughCircleTracker": {
                     "bases": [
@@ -1901,7 +1901,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/tracker/OpenCVHoughCircleTracker.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVLiverMarkerTracker.cpp": {
+        "src/assist/opencv/task/tracker/OpenCVLiverMarkerTracker.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVLiverMarkerTracker": {
@@ -1912,7 +1912,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/tracker/OpenCVLiverMarkerTracker.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVLiverMarkerTracker.h": {
+        "src/assist/opencv/task/tracker/OpenCVLiverMarkerTracker.h": {
             "classes": {
                 "OpenCVLiverMarkerTracker": {
                     "bases": [
@@ -1978,11 +1978,11 @@
             "file_timestamp": 1769693585,
             "include_path": "assist/opencv/task/tracker/OpenCVLiverMarkerTracker.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVOpticalFlowTracker.cpp": {
+        "src/assist/opencv/task/tracker/OpenCVOpticalFlowTracker.cpp": {
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/tracker/OpenCVOpticalFlowTracker.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVOpticalFlowTracker.h": {
+        "src/assist/opencv/task/tracker/OpenCVOpticalFlowTracker.h": {
             "classes": {
                 "OpenCVOpticalFlowTracker": {
                     "bases": [
@@ -2033,7 +2033,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/tracker/OpenCVOpticalFlowTracker.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVPrintMarkers.cpp": {
+        "src/assist/opencv/task/tracker/OpenCVPrintMarkers.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVPrintMarkers": {
@@ -2046,7 +2046,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/tracker/OpenCVPrintMarkers.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVPrintMarkers.h": {
+        "src/assist/opencv/task/tracker/OpenCVPrintMarkers.h": {
             "classes": {
                 "OpenCVPrintMarkers": {
                     "bases": [
@@ -2085,7 +2085,7 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/tracker/OpenCVPrintMarkers.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVStdVectortoCvImage.cpp": {
+        "src/assist/opencv/task/tracker/OpenCVStdVectortoCvImage.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVStdVectortoCvImage": {
@@ -2098,7 +2098,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/tracker/OpenCVStdVectortoCvImage.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVStdVectortoCvImage.h": {
+        "src/assist/opencv/task/tracker/OpenCVStdVectortoCvImage.h": {
             "classes": {
                 "OpenCVStdVectortoCvImage": {
                     "bases": [
@@ -2141,7 +2141,7 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/tracker/OpenCVStdVectortoCvImage.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVTrackerTest.cpp": {
+        "src/assist/opencv/task/tracker/OpenCVTrackerTest.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVTrackerTest": {
@@ -2154,7 +2154,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/tracker/OpenCVTrackerTest.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/tracker/OpenCVTrackerTest.h": {
+        "src/assist/opencv/task/tracker/OpenCVTrackerTest.h": {
             "classes": {
                 "OpenCVTrackerTest": {
                     "bases": [
@@ -2204,7 +2204,7 @@
             "file_timestamp": 1772437437,
             "include_path": "assist/opencv/task/tracker/OpenCVTrackerTest.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/utils/OpenCV2D3DTriangulation.cpp": {
+        "src/assist/opencv/task/utils/OpenCV2D3DTriangulation.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCV2D3DTriangulation": {
@@ -2217,7 +2217,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/utils/OpenCV2D3DTriangulation.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/utils/OpenCV2D3DTriangulation.h": {
+        "src/assist/opencv/task/utils/OpenCV2D3DTriangulation.h": {
             "classes": {
                 "OpenCV2D3DTriangulation": {
                     "bases": [
@@ -2254,7 +2254,7 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/utils/OpenCV2D3DTriangulation.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/utils/OpenCVCropImage.cpp": {
+        "src/assist/opencv/task/utils/OpenCVCropImage.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVCropImage": {
@@ -2267,7 +2267,7 @@
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/utils/OpenCVCropImage.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/utils/OpenCVCropImage.h": {
+        "src/assist/opencv/task/utils/OpenCVCropImage.h": {
             "classes": {
                 "OpenCVCropImage": {
                     "bases": [
@@ -2302,7 +2302,7 @@
             "file_timestamp": 1769415296,
             "include_path": "assist/opencv/task/utils/OpenCVCropImage.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/utils/OpenCVDefaultIntrinsicMatrix.cpp": {
+        "src/assist/opencv/task/utils/OpenCVDefaultIntrinsicMatrix.cpp": {
             "factory": {
                 "add_task": {
                     "OpenCVDefaultIntrinsicMatrix": {
@@ -2315,7 +2315,7 @@
             "file_timestamp": 1765268941,
             "include_path": "assist/opencv/task/utils/OpenCVDefaultIntrinsicMatrix.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/utils/OpenCVDefaultIntrinsicMatrix.h": {
+        "src/assist/opencv/task/utils/OpenCVDefaultIntrinsicMatrix.h": {
             "classes": {
                 "OpenCVDefaultIntrinsicMatrix": {
                     "bases": [
@@ -2427,11 +2427,11 @@
             "file_timestamp": 1770018671,
             "include_path": "assist/opencv/task/utils/OpenCVDefaultIntrinsicMatrix.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/utils/OpenCVTrackerDebug.cpp": {
+        "src/assist/opencv/task/utils/OpenCVTrackerDebug.cpp": {
             "file_timestamp": 1763367893,
             "include_path": "assist/opencv/task/utils/OpenCVTrackerDebug.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/image/assist_cv/assist_cv/src/assist/opencv/task/utils/OpenCVTrackerDebug.h": {
+        "src/assist/opencv/task/utils/OpenCVTrackerDebug.h": {
             "classes": {
                 "OpenCVTrackerDebug": {
                     "bases": [
