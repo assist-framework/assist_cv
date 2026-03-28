@@ -14,9 +14,5 @@ int OpenCVImageDataClass = core::ObjectFactory::RegisterData()
    * contiguous unsigned char array. Users can also access the underlying OpenCV `cv::Mat` directly
    * through `asCVMat()`. This class integrates OpenCV images into frameworks expecting `BaseImageData` objects.)");
 
-int OpenCVImageDataFactory = image::FactoryImage::RegisterClass()
-.add<OpenCVImageData>("OpenCVImageData");
-
-
 }
 

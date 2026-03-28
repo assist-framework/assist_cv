@@ -3,7 +3,7 @@
     "module": "assist_cv",
     "sources": {
         "src/assist/initPlugin.cpp": {
-            "file_timestamp": 1750403865,
+            "file_timestamp": 1763160229,
             "include_path": "assist/initPlugin.cpp"
         },
         "src/assist/opencv/data/BaseOpenCVData.h": {
@@ -101,27 +101,23 @@
                     "namespace": "assist::opencv"
                 }
             },
-            "file_timestamp": 1759907551,
+            "file_timestamp": 1763160229,
             "include_path": "assist/opencv/data/BaseOpenCVData.h"
         },
         "src/assist/opencv/data/OpenCVImageData.cpp": {
-            "factory": {
-                "add": {
-                    "OpenCVImageData": {
-                        "docs": [
-                            "OpenCVImageData"
-                        ]
-                    }
-                },
-                "add_data": {
-                    "OpenCVImageData": {
-                        "docs": [
-                            "(* The `OpenCVImageData` class wraps an `cv::Mat` to provide a `BaseImageData`-compatible\n   * image container. It supports construction and copying from raw data buffers, `BufferImageData`,\n   * other `BaseImageData` instances, or another `OpenCVImageData`. The class handles multi-channel\n   * images, standard pixel depths (8-bit, 16-bit, 32-bit float), and volumetric data by copying\n   * only the first slice when `volumeDepth > 1`. Standard image properties such as width, height,\n   * channels, depth, and volumeDepth are exposed, and the raw pixel data can be accessed as a\n   * contiguous unsigned char array. Users can also access the underlying OpenCV `cv::Mat` directly\n   * through `asCVMat()`. This class integrates OpenCV images into frameworks expecting `BaseImageData` objects."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterData": [
+                        {
+                            "class": "OpenCVImageData",
+                            "params": [
+                                "R\"(* The `OpenCVImageData` class wraps an `cv::Mat` to provide a `BaseImageData`-compatible   * image container. It supports construction and copying from raw data buffers, `BufferImageData`,   * other `BaseImageData` instances, or another `OpenCVImageData`. The class handles multi-channel   * images, standard pixel depths (8-bit, 16-bit, 32-bit float), and volumetric data by copying   * only the first slice when `volumeDepth > 1`. Standard image properties such as width, height,   * channels, depth, and volumeDepth are exposed, and the raw pixel data can be accessed as a   * contiguous unsigned char array. Users can also access the underlying OpenCV `cv::Mat` directly   * through `asCVMat()`. This class integrates OpenCV images into frameworks expecting `BaseImageData` objects.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774702720,
             "include_path": "assist/opencv/data/OpenCVImageData.cpp"
         },
         "src/assist/opencv/data/OpenCVImageData.h": {
@@ -171,7 +167,7 @@
                     "namespace": "assist::opencv"
                 }
             },
-            "file_timestamp": 1753181197,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/data/OpenCVImageData.h"
         },
         "src/assist/opencv/task/BaseOpenCVFilter.h": {
@@ -207,7 +203,7 @@
                     "namespace": "assist::opencv"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1769287852,
             "include_path": "assist/opencv/task/BaseOpenCVFilter.h"
         },
         "src/assist/opencv/task/BaseOpenCVLoader.h": {
@@ -239,7 +235,7 @@
                     "namespace": "assist::opencv::loader"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1769288014,
             "include_path": "assist/opencv/task/BaseOpenCVLoader.h"
         },
         "src/assist/opencv/task/BaseOpenCVStreamer.h": {
@@ -273,7 +269,7 @@
                     "namespace": "assist::opencv::streamer"
                 }
             },
-            "file_timestamp": 1770309307,
+            "file_timestamp": 1769288158,
             "include_path": "assist/opencv/task/BaseOpenCVStreamer.h"
         },
         "src/assist/opencv/task/BaseOpenCVTracker.h": {
@@ -305,20 +301,23 @@
                     "namespace": "assist::opencv"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1769287918,
             "include_path": "assist/opencv/task/BaseOpenCVTracker.h"
         },
         "src/assist/opencv/task/calibration/HandEyeCalibration.cpp": {
-            "factory": {
-                "add_task": {
-                    "HandEyeCalibration": {
-                        "docs": [
-                            "(* The `HandEyeCalibration` component computes the hand-eye calibration transform between\n     * a robot end effector and an optical marker system. It takes multiple samples of rigid\n     * transformations from both the robot and optical system, performs calibration using\n     * OpenCV's `calibrateHandEye`, and outputs the resulting rigid transformation for\n     * downstream tasks."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "HandEyeCalibration",
+                            "params": [
+                                "R\"(* The `HandEyeCalibration` component computes the hand-eye calibration transform between     * a robot end effector and an optical marker system. It takes multiple samples of rigid     * transformations from both the robot and optical system, performs calibration using     * OpenCV's `calibrateHandEye`, and outputs the resulting rigid transformation for     * downstream tasks.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640222,
             "include_path": "assist/opencv/task/calibration/HandEyeCalibration.cpp"
         },
         "src/assist/opencv/task/calibration/HandEyeCalibration.h": {
@@ -357,20 +356,23 @@
                     "namespace": "assist::opencv::calibration"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/calibration/HandEyeCalibration.h"
         },
         "src/assist/opencv/task/calibration/OpenCV2D3DCalibrator.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCV2D3DCalibrator": {
-                        "docs": [
-                            "(* The `OpenCV2D3DCalibrator` component computes the extrinsic camera matrix (pose)\n     * from a set of 3D points and their corresponding 2D image points using OpenCV's\n     * solvePnP algorithm. It requires the camera intrinsic matrix and outputs the\n     * extrinsic matrix representing the camera's position and orientation in the scene."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCV2D3DCalibrator",
+                            "params": [
+                                "R\"(* The `OpenCV2D3DCalibrator` component computes the extrinsic camera matrix (pose)     * from a set of 3D points and their corresponding 2D image points using OpenCV's     * solvePnP algorithm. It requires the camera intrinsic matrix and outputs the     * extrinsic matrix representing the camera's position and orientation in the scene.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640230,
             "include_path": "assist/opencv/task/calibration/OpenCV2D3DCalibrator.cpp"
         },
         "src/assist/opencv/task/calibration/OpenCV2D3DCalibrator.h": {
@@ -409,20 +411,23 @@
                     "namespace": "assist::opencv::calibration"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/calibration/OpenCV2D3DCalibrator.h"
         },
         "src/assist/opencv/task/calibration/OpenCVStereoCalibrator.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVStereoCalibrator": {
-                        "docs": [
-                            "(* The `OpenCVStereoCalibrator` node performs stereo calibration between two cameras.\n     * It takes 3D object points and corresponding 2D points from both cameras, along\n     * with intrinsic and distortion parameters. It computes the relative pose (R, T),\n     * the fundamental matrix, and the essential matrix, making the data available for\n     * downstream stereo vision processing within the task graph."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVStereoCalibrator",
+                            "params": [
+                                "R\"(* The `OpenCVStereoCalibrator` node performs stereo calibration between two cameras.     * It takes 3D object points and corresponding 2D points from both cameras, along     * with intrinsic and distortion parameters. It computes the relative pose (R, T),     * the fundamental matrix, and the essential matrix, making the data available for     * downstream stereo vision processing within the task graph.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640603,
             "include_path": "assist/opencv/task/calibration/OpenCVStereoCalibrator.cpp"
         },
         "src/assist/opencv/task/calibration/OpenCVStereoCalibrator.h": {
@@ -471,20 +476,23 @@
                     "namespace": "assist::opencv::calibration"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1769288132,
             "include_path": "assist/opencv/task/calibration/OpenCVStereoCalibrator.h"
         },
         "src/assist/opencv/task/filter/OpenCVApplyMaskFilter.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVApplyMaskFilter": {
-                        "docs": [
-                            "(* The `OpenCVApplyMaskFilter` component applies a single-channel mask to an input image.\n     For each pixel, the image intensity is multiplied by the corresponding mask value\n     (normalized between 0 and 1), effectively keeping only the masked regions and\n     setting other areas to zero. This is commonly used to isolate regions of interest\n     in an image for further processing."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVApplyMaskFilter",
+                            "params": [
+                                "R\"(* The `OpenCVApplyMaskFilter` component applies a single-channel mask to an input image.     For each pixel, the image intensity is multiplied by the corresponding mask value     (normalized between 0 and 1), effectively keeping only the masked regions and     setting other areas to zero. This is commonly used to isolate regions of interest     in an image for further processing.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640547,
             "include_path": "assist/opencv/task/filter/OpenCVApplyMaskFilter.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVApplyMaskFilter.h": {
@@ -511,20 +519,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVApplyMaskFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVBoxFilter.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVBoxFilter": {
-                        "docs": [
-                            "(* The `OpenCVBoxFilter` component filters an input image by only keeping pixels that lie within\n     * specified rectangular boxes. Pixels outside the defined boxes are set to zero. The boxes are\n     * defined as a vector of `Vec4i` representing their coordinates, enabling selective masking of\n     * regions of interest in images for downstream processing."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVBoxFilter",
+                            "params": [
+                                "R\"(* The `OpenCVBoxFilter` component filters an input image by only keeping pixels that lie within     * specified rectangular boxes. Pixels outside the defined boxes are set to zero. The boxes are     * defined as a vector of `Vec4i` representing their coordinates, enabling selective masking of     * regions of interest in images for downstream processing.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640624,
             "include_path": "assist/opencv/task/filter/OpenCVBoxFilter.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVBoxFilter.h": {
@@ -552,20 +563,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVBoxFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVCannyFilter.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVCannyFilter": {
-                        "docs": [
-                            "(* The `OpenCVCannyFilter` component applies the Canny edge detection algorithm to an input image.\n     * It first converts the image to grayscale if necessary, and then detects edges using the\n     * lower and upper thresholds specified by the `d_cannyRangeThreshold` parameter. The output\n     * image highlights detected edges as white lines on a black background."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVCannyFilter",
+                            "params": [
+                                "R\"(* The `OpenCVCannyFilter` component applies the Canny edge detection algorithm to an input image.     * It first converts the image to grayscale if necessary, and then detects edges using the     * lower and upper thresholds specified by the `d_cannyRangeThreshold` parameter. The output     * image highlights detected edges as white lines on a black background.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640621,
             "include_path": "assist/opencv/task/filter/OpenCVCannyFilter.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVCannyFilter.h": {
@@ -592,20 +606,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVCannyFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVColorFilter.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVColorFilter": {
-                        "docs": [
-                            "(* The `OpenCVColorFilter` component performs color-based filtering on input images.\n     * It allows defining minimum and maximum color thresholds, and optionally modifies pixels\n     * that are inside or outside this color range. The component supports 1, 3, and 4 channel images,\n     * enabling selective color replacement or masking for downstream image processing tasks."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVColorFilter",
+                            "params": [
+                                "R\"(* The `OpenCVColorFilter` component performs color-based filtering on input images.     * It allows defining minimum and maximum color thresholds, and optionally modifies pixels     * that are inside or outside this color range. The component supports 1, 3, and 4 channel images,     * enabling selective color replacement or masking for downstream image processing tasks.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640586,
             "include_path": "assist/opencv/task/filter/OpenCVColorFilter.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVColorFilter.h": {
@@ -644,20 +661,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVColorFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVDiffFilter.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVDiffFilter": {
-                        "docs": [
-                            "(* The `OpenCVDiffFilter` component computes the per-pixel absolute difference between\n     two images. It takes a primary input image and a secondary input image (`d_diff`),\n     converts them to RGB if necessary, and produces an output image highlighting the\n     differences. This filter is useful for motion detection, change detection, or any\n     application that requires visualizing differences between two frames."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVDiffFilter",
+                            "params": [
+                                "R\"(* The `OpenCVDiffFilter` component computes the per-pixel absolute difference between     two images. It takes a primary input image and a secondary input image (`d_diff`),     converts them to RGB if necessary, and produces an output image highlighting the     differences. This filter is useful for motion detection, change detection, or any     application that requires visualizing differences between two frames.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640595,
             "include_path": "assist/opencv/task/filter/OpenCVDiffFilter.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVDiffFilter.h": {
@@ -685,20 +705,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVDiffFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVDilateMask.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVDilateMask": {
-                        "docs": [
-                            "(* The `OpenCVDilateMask` component performs morphological dilation on a binarized\n     input mask. It expands the white regions of the mask according to a user-defined\n     elliptical kernel size, effectively enlarging features and filling small gaps\n     in the mask. This is commonly used in image preprocessing to strengthen detected\n     regions."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVDilateMask",
+                            "params": [
+                                "R\"(* The `OpenCVDilateMask` component performs morphological dilation on a binarized     input mask. It expands the white regions of the mask according to a user-defined     elliptical kernel size, effectively enlarging features and filling small gaps     in the mask. This is commonly used in image preprocessing to strengthen detected     regions.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640628,
             "include_path": "assist/opencv/task/filter/OpenCVDilateMask.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVDilateMask.h": {
@@ -725,20 +748,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVDilateMask.h"
         },
         "src/assist/opencv/task/filter/OpenCVDiskFilter.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVDiskFilter": {
-                        "docs": [
-                            "(* The `OpenCVDiskFilter` class is an OpenCV-based image filter that masks an image outside\n   * specified circular regions (disks). Users define the disk centers (`p_diskCenters`) and a\n   * radius (`p_diskRadius`) which is applied to all disks if a single value is provided. During\n   * the `apply` method, each pixel is checked against all disks using the `inDisk` function, and\n   * pixels outside all disks are set to zero (black). This allows selective filtering of image\n   * areas while preserving the content inside defined disks. The filter integrates with Assist's\n   * OpenCV filter framework and supports dynamic updates through parameter modifications."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVDiskFilter",
+                            "params": [
+                                "R\"(* The `OpenCVDiskFilter` class is an OpenCV-based image filter that masks an image outside   * specified circular regions (disks). Users define the disk centers (`p_diskCenters`) and a   * radius (`p_diskRadius`) which is applied to all disks if a single value is provided. During   * the `apply` method, each pixel is checked against all disks using the `inDisk` function, and   * pixels outside all disks are set to zero (black). This allows selective filtering of image   * areas while preserving the content inside defined disks. The filter integrates with Assist's   * OpenCV filter framework and supports dynamic updates through parameter modifications.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640609,
             "include_path": "assist/opencv/task/filter/OpenCVDiskFilter.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVDiskFilter.h": {
@@ -768,20 +794,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVDiskFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVErodeMask.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVErodeMask": {
-                        "docs": [
-                            "(* The `OpenCVErodeMask` component applies an erosion operation to a binary input mask.\n     * It uses a structuring element of configurable kernel size to erode the mask, effectively\n     * shrinking white regions and removing small noise. The kernel size can be adjusted via the\n     * `p_kernel_size` parameter."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVErodeMask",
+                            "params": [
+                                "R\"(* The `OpenCVErodeMask` component applies an erosion operation to a binary input mask.     * It uses a structuring element of configurable kernel size to erode the mask, effectively     * shrinking white regions and removing small noise. The kernel size can be adjusted via the     * `p_kernel_size` parameter.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640616,
             "include_path": "assist/opencv/task/filter/OpenCVErodeMask.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVErodeMask.h": {
@@ -808,20 +837,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVErodeMask.h"
         },
         "src/assist/opencv/task/filter/OpenCVFilter2D.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVFilter2D": {
-                        "docs": [
-                            "(* The `OpenCVFilter2D` component performs signal enhancement on an input image using a custom\n     * 2D convolution kernel. The kernel size is configurable, and the filter is applied via OpenCV's\n     * `filter2D` function. This component emphasizes central pixels while suppressing surrounding ones,\n     * effectively enhancing image features."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVFilter2D",
+                            "params": [
+                                "R\"(* The `OpenCVFilter2D` component performs signal enhancement on an input image using a custom     * 2D convolution kernel. The kernel size is configurable, and the filter is applied via OpenCV's     * `filter2D` function. This component emphasizes central pixels while suppressing surrounding ones,     * effectively enhancing image features.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640631,
             "include_path": "assist/opencv/task/filter/OpenCVFilter2D.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVFilter2D.h": {
@@ -848,20 +880,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVFilter2D.h"
         },
         "src/assist/opencv/task/filter/OpenCVFlipper.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVFlipper": {
-                        "docs": [
-                            "(* The `OpenCVDiskFilter` class is an OpenCV-based image filter that masks an image outside\n   * specified circular regions (disks). Users define the disk centers (`p_diskCenters`) and a\n   * radius (`p_diskRadius`) which is applied to all disks if a single value is provided. During\n   * the `apply` method, each pixel is checked against all disks using the `inDisk` function, and\n   * pixels outside all disks are set to zero (black). This allows selective filtering of image\n   * areas while preserving the content inside defined disks. The filter integrates with Assist's\n   * OpenCV filter framework and supports dynamic updates through parameter modifications."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVFlipper",
+                            "params": [
+                                "R\"(* The `OpenCVDiskFilter` class is an OpenCV-based image filter that masks an image outside   * specified circular regions (disks). Users define the disk centers (`p_diskCenters`) and a   * radius (`p_diskRadius`) which is applied to all disks if a single value is provided. During   * the `apply` method, each pixel is checked against all disks using the `inDisk` function, and   * pixels outside all disks are set to zero (black). This allows selective filtering of image   * areas while preserving the content inside defined disks. The filter integrates with Assist's   * OpenCV filter framework and supports dynamic updates through parameter modifications.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640612,
             "include_path": "assist/opencv/task/filter/OpenCVFlipper.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVFlipper.h": {
@@ -888,20 +923,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVFlipper.h"
         },
         "src/assist/opencv/task/filter/OpenCVGaussianFilter.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVGaussianFilter": {
-                        "docs": [
-                            "(* The `OpenCVGaussianFilter` class is an OpenCV-based image filter that applies a Gaussian blur\n   * to smooth or reduce noise in an image. The filter's kernel size is controlled by the parameter\n   * `p_gaussianSize`, which specifies the width and height of the Gaussian window. If the provided\n   * dimensions are even, they are automatically incremented to the nearest odd number to satisfy\n   * OpenCV requirements. The `apply` method performs the Gaussian blur on the input image and\n   * outputs the smoothed result. This filter integrates seamlessly with Assist's OpenCV filter\n   * framework and supports dynamic parameter adjustments."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVGaussianFilter",
+                            "params": [
+                                "R\"(* The `OpenCVGaussianFilter` class is an OpenCV-based image filter that applies a Gaussian blur   * to smooth or reduce noise in an image. The filter's kernel size is controlled by the parameter   * `p_gaussianSize`, which specifies the width and height of the Gaussian window. If the provided   * dimensions are even, they are automatically incremented to the nearest odd number to satisfy   * OpenCV requirements. The `apply` method performs the Gaussian blur on the input image and   * outputs the smoothed result. This filter integrates seamlessly with Assist's OpenCV filter   * framework and supports dynamic parameter adjustments.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640656,
             "include_path": "assist/opencv/task/filter/OpenCVGaussianFilter.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVGaussianFilter.h": {
@@ -928,20 +966,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVGaussianFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVGreyFilter.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVGreyFilter": {
-                        "docs": [
-                            "(* The `OpenCVGreyFilter` component converts input images to grayscale, optionally\n     * normalizing the pixel values and inverting black/white. For single-channel images,\n     * it can convert them to 3-channel color. The task automatically reacts to parameter\n     * modifications and applies the filter when triggered."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVGreyFilter",
+                            "params": [
+                                "R\"(* The `OpenCVGreyFilter` component converts input images to grayscale, optionally     * normalizing the pixel values and inverting black/white. For single-channel images,     * it can convert them to 3-channel color. The task automatically reacts to parameter     * modifications and applies the filter when triggered.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640641,
             "include_path": "assist/opencv/task/filter/OpenCVGreyFilter.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVGreyFilter.h": {
@@ -975,20 +1016,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1767600813,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVGreyFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVLinearTransform.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVLinearTransform": {
-                        "docs": [
-                            "(* The `OpenCVLinearTransform` component applies a linear intensity transformation to an image.\n     Each pixel is adjusted using the formula `out(i,j) = contrast * in(i,j) + brightness`,\n     where `contrast` and `brightness` are controlled via the corresponding TrackBar parameters.\n     This allows dynamic adjustment of image contrast and brightness for visualization or preprocessing purposes."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVLinearTransform",
+                            "params": [
+                                "R\"(* The `OpenCVLinearTransform` component applies a linear intensity transformation to an image.     Each pixel is adjusted using the formula `out(i,j) = contrast * in(i,j) + brightness`,     where `contrast` and `brightness` are controlled via the corresponding TrackBar parameters.     This allows dynamic adjustment of image contrast and brightness for visualization or preprocessing purposes.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640659,
             "include_path": "assist/opencv/task/filter/OpenCVLinearTransform.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVLinearTransform.h": {
@@ -1017,20 +1061,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVLinearTransform.h"
         },
         "src/assist/opencv/task/filter/OpenCVMaskFilter.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVImageMaskFilter": {
-                        "docs": [
-                            "(* The `OpenCVImageMaskFilter` component applies a color-based mask to an input image.\n     * It uses a reference mask image to identify pixels of a specified color and replaces all other\n     * pixels with a defined replacement color. This enables selective masking of image regions\n     * based on color, effectively filtering out unwanted parts of the image for further processing."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVImageMaskFilter",
+                            "params": [
+                                "R\"(* The `OpenCVImageMaskFilter` component applies a color-based mask to an input image.     * It uses a reference mask image to identify pixels of a specified color and replaces all other     * pixels with a defined replacement color. This enables selective masking of image regions     * based on color, effectively filtering out unwanted parts of the image for further processing.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640665,
             "include_path": "assist/opencv/task/filter/OpenCVMaskFilter.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVMaskFilter.h": {
@@ -1061,20 +1108,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVMaskFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVPointMaskFilter.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVPointMaskFilter": {
-                        "docs": [
-                            "(* The `OpenCVPointMaskFilter` class is an OpenCV-based image filter that applies a mask around a\n   * set of 2D points. The filter allows customization of the mask radius (`p_dist`), fade factors\n   * (`p_decrease` and `p_increase`), and colors for pixels inside (`p_colorInside`) and outside\n   * (`p_colorOutside`) the mask. The main `apply` method copies the source image to the destination,\n   * then iterates over the defined mask points and colors pixels within a circular region around\n   * each point. Pixels outside the mask are left unchanged or could be modified via `p_colorOutside`.\n   * This class integrates easily with the Assist OpenCV filter framework and provides real-time\n   * adjustable parameters via trackbars."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVPointMaskFilter",
+                            "params": [
+                                "R\"(* The `OpenCVPointMaskFilter` class is an OpenCV-based image filter that applies a mask around a   * set of 2D points. The filter allows customization of the mask radius (`p_dist`), fade factors   * (`p_decrease` and `p_increase`), and colors for pixels inside (`p_colorInside`) and outside   * (`p_colorOutside`) the mask. The main `apply` method copies the source image to the destination,   * then iterates over the defined mask points and colors pixels within a circular region around   * each point. Pixels outside the mask are left unchanged or could be modified via `p_colorOutside`.   * This class integrates easily with the Assist OpenCV filter framework and provides real-time   * adjustable parameters via trackbars.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640645,
             "include_path": "assist/opencv/task/filter/OpenCVPointMaskFilter.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVPointMaskFilter.h": {
@@ -1111,20 +1161,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVPointMaskFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVSharpeningFilter.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVSharpeningFilter": {
-                        "docs": [
-                            "(* The `OpenCVSharpeningFilter` component sharpens an image using a Laplacian-based\n     kernel. It converts the input image to grayscale, applies a convolution with a\n     user-selectable Laplacian kernel, and enhances edges by subtracting the Laplacian\n     from the original image. The resulting image has accentuated details and improved\n     contrast along edges."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVSharpeningFilter",
+                            "params": [
+                                "R\"(* The `OpenCVSharpeningFilter` component sharpens an image using a Laplacian-based     kernel. It converts the input image to grayscale, applies a convolution with a     user-selectable Laplacian kernel, and enhances edges by subtracting the Laplacian     from the original image. The resulting image has accentuated details and improved     contrast along edges.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640720,
             "include_path": "assist/opencv/task/filter/OpenCVSharpeningFilter.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVSharpeningFilter.h": {
@@ -1151,20 +1204,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVSharpeningFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVSobelFilter.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVSobelFilter": {
-                        "docs": [
-                            "(* The `OpenCVSobelFilter` component applies the Sobel operator to an input image to approximate\n     * its derivatives in the horizontal and vertical directions. It first converts the image to\n     * grayscale, computes the gradients along X and Y axes using Sobel, converts them to absolute\n     * values, and then combines them to produce an output image that highlights edges and intensity\n     * changes."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVSobelFilter",
+                            "params": [
+                                "R\"(* The `OpenCVSobelFilter` component applies the Sobel operator to an input image to approximate     * its derivatives in the horizontal and vertical directions. It first converts the image to     * grayscale, computes the gradients along X and Y axes using Sobel, converts them to absolute     * values, and then combines them to produce an output image that highlights edges and intensity     * changes.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640717,
             "include_path": "assist/opencv/task/filter/OpenCVSobelFilter.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVSobelFilter.h": {
@@ -1179,20 +1235,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVSobelFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVThresholdFilter.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVThresholdFilter": {
-                        "docs": [
-                            "(* The `OpenCVThresholdFilter` class is an OpenCV-based image filter that applies a threshold\n   * operation to convert a grayscale image into a binary image. Users can set the threshold\n   * value (`p_threshold_value`) and the thresholding type (`p_threshold_type`) via parameters.\n   * Supported threshold types include binary, binary inverted, truncation, tozero, and tozero\n   * inverted (OpenCV types). The `apply` method first converts the input image to grayscale\n   * (if needed) and then applies the selected threshold, producing a binary output where pixel\n   * values are either zero or the maximum value (255), depending on the threshold logic. This\n   * filter is compatible with Assist's OpenCV filter framework and supports dynamic parameter\n   * updates."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVThresholdFilter",
+                            "params": [
+                                "R\"(* The `OpenCVThresholdFilter` class is an OpenCV-based image filter that applies a threshold   * operation to convert a grayscale image into a binary image. Users can set the threshold   * value (`p_threshold_value`) and the thresholding type (`p_threshold_type`) via parameters.   * Supported threshold types include binary, binary inverted, truncation, tozero, and tozero   * inverted (OpenCV types). The `apply` method first converts the input image to grayscale   * (if needed) and then applies the selected threshold, producing a binary output where pixel   * values are either zero or the maximum value (255), depending on the threshold logic. This   * filter is compatible with Assist's OpenCV filter framework and supports dynamic parameter   * updates.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640678,
             "include_path": "assist/opencv/task/filter/OpenCVThresholdFilter.cpp"
         },
         "src/assist/opencv/task/filter/OpenCVThresholdFilter.h": {
@@ -1221,20 +1280,23 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/filter/OpenCVThresholdFilter.h"
         },
         "src/assist/opencv/task/loader/OpenCVImageLoader.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVImageLoader": {
-                        "docs": [
-                            "(* The `OpenCVImageLoader` component provides a base class for loading images\n     * from a file source. It optionally converts images from BGR to RGB and\n     * streams them as OpenCV matrices for further processing in the task graph.\n     * Inputs include the filename and a parameter controlling BGR-to-RGB conversion."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVImageLoader",
+                            "params": [
+                                "R\"(* The `OpenCVImageLoader` component provides a base class for loading images     * from a file source. It optionally converts images from BGR to RGB and     * streams them as OpenCV matrices for further processing in the task graph.     * Inputs include the filename and a parameter controlling BGR-to-RGB conversion.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640697,
             "include_path": "assist/opencv/task/loader/OpenCVImageLoader.cpp"
         },
         "src/assist/opencv/task/loader/OpenCVImageLoader.h": {
@@ -1266,20 +1328,23 @@
                     "namespace": "assist::opencv::loader"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/loader/OpenCVImageLoader.h"
         },
         "src/assist/opencv/task/recorder/OpenCVImageRecorder.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVImageRecorder": {
-                        "docs": [
-                            "(* The `OpenCVImageRecorder` node saves input images to disk when a button is pressed.\n     * It takes an image, a filename, and a trigger button as inputs. When the button\n     * is activated, it validates the filename and writes the image to disk using OpenCV,\n     * providing a simple mechanism to capture and store images within the task graph."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVImageRecorder",
+                            "params": [
+                                "R\"(* The `OpenCVImageRecorder` node saves input images to disk when a button is pressed.     * It takes an image, a filename, and a trigger button as inputs. When the button     * is activated, it validates the filename and writes the image to disk using OpenCV,     * providing a simple mechanism to capture and store images within the task graph.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640694,
             "include_path": "assist/opencv/task/recorder/OpenCVImageRecorder.cpp"
         },
         "src/assist/opencv/task/recorder/OpenCVImageRecorder.h": {
@@ -1314,20 +1379,23 @@
                     "namespace": "assist::opencv::recorder"
                 }
             },
-            "file_timestamp": 1770309307,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/recorder/OpenCVImageRecorder.h"
         },
         "src/assist/opencv/task/recorder/OpenCVPNGExporter.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVPNGExporter": {
-                        "docs": [
-                            "(* The `OpenCVPNGExporter` class exports incoming OpenCV images as PNG files.\n     * It optionally resizes images, converts them to RGB, and saves them using a filename prefix.\n     * The task is triggered via a scheduler signal, and saving is controlled with a boolean parameter."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVPNGExporter",
+                            "params": [
+                                "R\"(* The `OpenCVPNGExporter` class exports incoming OpenCV images as PNG files.     * It optionally resizes images, converts them to RGB, and saves them using a filename prefix.     * The task is triggered via a scheduler signal, and saving is controlled with a boolean parameter.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640751,
             "include_path": "assist/opencv/task/recorder/OpenCVPNGExporter.cpp"
         },
         "src/assist/opencv/task/recorder/OpenCVPNGExporter.h": {
@@ -1364,20 +1432,23 @@
                     "namespace": "assist::opencv::recorder"
                 }
             },
-            "file_timestamp": 1770309307,
+            "file_timestamp": 1769288051,
             "include_path": "assist/opencv/task/recorder/OpenCVPNGExporter.h"
         },
         "src/assist/opencv/task/recorder/OpenCVVideoRecorder.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVVideoRecorder": {
-                        "docs": [
-                            "(* The `OpenCVVideoRecorder` component streams images from an input source, records them to disk as individual frames,\n     * and compiles them into a video file upon user request. It supports starting, saving, or discarding the recording\n     * using button inputs, handles optional resolution resizing, and computes the video frame rate for output.\n     * The scheduler signal drives the recording process within the task graph."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVVideoRecorder",
+                            "params": [
+                                "R\"(* The `OpenCVVideoRecorder` component streams images from an input source, records them to disk as individual frames,     * and compiles them into a video file upon user request. It supports starting, saving, or discarding the recording     * using button inputs, handles optional resolution resizing, and computes the video frame rate for output.     * The scheduler signal drives the recording process within the task graph.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640682,
             "include_path": "assist/opencv/task/recorder/OpenCVVideoRecorder.cpp"
         },
         "src/assist/opencv/task/recorder/OpenCVVideoRecorder.h": {
@@ -1426,20 +1497,23 @@
                     "namespace": "assist::opencv::recorder"
                 }
             },
-            "file_timestamp": 1770309307,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/recorder/OpenCVVideoRecorder.h"
         },
         "src/assist/opencv/task/streamer/OpenCVCameraStreamer.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVCameraStreamer": {
-                        "docs": [
-                            "(* The `OpenCVCameraStreamer` component streams images from a connected camera using OpenCV.\n     It allows configuration of camera ID, resolution (width and height), autofocus, and color space conversion.\n     Internally, it runs a separate thread to continuously grab frames from the camera.\n     The `decodeImage` method retrieves the latest frame, optionally converting its color space,\n     providing downstream components with real-time video input for further processing."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVCameraStreamer",
+                            "params": [
+                                "R\"(* The `OpenCVCameraStreamer` component streams images from a connected camera using OpenCV.     It allows configuration of camera ID, resolution (width and height), autofocus, and color space conversion.     Internally, it runs a separate thread to continuously grab frames from the camera.     The `decodeImage` method retrieves the latest frame, optionally converting its color space,     providing downstream components with real-time video input for further processing.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640746,
             "include_path": "assist/opencv/task/streamer/OpenCVCameraStreamer.cpp"
         },
         "src/assist/opencv/task/streamer/OpenCVCameraStreamer.h": {
@@ -1480,20 +1554,23 @@
                     "namespace": "assist::opencv::streamer"
                 }
             },
-            "file_timestamp": 1769520473,
+            "file_timestamp": 1769587567,
             "include_path": "assist/opencv/task/streamer/OpenCVCameraStreamer.h"
         },
         "src/assist/opencv/task/streamer/OpenCVPngStreamer.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVPngStreamer": {
-                        "docs": [
-                            "(* The `OpenCVPngStreamer` component streams PNG images from a specified directory,\n     * optionally filtered by a filename prefix and sequence range. It supports large\n     * collections using filenames or smaller collections using in-memory images, converting\n     * them to RGB format before streaming. The node updates the image output dynamically\n     * based on the scheduler signal."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVPngStreamer",
+                            "params": [
+                                "R\"(* The `OpenCVPngStreamer` component streams PNG images from a specified directory,     * optionally filtered by a filename prefix and sequence range. It supports large     * collections using filenames or smaller collections using in-memory images, converting     * them to RGB format before streaming. The node updates the image output dynamically     * based on the scheduler signal.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640701,
             "include_path": "assist/opencv/task/streamer/OpenCVPngStreamer.cpp"
         },
         "src/assist/opencv/task/streamer/OpenCVPngStreamer.h": {
@@ -1541,20 +1618,23 @@
                     "namespace": "assist::opencv::streamer"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1769288284,
             "include_path": "assist/opencv/task/streamer/OpenCVPngStreamer.h"
         },
         "src/assist/opencv/task/streamer/OpenCVVideoStreamer.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVVideoStreamer": {
-                        "docs": [
-                            "(* The `OpenCVVideoStreamer` component streams images from a video file using OpenCV.\n     It supports both small and large videos: for small videos, it caches frames in memory for fast replay,\n     while for large videos it reads frames sequentially to avoid memory overflow.\n     The component automatically handles reopening the file when the end is reached and provides the latest frame\n     via the `decodeImage` method. The video file path is set through the `Filename` parameter."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVVideoStreamer",
+                            "params": [
+                                "R\"(* The `OpenCVVideoStreamer` component streams images from a video file using OpenCV.     It supports both small and large videos: for small videos, it caches frames in memory for fast replay,     while for large videos it reads frames sequentially to avoid memory overflow.     The component automatically handles reopening the file when the end is reached and provides the latest frame     via the `decodeImage` method. The video file path is set through the `Filename` parameter.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640792,
             "include_path": "assist/opencv/task/streamer/OpenCVVideoStreamer.cpp"
         },
         "src/assist/opencv/task/streamer/OpenCVVideoStreamer.h": {
@@ -1589,20 +1669,23 @@
                     "namespace": "assist::opencv::streamer"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1769288210,
             "include_path": "assist/opencv/task/streamer/OpenCVVideoStreamer.h"
         },
         "src/assist/opencv/task/tracker/ArucoDetection.cpp": {
-            "factory": {
-                "add_task": {
-                    "ArucoDetection": {
-                        "docs": [
-                            "(* The `ArucoDetection` node detects Aruco and Charuco markers in an input image,\n    * optionally draws detected markers, tracks a specified marker, and computes the\n    * Charuco board pose. It supports both manual and automatic calibration modes\n    * for the camera intrinsic parameters and outputs rotation, translation, and\n    * number of detected corners."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "ArucoDetection",
+                            "params": [
+                                "R\"(* The `ArucoDetection` node detects Aruco and Charuco markers in an input image,    * optionally draws detected markers, tracks a specified marker, and computes the    * Charuco board pose. It supports both manual and automatic calibration modes    * for the camera intrinsic parameters and outputs rotation, translation, and    * number of detected corners.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640724,
             "include_path": "assist/opencv/task/tracker/ArucoDetection.cpp"
         },
         "src/assist/opencv/task/tracker/ArucoDetection.h": {
@@ -1674,20 +1757,23 @@
                     "namespace": "assist::opencv::aruco"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/tracker/ArucoDetection.h"
         },
         "src/assist/opencv/task/tracker/ComputeTransformation.cpp": {
-            "factory": {
-                "add_task": {
-                    "ComputeTransformation": {
-                        "docs": [
-                            "(* The `ComputeTransformation` node captures base and target poses to compute\n    * a homogeneous transformation matrix for hand-eye calibration. It can operate\n    * in automatic mode, periodically checking pose stability, or in button-triggered\n    * mode. The node outputs the computed transformation matrix and supports\n    * manual triggering of the hand-eye calibration procedure."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "ComputeTransformation",
+                            "params": [
+                                "R\"(* The `ComputeTransformation` node captures base and target poses to compute    * a homogeneous transformation matrix for hand-eye calibration. It can operate    * in automatic mode, periodically checking pose stability, or in button-triggered    * mode. The node outputs the computed transformation matrix and supports    * manual triggering of the hand-eye calibration procedure.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640713,
             "include_path": "assist/opencv/task/tracker/ComputeTransformation.cpp"
         },
         "src/assist/opencv/task/tracker/ComputeTransformation.h": {
@@ -1752,20 +1838,23 @@
                     "namespace": "assist::opencv::computeTransformation"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/tracker/ComputeTransformation.h"
         },
         "src/assist/opencv/task/tracker/OpenCVComputeTransformMatrix.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVComputeTransformMatrix": {
-                        "docs": [
-                            "(* The `OpenCVComputeTransformMatrix` node computes a 3D affine transformation\n    * matrix between two sets of 3D points (minimum of 4 points). It takes as input\n    * the previous and current 3D marker positions, calculates the transformation,\n    * and outputs it in a ProjectionMatrixData structure for downstream use in\n    * visualization or further processing."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVComputeTransformMatrix",
+                            "params": [
+                                "R\"(* The `OpenCVComputeTransformMatrix` node computes a 3D affine transformation    * matrix between two sets of 3D points (minimum of 4 points). It takes as input    * the previous and current 3D marker positions, calculates the transformation,    * and outputs it in a ProjectionMatrixData structure for downstream use in    * visualization or further processing.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640835,
             "include_path": "assist/opencv/task/tracker/OpenCVComputeTransformMatrix.cpp"
         },
         "src/assist/opencv/task/tracker/OpenCVComputeTransformMatrix.h": {
@@ -1801,20 +1890,23 @@
                     "namespace": "assist::opencv::LiverMarkerTracker"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/tracker/OpenCVComputeTransformMatrix.h"
         },
         "src/assist/opencv/task/tracker/OpenCVComputeTransformMatrix2D2D.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVComputeTransformMatrix2D2D": {
-                        "docs": [
-                            "(* The `OpenCVComputeTransformMatrix2D2D` component computes a 2D affine transformation matrix\n     that maps points from one 2D coordinate system (A) to another (B).\n     It takes two sets of corresponding 2D points as input, calculates the affine transformation\n     using a pseudo-inverse approach, and outputs the transform in multiple formats:\n     as a flat vector, as a classic 3x4 matrix, and applies it to the input points to produce\n     transformed points. This allows downstream tasks to directly use the computed transform for\n     image or marker registration."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVComputeTransformMatrix2D2D",
+                            "params": [
+                                "R\"(* The `OpenCVComputeTransformMatrix2D2D` component computes a 2D affine transformation matrix     that maps points from one 2D coordinate system (A) to another (B).     It takes two sets of corresponding 2D points as input, calculates the affine transformation     using a pseudo-inverse approach, and outputs the transform in multiple formats:     as a flat vector, as a classic 3x4 matrix, and applies it to the input points to produce     transformed points. This allows downstream tasks to directly use the computed transform for     image or marker registration.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640774,
             "include_path": "assist/opencv/task/tracker/OpenCVComputeTransformMatrix2D2D.cpp"
         },
         "src/assist/opencv/task/tracker/OpenCVComputeTransformMatrix2D2D.h": {
@@ -1854,11 +1946,23 @@
                     "namespace": "assist::opencv::LiverMarkerTracker"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/tracker/OpenCVComputeTransformMatrix2D2D.h"
         },
         "src/assist/opencv/task/tracker/OpenCVHoughCircleTracker.cpp": {
-            "file_timestamp": 1763367893,
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVHoughCircleTracker",
+                            "params": [
+                                "\"OpenCVHoughCircleTracker: detects circular markers in an input image using \"                                    \"the Hough Circle Transform. Outputs the detected circle centers and a \"                                    \"visualization image with drawn circles. Parameters allow tuning the \"                                    \"Canny thresholds, min/max radius, and minimum distance between centers.\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1774640738,
             "include_path": "assist/opencv/task/tracker/OpenCVHoughCircleTracker.cpp"
         },
         "src/assist/opencv/task/tracker/OpenCVHoughCircleTracker.h": {
@@ -1898,18 +2002,11 @@
                     "namespace": "assist::opencv::LiverMarkerTracker"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1763218148,
             "include_path": "assist/opencv/task/tracker/OpenCVHoughCircleTracker.h"
         },
         "src/assist/opencv/task/tracker/OpenCVLiverMarkerTracker.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVLiverMarkerTracker": {
-                        "docs": []
-                    }
-                }
-            },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1763219314,
             "include_path": "assist/opencv/task/tracker/OpenCVLiverMarkerTracker.cpp"
         },
         "src/assist/opencv/task/tracker/OpenCVLiverMarkerTracker.h": {
@@ -1975,11 +2072,23 @@
                     "namespace": "assist::opencv::LiverMarkerTracker"
                 }
             },
-            "file_timestamp": 1769693585,
+            "file_timestamp": 1769705147,
             "include_path": "assist/opencv/task/tracker/OpenCVLiverMarkerTracker.h"
         },
         "src/assist/opencv/task/tracker/OpenCVOpticalFlowTracker.cpp": {
-            "file_timestamp": 1763367893,
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVOpticalFlowTracker ",
+                            "params": [
+                                "R\"(* The `OpenCVOpticalFlowTracker` component performs pyramidal Lucas–Kanade optical flow tracking     * between an initial image and a current image. It accepts a list of input 2D points to track,     * configurable window size, iteration count and pyramid levels, and outputs the tracked point     * positions as well as a visual output image with tracked features highlighted. The component     * validates inputs, keeps internal grayscale buffers for processing, and produces robust per-frame     * tracking results suitable for real-time video or sequence processing.)\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1774640778,
             "include_path": "assist/opencv/task/tracker/OpenCVOpticalFlowTracker.cpp"
         },
         "src/assist/opencv/task/tracker/OpenCVOpticalFlowTracker.h": {
@@ -2030,20 +2139,23 @@
                     "namespace": "assist::opencv"
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/tracker/OpenCVOpticalFlowTracker.h"
         },
         "src/assist/opencv/task/tracker/OpenCVPrintMarkers.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVPrintMarkers": {
-                        "docs": [
-                            "(* The `OpenCVPrintMarkers` component draws two sets of markers—real and tracked—onto\n     * an input image, annotating them with distinct colors and index numbers. The resulting\n     * image is output for visualization, updating automatically when the input image or\n     * marker sets change."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVPrintMarkers",
+                            "params": [
+                                "R\"(* The `OpenCVPrintMarkers` component draws two sets of markers—real and tracked—onto     * an input image, annotating them with distinct colors and index numbers. The resulting     * image is output for visualization, updating automatically when the input image or     * marker sets change.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640755,
             "include_path": "assist/opencv/task/tracker/OpenCVPrintMarkers.cpp"
         },
         "src/assist/opencv/task/tracker/OpenCVPrintMarkers.h": {
@@ -2082,20 +2194,23 @@
                     "namespace": "assist::opencv::LiverMarkerTracker"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/tracker/OpenCVPrintMarkers.h"
         },
         "src/assist/opencv/task/tracker/OpenCVStdVectortoCvImage.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVStdVectortoCvImage": {
-                        "docs": [
-                            "(* The OpenCVStdVectortoCvImage node converts a std::vector<double> containing\n* image pixel values into an OpenCV image. It supports optional transposition,\n* normalization to 0–255, and resizing to a target resolution. The node reacts to\n* modifications of the input vector and parameter changes (resolution/size/transposition/normalization)\n* as well as task validation events, producing an OpenCVImageData output for downstream processing."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVStdVectortoCvImage",
+                            "params": [
+                                "R\"(* The OpenCVStdVectortoCvImage node converts a std::vector<double> containing* image pixel values into an OpenCV image. It supports optional transposition,* normalization to 0–255, and resizing to a target resolution. The node reacts to* modifications of the input vector and parameter changes (resolution/size/transposition/normalization)* as well as task validation events, producing an OpenCVImageData output for downstream processing.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640771,
             "include_path": "assist/opencv/task/tracker/OpenCVStdVectortoCvImage.cpp"
         },
         "src/assist/opencv/task/tracker/OpenCVStdVectortoCvImage.h": {
@@ -2138,20 +2253,23 @@
                     "namespace": "assist::opencv::Tools"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/tracker/OpenCVStdVectortoCvImage.h"
         },
         "src/assist/opencv/task/tracker/OpenCVTrackerTest.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVTrackerTest": {
-                        "docs": [
-                            "(* The OpenCVTrackerTest node simulates and/or overlays moving markers onto an image.\n* It accepts an optional input image and produces an output OpenCV image with\n* drawn markers. If no input image is connected it will create a blank image using\n* configured image size. Marker count, size, speed, travel distance and intensity are\n* configurable via parameters. The node reacts to a scheduler real-time event and\n* to task validation events to update marker positions and render them each tick. *"
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVTrackerTest",
+                            "params": [
+                                "R\"(* The OpenCVTrackerTest node simulates and/or overlays moving markers onto an image.* It accepts an optional input image and produces an output OpenCV image with* drawn markers. If no input image is connected it will create a blank image using* configured image size. Marker count, size, speed, travel distance and intensity are* configurable via parameters. The node reacts to a scheduler real-time event and* to task validation events to update marker positions and render them each tick. *)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640742,
             "include_path": "assist/opencv/task/tracker/OpenCVTrackerTest.cpp"
         },
         "src/assist/opencv/task/tracker/OpenCVTrackerTest.h": {
@@ -2201,20 +2319,23 @@
                     "namespace": "assist::opencv::LiverMarkerTracker"
                 }
             },
-            "file_timestamp": 1772437437,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/tracker/OpenCVTrackerTest.h"
         },
         "src/assist/opencv/task/utils/OpenCV2D3DTriangulation.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCV2D3DTriangulation": {
-                        "docs": [
-                            "(* The OpenCV2D3DTriangulation node triangulates corresponding 2D points from two camera views\n* into 3D coordinates. It takes two sets of 2D points and their respective projection matrices,\n* performs homogeneous coordinate triangulation using OpenCV, and outputs a vector of 3D points\n* suitable for downstream processing in a 3D reconstruction or tracking pipeline."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCV2D3DTriangulation",
+                            "params": [
+                                "R\"(* The OpenCV2D3DTriangulation node triangulates corresponding 2D points from two camera views* into 3D coordinates. It takes two sets of 2D points and their respective projection matrices,* performs homogeneous coordinate triangulation using OpenCV, and outputs a vector of 3D points* suitable for downstream processing in a 3D reconstruction or tracking pipeline.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640734,
             "include_path": "assist/opencv/task/utils/OpenCV2D3DTriangulation.cpp"
         },
         "src/assist/opencv/task/utils/OpenCV2D3DTriangulation.h": {
@@ -2251,20 +2372,23 @@
                     "namespace": "assist::opencv::utils"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1769288069,
             "include_path": "assist/opencv/task/utils/OpenCV2D3DTriangulation.h"
         },
         "src/assist/opencv/task/utils/OpenCVCropImage.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVCropImage": {
-                        "docs": [
-                            "(* The `OpenCVCropImage` component crops a given input image between two user-defined\n     * points. It outputs the resulting image while ensuring the crop region stays within\n     * the original image bounds. This node dynamically updates the output whenever the\n     * input image or cropping points change."
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVCropImage",
+                            "params": [
+                                "R\"(* The `OpenCVCropImage` component crops a given input image between two user-defined     * points. It outputs the resulting image while ensuring the crop region stays within     * the original image bounds. This node dynamically updates the output whenever the     * input image or cropping points change.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1763367893,
+            "file_timestamp": 1774640766,
             "include_path": "assist/opencv/task/utils/OpenCVCropImage.cpp"
         },
         "src/assist/opencv/task/utils/OpenCVCropImage.h": {
@@ -2299,20 +2423,23 @@
                     "namespace": "assist::opencv::utils"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/utils/OpenCVCropImage.h"
         },
         "src/assist/opencv/task/utils/OpenCVDefaultIntrinsicMatrix.cpp": {
-            "factory": {
-                "add_task": {
-                    "OpenCVDefaultIntrinsicMatrix": {
-                        "docs": [
-                            "(\nThe `OpenCVDefaultIntrinsicMatrix` node computes a basic camera intrinsic matrix\neither from an image resolution or directly from an input OpenCV image.\nIt updates the output intrinsic matrix whenever the resolution or image changes,\nusing centered principal points and focal lengths proportional to the image size.\n"
-                        ]
-                    }
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": "OpenCVDefaultIntrinsicMatrix",
+                            "params": [
+                                "R\"(The `OpenCVDefaultIntrinsicMatrix` node computes a basic camera intrinsic matrixeither from an image resolution or directly from an input OpenCV image.It updates the output intrinsic matrix whenever the resolution or image changes,using centered principal points and focal lengths proportional to the image size.)\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1765268941,
+            "file_timestamp": 1774640801,
             "include_path": "assist/opencv/task/utils/OpenCVDefaultIntrinsicMatrix.cpp"
         },
         "src/assist/opencv/task/utils/OpenCVDefaultIntrinsicMatrix.h": {
@@ -2424,11 +2551,23 @@
                     "namespace": "assist::opencv::utils"
                 }
             },
-            "file_timestamp": 1770018671,
+            "file_timestamp": 1769776158,
             "include_path": "assist/opencv/task/utils/OpenCVDefaultIntrinsicMatrix.h"
         },
         "src/assist/opencv/task/utils/OpenCVTrackerDebug.cpp": {
-            "file_timestamp": 1763367893,
+            "factories": {
+                "core::ObjectFactory": {
+                    "RegisterObject": [
+                        {
+                            "class": " OpenCVTrackerDebug ",
+                            "params": [
+                                "R\"(* The OpenCVTrackerDebug node visualizes tracked positions on an input image.* It draws small blue circles at each position from a vector of 2D points.* The node reacts to modifications of the input image or tracked positions, and* also executes on task validation, producing an annotated OpenCVImageData output.)\""
+                            ]
+                        }
+                    ]
+                }
+            },
+            "file_timestamp": 1774640925,
             "include_path": "assist/opencv/task/utils/OpenCVTrackerDebug.cpp"
         },
         "src/assist/opencv/task/utils/OpenCVTrackerDebug.h": {
@@ -2465,7 +2604,7 @@
                     "namespace": "assist::opencv"
                 }
             },
-            "file_timestamp": 1769415296,
+            "file_timestamp": 1774364894,
             "include_path": "assist/opencv/task/utils/OpenCVTrackerDebug.h"
         }
     }
