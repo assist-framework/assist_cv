@@ -37,6 +37,8 @@ public:
         copyFrom(in);
     }
 
+    virtual ~OpenCVImageData() {}
+
     void copyFrom(const BaseImageData& other) {
         copyFrom(other.width(),
                  other.height(),

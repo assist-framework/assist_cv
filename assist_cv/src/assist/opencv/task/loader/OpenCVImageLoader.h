@@ -65,8 +65,8 @@ public:
         }
     }
 
-private:
-    bool brgtorgb = true;
+//private:
+//    bool brgtorgb = true;
 };
 
 } // namespace assist::opencv::loader
