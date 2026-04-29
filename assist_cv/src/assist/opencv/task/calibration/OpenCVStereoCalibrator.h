@@ -5,7 +5,6 @@
 #include <assist/core/type/Mat.h>
 #include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/core/model/tasks/TaskRequirements.h>
-#include <Eigen/Eigen>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 #include <vector>
