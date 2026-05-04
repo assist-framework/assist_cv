@@ -151,6 +151,7 @@
                         "OpenCVImageData(const BaseImageData& other)",
                         "OpenCVImageData(unsigned width,\n                    unsigned height,\n                    unsigned channels,\n                    unsigned depth,\n                    unsigned volumeDepth,\n                    const unsigned char* data)",
                         "OpenCVImageData(const image::BufferImageData& in)",
+                        "~OpenCVImageData()",
                         "void copyFrom(const BaseImageData& other)",
                         "void copyFrom(unsigned width,\n                  unsigned height,\n                  unsigned channels,\n                  unsigned depth,\n                  unsigned volumeDepth,\n                  const unsigned char* data)",
                         "unsigned width() const override",
@@ -167,7 +168,7 @@
                     "namespace": "assist::opencv"
                 }
             },
-            "file_hash": "17f452f4c922539b",
+            "file_hash": "930969b614dd33e8",
             "include_path": "assist/opencv/data/OpenCVImageData.h"
         },
         "src/assist/opencv/task/BaseOpenCVFilter.h": {
@@ -476,7 +477,7 @@
                     "namespace": "assist::opencv::calibration"
                 }
             },
-            "file_hash": "6f5c8de5bd7aa5c7",
+            "file_hash": "82c34bcab015c3ef",
             "include_path": "assist/opencv/task/calibration/OpenCVStereoCalibrator.h"
         },
         "src/assist/opencv/task/filter/OpenCVApplyMaskFilter.cpp": {
@@ -1315,7 +1316,6 @@
                         }
                     ],
                     "members": {
-                        "brgtorgb": "bool",
                         "d_BGRtoRGB": "core::Params<bool>",
                         "d_filename": "core::DataLinkIn<Filename>"
                     },
@@ -1328,7 +1328,7 @@
                     "namespace": "assist::opencv::loader"
                 }
             },
-            "file_hash": "a8f72c33e2fd17eb",
+            "file_hash": "cfa936aa204050d0",
             "include_path": "assist/opencv/task/loader/OpenCVImageLoader.h"
         },
         "src/assist/opencv/task/recorder/OpenCVImageRecorder.cpp": {
