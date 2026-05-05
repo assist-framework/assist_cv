@@ -5,14 +5,14 @@
 #include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/model/Base.h>
-#include <assist/core/model/TaskPolicy.h>
+#include <assist/core/model/tasks/TaskInputs.h>
 #include <opencv2/calib3d.hpp>
 #include <chrono>
 
 #include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/type/RigidTypes.h>
 #include <assist/core/model/Base.h>
-#include <assist/core/model/TaskPolicy.h>
+#include <assist/core/model/tasks/TaskInputs.h>
 #include <opencv2/calib3d.hpp>
 #include <assist/core/type/Mat.h>
 #include <assist/core/type/Vec.h>
