@@ -7,7 +7,6 @@
 #include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/image/data/ImageData.h>
 #include <assist/image/data/ProjectionTypes.h>
-#include <assist/core/components/RTScheduler.h>
 
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>

@@ -20,8 +20,6 @@
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
 
-#include <assist/core/components/RTScheduler.h>
-
 #include <assist/utils/data/Button.h>
 
 

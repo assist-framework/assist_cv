@@ -7,7 +7,6 @@
 #include <assist/core/type/Mat.h>
 #include <assist/core/type/Vec.h>
 #include <assist/opencv/data/OpenCVImageData.h>
-#include <assist/core/components/RTScheduler.h>
 #include <chrono>
 
 #include <assist/opencv/task/BaseOpenCVFilter.h>

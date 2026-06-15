@@ -1,7 +1,6 @@
 #pragma once
 #include "assist/core/model/tasks/TaskInputs.h"
 #include <assist/opencv/data/BaseOpenCVData.h>
-#include <assist/core/components/RTScheduler.h>
 #include <assist/opencv/data/OpenCVImageData.h>
 #include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/core/model/tasks/TaskRequirements.h>

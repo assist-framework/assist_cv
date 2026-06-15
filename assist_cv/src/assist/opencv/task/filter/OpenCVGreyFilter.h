@@ -16,7 +16,6 @@
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
-#include <assist/core/components/RTScheduler.h>
 
 namespace assist::opencv::filter {
 

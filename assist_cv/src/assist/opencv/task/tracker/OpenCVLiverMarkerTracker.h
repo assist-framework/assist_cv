@@ -27,7 +27,6 @@
 #include <string>
 
 #include <assist/core/ObjectFactory.h>
-#include <assist/core/components/RTScheduler.h>
 
 namespace assist::opencv::LiverMarkerTracker {
 

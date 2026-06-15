@@ -8,7 +8,6 @@
 #include <assist/opencv/data/OpenCVImageData.h>
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>
-#include <assist/core/components/RTScheduler.h>
 
 namespace assist::opencv::LiverMarkerTracker {
 
