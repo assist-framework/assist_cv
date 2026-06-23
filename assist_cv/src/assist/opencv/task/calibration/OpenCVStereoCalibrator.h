@@ -16,8 +16,8 @@ class OpenCVStereoCalibrator : public core::SimpleTaskNode
                              , public core::TaskInput_OnModification {
 public:
     DataLinkIn<std::vector<Vector3>> d_obj_points;
-    DataLinkIn<std::vector<Vector2>> d_cam1_points;
-    DataLinkIn<std::vector<Vector2>> d_cam2_points;
+    DataLinkIn<std::vector<Vec2d>> d_cam1_points;
+    DataLinkIn<std::vector<Vec2d>> d_cam2_points;
     DataLinkIn<assist::image::ProjectionMatrixData> d_cam1_intrinsicMatrix;
     DataLinkIn<assist::image::ProjectionMatrixData> d_cam2_intrinsicMatrix;
     DataLinkIn<std::vector<double>> d_cam1_distortionCoefficients;

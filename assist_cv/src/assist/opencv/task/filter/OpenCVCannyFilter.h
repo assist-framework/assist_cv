@@ -23,7 +23,7 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVCannyFilter()
-    : d_cannyRangeThreshold(_init(TrackBar2(Vector2(80,250)), "range", "range of canny filter")) {
+    : d_cannyRangeThreshold(_init(TrackBar2(Vec2d(80,250)), "range", "range of canny filter")) {
         addInputModification({&d_cannyRangeThreshold});
 	}
 

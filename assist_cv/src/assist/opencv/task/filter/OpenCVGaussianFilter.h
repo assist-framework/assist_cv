@@ -23,7 +23,7 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVGaussianFilter()
-    : p_gaussianSize(_init(TrackBar2(Vector2(3,3)), "winsize", "window size of the filter")) {
+    : p_gaussianSize(_init(TrackBar2(Vec2d(3,3)), "winsize", "window size of the filter")) {
         addInputModification({&p_gaussianSize});
 	}
 

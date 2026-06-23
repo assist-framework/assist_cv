@@ -21,7 +21,7 @@ public:
     core::Params<TrackBar> p_increase;
     core::Params<TrackBar3> p_colorInside;
     core::Params<TrackBar3> p_colorOutside;
-    core::Params<std::vector<Vector2>> p_maskPoints;
+    core::Params<std::vector<Vec2d>> p_maskPoints;
 
 	/*!
 	* \fn OpenCVPointMaskFilter () 
@@ -54,14 +54,14 @@ public:
 //                }
 //            }
 //        }
-        const std::vector<Vector2> & points = p_maskPoints.getValue();
+        const std::vector<Vec2d> & points = p_maskPoints.getValue();
 
         int dist = p_dist.getValue();
 
 		for (unsigned i=0;i<points.size();i++) {
 			for (int r=-dist;r<dist;r++) {
 				for (int c=-dist;c<dist;c++) {
-                    if (Vector2(r,c).norm()>dist) continue;
+                    if (Vec2d(r,c).norm()>dist) continue;
 					if (points[i][0]+r<0) continue;
 					if (points[i][0]+r>=imageDest.rows) continue;
 					if (points[i][1]+c<0) continue;

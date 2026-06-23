@@ -101,7 +101,7 @@
                     "namespace": "assist::opencv"
                 }
             },
-            "file_hash": "fdd2267b712f587a",
+            "file_hash": "626116954eb23010",
             "include_path": "assist/opencv/data/BaseOpenCVData.h"
         },
         "src/assist/opencv/data/OpenCVImageData.cpp": {
@@ -400,7 +400,7 @@
                         "d_extrinsicMatrix": "core::DataLinkOut<image::ExtrinsicMatrixData>",
                         "d_intrinsicMatrix": "core::DataLinkIn<image::IntrinsicMatrixData>",
                         "d_markers2d": "core::DataLinkIn<std::vector<Vec2i>>",
-                        "d_markers3d": "core::DataLinkIn<std::vector<Vector3>>"
+                        "d_markers3d": "core::DataLinkIn<std::vector<Vec3d>>"
                     },
                     "methods": [
                         "OpenCV2D3DCalibrator()",
@@ -412,7 +412,7 @@
                     "namespace": "assist::opencv::calibration"
                 }
             },
-            "file_hash": "1c3013cf27f02a81",
+            "file_hash": "8bcd8fa94892873b",
             "include_path": "assist/opencv/task/calibration/OpenCV2D3DCalibrator.h"
         },
         "src/assist/opencv/task/calibration/OpenCVStereoCalibrator.cpp": {
@@ -461,10 +461,10 @@
                         "d_T_12": "DataLinkOut<Rigid>",
                         "d_cam1_distortionCoefficients": "DataLinkIn<std::vector<double>>",
                         "d_cam1_intrinsicMatrix": "DataLinkIn<assist::image::ProjectionMatrixData>",
-                        "d_cam1_points": "DataLinkIn<std::vector<Vector2>>",
+                        "d_cam1_points": "DataLinkIn<std::vector<Vec2d>>",
                         "d_cam2_distortionCoefficients": "DataLinkIn<std::vector<double>>",
                         "d_cam2_intrinsicMatrix": "DataLinkIn<assist::image::ProjectionMatrixData>",
-                        "d_cam2_points": "DataLinkIn<std::vector<Vector2>>",
+                        "d_cam2_points": "DataLinkIn<std::vector<Vec2d>>",
                         "d_essentialMatrix": "DataLinkOut<Matrix3>",
                         "d_fundamentalMatrix": "DataLinkOut<Matrix3>",
                         "d_obj_points": "DataLinkIn<std::vector<Vector3>>",
@@ -477,7 +477,7 @@
                     "namespace": "assist::opencv::calibration"
                 }
             },
-            "file_hash": "82c34bcab015c3ef",
+            "file_hash": "3a5029ee765e6e30",
             "include_path": "assist/opencv/task/calibration/OpenCVStereoCalibrator.h"
         },
         "src/assist/opencv/task/filter/OpenCVApplyMaskFilter.cpp": {
@@ -593,7 +593,7 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "d_cannyRangeThreshold(_init(TrackBar2(Vector2(80,250)), \"range\", \"range of canny filter\"))"
+                                "d_cannyRangeThreshold(_init(TrackBar2(Vec2d(80,250)), \"range\", \"range of canny filter\"))"
                             ]
                         }
                     ],
@@ -607,7 +607,7 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "ef6f6ef94914af80",
+            "file_hash": "90794fd1a097bb82",
             "include_path": "assist/opencv/task/filter/OpenCVCannyFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVColorFilter.cpp": {
@@ -953,7 +953,7 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "p_gaussianSize(_init(TrackBar2(Vector2(3,3)), \"winsize\", \"window size of the filter\"))"
+                                "p_gaussianSize(_init(TrackBar2(Vec2d(3,3)), \"winsize\", \"window size of the filter\"))"
                             ]
                         }
                     ],
@@ -967,7 +967,7 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "bed307d48af13c7a",
+            "file_hash": "9643c30765aace6e",
             "include_path": "assist/opencv/task/filter/OpenCVGaussianFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVGreyFilter.cpp": {
@@ -1153,7 +1153,7 @@
                         "p_decrease": "core::Params<TrackBar>",
                         "p_dist": "core::Params<TrackBar>",
                         "p_increase": "core::Params<TrackBar>",
-                        "p_maskPoints": "core::Params<std::vector<Vector2>>"
+                        "p_maskPoints": "core::Params<std::vector<Vec2d>>"
                     },
                     "methods": [
                         "OpenCVPointMaskFilter()",
@@ -1162,7 +1162,7 @@
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "304d99c4cc678a8",
+            "file_hash": "fe45c31df5a97f42",
             "include_path": "assist/opencv/task/filter/OpenCVPointMaskFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVSharpeningFilter.cpp": {
@@ -2359,8 +2359,8 @@
                         }
                     ],
                     "members": {
-                        "d_cam1_points": "core::DataLinkIn<std::vector<Vector2>>",
-                        "d_cam2_points": "core::DataLinkIn<std::vector<Vector2>>",
+                        "d_cam1_points": "core::DataLinkIn<std::vector<Vec2d>>",
+                        "d_cam2_points": "core::DataLinkIn<std::vector<Vec2d>>",
                         "d_output": "core::DataLinkOut<std::vector<Vector3>>",
                         "d_projectionMatrix1": "core::DataLinkIn<assist::image::ProjectionMatrixData>",
                         "d_projectionMatrix2": "core::DataLinkIn<assist::image::ProjectionMatrixData>"
@@ -2372,7 +2372,7 @@
                     "namespace": "assist::opencv::utils"
                 }
             },
-            "file_hash": "2d335ebde2902b58",
+            "file_hash": "df94868ef12f31f7",
             "include_path": "assist/opencv/task/utils/OpenCV2D3DTriangulation.h"
         },
         "src/assist/opencv/task/utils/OpenCVCropImage.cpp": {

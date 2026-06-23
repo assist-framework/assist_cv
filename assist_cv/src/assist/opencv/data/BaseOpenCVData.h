@@ -68,7 +68,7 @@ static inline cv::Mat sofa2cv(std::vector<T> sofa_src, size_t channels = 1) {
     return mat;
 }
 
-static inline std::vector<cv::Point2f> sofa2cv_points2f(std::vector<Vector2> sofa_src) {
+static inline std::vector<cv::Point2f> sofa2cv_points2f(std::vector<Vec2d> sofa_src) {
     std::vector<cv::Point2f> points;
     for (const auto& point : sofa_src) {
         points.push_back(cv::Point2f(point[0], point[1]));
@@ -76,7 +76,7 @@ static inline std::vector<cv::Point2f> sofa2cv_points2f(std::vector<Vector2> sof
     return points;
 }
 
-static inline std::vector<cv::Point3f> sofa2cv_points3f(std::vector<Vector3> sofa_src) {
+static inline std::vector<cv::Point3f> sofa2cv_points3f(std::vector<Vec3d> sofa_src) {
     std::vector<cv::Point3f> points;
     for (const auto& point : sofa_src) {
         points.push_back(cv::Point3f(point[0], point[1], point[2]));

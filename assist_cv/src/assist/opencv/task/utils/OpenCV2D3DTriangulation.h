@@ -23,8 +23,8 @@ class OpenCV2D3DTriangulation : public core::SimpleTaskNode
                               , public core::TaskRequirement_Connected
                               , public core::TaskInput_OnModification {
 public:
-    core::DataLinkIn<std::vector<Vector2>> d_cam1_points;
-    core::DataLinkIn<std::vector<Vector2>> d_cam2_points;
+    core::DataLinkIn<std::vector<Vec2d>> d_cam1_points;
+    core::DataLinkIn<std::vector<Vec2d>> d_cam2_points;
     core::DataLinkIn<assist::image::ProjectionMatrixData> d_projectionMatrix1;
     core::DataLinkIn<assist::image::ProjectionMatrixData> d_projectionMatrix2;
     core::DataLinkOut<std::vector<Vector3>> d_output;
@@ -45,8 +45,8 @@ protected:
     // Executed when inputs are modified
     //-----------------------------------------------------------------
     void on_modification(core::TaskEvent_Modification *) override {
-        const std::vector<Vector2>& cam1_pts = d_cam1_points.getValue();
-        const std::vector<Vector2>& cam2_pts = d_cam2_points.getValue();
+        const std::vector<Vec2d>& cam1_pts = d_cam1_points.getValue();
+        const std::vector<Vec2d>& cam2_pts = d_cam2_points.getValue();
 
         if (cam1_pts.empty() || cam2_pts.empty()) return;
         if (cam1_pts.size() != cam2_pts.size()) {
