@@ -1,5 +1,5 @@
 {
-    "dependencies": "assist_image;assist_utils",
+    "dependencies": "assist_image",
     "module": "assist_cv",
     "sources": {
         "src/assist/initPlugin.cpp": {
