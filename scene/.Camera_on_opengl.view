@@ -1,0 +1,37 @@
+<?xml version="1.0" ?>
+<Node>
+    <Context>
+        <CustomGuiContext window="Assist blueprint" main_window_name="Assist blueprint" main_window_frequency="25" x="471" y="196" w="1349" h="433">
+            <ExternalWindow name="external_window_140720713944120" frequency="25" x="65" y="330" w="1280" h="720" />
+            <GuiTextEditor name="GuiTextEditor94543262772784" window="Assist blueprint" filename="/home/hadrien/travail/icube-forge.unistra.fr/assist/image/assist_cv/scene/Camera_on_opengl.flow.view" />
+            <GLRenderingFrame name="GlFromProjection" window="external_window_140720713944120" backgroundColor="0.2 0.2 0.2" camera="Task_OpenCVProjectionCamera23" interaction="CameraInteraction" renderingSize="Full-size" selectionWidth="324">
+                <Camera drawzNear="1" drawzFar="1000" resolution="640 480" keepRatio="0" />
+            </GLRenderingFrame>
+        </CustomGuiContext>
+    </Context>
+    <DataNode id="479823112">
+        <DataNodeGui position="-268 28" size="288 102" />
+    </DataNode>
+    <DataNode id="479925392">
+        <DataNodeGui position="110 412" size="318 207" />
+    </DataNode>
+    <RTScheduler id="479681184">
+        <NodeTaskGui position="-904 194" />
+    </RTScheduler>
+    <TextureRendering id="1449369056">
+        <TextureRenderingGL activated="1" drawcolor="1 1 1 1" />
+        <NodeTaskGui position="748 162" />
+    </TextureRendering>
+    <OpenCVProjectionToCorners id="473092608">
+        <NodeTaskGui position="145 182" />
+    </OpenCVProjectionToCorners>
+    <OpenCVCameraStreamer id="479973072">
+        <NodeTaskGui position="-596 162" />
+    </OpenCVCameraStreamer>
+    <OpenCVProjectionCamera id="708670032">
+        <NodeTaskGui position="316 -78" />
+    </OpenCVProjectionCamera>
+    <OpenCVProjectionComposite id="1447942736">
+        <NodeTaskGui position="-724 -158" />
+    </OpenCVProjectionComposite>
+</Node>

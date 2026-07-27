@@ -1,0 +1,65 @@
+<?xml version="1.0" ?>
+<Node>
+    <Context>
+        <CustomGuiContext window="Assist blueprint" main_window_name="Assist blueprint" main_window_frequency="25" x="1970" y="87" w="1280" h="720">
+            <NodeView name="NodeView94375832720896" window="Assist blueprint" alpha="0.95" task_color="0.156863 0.156863 0.156863 1" data_color="0.392157 0.0784314 0.0784314 1" viewLocation="-3147.07 -1008.72 -1739.07 -116.721" resizePadding="4" nodeRounding="12" borderWidth="1.5" selectionWidth="200" />
+            <ImageClickViewerWidget name="ImageClickViewerWidget94375832773920" window="Assist blueprint" taskName="ImageClickViewer94547471158832" />
+        </CustomGuiContext>
+        <GuiLocation viewLocation="-3826.66 -1393.14 -1095.45 317.784" />
+        <ImageClickViewerContainer />
+    </Context>
+    <DataNode id="-1109141416">
+        <DataNodeGui position="-2900 -132" size="389 54" />
+    </DataNode>
+    <DataNode id="-1109132392">
+        <DataNodeGui position="-2900 -36" size="347 40" />
+    </DataNode>
+    <DataNode id="-1109221144">
+        <DataNodeGui position="-2564 -436" size="354 40" />
+    </DataNode>
+    <DataNode id="-1109189272">
+        <DataNodeGui position="-930 124" size="432 166" />
+    </DataNode>
+    <DataNode id="-1109182120">
+        <DataNodeGui position="-1828 -420" size="354 278" />
+    </DataNode>
+    <DataNode id="-1109110096">
+        <DataNodeGui position="332 -308" size="361 150" />
+    </DataNode>
+    <DataNode id="1855294464">
+        <DataNodeGui position="-717.403 -277.17" size="172 55" />
+    </DataNode>
+    <DataNode id="-1778027536">
+        <DataNodeGui position="-3002 -884" size="298 262" />
+    </DataNode>
+    <DataNode id="-1777953344">
+        <DataNodeGui position="-884 -708" size="172 118" />
+    </DataNode>
+    <OpenCV2D3DCalibrator id="-1109216848">
+        <NodeTaskGui position="-128 -346" />
+    </OpenCV2D3DCalibrator>
+    <VTKPolyLoader id="-1109132064">
+        <NodeTaskGui position="-3170.6 176.817" />
+    </VTKPolyLoader>
+    <ImageClickViewer id="-1109180800">
+        <NodeTaskGui position="-1348 -506" />
+    </ImageClickViewer>
+    <ImageConvertor id="-1109873728">
+        <NodeTaskGui position="-2868 -442" />
+    </ImageConvertor>
+    <VolumicImageSelector id="1">
+        <NodeTaskGui position="-2148 -458" />
+    </VolumicImageSelector>
+    <VTKImageDicomLoader id="-1109212176">
+        <NodeTaskGui position="-3245 -422" />
+    </VTKImageDicomLoader>
+    <RTScheduler id="-1778162224">
+        <NodeTaskGui position="-3464 -734" />
+    </RTScheduler>
+    <OpenCVCameraStreamer id="-1777709216">
+        <NodeTaskGui position="-3252 -750" />
+    </OpenCVCameraStreamer>
+    <ConnectToOptiTrack id="-1777386736">
+        <NodeTaskGui position="-1857 -1022" />
+    </ConnectToOptiTrack>
+</Node>
