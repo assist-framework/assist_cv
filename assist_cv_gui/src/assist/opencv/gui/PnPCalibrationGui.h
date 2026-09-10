@@ -689,7 +689,7 @@ public:
         objects.push_back(NULL);
 
         unsigned selected = std::numeric_limits<unsigned>::max();
-        for (auto it=core::Context::getRootContext()->getNodesSptr().cbegin();it!=core::Context::getRootContext()->getNodesSptr().cend();it++) {
+        for (auto it=core::RootContext::getRootContext()->getNodesSptr().cbegin();it!=core::RootContext::getRootContext()->getNodesSptr().cend();it++) {
             if (auto d = std::dynamic_pointer_cast<TYPE>(*it)) {
                 if (d.get() == selection.get()) selected = objects.size();
                 names.push_back(d->getName());
@@ -713,7 +713,7 @@ public:
                 auto entry = core::NodeClassEntry<TYPE>::create_node_entry("Camera created dynamically");
                 auto node = core::ObjectFactory::create(&entry);
                 if (auto obj = std::dynamic_pointer_cast<TYPE>(node)) {
-                    core::Context::getRootContext()->moveNode(obj);
+                    core::RootContext::getRootContext()->moveNode(obj);
                     selection = obj;
                 }
             } else if (selected<objects.size()) {
