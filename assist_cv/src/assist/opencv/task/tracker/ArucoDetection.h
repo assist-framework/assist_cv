@@ -1,6 +1,6 @@
 #pragma once
 
-#include <opencv2/aruco/dictionary.hpp>
+#include <opencv2/objdetect/aruco_dictionary.hpp>
 #include <opencv2/aruco/charuco.hpp>
 #include <opencv2/calib3d.hpp>
 #include <opencv2/core/types.hpp>
@@ -76,8 +76,17 @@ public:
         addRequirementsConnected({&d_inputImage});
         addInputModification({&d_inputImage});
 
-        m_dictionary = cv::aruco::getPredefinedDictionary(cv::aruco::DICT_6X6_250);
-        m_charucoBoard = cv::aruco::CharucoBoard::create(7, 7, 0.02f, 0.01f, m_dictionary);
+        m_dictionary = cv::makePtr<cv::aruco::Dictionary>(
+            cv::aruco::getPredefinedDictionary(cv::aruco::DICT_6X6_250)
+            );
+
+        m_charucoBoard = cv::makePtr<cv::aruco::CharucoBoard>(
+            cv::Size(7, 7),
+            0.02f,
+            0.01f,
+            *m_dictionary
+            );
+
         m_cameraMatrix = cv::Mat::eye(3,3,CV_64F);
         m_distCoeffs = cv::Mat::zeros(8,1,CV_64F);
         m_calibType = Calibration::MANUAL;
