@@ -39,7 +39,7 @@ public:
 	* \param[in] imageFrom : image to filter
 	* \param[out] imageDest : filtered image
 	*/
-	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)
+	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override
     {
         const cv::Mat & mask = d_mask.getValue().asCVMat();
 

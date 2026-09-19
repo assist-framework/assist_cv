@@ -27,9 +27,9 @@ public:
 //        d_out.addOption(core::LinkOption::REQUIRED);
 	}
 
-    void on_modification(core::TaskEvent_Modification *) { execute(); }
+    void on_modification(core::TaskEvent_Modification *) override { execute(); }
 
-    void on_validation(core::TaskEvent_TaskValidation *) { execute(); }
+    void on_validation(core::TaskEvent_TaskValidation *) override { execute(); }
 
     virtual void execute() = 0;
 };

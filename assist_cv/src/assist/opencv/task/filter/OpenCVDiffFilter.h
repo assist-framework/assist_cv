@@ -48,7 +48,7 @@ public:
 	* \param[in] imageFrom : image to filter
 	* \param[out] imageDest : filtered image
 	*/
-	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
+	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override {
         const cv::Mat & diff = d_diff.getValue().asCVMat();
 
 		if (diff.cols != imageFrom.cols || diff.rows != imageFrom.rows) {

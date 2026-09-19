@@ -40,7 +40,7 @@ public:
 	* \param[in] imageFrom : image to filter
 	* \param[out] imageDest : filtered image
 	*/
-	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
+	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override {
         const cv::Mat & img = d_mask.getValue().asCVMat();
 
         const cv::Vec4b black(p_colorReplace.getValue()[2],p_colorReplace.getValue()[1],p_colorReplace.getValue()[0],p_colorReplace.getValue()[3]);

@@ -36,7 +36,7 @@ public:
 	* \param[in] imageFrom : image to filter
 	* \param[out] imageDest : filtered image
 	*/
-    void apply(const cv::Mat & image,cv::Mat & new_image) {
+    void apply(const cv::Mat & image,cv::Mat & new_image) override {
         double alpha = p_contrast.getValue()/100.0 ; int beta = p_brightness.getValue() ;
         std::cout << alpha << " " << beta << std::endl ;
         image.convertTo(new_image, -1, alpha, beta);

@@ -32,7 +32,7 @@ public:
 	* @param[in] imageFrom : image to filter
 	* @param[out] imageDest : filtered image
 	*/
-	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
+	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override {
         int sx = p_gaussianSize.getValue()[0];
         int sy = p_gaussianSize.getValue()[1];
 		if (sx%2 == 0) sx++;

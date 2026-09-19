@@ -41,7 +41,7 @@ public:
 	* \param[in] imageFrom : image to filter
 	* \param[out] imageDest : filtered image
 	*/
-	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
+	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override {
 		copyToRGB(imageFrom,imageDest);
 
 		if (imageFrom.rows * imageFrom.cols == 0) return;

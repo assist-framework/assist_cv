@@ -74,7 +74,7 @@ public:
         m_intrisic_reprojection_error = -1;
     }
 
-    virtual ~PnPCalibrationGui()	{
+    ~PnPCalibrationGui() override	{
         if (m_imageTexture) glDeleteTextures(1,&m_imageTexture);
         if (m_frameDepth) glDeleteTextures(1,&m_frameDepth);
         if (m_frameBuff) glDeleteFramebuffers(1,&m_frameBuff);

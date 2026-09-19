@@ -32,7 +32,7 @@ public:
     * \param[in] imageFrom : image to filter
     * \param[out] imageDest : filtered image
     */
-    void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
+    void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override {
         size_t k_size = p_kernel_size.getValue() ;
         cv::Mat element = cv::getStructuringElement(
             cv::MORPH_ELLIPSE,

@@ -64,7 +64,7 @@ public:
      * \fn ~OpenCVCameraStreamer()
      * \brief destructor
      */
-    virtual ~OpenCVCameraStreamer() {
+    ~OpenCVCameraStreamer() override {
         stopThread();
         if (m_cap_thread != NULL) {
             delete m_cap_thread;

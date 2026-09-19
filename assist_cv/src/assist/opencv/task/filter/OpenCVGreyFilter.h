@@ -42,7 +42,7 @@ public:
         m_connected = true;
     }
 
-    virtual void apply(const cv::Mat & image,cv::Mat & image_out){
+    void apply(const cv::Mat & image,cv::Mat & image_out) override{
 
         cv::Mat gray_image;
         gray_image.convertTo(gray_image, CV_64F);

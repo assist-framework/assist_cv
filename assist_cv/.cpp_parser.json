@@ -296,13 +296,13 @@
                     },
                     "methods": [
                         "BaseOpenCVTracker()",
-                        "void on_modification(core::TaskEvent_Modification *)",
-                        "void on_validation(core::TaskEvent_TaskValidation *)"
+                        "void on_modification(core::TaskEvent_Modification *) override",
+                        "void on_validation(core::TaskEvent_TaskValidation *) override"
                     ],
                     "namespace": "assist::opencv"
                 }
             },
-            "file_hash": "e163d941e6566733",
+            "file_hash": "7577c4a501a8127d",
             "include_path": "assist/opencv/task/BaseOpenCVTracker.h"
         },
         "src/assist/opencv/task/calibration/HandEyeCalibration.cpp": {
@@ -515,12 +515,12 @@
                     },
                     "methods": [
                         "OpenCVApplyMaskFilter()",
-                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)"
+                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "5f7bd4192bdb25fc",
+            "file_hash": "d2b81676f2c86faf",
             "include_path": "assist/opencv/task/filter/OpenCVApplyMaskFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVBoxFilter.cpp": {
@@ -558,13 +558,13 @@
                     },
                     "methods": [
                         "OpenCVBoxFilter()",
-                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)",
+                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override",
                         "bool inBox(Vec2i p , Vec4i box)"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "9f72711d27c61c66",
+            "file_hash": "129f35131530bd68",
             "include_path": "assist/opencv/task/filter/OpenCVBoxFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVCannyFilter.cpp": {
@@ -602,12 +602,12 @@
                     },
                     "methods": [
                         "OpenCVCannyFilter()",
-                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)"
+                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "90794fd1a097bb82",
+            "file_hash": "8da2c23975584a7f",
             "include_path": "assist/opencv/task/filter/OpenCVCannyFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVColorFilter.cpp": {
@@ -701,12 +701,12 @@
                     "methods": [
                         "OpenCVDiffFilter()",
                         "cv::Mat & rgbImage(const cv::Mat & img,cv::Mat & copy)",
-                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)"
+                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "f761ffd907ffc9d5",
+            "file_hash": "666363f10b9067f5",
             "include_path": "assist/opencv/task/filter/OpenCVDiffFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVDilateMask.cpp": {
@@ -744,12 +744,12 @@
                     },
                     "methods": [
                         "OpenCVDilateMask()",
-                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)"
+                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "1f9ef4ca0366f4ac",
+            "file_hash": "60836d317cf0cb50",
             "include_path": "assist/opencv/task/filter/OpenCVDilateMask.h"
         },
         "src/assist/opencv/task/filter/OpenCVDiskFilter.cpp": {
@@ -789,13 +789,13 @@
                     },
                     "methods": [
                         "OpenCVDiskFilter()",
-                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)",
+                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override",
                         "bool inDisk(Vec2i p , Vec2i disk, double r)"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "d647968f17a92f76",
+            "file_hash": "275404f14017c077",
             "include_path": "assist/opencv/task/filter/OpenCVDiskFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVErodeMask.cpp": {
@@ -833,12 +833,12 @@
                     },
                     "methods": [
                         "OpenCVErodeMask()",
-                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)"
+                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "4235cda482574c68",
+            "file_hash": "5d19a5fb07756424",
             "include_path": "assist/opencv/task/filter/OpenCVErodeMask.h"
         },
         "src/assist/opencv/task/filter/OpenCVFilter2D.cpp": {
@@ -876,12 +876,12 @@
                     },
                     "methods": [
                         "OpenCVFilter2D()",
-                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)"
+                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "ffd64f6c630ce3d",
+            "file_hash": "666d83664b7e32",
             "include_path": "assist/opencv/task/filter/OpenCVFilter2D.h"
         },
         "src/assist/opencv/task/filter/OpenCVFlipper.cpp": {
@@ -919,12 +919,12 @@
                     },
                     "methods": [
                         "OpenCVFlipper()",
-                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)"
+                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "7aeb854567039da9",
+            "file_hash": "323fa0c1d5904ac1",
             "include_path": "assist/opencv/task/filter/OpenCVFlipper.h"
         },
         "src/assist/opencv/task/filter/OpenCVGaussianFilter.cpp": {
@@ -962,12 +962,12 @@
                     },
                     "methods": [
                         "OpenCVGaussianFilter()",
-                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)"
+                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "9643c30765aace6e",
+            "file_hash": "a723f57efe12bd01",
             "include_path": "assist/opencv/task/filter/OpenCVGaussianFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVGreyFilter.cpp": {
@@ -1010,14 +1010,14 @@
                     },
                     "methods": [
                         "OpenCVGreyFilter()",
-                        "void apply(const cv::Mat & image,cv::Mat & image_out)",
+                        "void apply(const cv::Mat & image,cv::Mat & image_out) override",
                         "void connection()",
                         "std::string getImageType(int number)"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "c5248f6ae2f38faa",
+            "file_hash": "4ab55128084f2428",
             "include_path": "assist/opencv/task/filter/OpenCVGreyFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVLinearTransform.cpp": {
@@ -1057,12 +1057,12 @@
                     },
                     "methods": [
                         "OpenCVLinearTransform()",
-                        "void apply(const cv::Mat & image,cv::Mat & new_image)"
+                        "void apply(const cv::Mat & image,cv::Mat & new_image) override"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "d238b43bd5a8436e",
+            "file_hash": "39f9a47c57eacd39",
             "include_path": "assist/opencv/task/filter/OpenCVLinearTransform.h"
         },
         "src/assist/opencv/task/filter/OpenCVMaskFilter.cpp": {
@@ -1104,12 +1104,12 @@
                     },
                     "methods": [
                         "OpenCVImageMaskFilter()",
-                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)"
+                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "b8f64661a71e8471",
+            "file_hash": "3c0472ad75379057",
             "include_path": "assist/opencv/task/filter/OpenCVMaskFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVPointMaskFilter.cpp": {
@@ -1157,12 +1157,12 @@
                     },
                     "methods": [
                         "OpenCVPointMaskFilter()",
-                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)"
+                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "fe45c31df5a97f42",
+            "file_hash": "e3696fd5070a4008",
             "include_path": "assist/opencv/task/filter/OpenCVPointMaskFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVSharpeningFilter.cpp": {
@@ -1200,12 +1200,12 @@
                     },
                     "methods": [
                         "OpenCVSharpeningFilter()",
-                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)"
+                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "4506cb87e2ea24d",
+            "file_hash": "98aae7d84ce977c8",
             "include_path": "assist/opencv/task/filter/OpenCVSharpeningFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVSobelFilter.cpp": {
@@ -1231,12 +1231,12 @@
                         "BaseOpenCVFilter"
                     ],
                     "methods": [
-                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)"
+                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "8f973b1c9271f9c0",
+            "file_hash": "4de5b13bfc625676",
             "include_path": "assist/opencv/task/filter/OpenCVSobelFilter.h"
         },
         "src/assist/opencv/task/filter/OpenCVThresholdFilter.cpp": {
@@ -1276,12 +1276,12 @@
                     },
                     "methods": [
                         "OpenCVThresholdFilter()",
-                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)"
+                        "void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override"
                     ],
                     "namespace": "assist::opencv::filter"
                 }
             },
-            "file_hash": "eb36b21acf190c80",
+            "file_hash": "5ddf20d966ed2fd8",
             "include_path": "assist/opencv/task/filter/OpenCVThresholdFilter.h"
         },
         "src/assist/opencv/task/loader/OpenCVImageLoader.cpp": {
@@ -1545,7 +1545,7 @@
                     },
                     "methods": [
                         "OpenCVCameraStreamer()",
-                        "~OpenCVCameraStreamer()",
+                        "~OpenCVCameraStreamer() override",
                         "void stopThread()",
                         "void createCapture()",
                         "void decodeImage(cv::Mat & img) override",
@@ -1554,7 +1554,7 @@
                     "namespace": "assist::opencv::streamer"
                 }
             },
-            "file_hash": "ec6fa041ca40239",
+            "file_hash": "8cd5027d4ec7adc",
             "include_path": "assist/opencv/task/streamer/OpenCVCameraStreamer.h"
         },
         "src/assist/opencv/task/streamer/OpenCVPngStreamer.cpp": {
@@ -2133,13 +2133,13 @@
                         "void callback_curr_image()",
                         "void callback_init_image()",
                         "bool parametersChecked ()",
-                        "void execute()",
+                        "void execute() override",
                         "void drawRectangle(OpenCVImageData & image, std::vector<cv::Point2f> points, unsigned recSize)"
                     ],
                     "namespace": "assist::opencv"
                 }
             },
-            "file_hash": "a7cacdbbd05564ce",
+            "file_hash": "a99e4bcbede2af73",
             "include_path": "assist/opencv/task/tracker/OpenCVOpticalFlowTracker.h"
         },
         "src/assist/opencv/task/tracker/OpenCVPrintMarkers.cpp": {

@@ -33,7 +33,7 @@ public:
 	* \param[in] imageFrom : image to filter
 	* \param[out] imageDest : filtered image
 	*/
-	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
+	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override {
         cv::flip(imageFrom, imageDest, p_axis.getValue()) ;
 	}
 };

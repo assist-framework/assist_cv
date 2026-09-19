@@ -93,7 +93,7 @@
                     },
                     "methods": [
                         "PnPCalibrationGui()",
-                        "~PnPCalibrationGui()",
+                        "~PnPCalibrationGui() override",
                         "char * GetGlExtensionsList()",
                         "bool CanUseGlExtension(const std::string& ext)",
                         "void initVisual(const ImVec2 & screenSize,GLuint & fb,GLuint & ft,GLuint & fd,ImVec2 & vp)",
@@ -134,7 +134,7 @@
                     "namespace": "assist::opencv"
                 }
             },
-            "file_hash": "b0c10e66aaaa1837",
+            "file_hash": "36a4b63172890f41",
             "include_path": "assist/opencv/gui/PnPCalibrationGui.h"
         }
     }

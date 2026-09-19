@@ -34,7 +34,7 @@ public:
 	* \param[in] imageFrom : image to filter
 	* \param[out] imageDest : filtered image
 	*/
-	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
+	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override {
         cv::Point anchor = cv::Point( -1, -1 );
         int delta = 0, ddepth = -1;
         size_t kernelSize = 2 * p_kernelSize.getValue() + 1;

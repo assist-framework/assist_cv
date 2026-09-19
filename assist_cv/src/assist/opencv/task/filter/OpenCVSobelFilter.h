@@ -22,7 +22,7 @@ public:
 	* \param[in] imageFrom : type cv::Mat, is the image to filter
 	* \param[out] imageDest : type cv::Mat, is the filtered image
 	*/
-	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) {
+	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override {
 		copyToGray(imageFrom,imageDest);
 
 		//    / Canny detector
