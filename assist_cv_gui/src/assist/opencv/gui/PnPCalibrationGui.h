@@ -3,6 +3,7 @@
 #include <assist/core/model/Base.h>
 #include <assist/core/type/Vec.h>
 #include <assist/core/model/nodes/TaskNode.h>
+#include <assist/core/helper/AdvancedTimer.h>
 #include <assist/image/data/ImageData.h>
 #include <assist/visual/imgui.h>
 #include <assist/visual/Utils.h>
@@ -31,8 +32,8 @@ public:
     typedef enum { VIEW, INTRINSIC, EXTRINSIC} TAB_SELECTED;
 
     PnPCalibrationGui()
-    : m_intrinsicData(NULL)
-    , m_3d_pos(NULL)
+        : m_intrinsicData(NULL)
+        , m_3d_pos(NULL)
     {
         m_textureImage = 0;
         m_image_width = 0;
@@ -143,7 +144,7 @@ public:
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         vp = screenSize;
 
-//        std::cout << "INIT VISUAL vb = " << fb << " ft = " << ft << " fd = " << fd << std::endl;
+        //        std::cout << "INIT VISUAL vb = " << fb << " ft = " << ft << " fd = " << fd << std::endl;
     }
 
     void compute_camera_opengl() {
@@ -214,7 +215,7 @@ public:
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
         // set length of one complete row in data (doesn't need to equal image.cols)
-//        glPixelStorei(GL_UNPACK_ROW_LENGTH, (GLint)(img.step / img.elemSize()));
+        //        glPixelStorei(GL_UNPACK_ROW_LENGTH, (GLint)(img.step / img.elemSize()));
 
         if (image.channels() == 1)
         {
@@ -255,7 +256,7 @@ public:
 
         glGenerateMipmap(GL_TEXTURE_2D);
 
-//        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        //        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
         glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
 
 
@@ -277,15 +278,15 @@ public:
         if (m_image == NULL) return;
         if (m_3d_pos == NULL) return;
 
-//        ImVec2 screenSize = ImGui::GetContentRegionAvail();
+        //        ImVec2 screenSize = ImGui::GetContentRegionAvail();
 
         if (m_mini_viewportSize.x != screenSize.x || m_mini_viewportSize.y != screenSize.y) {
             initVisual(screenSize,m_miniFrameBuff,m_miniFrameTexture,m_miniFrameDepth,m_mini_viewportSize);
         }
 
         glBindFramebuffer(GL_FRAMEBUFFER, m_miniFrameBuff);
-//        glBindTexture(GL_TEXTURE_2D, m_miniFrameTexture);
-//        glBindTexture(GL_TEXTURE_2D, m_miniDepthTexture);
+        //        glBindTexture(GL_TEXTURE_2D, m_miniFrameTexture);
+        //        glBindTexture(GL_TEXTURE_2D, m_miniDepthTexture);
 
         glViewport(0, 0, m_mini_viewportSize.x,m_mini_viewportSize.y);
 
@@ -309,13 +310,13 @@ public:
                        100.0 * m_bbox.norm());
 
 
-//        const Quat & ori = m_mini_cam_orientation;
-//        const Vector3 & pos = m_mini_cam_position;
+        //        const Quat & ori = m_mini_cam_orientation;
+        //        const Vector3 & pos = m_mini_cam_position;
 
-//        Vector3 Y = ori.rotate(Vector3(0, 1, 0));
-//        Vector3 Z = ori.rotate(Vector3(0, 0, -1));
+        //        Vector3 Y = ori.rotate(Vector3(0, 1, 0));
+        //        Vector3 Z = ori.rotate(Vector3(0, 0, -1));
 
-//        Vector3 camera_lookAt;//
+        //        Vector3 camera_lookAt;//
 
 
         Quat ori = Quat::fromEuler(m_mini_cam_euler[0],m_mini_cam_euler[1],m_mini_cam_euler[2]);
@@ -356,7 +357,7 @@ public:
 
         glFlush();
 
-//        glBindTexture(GL_TEXTURE_2D, 0);
+        //        glBindTexture(GL_TEXTURE_2D, 0);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 
@@ -375,14 +376,14 @@ public:
             return;
         }
 
-//        ImVec2 screenSize = ImGui::GetWindowSize();
+        //        ImVec2 screenSize = ImGui::GetWindowSize();
 
         if (m_viewportSize.x != screenSize.x || m_viewportSize.y != screenSize.y) {
             initVisual(screenSize,m_frameBuff,m_frameTexture,m_frameDepth,m_viewportSize);
         }
 
         glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
-//        glBindTexture(GL_TEXTURE_2D, m_frameTexture);
+        //        glBindTexture(GL_TEXTURE_2D, m_frameTexture);
 
         glViewport(0, 0, m_viewportSize.x,m_viewportSize.y);
 
@@ -416,10 +417,10 @@ public:
         glColor3f(1,1,1);
 
         glBegin(GL_QUADS);
-            glTexCoord2f(0, 0);glVertex2f(0,0);
-            glTexCoord2f(0, 1);glVertex2f(0,screenSize.y);
-            glTexCoord2f(1, 1);glVertex2f(screenSize.x,screenSize.y);
-            glTexCoord2f(1, 0);glVertex2f(screenSize.x,0);
+        glTexCoord2f(0, 0);glVertex2f(0,0);
+        glTexCoord2f(0, 1);glVertex2f(0,screenSize.y);
+        glTexCoord2f(1, 1);glVertex2f(screenSize.x,screenSize.y);
+        glTexCoord2f(1, 0);glVertex2f(screenSize.x,0);
         glEnd();
         glDisable(GL_TEXTURE_2D);
 
@@ -435,23 +436,23 @@ public:
 
             glColor4f(r,0,b,1);
             glBegin(GL_LINES);
-                glVertex2f(screenSize.x*(p.x-5)/m_image_width,
-                           screenSize.y*(p.y-5)/m_image_height);
+            glVertex2f(screenSize.x*(p.x-5)/m_image_width,
+                       screenSize.y*(p.y-5)/m_image_height);
 
-                glVertex2f(screenSize.x*(p.x+5)/m_image_width,
-                           screenSize.y*(p.y+5)/m_image_height);
+            glVertex2f(screenSize.x*(p.x+5)/m_image_width,
+                       screenSize.y*(p.y+5)/m_image_height);
 
-                glVertex2f(screenSize.x*(p.x-5)/m_image_width,
-                           screenSize.y*(p.y+5)/m_image_height);
+            glVertex2f(screenSize.x*(p.x-5)/m_image_width,
+                       screenSize.y*(p.y+5)/m_image_height);
 
-                glVertex2f(screenSize.x*(p.x+5)/m_image_width,
-                           screenSize.y*(p.y-5)/m_image_height);
+            glVertex2f(screenSize.x*(p.x+5)/m_image_width,
+                       screenSize.y*(p.y-5)/m_image_height);
             glEnd();
         }
 
         glFlush();
 
-//        glBindTexture(GL_TEXTURE_2D, 0);
+        //        glBindTexture(GL_TEXTURE_2D, 0);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 
@@ -460,39 +461,39 @@ public:
     }
 
     void take_picture(const cv::Size & patternSize, const cv::Mat & gray,const cv::vector<cv::Point2f> & points) {
-       m_select_intrisic_calib = m_image_calib_texid.size();
-       m_image_calib_pattern_size.push_back(patternSize);
+        m_select_intrisic_calib = m_image_calib_texid.size();
+        m_image_calib_pattern_size.push_back(patternSize);
 
-       GLuint newtex;
-       glGenTextures(1, &newtex);
-       m_image_calib_texid.push_back(newtex);
-       m_image_calib_points.push_back(points);
+        GLuint newtex;
+        glGenTextures(1, &newtex);
+        m_image_calib_texid.push_back(newtex);
+        m_image_calib_points.push_back(points);
 
 
-       glBindTexture(GL_TEXTURE_2D, newtex);
+        glBindTexture(GL_TEXTURE_2D, newtex);
 
-       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-       // Set texture clamping method
-       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
-       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+        // Set texture clamping method
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
 
-       // use fast 4-byte alignment (default anyway) if possible
-       glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        // use fast 4-byte alignment (default anyway) if possible
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
-       glTexImage2D(GL_TEXTURE_2D,       // Type of texture
-                    0,                   // Pyramid level (for mip-mapping) - 0 is the top level
-                    GL_LUMINANCE,        // Internal colour format to convert to
-                    gray.cols,            // Image width  i.e. 640 for Kinect in standard mode
-                    gray.rows,            // Image height i.e. 480 for Kinect in standard mode
-                    0,                   // Border width in pixels (can either be 1 or 0)
-                    GL_LUMINANCE,        // Input image format (i.e. GL_RGB, GL_RGBA, GL_BGR etc.)
-                    GL_UNSIGNED_BYTE,    // Image data type
-                    gray.data);  // The actual image data itself
+        glTexImage2D(GL_TEXTURE_2D,       // Type of texture
+                     0,                   // Pyramid level (for mip-mapping) - 0 is the top level
+                     GL_LUMINANCE,        // Internal colour format to convert to
+                     gray.cols,            // Image width  i.e. 640 for Kinect in standard mode
+                     gray.rows,            // Image height i.e. 480 for Kinect in standard mode
+                     0,                   // Border width in pixels (can either be 1 or 0)
+                     GL_LUMINANCE,        // Input image format (i.e. GL_RGB, GL_RGBA, GL_BGR etc.)
+                     GL_UNSIGNED_BYTE,    // Image data type
+                     gray.data);  // The actual image data itself
 
-       glGenerateMipmap(GL_TEXTURE_2D);
-       glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        glGenerateMipmap(GL_TEXTURE_2D);
+        glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
     }
 
     void drawMiniIntrisic(const ImVec2 & screenSize) {
@@ -504,7 +505,7 @@ public:
         }
 
         glBindFramebuffer(GL_FRAMEBUFFER, m_miniFrameBuff);
-//        glBindTexture(GL_TEXTURE_2D, m_frameTexture);
+        //        glBindTexture(GL_TEXTURE_2D, m_frameTexture);
 
         glViewport(0, 0, m_mini_viewportSize.x,m_mini_viewportSize.y);
 
@@ -535,16 +536,16 @@ public:
         glColor3f(1,1,1);
 
         glBegin(GL_QUADS);
-            glTexCoord2f(0, 0);glVertex2f(0,0);
-            glTexCoord2f(0, 1);glVertex2f(0,screenSize.y);
-            glTexCoord2f(1, 1);glVertex2f(screenSize.x,screenSize.y);
-            glTexCoord2f(1, 0);glVertex2f(screenSize.x,0);
+        glTexCoord2f(0, 0);glVertex2f(0,0);
+        glTexCoord2f(0, 1);glVertex2f(0,screenSize.y);
+        glTexCoord2f(1, 1);glVertex2f(screenSize.x,screenSize.y);
+        glTexCoord2f(1, 0);glVertex2f(screenSize.x,0);
         glEnd();
         glDisable(GL_TEXTURE_2D);
 
         glFlush();
 
-//        glBindTexture(GL_TEXTURE_2D, 0);
+        //        glBindTexture(GL_TEXTURE_2D, 0);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 
@@ -558,14 +559,14 @@ public:
             return;
         }
 
-//        ImVec2 screenSize = ImGui::GetWindowSize();
+        //        ImVec2 screenSize = ImGui::GetWindowSize();
 
         if (m_viewportSize.x != screenSize.x || m_viewportSize.y != screenSize.y) {
             initVisual(screenSize,m_frameBuff,m_frameTexture,m_frameDepth,m_viewportSize);
         }
 
         glBindFramebuffer(GL_FRAMEBUFFER, m_frameBuff);
-//        glBindTexture(GL_TEXTURE_2D, m_frameTexture);
+        //        glBindTexture(GL_TEXTURE_2D, m_frameTexture);
 
         glViewport(0, 0, m_viewportSize.x,m_viewportSize.y);
 
@@ -597,14 +598,14 @@ public:
 
 
         if (m_show_2d && m_2d_pos!=NULL) {
-//            glDisable(GL_DEPTH_TEST);
+            //            glDisable(GL_DEPTH_TEST);
             glMatrixMode(GL_MODELVIEW);  // Select The Projection Matrix
             glLoadIdentity();
             glMatrixMode(GL_PROJECTION);  // Select The Projection Matrix
             glLoadIdentity();
-//            float aspect = screenSize.x / screenSize.y;
+            //            float aspect = screenSize.x / screenSize.y;
             glOrtho( 0,screenSize.x,screenSize.y,0,0.0f,100.0f);
-//            glOrtho(-50.0 * aspect, 50.0 * aspect, -50.0, 50.0, 1.0, -1.0);
+            //            glOrtho(-50.0 * aspect, 50.0 * aspect, -50.0, 50.0, 1.0, -1.0);
 
             glLineWidth(2.0);
             glColor4f(0,0,1,1);
@@ -615,24 +616,24 @@ public:
                 if (! m_select_calib[i]) continue;
 
                 glBegin(GL_LINES);
-                    glVertex2f(screenSize.x*(select_2d[i][0]-5)/m_image_width,
-                               screenSize.y*(select_2d[i][1]-5)/m_image_height);
+                glVertex2f(screenSize.x*(select_2d[i][0]-5)/m_image_width,
+                           screenSize.y*(select_2d[i][1]-5)/m_image_height);
 
-                    glVertex2f(screenSize.x*(select_2d[i][0]+5)/m_image_width,
-                               screenSize.y*(select_2d[i][1]+5)/m_image_height);
+                glVertex2f(screenSize.x*(select_2d[i][0]+5)/m_image_width,
+                           screenSize.y*(select_2d[i][1]+5)/m_image_height);
 
-                    glVertex2f(screenSize.x*(select_2d[i][0]-5)/m_image_width,
-                               screenSize.y*(select_2d[i][1]+5)/m_image_height);
+                glVertex2f(screenSize.x*(select_2d[i][0]-5)/m_image_width,
+                           screenSize.y*(select_2d[i][1]+5)/m_image_height);
 
-                    glVertex2f(screenSize.x*(select_2d[i][0]+5)/m_image_width,
-                               screenSize.y*(select_2d[i][1]-5)/m_image_height);
+                glVertex2f(screenSize.x*(select_2d[i][0]+5)/m_image_width,
+                           screenSize.y*(select_2d[i][1]-5)/m_image_height);
                 glEnd();
             }
         }
 
         glFlush();
 
-//        glBindTexture(GL_TEXTURE_2D, 0);
+        //        glBindTexture(GL_TEXTURE_2D, 0);
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 
@@ -697,12 +698,12 @@ public:
             }
         }
 
-//        if (names.size() == 1) {
-//            std::string error("You must create a ");
-//            error += core::helper::NameDecoder::decodeFullName(typeid(TYPE));
-//            ImGui::Text("%s", error.c_str());
-//            return;
-//        } else
+        //        if (names.size() == 1) {
+        //            std::string error("You must create a ");
+        //            error += core::helper::NameDecoder::decodeFullName(typeid(TYPE));
+        //            ImGui::Text("%s", error.c_str());
+        //            return;
+        //        } else
         if (objects.size() == 2) {
             selection = objects[1];
         }
@@ -729,7 +730,7 @@ public:
 
     void drawViewSelection() {
         ImGui::BeginChild("##intrinsic",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
-//        ImGui::Text("Intrinsic Data:");
+        //        ImGui::Text("Intrinsic Data:");
         ShowSelection<core::DataNode<image::IntrinsicMatrixData> >("Intrinsic Matrix",m_intrinsicData);
         ImGui::EndChild();
 
@@ -738,7 +739,7 @@ public:
         ImGui::Spacing();
 
         ImGui::BeginChild("##extrinsic",ImVec2(0,0),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
-//        ImGui::Text("Extrinsic Data:");
+        //        ImGui::Text("Extrinsic Data:");
         ShowSelection<core::DataNode<Rigid3d> >("Extrinsic Matrix",m_extrinsic);
         ImGui::EndChild();
 
@@ -747,7 +748,7 @@ public:
         ImGui::Spacing();
 
         ImGui::BeginChild("##3dposition",ImVec2(0,200),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
-//        ImGui::Text("3D position:");
+        //        ImGui::Text("3D position:");
         ShowSelection<core::DataNode<std::vector<Vec3d> > >("3D Position",m_3d_pos);
         ImGui::EndChild();
 
@@ -756,7 +757,7 @@ public:
         ImGui::Spacing();
 
         ImGui::BeginChild("##2dposition",ImVec2(0,200),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
-//        ImGui::Text("2D position:");
+        //        ImGui::Text("2D position:");
         ShowSelection<core::DataNode<std::vector<Vec2d> > >("2D Position",m_2d_pos);
         ImGui::EndChild();
 
@@ -766,10 +767,10 @@ public:
 
         double min = std::min(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
         ImGui::BeginChild("##image",ImVec2(min,min),ImGuiChildFlags_AutoResizeY|ImGuiChildFlags_Borders|ImGuiChildFlags_FrameStyle);
-//        ImGui::Text("Image:");
+        //        ImGui::Text("Image:");
         ShowSelection<core::DataNode<opencv::OpenCVImageData> >("Image",m_image);
         ImGui::EndChild();
-//        ImGui::Separator();
+        //        ImGui::Separator();
     }
 
     void drawMenuView() {
@@ -811,10 +812,10 @@ public:
     }
 
     void calibrationOpenCVPNP(const cv::vector<cv::Point3f>& pos3d, const cv::vector<cv::Point2f>& pos2d) {
-//        if (m_intrinsicData->getValue().getX0() == 0 || m_intrinsicData->getValue().getY0() == 0) return;
+        //        if (m_intrinsicData->getValue().getX0() == 0 || m_intrinsicData->getValue().getY0() == 0) return;
 
         // model matrix based on img size
-//        3, 3, CV_64F);
+        //        3, 3, CV_64F);
         auto K = m_intrinsicData->getValue().getCameraMatrix();
 
         cv::Mat cvCameraMatrix = sofa2cv(K);
@@ -822,20 +823,20 @@ public:
         cvCameraMatrix = sofa2cv(m_intrinsicData->getValue().getCameraMatrix());
         cv::Mat distCoeffs = cv::Mat(1, 4, CV_64F, 0.0);
 
-//                std::cout<< "pos3d :: " << pos3d << std::endl;
-//                std::cout<< "pos2d :: " << pos2d << std::endl;
-//                std::cout<< "cvCameraMatrix :: " << cvCameraMatrix << std::endl;
+        //                std::cout<< "pos3d :: " << pos3d << std::endl;
+        //                std::cout<< "pos2d :: " << pos2d << std::endl;
+        //                std::cout<< "cvCameraMatrix :: " << cvCameraMatrix << std::endl;
 
         cv::Mat rvec, tvec;
         //        cv::Mat rvec(4,4,CV_64F),tvec(1,3,CV_64F);
         //        cv::solvePnP(pos3d, pos2d, camMatrix, cv::Mat(1,4,CV_64F,0.0), rvec, tvec, false, CV_EPNP ); // use if opencv2
 
         cv::solvePnP(pos3d, pos2d, cvCameraMatrix, distCoeffs, rvec, tvec, false, cv::SOLVEPNP_EPNP);
-//        std::cout << "Calibration performed" << std::endl;
+        //        std::cout << "Calibration performed" << std::endl;
         std::cout<< "rvec :: " << rvec << std::endl;
         std::cout<< "tvec :: " << tvec << std::endl;
 
-//        PoseData camera_pose(rvec, tvec);
+        //        PoseData camera_pose(rvec, tvec);
 
 
 
@@ -882,29 +883,29 @@ public:
         }
 
 
-//        for (unsigned i=0;i<m_image_calib_points.size();i++)
-//            std::cout << "3d:" << objp[i].size() << " 2d:" << m_image_calib_points[i].size() << std::endl;
+        //        for (unsigned i=0;i<m_image_calib_points.size();i++)
+        //            std::cout << "3d:" << objp[i].size() << " 2d:" << m_image_calib_points[i].size() << std::endl;
 
-//        std::cout << "IMAGE SIZE=" << m_image_calib_image_size[0].width << " "  << m_image_calib_image_size[0].height << std::endl;
+        //        std::cout << "IMAGE SIZE=" << m_image_calib_image_size[0].width << " "  << m_image_calib_image_size[0].height << std::endl;
 
 
-//        cv::Mat cameraMatrix = cv::Mat::eye(3, 3, CV_64F);
-//        cv::Mat distCoeffs = cv::Mat::zeros(8, 1, CV_64F);
+        //        cv::Mat cameraMatrix = cv::Mat::eye(3, 3, CV_64F);
+        //        cv::Mat distCoeffs = cv::Mat::zeros(8, 1, CV_64F);
         cv::vector<cv::Mat> rvecs, tvecs;
 
-//         distCoeffs.at<double>(0,0) = -0.111744;
-//         distCoeffs.at<double>(0,1) = 1.505416;
-//         distCoeffs.at<double>(0,2) = -0.003552;
-//         distCoeffs.at<double>(0,3) = 0.005262;
-//         distCoeffs.at<double>(0,4) = -6.800295;
+        //         distCoeffs.at<double>(0,0) = -0.111744;
+        //         distCoeffs.at<double>(0,1) = 1.505416;
+        //         distCoeffs.at<double>(0,2) = -0.003552;
+        //         distCoeffs.at<double>(0,3) = 0.005262;
+        //         distCoeffs.at<double>(0,4) = -6.800295;
 
 
-//        cv::calibrateCamera(objp,
-//                            m_image_calib_points,
-//                            m_image_calib_image_size[0],
-//                            cameraMatrix,
-//                            distCoeffs,
-//                            rvecs, tvecs);
+        //        cv::calibrateCamera(objp,
+        //                            m_image_calib_points,
+        //                            m_image_calib_image_size[0],
+        //                            cameraMatrix,
+        //                            distCoeffs,
+        //                            rvecs, tvecs);
 
         auto K = m_intrinsicData->getValue().getCameraMatrix();
         cv::Mat cameraMatrix = sofa2cv(K);
@@ -918,11 +919,11 @@ public:
 
         std::cout << "cameraMatrix = " << cameraMatrix << std::endl;
         m_intrinsicData->beginEdit() = image::IntrinsicMatrixData(
-                    cameraMatrix.at<double>(0,0),
-                    cameraMatrix.at<double>(0,1),
-                    cameraMatrix.at<double>(0,2),
-                    cameraMatrix.at<double>(1,1),
-                    cameraMatrix.at<double>(1,2));
+            cameraMatrix.at<double>(0,0),
+            cameraMatrix.at<double>(0,1),
+            cameraMatrix.at<double>(0,2),
+            cameraMatrix.at<double>(1,1),
+            cameraMatrix.at<double>(1,2));
         m_intrinsicData->endEdit();
     }
 
@@ -947,7 +948,7 @@ public:
             }
         }
 
-        std::chrono::high_resolution_clock::time_point time = helper::AdvancedTimer::getTime();
+        const core::helper::AdvancedTimer::Time_t time = core::helper::AdvancedTimer::getTime();
 
         if (m_search_intrinsic && std::chrono::duration_cast<std::chrono::microseconds>(time - m_last_capture).count() > 1000000) {
             cv::Mat gray;
@@ -970,7 +971,7 @@ public:
         int szy = m_chess_board_size.height;
 
         ImGui::Text("Chessboard Size :");
-//        ImGui::SameLine();
+        //        ImGui::SameLine();
         ImGui::Indent();
         ImGui::PushItemWidth(60);
         if (ImGui::InputInt("##cbx",&szx)) {
@@ -979,7 +980,7 @@ public:
         ImGui::PopItemWidth();
         ImGui::SameLine();
         ImGui::PushItemWidth(60);
-//        ImGui::Indent();
+        //        ImGui::Indent();
         if (ImGui::InputInt("##cby",&szy)) {
             if (szy>2) m_chess_board_size.height = szy;
         }
@@ -1067,34 +1068,34 @@ public:
         ImGui::Separator();
         for (unsigned i=0;i<m_3d_pos->getValue().size();i++) {
             ImGui::PushID(&data[i]);
-                bool s = data[i];
-                if (ImGui::Checkbox("##SlectCalib",&s)) {
-                    m_select_calib[i] = s;
-                }
-                ImGui::SameLine();
+            bool s = data[i];
+            if (ImGui::Checkbox("##SlectCalib",&s)) {
+                m_select_calib[i] = s;
+            }
+            ImGui::SameLine();
 
-                if (m_binding_click == (int) i) {
-                    ImGui::GetWindowDrawList()->AddRectFilled(
-                            ImGui::GetCursorScreenPos(),
-                            ImGui::GetCursorScreenPos() + ImVec2(ImGui::GetWindowSize().x, ImGui::GetTextLineHeight() + 10),
-                            ImColor(100,200,100), ImGui::GetTextLineHeight() * 0.25f);
-                }
+            if (m_binding_click == (int) i) {
+                ImGui::GetWindowDrawList()->AddRectFilled(
+                    ImGui::GetCursorScreenPos(),
+                    ImGui::GetCursorScreenPos() + ImVec2(ImGui::GetWindowSize().x, ImGui::GetTextLineHeight() + 10),
+                    ImColor(100,200,100), ImGui::GetTextLineHeight() * 0.25f);
+            }
 
-                ImGui::Text("Point %d",i);
+            ImGui::Text("Point %d",i);
 
-                ImGui::Text("3D : %f %f %f",m_3d_pos->getValue()[i][0],m_3d_pos->getValue()[i][1],m_3d_pos->getValue()[i][2]);
-//                ImGui::SameLine();
+            ImGui::Text("3D : %f %f %f",m_3d_pos->getValue()[i][0],m_3d_pos->getValue()[i][1],m_3d_pos->getValue()[i][2]);
+            //                ImGui::SameLine();
 
-                ImGui::Text("2D :");
-                ImGui::SameLine();
-                ImGui::PushItemWidth(40);
-                ImGui::InputDouble("##x",&select_2d[i][0]);
-                ImGui::PopItemWidth();
-                ImGui::SameLine();
-                ImGui::PushItemWidth(40);
-                ImGui::InputDouble("##y",&select_2d[i][1]);
-                ImGui::PopItemWidth();
-                ImGui::Separator();
+            ImGui::Text("2D :");
+            ImGui::SameLine();
+            ImGui::PushItemWidth(40);
+            ImGui::InputDouble("##x",&select_2d[i][0]);
+            ImGui::PopItemWidth();
+            ImGui::SameLine();
+            ImGui::PushItemWidth(40);
+            ImGui::InputDouble("##y",&select_2d[i][1]);
+            ImGui::PopItemWidth();
+            ImGui::Separator();
             ImGui::PopID();
         }
 
@@ -1118,66 +1119,66 @@ public:
         visual::Splitter("##Splitter", true, 4.0f, &m_menu_panel_width, &rightMenu, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
 
         ImGui::BeginChild("LeftPanel", ImVec2(m_menu_panel_width, 0), false);
-            float upMenu = ImGui::GetWindowHeight()-m_menu_panel_height-10;
-            visual::Splitter("##SplitterHeight", false, 4.0f, &m_menu_panel_height, &upMenu, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
+        float upMenu = ImGui::GetWindowHeight()-m_menu_panel_height-10;
+        visual::Splitter("##SplitterHeight", false, 4.0f, &m_menu_panel_height, &upMenu, MINIMUM_SPLITTER_WIDTH, MINIMUM_SPLITTER_WIDTH);
 
-            ImGui::BeginChild("Info", ImVec2(m_menu_panel_width, m_menu_panel_height), false);
+        ImGui::BeginChild("Info", ImVec2(m_menu_panel_width, m_menu_panel_height), false);
 
-                ImGui::BeginTabBar("calibtab");
+        ImGui::BeginTabBar("calibtab");
 
-                if (ImGui::BeginTabItem("View")) {
-                    m_tab_selected = VIEW;
-                    drawMenuView();
-                    ImGui::EndTabItem();
-                }
+        if (ImGui::BeginTabItem("View")) {
+            m_tab_selected = VIEW;
+            drawMenuView();
+            ImGui::EndTabItem();
+        }
 
-                if (ImGui::BeginTabItem("Intrinsic")) {
-                    m_tab_selected = INTRINSIC;
-                    drawMenuCalibIntrinsic();
-                    ImGui::EndTabItem();
-                }
+        if (ImGui::BeginTabItem("Intrinsic")) {
+            m_tab_selected = INTRINSIC;
+            drawMenuCalibIntrinsic();
+            ImGui::EndTabItem();
+        }
 
-                if (ImGui::BeginTabItem("Extrinsic")) {
-                    m_tab_selected = EXTRINSIC;
-                    drawMenuCalibExtrinsic();
-                    m_show_2d = m_binding_click == -1;
-                    ImGui::EndTabItem();
-                }
-
-
-                ImGui::EndTabBar();
-
-            ImGui::EndChild();
+        if (ImGui::BeginTabItem("Extrinsic")) {
+            m_tab_selected = EXTRINSIC;
+            drawMenuCalibExtrinsic();
+            m_show_2d = m_binding_click == -1;
+            ImGui::EndTabItem();
+        }
 
 
-            ImGui::BeginChild("GLGlobalCamera", ImVec2(m_menu_panel_width, upMenu), false);
-                ImVec2 screenSizeMini = ImGui::GetContentRegionAvail();
+        ImGui::EndTabBar();
 
-                if (m_tab_selected == INTRINSIC) {
-                    if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" ))
-                        drawMiniIntrisic(screenSizeMini);
-                } else {
-                    if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" ))
-                        doDrawMiniGl(screenSizeMini);
-                }
-            ImGui::EndChild();
+        ImGui::EndChild();
+
+
+        ImGui::BeginChild("GLGlobalCamera", ImVec2(m_menu_panel_width, upMenu), false);
+        ImVec2 screenSizeMini = ImGui::GetContentRegionAvail();
+
+        if (m_tab_selected == INTRINSIC) {
+            if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" ))
+                drawMiniIntrisic(screenSizeMini);
+        } else {
+            if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" ))
+                doDrawMiniGl(screenSizeMini);
+        }
+        ImGui::EndChild();
         ImGui::EndChild();
         ImGui::SameLine();
 
 
         ImGui::BeginChild("OpenGL", ImVec2(rightMenu, 0));
-            ImVec2 screenSize = ImGui::GetContentRegionAvail();
+        ImVec2 screenSize = ImGui::GetContentRegionAvail();
 
-            if (m_tab_selected == VIEW) {
-                drawViewSelection();
-            } else if (m_tab_selected == INTRINSIC) {
-                if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" ))
-                    drawIntrisic(screenSize);
-            } else if (m_tab_selected == EXTRINSIC) {
-                gl_corner=ImGui::GetCursorScreenPos();
-                if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" ))
-                    doDraw3D(screenSize);
-            }
+        if (m_tab_selected == VIEW) {
+            drawViewSelection();
+        } else if (m_tab_selected == INTRINSIC) {
+            if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" ))
+                drawIntrisic(screenSize);
+        } else if (m_tab_selected == EXTRINSIC) {
+            gl_corner=ImGui::GetCursorScreenPos();
+            if (CanUseGlExtension( "GL_ARB_vertex_buffer_object" ))
+                doDraw3D(screenSize);
+        }
         ImGui::EndChild();
 
 
@@ -1224,7 +1225,7 @@ public:
             m_select_calib[m_binding_click] = 0;
             auto & select_2d = m_2d_pos->beginEdit();
             select_2d[m_binding_click] = Vec2d(m_image_width*(x-gl_corner.x)/m_viewportSize.x,
-                                                 m_image_height*(y-gl_corner.y)/m_viewportSize.y);
+                                               m_image_height*(y-gl_corner.y)/m_viewportSize.y);
             m_2d_pos->endEdit();
             doBinding();
             return;
@@ -1321,16 +1322,16 @@ public:
     }
 
     void rotateCamera(int dx, int dy) {
-//        Vector3 Z = m_orientation.rotate(Vector3(0, 0, 1));
+        //        Vector3 Z = m_orientation.rotate(Vector3(0, 0, 1));
         Quat qx = Quat(Vector3(0, 1, 0), dx * -0.002);
         Quat qy = Quat(Vector3(1, 0, 0), dy * -0.002);
 
         auto & cam = m_extrinsic->beginEdit();
         cam.getOrientation() = m_clicked_orientation * qx * qy;
-//        Vector3 newZ = cam.getOrientation().rotate(Vector3(0, 0, 1));
+        //        Vector3 newZ = cam.getOrientation().rotate(Vector3(0, 0, 1));
 
-//        double simulation_size = m_bbox.norm();
-//        cam.getCenter() = m_cam_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5;
+        //        double simulation_size = m_bbox.norm();
+        //        cam.getCenter() = m_cam_clicked_position - Z*simulation_size*0.5 + newZ*simulation_size*0.5;
 
         m_extrinsic->endEdit();
     }
@@ -1406,10 +1407,10 @@ private:
     gl::BoundingBox m_bbox;
 
     std::vector<int> m_select_calib;
-//    std::vector<Vec2d> m_select_2d;
+    //    std::vector<Vec2d> m_select_2d;
 
-//    Vec3d m_mini_cam_position;
-//    Quatd m_mini_cam_orientation;
+    //    Vec3d m_mini_cam_position;
+    //    Quatd m_mini_cam_orientation;
 
     int m_binding_click;
 
@@ -1431,7 +1432,7 @@ private:
     int m_select_intrisic_calib;
     bool m_search_intrinsic;
 
-    std::chrono::high_resolution_clock::time_point m_last_capture;
+    core::helper::AdvancedTimer::Time_t m_last_capture{};
 
     double m_intrisic_reprojection_error;
 

@@ -67,7 +67,7 @@
                         "m_image_width": "unsigned",
                         "m_intrinsicData": "core::DataNode<image::IntrinsicMatrixData>::SPtr",
                         "m_intrisic_reprojection_error": "double",
-                        "m_last_capture": "std::chrono::high_resolution_clock::time_point",
+                        "m_last_capture": "core::helper::AdvancedTimer::Time_t",
                         "m_menu_panel_height": "float",
                         "m_menu_panel_width": "float",
                         "m_miniFrameBuff": "GLuint",
@@ -134,7 +134,7 @@
                     "namespace": "assist::opencv"
                 }
             },
-            "file_hash": "36a4b63172890f41",
+            "file_hash": "764eaea623982458",
             "include_path": "assist/opencv/gui/PnPCalibrationGui.h"
         }
     }
