@@ -1,6 +1,11 @@
 #pragma once
 
+#if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
 #include <opencv2/objdetect/aruco_dictionary.hpp>
+#else
+#include <opencv2/aruco/dictionary.hpp>
+#endif
+
 #include <opencv2/aruco/charuco.hpp>
 #include <opencv2/calib3d.hpp>
 #include <opencv2/core/types.hpp>
@@ -80,12 +85,26 @@ public:
             cv::aruco::getPredefinedDictionary(cv::aruco::DICT_6X6_250)
             );
 
+#if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
+
         m_charucoBoard = cv::makePtr<cv::aruco::CharucoBoard>(
             cv::Size(7, 7),
             0.02f,
             0.01f,
             *m_dictionary
-            );
+        );
+
+#else
+
+        m_charucoBoard = cv::aruco::CharucoBoard::create(
+            7,
+            7,
+            0.02f,
+            0.01f,
+            m_dictionary
+        );
+
+#endif
 
         m_cameraMatrix = cv::Mat::eye(3,3,CV_64F);
         m_distCoeffs = cv::Mat::zeros(8,1,CV_64F);
