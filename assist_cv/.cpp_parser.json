@@ -1757,7 +1757,7 @@
                     "namespace": "assist::opencv::aruco"
                 }
             },
-            "file_hash": "b73d991f0035bace",
+            "file_hash": "a29673d21aa6db8f",
             "include_path": "assist/opencv/task/tracker/ArucoDetection.h"
         },
         "src/assist/opencv/task/tracker/ComputeTransformation.cpp": {
