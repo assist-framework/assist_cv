@@ -24,9 +24,11 @@ find_package(assist_imgui REQUIRED)
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} assist_cv assist_gl assist_imgui)
 
-assist_create_autoload(${PROJECT_NAME}
-    assist_imgui
-    assist_cv
-    assist_gl
-)
+assist_create_plugin(${PROJECT_NAME}
+    persistence [[silent]]
+    auto-load [[
+assist_imgui
+assist_cv
+assist_gl
+]])
             

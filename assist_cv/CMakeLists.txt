@@ -24,4 +24,14 @@ find_package(OpenCV REQUIRED)
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES})
 target_link_libraries(${PROJECT_NAME} assist_image assist_utils ${OpenCV_LIBS})
 
-assist_create_plugin(${PROJECT_NAME})
+assist_create_plugin(${PROJECT_NAME}
+    description [[OpenCV image-processing bridge for Assist]]
+    icon [[
+circle 178 180 92 18 red
+circle 334 180 92 18 green
+circle 256 330 92 18 blue
+circle-filled 178 180 24 red
+circle-filled 334 180 24 green
+circle-filled 256 330 24 blue
+text 256 256 72 white CV
+]])
