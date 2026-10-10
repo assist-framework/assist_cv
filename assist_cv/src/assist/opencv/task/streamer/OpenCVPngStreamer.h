@@ -31,10 +31,10 @@ public:
     core::Params<std::string> d_file;
 
     OpenCVPngStreamer()
-    : d_directoryname(_init("directory", "Directory name containing PNG images"))
+    : d_directoryname(_init(std::string(), "directory", "Directory name containing PNG images"))
     , d_seqImage(_init(Vec2u(0,0), "seqImage", "Range of image sequence to stream"))
     , d_extremum(_init(Vec2u(0,0), "extremum", "Min and max of image sequence"))
-    , d_file(_init("file", "Base name of the current file sequence"))
+    , d_file(_init(std::string(), "file", "Base name of the current file sequence"))
     {
         number_of_png_file = 0;
         index = 0;
@@ -60,7 +60,8 @@ public:
     }
 
     void decodeImage(cv::Mat & image_out) override {
-        std::string folderPath = d_directoryname.getValue();
+        if (d_directoryname.getValue().empty()) return;
+        std::string folderPath = core::helper::FileRepository::getFullPath(d_directoryname.getValue());
         if(!fs::is_directory(folderPath)){
             std::cerr << "Directory name is incorrect" << std::endl;
             return;
