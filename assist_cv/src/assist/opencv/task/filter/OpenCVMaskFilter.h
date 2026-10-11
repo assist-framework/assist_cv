@@ -7,6 +7,7 @@
 
 #include <opencv2/opencv.hpp>
 #include <assist/core/ObjectFactory.h>
+#include <stdexcept>
 
 namespace assist::opencv::filter {
 
@@ -40,27 +41,61 @@ public:
 	* \param[in] imageFrom : image to filter
 	* \param[out] imageDest : filtered image
 	*/
-	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override {
-        const cv::Mat & img = d_mask.getValue().asCVMat();
+	void apply(const cv::Mat & imageFrom, cv::Mat & imageDest) override {
+        // Works with both grayscale Canny masks and BGR/BGRA masks.
+        const cv::Mat & maskSource = d_mask.getValue().asCVMat();
+        if (imageFrom.empty()) {
+            imageDest.release();
+            return;
+        }
+        cv::Mat mask;
+        if (!maskSource.empty() && maskSource.depth() != CV_8U)
+            maskSource.convertTo(mask, CV_8U);
+        else
+            mask = maskSource;
 
-        const cv::Vec4b black(p_colorReplace.getValue()[2],p_colorReplace.getValue()[1],p_colorReplace.getValue()[0],p_colorReplace.getValue()[3]);
+        imageFrom.copyTo(imageDest);
+        if (imageDest.depth() != CV_8U)
+            imageDest.convertTo(imageDest, CV_8U);
 
-		for(int y=0;y<imageFrom.rows;y++) {
-			for(int x=0;x<imageFrom.cols;x++) {
-				if (y>img.rows) imageDest.at<cv::Vec4b>(cv::Point(x,y)) = black;
-				else if (x>img.cols) imageDest.at<cv::Vec4b>(cv::Point(x,y)) = black;
-				else {
-					const cv::Vec4b & pixel_mask = img.at<cv::Vec4b>(cv::Point(x,y));
+        const Vec4i selection = p_color.getValue();
+        const Vec4i replacement = p_colorReplace.getValue();
+        const int channels = imageDest.channels();
+        if (channels != 1 && channels != 3 && channels != 4)
+            throw std::runtime_error("OpenCVImageMaskFilter expects 1, 3 or 4 channel image input");
+        if (!mask.empty() && mask.channels() != 1 && mask.channels() != 3 && mask.channels() != 4)
+            throw std::runtime_error("OpenCVImageMaskFilter expects a 1, 3 or 4 channel mask");
 
-					int r = pixel_mask[2]; // image loaded in bgr
-					int g = pixel_mask[1];
-					int b = pixel_mask[0];
-
-                    if (r != p_color.getValue()[0] || g != p_color.getValue()[1] || b != p_color.getValue()[2]) imageDest.at<cv::Vec4b>(cv::Point(x,y)) = black;
-				}
-			}
-		}
-	}
+        for (int y = 0; y < imageDest.rows; ++y) {
+            unsigned char * target = imageDest.ptr<unsigned char>(y);
+            const unsigned char * pixelMask = (!mask.empty() && y < mask.rows)
+                                                   ? mask.ptr<unsigned char>(y) : nullptr;
+            for (int x = 0; x < imageDest.cols; ++x) {
+                bool selected = false;
+                if (pixelMask && x < mask.cols) {
+                    const int mChannels = mask.channels();
+                    const unsigned char * m = pixelMask + x * mChannels;
+                    selected = mChannels == 1
+                                   ? (m[0] == selection[0])
+                                   : (m[2] == selection[0] &&
+                                      m[1] == selection[1] &&
+                                      m[0] == selection[2]);
+                }
+                if (!selected) {
+                    unsigned char * dest = target + x * channels;
+                    if (channels == 1) {
+                        dest[0] = cv::saturate_cast<unsigned char>(replacement[0]);
+                    } else {
+                        dest[0] = cv::saturate_cast<unsigned char>(replacement[2]);
+                        dest[1] = cv::saturate_cast<unsigned char>(replacement[1]);
+                        dest[2] = cv::saturate_cast<unsigned char>(replacement[0]);
+                        if (channels == 4)
+                            dest[3] = cv::saturate_cast<unsigned char>(replacement[3]);
+                    }
+                }
+            }
+        }
+    }
 };
 
 }
