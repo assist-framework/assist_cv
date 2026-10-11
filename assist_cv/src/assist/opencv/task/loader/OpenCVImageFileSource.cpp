@@ -7,10 +7,11 @@
 namespace assist::opencv::loader {
 
 OpenCVImageFileSource::OpenCVImageFileSource()
-    : core::TaskInput_OnModification(&p_filename)
-    , p_filename(_init(core::Filename{}, "filename", "Scene-relative input image"))
+    : p_filename(_init(core::Filename{}, "filename", "Scene-relative input image"))
     , d_image(_init("image", "Decoded OpenCV image frame"))
-{}
+{
+    addInputModification({&p_filename});
+}
 
 void OpenCVImageFileSource::on_modification(core::TaskEvent_Modification*) {
     execute();
