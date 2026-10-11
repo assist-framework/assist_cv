@@ -20,7 +20,7 @@
 #include "assist/core/model/tasks/TaskInputs.h"
 #include "assist/opencv/task/BaseOpenCVStreamer.h"
 
-#include <sys/sysinfo.h>
+// No Linux-only sysinfo dependency: video streaming uses OpenCV APIs.
 
 namespace assist::opencv::streamer {
 
@@ -110,7 +110,7 @@ public:
     }
 
 private :
-    size_t i;
+    size_t i = 0; // Replay cursor must be initialized before the first end-of-video.
     bool isstreaming;
     bool update_filename;
     bool video_too_large;
