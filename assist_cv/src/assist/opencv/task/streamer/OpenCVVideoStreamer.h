@@ -60,6 +60,7 @@ public:
     void decodeImage(cv::Mat & image_out) override {
         cv::Mat image;
         Filename fn = d_filename.getValue();
+        if (fn.empty()) return;
         if(isstreaming){
             cap.open(fn);
             isstreaming = false;

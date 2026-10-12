@@ -1,0 +1,44 @@
+#include <assist/opencv/task/utils/TrackedCameraPose.h>
+#include <assist/core/ObjectFactory.h>
+
+namespace assist::opencv::utils {
+
+TrackedCameraPose::TrackedCameraPose()
+    : d_markers(_init("markers", "Tracked rigid bodies"))
+    , d_markerIndex(_init(0u, "markerIndex", "Rigid marker to use"))
+    , d_markerToCamera(_init(Rigid(Vec3d(0,0,0), Quat(0,0,0,1)), "markerToCamera", "Calibrated camera offset from the marker"))
+    , d_intrinsic(_init("intrinsicMatrix", "Camera intrinsic matrix"))
+    , d_resolution(_init("resolution", "Image width and height"))
+    , d_depth(_init(0.1, "depth", "Image-plane visualization depth"))
+    , d_cameraPose(_init("cameraPose", "Camera extrinsic pose"))
+    , d_projection(_init("projectionMatrix", "Calibrated camera projection"))
+    , d_corners(_init("corners", "World-space image corners")) {
+    addInputModification({&d_markers, &d_markerIndex, &d_markerToCamera, &d_intrinsic, &d_resolution, &d_depth});
+}
+
+void TrackedCameraPose::on_modification(core::TaskEvent_Modification *) { update(); }
+void TrackedCameraPose::on_validation(core::TaskEvent_TaskValidation *) { update(); }
+
+void TrackedCameraPose::update() {
+    Rigid pose = d_markerToCamera.getValue();
+    if (d_markers.isConnected()) {
+        const auto & markers = d_markers.getValue();
+        if (d_markerIndex.getValue() < markers.size())
+            pose = markers[d_markerIndex.getValue()] * pose;
+    }
+    d_cameraPose.setValue(pose);
+    if (!d_intrinsic.isConnected() || !d_resolution.isConnected()) return;
+    const auto projection = image::ProjectionMatrixData(d_intrinsic.getValue(), pose);
+    d_projection.setValue(projection);
+    const auto resolution = d_resolution.getValue();
+    const auto depth = d_depth.getValue();
+    const Vec3d origin = projection.get3DFrom2DPosition(0, 0, depth);
+    const Vec3d x = projection.get3DFrom2DPosition(resolution[0], 0, depth) - origin;
+    const Vec3d y = projection.get3DFrom2DPosition(0, resolution[1], depth) - origin;
+    d_corners.setValue(image::CornersData(origin, x, y));
+}
+
+int TrackedCameraPoseClass = core::ObjectFactory::RegisterObject()
+    .add<TrackedCameraPose>("Compose a tracked rigid body with a calibrated marker-to-camera transform.");
+
+}
