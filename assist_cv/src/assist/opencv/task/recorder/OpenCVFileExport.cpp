@@ -43,10 +43,10 @@ void ensureParent(const std::string& filename) {
 
 OpenCVVideoFileExport::OpenCVVideoFileExport()
     : core::TaskInput_OnAnySignal("scheduler", "Write the current image frame to a video")
-    , d_in(_init("in", "Image to write"))
-    , p_filename(_init(std::string(), "filename", "Output video file"))
-    , p_save(_init(true, "save", "Write frames while true"))
-    , p_fps(_init(25.0, "fps", "Output frames per second"))
+    , d_in(_init("in", "OpenCV image frame to export"))
+    , p_filename(_init(std::string(), "filename", "Destination video file path (MP4 codec)"))
+    , p_save(_init(true, "save", "When enabled, write each incoming frame; disabling closes the video file"))
+    , p_fps(_init(25.0, "fps", "Video playback rate in frames per second (must be positive)"))
 {
     addRequirementsConnected({&d_in});
 }
@@ -93,8 +93,8 @@ void OpenCVVideoFileExport::on_any_signal() {
 OpenCVPNGFileExport::OpenCVPNGFileExport()
     : core::TaskInput_OnAnySignal("scheduler", "Write current image to a numbered PNG")
     , d_in(_init("in", "Image to write"))
-    , p_filename(_init(std::string(), "filename", "Output PNG filename prefix"))
-    , p_save(_init(false, "save", "Write PNG sequence while true"))
+    , p_filename(_init(std::string(), "filename", "PNG filename prefix; a frame index and .png are appended"))
+    , p_save(_init(false, "save", "When enabled, write numbered PNGs on each scheduler tick"))
 {
     addRequirementsConnected({&d_in});
 }
@@ -119,9 +119,9 @@ void OpenCVPNGFileExport::on_any_signal() {
 }
 
 int OpenCVVideoFileExportClass = core::ObjectFactory::RegisterObject()
-    .add<OpenCVVideoFileExport>("Continuous video export of a native OpenCVImageData input on scheduler signals.");
+    .add<OpenCVVideoFileExport>();
 
 int OpenCVPNGFileExportClass = core::ObjectFactory::RegisterObject()
-    .add<OpenCVPNGFileExport>("Signal-driven numbered PNG sequence export of a native OpenCVImageData input.");
+    .add<OpenCVPNGFileExport>();
 
 } // namespace assist::opencv::recorder

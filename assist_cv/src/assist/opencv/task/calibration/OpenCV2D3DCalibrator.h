@@ -19,6 +19,10 @@ class OpenCV2D3DCalibrator : public core::SimpleTaskNode
                            , public core::TaskInput_OnModification
                            , public core::TaskInput_OnTaskValidation {
 public:
+    static const char* getDescription() {
+        return "Estimate camera extrinsics from matched 3D landmarks, 2D image points and camera intrinsics.";
+    }
+
     core::DataLinkIn<std::vector<Vec3d>> d_markers3d;
     core::DataLinkIn<std::vector<Vec2i>> d_markers2d;
     core::DataLinkIn<image::IntrinsicMatrixData> d_intrinsicMatrix;

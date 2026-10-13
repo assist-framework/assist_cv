@@ -7,7 +7,7 @@
 namespace assist::opencv::loader {
 
 OpenCVImageFileSource::OpenCVImageFileSource()
-    : p_filename(_init(core::Filename{}, "filename", "Scene-relative input image"))
+    : p_filename(_init(core::Filename{}, "filename", "Input image file path, resolved relative to the scene when applicable"))
     , d_image(_init("image", "Decoded OpenCV image frame"))
 {
     addInputModification({&p_filename});
@@ -38,6 +38,6 @@ void OpenCVImageFileSource::execute() {
 }
 
 static int imageFileSourceRegistration = core::ObjectFactory::RegisterObject()
-    .add<OpenCVImageFileSource>(OpenCVImageFileSource::getDescription());
+    .add<OpenCVImageFileSource>();
 
 } // namespace assist::opencv::loader

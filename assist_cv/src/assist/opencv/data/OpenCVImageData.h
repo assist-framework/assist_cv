@@ -9,6 +9,10 @@ namespace assist::opencv {
 
 class OpenCVImageData : public image::BaseImageData {
 public:
+    static const char* getDescription() {
+        return "OpenCV-backed image data storing image pixels and channel format for use in Assist graph components.";
+    }
+
     OpenCVImageData()
     : m_volumeDepth(1)
     {}

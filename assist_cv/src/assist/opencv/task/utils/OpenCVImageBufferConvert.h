@@ -14,6 +14,10 @@ class OpenCVToImageBuffer : public core::SimpleTaskNode,
                             public core::TaskInput_OnModification,
                             public core::TaskInput_OnTaskValidation {
 public:
+    static const char* getDescription() {
+        return "Convert OpenCV image pixels into native Assist BufferImageData while preserving channels and pixel type.";
+    }
+
     core::DataLinkIn<OpenCVImageData> d_image;
     core::DataOut<image::BufferImageData> d_buffer;
     OpenCVToImageBuffer();
@@ -32,6 +36,10 @@ class ImageBufferToOpenCV : public core::SimpleTaskNode,
                             public core::TaskInput_OnModification,
                             public core::TaskInput_OnTaskValidation {
 public:
+    static const char* getDescription() {
+        return "Convert a native Assist BufferImageData frame into an OpenCV image while preserving channels and pixel type.";
+    }
+
     core::DataLinkIn<image::BufferImageData> d_buffer;
     core::DataOut<OpenCVImageData> d_image;
     ImageBufferToOpenCV();

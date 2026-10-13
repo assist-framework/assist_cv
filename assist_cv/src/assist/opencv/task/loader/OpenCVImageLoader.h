@@ -25,6 +25,10 @@ namespace assist::opencv::loader {
  */
 class OpenCVImageLoader : public BaseOpenCVLoader {
 public:
+    static const char* getDescription() {
+        return "Read an image file into an existing linked OpenCVImageData output, optionally swapping BGR and RGB channels.";
+    }
+
     core::Params<bool> d_BGRtoRGB;
     core::DataLinkIn<Filename> d_filename;
 

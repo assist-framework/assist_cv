@@ -38,7 +38,7 @@ int depthFromPixelType(image::PixelType type) {
 
 OpenCVToImageBuffer::OpenCVToImageBuffer()
     : d_image(_init("image", "Input OpenCV frame"))
-    , d_buffer(_init("buffer", "Native ASSIST image buffer"))
+    , d_buffer(_init("buffer", "Native Assist image buffer with unchanged pixel and channel types"))
 {
     addRequirementsConnected({&d_image});
     addInputModification({&d_image});
@@ -66,7 +66,7 @@ void OpenCVToImageBuffer::convert()
 }
 
 ImageBufferToOpenCV::ImageBufferToOpenCV()
-    : d_buffer(_init("buffer", "Native ASSIST image buffer input"))
+    : d_buffer(_init("buffer", "Input Assist image buffer to convert into an OpenCV image"))
     , d_image(_init("image", "OpenCV frame output"))
 {
     addRequirementsConnected({&d_buffer});
@@ -102,13 +102,9 @@ void ImageBufferToOpenCV::convert()
 }
 
 int OpenCVToImageBufferClass = core::ObjectFactory::RegisterObject()
-    .add<OpenCVToImageBuffer>(
-        "Convert an OpenCV image into native ASSIST BufferImageData, copying"
-        " image rows and preserving signedness and channel depth.");
+    .add<OpenCVToImageBuffer>();
 
 int ImageBufferToOpenCVClass = core::ObjectFactory::RegisterObject()
-    .add<ImageBufferToOpenCV>(
-        "Convert a native ASSIST single-frame BufferImageData to OpenCV image"
-        " without changing channel ordering or signedness.");
+    .add<ImageBufferToOpenCV>();
 
 } // namespace assist::opencv::utils

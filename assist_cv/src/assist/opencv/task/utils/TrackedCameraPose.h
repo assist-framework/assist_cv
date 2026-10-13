@@ -11,6 +11,10 @@ class TrackedCameraPose : public core::SimpleTaskNode
                         , public core::TaskInput_OnModification
                         , public core::TaskInput_OnTaskValidation {
 public:
+    static const char* getDescription() {
+        return "Compute a calibrated camera pose, projection and display plane from a tracked rigid marker.";
+    }
+
     core::DataLinkIn<std::vector<Rigid>> d_markers;
     core::Params<unsigned> d_markerIndex;
     core::Params<Rigid> d_markerToCamera;

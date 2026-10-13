@@ -16,6 +16,10 @@ class OpenCVComputeTransformMatrix2D2D : public core::SimpleTaskNode
                                        , public core::TaskInput_OnModification
                                        , public core::TaskInput_OnTaskValidation {
 public:
+    static const char* getDescription() {
+        return "Compute an affine mapping between two sets of corresponding 2D image coordinates.";
+    }
+
     core::DataLinkIn<std::vector<Vec2i>> d_position_A;
     core::DataLinkIn<std::vector<Vec2i>> d_position_B;
     core::DataLinkOut<std::vector<double>> d_transform;
@@ -23,8 +27,8 @@ public:
     core::DataLinkOut<std::vector<Vec2i>> d_vector_out;
 
     OpenCVComputeTransformMatrix2D2D()
-        : d_position_A(_init("Position in A", "2D positions in referential A"))
-        , d_position_B(_init("Position in B", "2D positions in referential B"))
+        : d_position_A(_init("Position in A", "Source 2D points in coordinate system A"))
+        , d_position_B(_init("Position in B", "Corresponding 2D points in coordinate system B"))
         , d_transform(_init("Transform Matrix A->B", "Affine transform from A to B as vector"))
         , d_transform_format(_init("Transform Matrix", "Affine transform in classic matrix format"))
         , d_vector_out(_init("Std::Vector Output", "Transformed 2D points"))

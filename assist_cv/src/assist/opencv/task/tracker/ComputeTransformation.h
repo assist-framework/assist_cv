@@ -25,6 +25,10 @@ class ComputeTransformation : public core::SimpleTaskNode
                             , public core::TaskInput_OnModification
                             , public core::TaskInput_OnTaskValidation {
 public:
+    static const char* getDescription() {
+        return "Compute a rigid transformation from captured base and target poses for calibration.";
+    }
+
     core::DataLinkIn<std::vector<double>> d_rotationBase;
     core::DataLinkIn<std::vector<double>> d_translationBase;
     core::DataLinkIn<int> d_numberOfDetectedCorners;
@@ -56,8 +60,8 @@ public:
         , d_numberOfDetectedCorners(_init("numberOfDetectedCorners", "Number of corners detected in current frame"))
         , d_poseTarget(_init("poseTarget", "Target poses for calibration"))
         , d_transformationMatrix(_init("transformationMatrix", "Output homogeneous transformation matrix"))
-        , d_computeTransfo(_init(false, "computeTransfo", "Enable computation of transformation"))
-        , d_capturePosition(_init(false, "capturePosition", "Enable capture of current position"))
+        , d_computeTransfo(_init(false, "computeTransfo", "Enable transform estimation from captured poses"))
+        , d_capturePosition(_init(false, "capturePosition", "Capture the current pose as a calibration sample"))
         , d_computeHandEye(_init(false, "computeHandEye", "Trigger hand-eye calibration computation"))
     {
         addRequirementsConnected({&d_rotationBase, &d_translationBase});

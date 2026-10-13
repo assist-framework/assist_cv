@@ -28,6 +28,10 @@ namespace assist::opencv::LiverMarkerTracker {
 
 class OpenCVHoughCircleTracker : public BaseOpenCVTracker {
 public:
+    static const char* getDescription() {
+        return "Detect circular features and expose their image-space center positions and a debug image.";
+    }
+
     Params<double> f_distpoint;
     Params<double> f_cany;
     Params<double> f_center;
@@ -40,11 +44,11 @@ public:
     OpenCVHoughCircleTracker()
     : f_distpoint(_init((double) 1.0, "distpoint", "Minimum distance between detected centers"))
     , f_cany(_init(200.0, "cany", "Upper threshold for the internal Canny edge detector"))
-    , f_center(_init(100.0, "center", "Threshold for center detection."))
-    , f_minradius(_init(1.0, "minradius", "Minimum radio to be detected. If unknown, put 1.0 as default."))
-    , f_maxradius(_init(10.0, "maxradius", "Maximum radius to be detected. If unknown, put 10.0 as default"))
-    , d_image_in (_init("image", "image on which circles shoud be tracked"))
-    , d_imageout (_init("circimg", "image with hough circles on it"))
+    , f_center(_init(100.0, "center", "Hough accumulator threshold for circle centers"))
+    , f_minradius(_init(1.0, "minradius", "Minimum circle radius in pixels"))
+    , f_maxradius(_init(10.0, "maxradius", "Maximum circle radius in pixels"))
+    , d_image_in (_init("image", "Input image on which to detect circles"))
+    , d_imageout (_init("circimg", "Diagnostic image with detected circle outlines"))
     {
         addRequirementsConnected({&d_imageout,&d_image_in,&d_out});
         addInputModification({&d_image_in,&f_distpoint,&f_cany,&f_center,&f_minradius,&f_maxradius});

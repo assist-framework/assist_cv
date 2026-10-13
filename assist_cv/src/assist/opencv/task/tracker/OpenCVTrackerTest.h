@@ -28,6 +28,10 @@ class OpenCVTrackerTest : public core::SimpleTaskNode
                         , public core::TaskInput_OnAnySignal
                         , public core::TaskInput_OnTaskValidation {
 public:
+    static const char* getDescription() {
+        return "Generate or overlay moving synthetic markers to exercise image tracking and visualization graphs.";
+    }
+
     core::DataLinkOut<OpenCVImageData> d_image_out;
     core::DataLinkIn<OpenCVImageData> d_image_in;
     core::Params<Vec4u> d_image_size;
@@ -43,12 +47,12 @@ public:
  */
     OpenCVTrackerTest()
         : core::TaskInput_OnAnySignal("scheduler","Signal running the task")
-        , d_image_out(_init("imageOut", "Image output (single-channel OpenCV image used as output)"))
+        , d_image_out(_init("imageOut", "Synthetic image with drawn moving markers"))
         , d_image_in(_init("imageIn", "Optional input image to draw markers on"))
         , d_image_size(_init("Image_Size", "Image size as Vec4u: [xmin,ymin,width,height] (use to create image when no input provided)"))
         , d_number_marker(_init("Number_of_Markers", "Number of markers to simulate/draw"))
         , d_size_markers(_init(5, "Size_Markers", "Radius of each marker in pixels"))
-        , d_speed_markers(_init(1, "Speed_Markers", "Maximum per-tick movement magnitude for markers"))
+        , d_speed_markers(_init(1, "Speed_Markers", "Maximum displacement of each marker on a scheduler tick"))
         , d_distance_markers(_init(1, "Distance_Markers", "Range for time-between-direction-change for markers"))
         , d_intensity(_init(100, "Intensity", "Grayscale intensity value used to draw markers"))
     {

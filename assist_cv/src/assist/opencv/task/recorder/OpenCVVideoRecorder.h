@@ -19,6 +19,10 @@ class OpenCVVideoRecorder : public core::SimpleTaskNode
                           , public core::TaskRequirement_Connected
                           , public core::TaskInput_OnAnySignal {
 public:
+    static const char* getDescription() {
+        return "Legacy scheduler-driven video recorder with Save and Discard controls; use OpenCVVideoFileExport for continuous writing.";
+    }
+
     core::DataLinkIn<OpenCVImageData> d_image_in;
     core::Params<std::string> d_filename;
     core::Params<Vec2u> d_resolution;
@@ -26,10 +30,10 @@ public:
     core::Params<utils::Button> d_button_discard;
 
     OpenCVVideoRecorder()
-        : core::TaskInput_OnAnySignal("scheduler","Signal running the task")
+        : core::TaskInput_OnAnySignal("scheduler","Process a video frame on each scheduler signal")
         , d_image_in(_init("image in", "Input image for video recording"))
-        , d_filename(_init("Filename", "Output filename for the recorded video"))
-        , d_resolution(_init(Vec2u(0,0), "resolution", "Resolution of video, {0,0} to keep input image size"))
+        , d_filename(_init("Filename", "Output video filename"))
+        , d_resolution(_init(Vec2u(0,0), "resolution", "Output video width and height (0 0 keeps input size)"))
         , d_button_save(_init("Save", "Click once to start recording, second time to save video"))
         , d_button_discard(_init("Discard", "Click to cancel recording and delete current frames"))
     {

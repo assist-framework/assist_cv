@@ -19,6 +19,10 @@ class OpenCVTrackerDebug : public core::SimpleTaskNode
                          , public core::TaskInput_OnModification
                          , public core::TaskInput_OnTaskValidation {
 public:
+    static const char* getDescription() {
+        return "Overlay tracked image-point positions as debug markers on an input image.";
+    }
+
     core::DataLinkIn<OpenCVImageData> d_imageIn;
     core::DataLinkOut<OpenCVImageData> d_imageOut;
     core::DataLinkIn<std::vector<Vec2i>> d_in;
@@ -26,7 +30,7 @@ public:
     OpenCVTrackerDebug()
         : d_imageIn(_init("image", "Input image for tracker visualization"))
         , d_imageOut(_init("debugImage", "Output image with tracker debug circles"))
-        , d_in(_init("in", "Positions of the tracked points"))
+        , d_in(_init("in", "2D tracked point locations in image pixel coordinates"))
     {
         addRequirementsConnected({&d_imageIn, &d_imageOut, &d_in});
         addRequirementsDataValid({&d_imageIn});

@@ -31,6 +31,10 @@ namespace assist::opencv::streamer {
  */
 class OpenCVVideoStreamer : public BaseOpenCVStreamer {
 public:
+    static const char* getDescription() {
+        return "Read frames from a video file on scheduler updates, optionally replaying cached frames.";
+    }
+
     core::Params<Filename> d_filename;
 
     /*!
@@ -38,7 +42,7 @@ public:
      * \brief Basic constructor
      */
     OpenCVVideoStreamer()
-    : d_filename(_init("Filename", "Name of your file"))
+    : d_filename(_init("Filename", "Path of the video file to play"))
     {
         isstreaming = true;
         update_filename = false;

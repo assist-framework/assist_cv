@@ -15,13 +15,17 @@ class OpenCVComputeTransformMatrix : public core::SimpleTaskNode
                                    , public core::TaskInput_OnModification
                                    , public core::TaskInput_OnTaskValidation {
 public:
+    static const char* getDescription() {
+        return "Estimate a 3D transformation from corresponding old and new 3D marker positions.";
+    }
+
     core::DataLinkIn<std::vector<Vec3d>> d_tracker_markers_3D_old;
     core::DataLinkIn<std::vector<Vec3d>> d_tracker_markers_3D_new;
     core::DataLinkOut<image::ProjectionMatrixData> d_transform;
 
     OpenCVComputeTransformMatrix()
-        : d_tracker_markers_3D_old(_init("Old 3D positions", "First set of positions in 3D"))
-        , d_tracker_markers_3D_new(_init("New 3D positions", "Second set of positions in 3D"))
+        : d_tracker_markers_3D_old(_init("Old 3D positions", "Original 3D marker positions, paired with the new positions"))
+        , d_tracker_markers_3D_new(_init("New 3D positions", "Updated 3D marker positions in corresponding order"))
         , d_transform(_init("Transform Matrix", "Output of the 3D transformation matrix"))
     {
         addRequirementsConnected({&d_tracker_markers_3D_new, &d_tracker_markers_3D_old, &d_transform});

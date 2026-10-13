@@ -25,6 +25,10 @@ namespace assist::opencv::streamer {
  */
 class OpenCVPngStreamer : public BaseOpenCVStreamer {
 public:
+    static const char* getDescription() {
+        return "Play a numbered PNG image sequence from a directory on scheduler updates.";
+    }
+
     core::Params<std::string> d_directoryname;
     core::Params<Vec2u> d_seqImage;
     core::Params<Vec2u> d_extremum;
@@ -32,9 +36,9 @@ public:
 
     OpenCVPngStreamer()
     : d_directoryname(_init(std::string(), "directory", "Directory name containing PNG images"))
-    , d_seqImage(_init(Vec2u(0,0), "seqImage", "Range of image sequence to stream"))
-    , d_extremum(_init(Vec2u(0,0), "extremum", "Min and max of image sequence"))
-    , d_file(_init(std::string(), "file", "Base name of the current file sequence"))
+    , d_seqImage(_init(Vec2u(0,0), "seqImage", "First and last numeric image indices to stream"))
+    , d_extremum(_init(Vec2u(0,0), "extremum", "Available minimum and maximum sequence indices"))
+    , d_file(_init(std::string(), "file", "Filename prefix for numbered PNG images in the directory"))
     {
         number_of_png_file = 0;
         index = 0;

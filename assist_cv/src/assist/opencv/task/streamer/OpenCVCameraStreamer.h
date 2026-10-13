@@ -30,6 +30,10 @@ namespace assist::opencv::streamer {
  */
 class OpenCVCameraStreamer : public BaseOpenCVStreamer {
 public:
+    static const char* getDescription() {
+        return "Stream frames from an attached camera when triggered by a scheduler, with optional color conversion.";
+    }
+
 
     core::Params<int> d_cameraId;
     core::Params<bool> d_autofocusOff;
@@ -43,11 +47,11 @@ public:
      * \brief default constructor
      */
     OpenCVCameraStreamer()
-    : d_cameraId(_init(0, "cameraID", "this"))
-    , d_autofocusOff(_init(true, "autofocusOff", "disable autofocus"))
-    , d_colorSpaceConvert(_init(4, "colorSpaceConvert", "color Space Convert"))
-    , d_height(_init(640, "Height", "Height of the image"))
-    , d_width(_init(480, "Width", "Width of the image"))
+    : d_cameraId(_init(0, "cameraID", "Camera device index (0 for the default device)"))
+    , d_autofocusOff(_init(true, "autofocusOff", "Autofocus control request; actual behavior depends on the camera backend"))
+    , d_colorSpaceConvert(_init(4, "colorSpaceConvert", "OpenCV color conversion code (4 is BGR to RGB)"))
+    , d_height(_init(640, "Height", "Requested capture height in pixels"))
+    , d_width(_init(480, "Width", "Requested capture width in pixels"))
     {
         auto callback = [this]() { createCapture(); };
         d_cameraId.add_callback(callback);

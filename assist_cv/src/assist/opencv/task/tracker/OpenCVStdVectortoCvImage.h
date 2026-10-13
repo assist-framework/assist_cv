@@ -26,6 +26,10 @@ class OpenCVStdVectortoCvImage : public core::SimpleTaskNode
                                , public core::TaskInput_OnModification
                                , public core::TaskInput_OnTaskValidation {
 public:
+    static const char* getDescription() {
+        return "Convert a vector of pixel values into an OpenCV image, with optional normalization, transposition and resizing.";
+    }
+
     core::DataLinkIn<std::vector<double>> d_vector_in;
     core::Params<bool> d_transposition;
     core::Params<bool> d_normalization;
@@ -45,7 +49,7 @@ public:
         , d_normalization(_init(false, "Normalization", "Normalize values to 0-255 for output"))
         , d_resolution(_init(Vec2u(2048,2048), "Resolution", "Target resolution; used to resize output"))
         , d_size(_init(Vec2u(2048,2048), "Size", "Original size of the input vector as Vec2u: [rows,cols]"))
-        , d_image_out(_init("imageOut", "Image output (OpenCV single/double-channel matrix)"))
+        , d_image_out(_init("imageOut", "Converted OpenCV image containing values from the input vector"))
     {
         addRequirementsConnected({&d_image_out,&d_vector_in});
         addInputModification({&d_vector_in,&d_resolution,&d_size,&d_transposition,&d_normalization});

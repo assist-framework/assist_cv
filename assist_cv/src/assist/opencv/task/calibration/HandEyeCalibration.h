@@ -14,6 +14,10 @@ class HandEyeCalibration : public core::SimpleTaskNode
                          , public core::TaskInput_OnModification
                          , public core::TaskInput_OnTaskValidation {
 public:
+    static const char* getDescription() {
+        return "Estimate the rigid hand-eye transform from corresponding robot and optical tracking poses.";
+    }
+
     core::DataLinkIn<std::vector<Rigid3d>> d_robotBase_endEffector;
     core::DataLinkIn<std::vector<Rigid3d>> d_opticalBase_marker;
     core::DataLinkOut<Rigid3d> d_outTransform;

@@ -15,6 +15,10 @@ class OpenCVStereoCalibrator : public core::SimpleTaskNode
                              , public core::TaskRequirement_Connected
                              , public core::TaskInput_OnModification {
 public:
+    static const char* getDescription() {
+        return "Estimate relative stereo camera pose, essential and fundamental matrices from matched calibration points.";
+    }
+
     DataLinkIn<std::vector<Vector3>> d_obj_points;
     DataLinkIn<std::vector<Vec2d>> d_cam1_points;
     DataLinkIn<std::vector<Vec2d>> d_cam2_points;
@@ -36,7 +40,7 @@ public:
         , d_cam2_intrinsicMatrix(_init("cam2_intrinsicMatrix", "Camera 2 intrinsic matrix"))
         , d_cam1_distortionCoefficients(_init("cam1_distortionCoefficients", "Camera 1 distortion coefficients"))
         , d_cam2_distortionCoefficients(_init("cam2_distortionCoefficients", "Camera 2 distortion coefficients"))
-        , d_resolution(_init("resolution", "Image resolution"))
+        , d_resolution(_init("resolution", "Camera image resolution in pixels (width, height)"))
         , d_T_12(_init("T_12", "Pose transformation camera 1 -> 2"))
         , d_fundamentalMatrix(_init("fundamentalMatrix", "Fundamental matrix camera 1 -> 2"))
         , d_essentialMatrix(_init("essentialMatrix", "Essential matrix camera 1 -> 2"))

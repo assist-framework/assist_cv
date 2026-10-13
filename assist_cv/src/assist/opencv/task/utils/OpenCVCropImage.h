@@ -14,6 +14,10 @@ class OpenCVCropImage : public core::SimpleTaskNode
                       , public core::TaskRequirement_Connected
                       , public core::TaskInput_OnModification {
 public:
+    static const char* getDescription() {
+        return "Crop an image to a rectangular region defined by two image-space corners.";
+    }
+
     core::DataLinkIn<OpenCVImageData> d_image_in;
     core::DataLinkIn<Vec2u> d_firstpoint;
     core::DataLinkIn<Vec2u> d_secondpoint;
@@ -21,8 +25,8 @@ public:
 
     OpenCVCropImage()
         : d_image_in(_init("imageIn", "Input image to crop"))
-        , d_firstpoint(_init("FirstPoint", "Top-left corner of cropping region"))
-        , d_secondpoint(_init("SecondPoint", "Bottom-right corner of cropping region"))
+        , d_firstpoint(_init("FirstPoint", "Upper-left crop corner in image pixel coordinates"))
+        , d_secondpoint(_init("SecondPoint", "Lower-right crop corner in image pixel coordinates"))
         , d_image_out(_init("imageOut", "Cropped output image"))
     {
         addRequirementsConnected({&d_image_out, &d_image_in, &d_firstpoint, &d_secondpoint});

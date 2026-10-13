@@ -7,6 +7,10 @@ namespace assist::opencv::utils {
 
 class OpenCVDefaultIntrinsicMatrix : public core::TaskNode {
 public:
+    static const char* getDescription() {
+        return "Generate approximate camera intrinsic parameters from an image size or resolution.";
+    }
+
 
     /*!
      * \class OpenCVDefaultIntrinsicMatrix
@@ -92,11 +96,11 @@ public:
     SetFromImageTask t_image;
 
     OpenCVDefaultIntrinsicMatrix()
-    : d_resolution(_init("Resolution Point","Resolution"))
-    , d_image_in(_init("Image In","Image In"))
-    , d_intrinsicMatrix(_init("imageIn", "Image input"))
-    , t_resolution(_init("setFromResolution","set Intrinsics Matrix with Resolution"))
-    , t_image(_init("setFromImage","set Intrinsics Matrix with Image"))
+    : d_resolution(_init("Resolution Point","Input image width and height in pixels"))
+    , d_image_in(_init("Image In","Input OpenCV image used to infer resolution"))
+    , d_intrinsicMatrix(_init("imageIn", "Estimated camera intrinsic matrix (historical output pin name)"))
+    , t_resolution(_init("setFromResolution","Update intrinsics using the resolution input"))
+    , t_image(_init("setFromImage","Update intrinsics using the image input"))
     {}
 
 };

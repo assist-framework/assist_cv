@@ -34,6 +34,10 @@ class ArucoDetection : public core::SimpleTaskNode
                      , public core::TaskInput_OnModification
                      , public core::TaskInput_OnTaskValidation {
 public:
+    static const char* getDescription() {
+        return "Detect ArUco and ChArUco markers in images and provide marker and board pose information.";
+    }
+
     core::DataLinkIn<OpenCVImageData> d_inputImage;
     core::DataLinkIn<std::vector<Vector3>> d_drawCircleCoordinates;
     core::DataLinkIn<std::vector<std::vector<double>>> d_transformationMatrix;
@@ -68,12 +72,12 @@ public:
         , d_transformationMatrix(_init("transformationMatrix", "Transformation matrix input"))
         , d_rotationBoard(_init("rotationBoard", "Rotation vector of detected board"))
         , d_translationBoard(_init("translationBoard", "Translation vector of detected board"))
-        , d_numberOfDetectedCorners(_init("numberOfDetectedCorners", "Number of detected charuco corners"))
+        , d_numberOfDetectedCorners(_init("numberOfDetectedCorners", "Number of ChArUco corners detected in the current frame"))
         , m_drawMarkers(_init(false, "drawMarkers", "Enable drawing of detected markers"))
         , m_computeCalibration(_init(false, "computeCalibration", "Enable Charuco board calibration"))
         , m_takePicture(_init(false, "takePicture", "Take a picture for calibration"))
         , m_idToTrack(_init(23, "idToTrack", "ID of the marker to track"))
-        , m_thresholdCharuco(_init(4.0, "thresholdCharuco", "Pixel difference threshold for charuco detection"))
+        , m_thresholdCharuco(_init(4.0, "thresholdCharuco", "ChArUco detection threshold in pixels"))
         , m_markerCorners(0)
         , m_lastCapturedPosition(0)
         , m_lastPosition(0)

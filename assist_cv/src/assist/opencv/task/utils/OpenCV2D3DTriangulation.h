@@ -23,6 +23,10 @@ class OpenCV2D3DTriangulation : public core::SimpleTaskNode
                               , public core::TaskRequirement_Connected
                               , public core::TaskInput_OnModification {
 public:
+    static const char* getDescription() {
+        return "Triangulate matching 2D image points from two calibrated camera views into 3D positions.";
+    }
+
     core::DataLinkIn<std::vector<Vec2d>> d_cam1_points;
     core::DataLinkIn<std::vector<Vec2d>> d_cam2_points;
     core::DataLinkIn<assist::image::ProjectionMatrixData> d_projectionMatrix1;
@@ -30,8 +34,8 @@ public:
     core::DataLinkOut<std::vector<Vector3>> d_output;
 
     OpenCV2D3DTriangulation()
-        : d_cam1_points(_init("cam1_points", "2D positions from camera 1"))
-        , d_cam2_points(_init("cam2_points", "2D positions from camera 2"))
+        : d_cam1_points(_init("cam1_points", "2D image points measured in camera 1 (pixels)"))
+        , d_cam2_points(_init("cam2_points", "Corresponding 2D image points measured in camera 2 (pixels)"))
         , d_projectionMatrix1(_init("projectionMatrix1", "Projection matrix of camera 1"))
         , d_projectionMatrix2(_init("projectionMatrix2", "Projection matrix of camera 2"))
         , d_output(_init("output", "Output 3D positions"))

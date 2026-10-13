@@ -17,6 +17,10 @@ namespace assist::opencv {
 */
 class OpenCVOpticalFlowTracker : public BaseOpenCVTracker {
 public:
+    static const char* getDescription() {
+        return "Track user-specified 2D points between reference and current images using pyramidal Lucas-Kanade optical flow.";
+    }
+
 
     core::DataLinkIn<OpenCVImageData> d_currImage;
 	core::DataLinkIn<OpenCVImageData> d_initImage;
@@ -34,13 +38,13 @@ public:
     * \brief component constructor
     */
     OpenCVOpticalFlowTracker()
-    : d_currImage(_init("imageCurr", "Current image"))
-    , d_initImage(_init("imagePrev", "Initial image"))
-    , d_outImage(_init("outImage", "Output image"))
-    , d_in(_init("in", "input position"))
-    , p_opticalsize(_init(core::intRange2({20,20}), "winsize", "this"))
-    , p_opticaliter(_init(100, "iter", "this"))
-    , p_opticallevel(_init(4, "level", "this"))
+    : d_currImage(_init("imageCurr", "Current frame containing the features to track"))
+    , d_initImage(_init("imagePrev", "Reference frame containing the initial feature points"))
+    , d_outImage(_init("outImage", "Current frame annotated with tracked positions"))
+    , d_in(_init("in", "Initial 2D point positions in reference image pixels"))
+    , p_opticalsize(_init(core::intRange2({20,20}), "winsize", "Optical-flow search-window width and height in pixels"))
+    , p_opticaliter(_init(100, "iter", "Maximum optimization iterations per pyramid level"))
+    , p_opticallevel(_init(4, "level", "Number of additional pyramid levels"))
     , p_draw_features_out(_init("draw_pts", "draw tracked points"))
 	, m_curr_imageChanges(0)
     , m_init_imageChanges(0) {

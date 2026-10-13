@@ -4,12 +4,12 @@
 namespace assist::opencv::utils {
 
 TrackedCameraPose::TrackedCameraPose()
-    : d_markers(_init("markers", "Tracked rigid bodies"))
-    , d_markerIndex(_init(0u, "markerIndex", "Rigid marker to use"))
+    : d_markers(_init("markers", "Tracked rigid-body poses available for camera attachment"))
+    , d_markerIndex(_init(0u, "markerIndex", "Index of the tracked rigid body carrying the camera"))
     , d_markerToCamera(_init(Rigid(Vec3d(0,0,0), Quat(0,0,0,1)), "markerToCamera", "Calibrated camera offset from the marker"))
     , d_intrinsic(_init("intrinsicMatrix", "Camera intrinsic matrix"))
-    , d_resolution(_init("resolution", "Image width and height"))
-    , d_depth(_init(0.1, "depth", "Image-plane visualization depth"))
+    , d_resolution(_init("resolution", "Image width and height in pixels for projection corners"))
+    , d_depth(_init(0.1, "depth", "Distance from the camera to the displayed image plane"))
     , d_cameraPose(_init("cameraPose", "Camera extrinsic pose"))
     , d_projection(_init("projectionMatrix", "Calibrated camera projection"))
     , d_corners(_init("corners", "World-space image corners")) {
@@ -39,6 +39,6 @@ void TrackedCameraPose::update() {
 }
 
 int TrackedCameraPoseClass = core::ObjectFactory::RegisterObject()
-    .add<TrackedCameraPose>("Compose a tracked rigid body with a calibrated marker-to-camera transform.");
+    .add<TrackedCameraPose>();
 
 }

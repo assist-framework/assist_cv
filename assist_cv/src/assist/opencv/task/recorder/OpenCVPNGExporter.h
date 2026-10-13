@@ -15,16 +15,20 @@ class OpenCVPNGExporter : public core::SimpleTaskNode
                         , public core::TaskRequirement_Connected
                         , public core::TaskInput_OnAnySignal {
 public:
+    static const char* getDescription() {
+        return "Write a numbered PNG sequence on scheduler signals, with optional image resizing.";
+    }
+
     core::DataLinkIn<OpenCVImageData> d_image_in;
     core::DataLinkIn<std::string> d_filename;
     core::Params<bool> d_save;
     core::Params<Vec2u> d_resolution;
 
     OpenCVPNGExporter()
-        : core::TaskInput_OnAnySignal("scheduler","Signal running the task")
+        : core::TaskInput_OnAnySignal("scheduler","Trigger PNG export on a scheduler signal")
         , d_image_in(_init("image in", "Input image to export"))
-        , d_filename(_init("Filename", "Output filename prefix for exported PNG"))
-        , d_save(_init(false, "Save", "True to save image, False to skip"))
+        , d_filename(_init("Filename", "Output PNG filename prefix; an index and .png are appended"))
+        , d_save(_init(false, "Save", "Enable or disable image export on scheduler ticks"))
         , d_resolution(_init(Vec2u(0,0), "resolution", "Resize image to this resolution, {0,0} to keep original"))
     {
         addRequirementsConnected({&d_image_in, &d_filename});

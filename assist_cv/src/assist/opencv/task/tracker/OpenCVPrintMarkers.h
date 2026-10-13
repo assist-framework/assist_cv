@@ -20,14 +20,18 @@ class OpenCVPrintMarkers : public core::SimpleTaskNode
                          , public core::TaskInput_OnModification
                          , public core::TaskInput_OnTaskValidation {
 public:
+    static const char* getDescription() {
+        return "Overlay the positions of reference and tracked markers on an image for visual inspection.";
+    }
+
     core::DataLinkIn<std::vector<Vec2i>> d_real_markers;
     core::DataLinkIn<std::vector<Vec2i>> d_tracker_markers;
     core::DataLinkIn<OpenCVImageData> d_image_in;
     core::DataLinkOut<OpenCVImageData> d_image_out;
 
     OpenCVPrintMarkers()
-        : d_real_markers(_init("RealMarkers", "Positions of the real markers"))
-        , d_tracker_markers(_init("TrackerMarkers", "Positions of the tracked markers"))
+        : d_real_markers(_init("RealMarkers", "Reference marker positions in image pixel coordinates"))
+        , d_tracker_markers(_init("TrackerMarkers", "Tracked marker positions in image pixel coordinates"))
         , d_image_in(_init("imageIn", "Input image from tracker"))
         , d_image_out(_init("imageOut", "Output image with drawn markers"))
     {

@@ -16,6 +16,10 @@ class OpenCVVideoFileExport : public core::SimpleTaskNode,
                               public core::TaskRequirement_Connected,
                               public core::TaskInput_OnAnySignal {
 public:
+    static const char* getDescription() {
+        return "Write incoming frames to a video file on scheduler signals while saving is enabled.";
+    }
+
     core::DataLinkIn<OpenCVImageData> d_in;
     core::Params<std::string> p_filename;
     core::Params<bool> p_save;
@@ -38,6 +42,10 @@ class OpenCVPNGFileExport : public core::SimpleTaskNode,
                             public core::TaskRequirement_Connected,
                             public core::TaskInput_OnAnySignal {
 public:
+    static const char* getDescription() {
+        return "Write sequentially numbered PNG images on scheduler signals while saving is enabled.";
+    }
+
     core::DataLinkIn<OpenCVImageData> d_in;
     core::Params<std::string> p_filename;
     core::Params<bool> p_save;
