@@ -109,8 +109,6 @@ void OpenCVPatchMatchFilter::apply(const cv::Mat& input, cv::Mat& output) {
 }
 
 int OpenCVPatchMatchFilterClass = core::ObjectFactory::RegisterObject()
-    .add<OpenCVPatchMatchFilter>(
-        "Template matching against images from a directory, with annotated"
-        " image output and matched coordinate output.");
+    .add<OpenCVPatchMatchFilter>();
 
 } // namespace assist::opencv::filter

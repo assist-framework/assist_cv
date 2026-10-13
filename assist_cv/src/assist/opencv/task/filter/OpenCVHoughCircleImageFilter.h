@@ -17,6 +17,10 @@ namespace assist::opencv::filter {
  */
 class OpenCVHoughCircleImageFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Find circles in an image and publish their center coordinates along with a diagnostic image.";
+    }
+
     core::Params<double> p_distpoint;
     core::Params<double> p_cany;
     core::Params<double> p_center;

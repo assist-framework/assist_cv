@@ -12,6 +12,10 @@ namespace assist::opencv::filter {
 /** Native typed-image equivalent of the historic OpenCVPatchMatch. */
 class OpenCVPatchMatchFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Locate image regions matching templates loaded from a directory and output match coordinates.";
+    }
+
     core::Params<std::string> p_templates;
     core::Params<double> p_threshold;
     core::Params<int> p_nmatches;

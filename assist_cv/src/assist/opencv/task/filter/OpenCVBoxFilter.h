@@ -19,6 +19,10 @@ namespace assist::opencv::filter {
  */
 class OpenCVBoxFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Keep image pixels inside the specified rectangular regions; clear pixels outside the boxes.";
+    }
+
 
     core::Params<std::vector<Vec4i> > d_boxes;
 
@@ -27,7 +31,7 @@ public:
 	 * \brief Constructor
 	 */
 	OpenCVBoxFilter()
-    : d_boxes(_init("boxes", "boxes coordinates"))
+    : d_boxes(_init("boxes", "Rectangular regions in image pixel coordinates"))
 	{
         addInputModification({&d_boxes});
 	}

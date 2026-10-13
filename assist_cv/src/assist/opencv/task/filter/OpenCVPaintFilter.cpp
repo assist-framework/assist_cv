@@ -66,8 +66,6 @@ void OpenCVPaintFilter::apply(const cv::Mat& input, cv::Mat& output)
 }
 
 int OpenCVPaintFilterClass = core::ObjectFactory::RegisterObject()
-    .add<OpenCVPaintFilter>(
-        "Paint persistent color strokes on an OpenCV image using the Paint/Clear"
-        " buttons and editable brush position, RGB color and radius.");
+    .add<OpenCVPaintFilter>();
 
 } // namespace assist::opencv::filter

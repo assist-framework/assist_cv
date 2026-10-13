@@ -17,6 +17,10 @@ namespace assist::opencv::filter {
 */
 class OpenCVImageMaskFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Retain pixels matching a chosen color in a reference mask image and replace the others.";
+    }
+
 	
     core::Params<Vec4i> p_color;
     core::Params<Vec4i> p_colorReplace;
@@ -28,9 +32,9 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVImageMaskFilter()
-    : p_color(_init(Vec4i(255,255,255,255), "color", "color of the mask"))
-    , p_colorReplace(_init(Vec4i(0,0,0,255), "colorReplace", "color replaced"))
-    , d_mask(_init("mask", "masked image"))	{
+    : p_color(_init(Vec4i(255,255,255,255), "color", "Reference color to select in the mask image (R,G,B,A)"))
+    , p_colorReplace(_init(Vec4i(0,0,0,255), "colorReplace", "Color applied to pixels outside the selected mask regions (R,G,B,A)"))
+    , d_mask(_init("mask", "Reference mask image; width and height must match the input"))	{
         addRequirementsConnected({&d_mask});
         addInputModification({&d_mask,&p_color,&p_colorReplace});
     }

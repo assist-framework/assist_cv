@@ -11,10 +11,14 @@ namespace assist::opencv::filter {
 
 /*!
 * \class OpenCVFilter2D
-* \brief signal enhancement with convolution layer
+* \brief Apply an edge-enhancing spatial 2D convolution (not a Fourier transform).
 */
 class OpenCVFilter2D : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Enhance local image detail using a configurable spatial convolution kernel.";
+    }
+
 
     core::Params<int> p_kernelSize ;
 
@@ -23,14 +27,14 @@ public:
 	* \brief Constructor
 	*/
     OpenCVFilter2D()
-    : p_kernelSize (_init(2, "kernelsize", "size of convolution kernel"))
+    : p_kernelSize (_init(2, "kernelsize", "Kernel radius in pixels; actual width and height are 2*radius+1"))
     {
         addInputModification({&p_kernelSize});
     }
 
 	/*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)
-    * \brief apply dft on image
+    * \brief apply spatial convolution to image
 	* \param[in] imageFrom : image to filter
 	* \param[out] imageDest : filtered image
 	*/

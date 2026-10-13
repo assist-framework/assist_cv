@@ -19,6 +19,10 @@ namespace assist::opencv::filter {
 */
 class OpenCVDilateMask : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Expand bright regions of an image or mask using an elliptical structuring element.";
+    }
+
 
 	core::Params<size_t> p_kernel_size;
 
@@ -27,7 +31,7 @@ public:
 	* \brief Constructor
 	*/
     OpenCVDilateMask()
-    : p_kernel_size(_init("kernel", "kernel size"))
+    : p_kernel_size(_init("kernel", "Elliptical structuring-element radius in pixels (diameter = 2*kernel+1)"))
 	{
         addInputModification({&p_kernel_size});
 	}

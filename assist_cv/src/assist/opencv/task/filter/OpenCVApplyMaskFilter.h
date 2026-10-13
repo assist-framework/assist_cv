@@ -14,10 +14,14 @@ namespace assist::opencv::filter {
 
 /*!
 * \class OpenCVApplyMaskFilter
-* \brief masks input color from image
+* \brief Apply a same-size, single-channel mask; current implementation keeps only mask value 255.
 */
 class OpenCVApplyMaskFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Apply a same-size single-channel 8-bit mask; only mask pixels equal to 255 currently retain the source image.";
+    }
+
 
 
 	core::DataLinkIn<OpenCVImageData> d_mask;
@@ -27,7 +31,7 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVApplyMaskFilter()
-    :  d_mask(_init("mask", "masked image"))
+    :  d_mask(_init("mask", "Single-channel 8-bit mask matching input size; value 255 retains a pixel"))
 	{
         addRequirementsConnected({&d_mask});
         addInputModification({&d_mask});

@@ -12,9 +12,14 @@ namespace assist::opencv::filter {
 
 /*!
 * \class OpenCVPointMaskFilter
+* \brief Paint circular regions around configured points; pixels outside remain unchanged.
 */
 class OpenCVPointMaskFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Paint solid circular regions centered on a list of image points.";
+    }
+
 	
     core::Params<TrackBar> p_dist;
     core::Params<TrackBar> p_decrease;
@@ -28,12 +33,12 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVPointMaskFilter()
-    : p_dist(_init((TrackBar)15, "dist", "distance between points"))
-    , p_decrease(_init((TrackBar)0.2, "decrease","decrease fade factor"))
-    , p_increase(_init((TrackBar)0.5, "increase", "increase fade factor"))
-    , p_colorInside(_init(TrackBar3(Vector3(0,255,0)), "colorInside", "change color inside mask"))
-    , p_colorOutside(_init(TrackBar3(Vector3(255,255,255)), "colorOutside", "change color outsidemask"))
-    , p_maskPoints(_init("points", "list of mask points")) {}
+    : p_dist(_init((TrackBar)15, "dist", "Brush radius in pixels around each point"))
+    , p_decrease(_init((TrackBar)0.2, "decrease","Legacy fade parameter; not currently used by apply()"))
+    , p_increase(_init((TrackBar)0.5, "increase", "Legacy fade parameter; not currently used by apply()"))
+    , p_colorInside(_init(TrackBar3(Vector3(0,255,0)), "colorInside", "Pixel color inside each painted disk (OpenCV channel order)"))
+    , p_colorOutside(_init(TrackBar3(Vector3(255,255,255)), "colorOutside", "Legacy outside color; not currently used by apply()"))
+    , p_maskPoints(_init("points", "Center points for painted circular regions (pixel coordinates)")) {}
 
 	/*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)

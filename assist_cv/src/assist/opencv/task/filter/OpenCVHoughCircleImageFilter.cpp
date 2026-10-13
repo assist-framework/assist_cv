@@ -61,8 +61,6 @@ void OpenCVHoughCircleImageFilter::apply(const cv::Mat& input, cv::Mat& output)
 }
 
 int OpenCVHoughCircleImageFilterClass = core::ObjectFactory::RegisterObject()
-    .add<OpenCVHoughCircleImageFilter>(
-        "Detect circular image markers, return image-space centers and an owning"
-        " BGR visualization image. Compatible with native OpenCV filter chains.");
+    .add<OpenCVHoughCircleImageFilter>();
 
 } // namespace assist::opencv::filter

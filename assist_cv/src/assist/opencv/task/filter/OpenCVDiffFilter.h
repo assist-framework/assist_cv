@@ -16,6 +16,10 @@ namespace assist::opencv::filter {
 */
 class OpenCVDiffFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Compute the absolute pixel-wise difference between an input image and a second image.";
+    }
+
 
     core::DataLinkIn<OpenCVImageData> d_diff;
 
@@ -24,7 +28,7 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVDiffFilter()
-    : d_diff(_init("image2", "second image")) {
+    : d_diff(_init("image2", "Second image to compare; it must have the same dimensions as the input")) {
         addRequirementsConnected({&d_diff});
         addInputModification({&d_diff});
 	}

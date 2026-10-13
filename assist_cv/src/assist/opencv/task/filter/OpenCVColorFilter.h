@@ -13,10 +13,14 @@ namespace assist::opencv::filter {
 
 /*!
 * \class OpenCVColorFilter
-* \brief Color filtering component
+* \brief Replace pixels inside or outside an RGB color interval (1-, 3-, or 4-channel 8-bit images).
 */
 class OpenCVColorFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Replace pixels inside or outside a selected color range in grayscale, BGR or BGRA images.";
+    }
+
 
     core::Params<TrackBar3> p_colorMin;
     core::Params<TrackBar3> p_colorMax;
@@ -30,12 +34,12 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVColorFilter()
-    : p_colorMin(_init(TrackBar3(Vector3(0,0,0)), "color_min", ""))
-    , p_colorMax(_init(TrackBar3(Vector3(255,255,255)), "color_max", ""))
-    , p_changeInside(_init(true, "changeInside", ""))
-    , p_colorInside(_init(Vec4i(255,255,255,255), "colorInside",  ""))
-    , p_changeOutside(_init(false, "changeOutside", ""))
-    , p_colorOutside(_init(Vec4i(0,0,0,255), "colorOutside", "")) {
+    : p_colorMin(_init(TrackBar3(Vector3(0,0,0)), "color_min", "Minimum accepted channel values in R,G,B order (grayscale uses first value)"))
+    , p_colorMax(_init(TrackBar3(Vector3(255,255,255)), "color_max", "Maximum accepted channel values in R,G,B order (grayscale uses first value)"))
+    , p_changeInside(_init(true, "changeInside", "Replace pixels inside the configured color interval"))
+    , p_colorInside(_init(Vec4i(255,255,255,255), "colorInside",  "Replacement color for selected pixels, in R,G,B,A order"))
+    , p_changeOutside(_init(false, "changeOutside", "Replace pixels outside the configured color interval"))
+    , p_colorOutside(_init(Vec4i(0,0,0,255), "colorOutside", "Replacement color for nonselected pixels, in R,G,B,A order")) {
         addInputModification({&p_colorMin,&p_colorMax,&p_changeInside,&p_colorInside,&p_changeOutside,&p_colorOutside});
 	}
 

@@ -15,10 +15,14 @@ namespace assist::opencv::filter {
 
 /*!
 * \class OpenCVThresholdFilter
-* \brief Filter depending on the value and type of thresholding
+* \brief Convert to grayscale, then apply the selected OpenCV threshold mode.
 */
 class OpenCVThresholdFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Convert an image to grayscale and apply the selected OpenCV intensity threshold mode.";
+    }
+
 
 	core::Params<TrackBar> p_threshold_value;
 	core::Params<TrackBar> p_threshold_type;
@@ -28,8 +32,8 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVThresholdFilter()
-    : p_threshold_value(_init(TrackBar(0), "value", "threshold value"))
-    , p_threshold_type(_init(TrackBar(3,4), "threshold_type", "threshold type"))
+    : p_threshold_value(_init(TrackBar(0), "value", "Grayscale threshold intensity (typically 0..255 for 8-bit images)"))
+    , p_threshold_type(_init(TrackBar(3,4), "threshold_type", "OpenCV mode: 0=binary, 1=inverted binary, 2=truncation, 3=to-zero, 4=inverted to-zero"))
     {
         addInputModification({&p_threshold_value,&p_threshold_type});
 	}

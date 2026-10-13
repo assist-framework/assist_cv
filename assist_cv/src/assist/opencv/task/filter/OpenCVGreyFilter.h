@@ -22,6 +22,10 @@ namespace assist::opencv::filter {
 
 class OpenCVGreyFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Convert to grayscale, optionally invert or normalize intensity, and optionally expand grayscale to three channels.";
+    }
+
 
     core::Params<bool> d_normalization;
     core::Params<bool> d_inverse;
@@ -33,9 +37,9 @@ public:
      *
      */
     OpenCVGreyFilter()
-        : d_normalization(_init(false, "Normalization", "Normalize the output image"))
-        , d_inverse(_init(false, "Inverse", "Inverse black and white"))
-        , d_color(_init(false, "Color", "if image input is grey, will change it into color"))
+        : d_normalization(_init(false, "Normalization", "Rescale selected grayscale output by its minimum and maximum intensity"))
+        , d_inverse(_init(false, "Inverse", "Invert grayscale intensities before optional normalization"))
+        , d_color(_init(false, "Color", "For a single-channel input only, expand the result to a 3-channel BGR image"))
     {
         addInputModification({&d_normalization,&d_inverse,&d_color});
 

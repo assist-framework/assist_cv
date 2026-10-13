@@ -16,6 +16,10 @@ namespace assist::opencv::filter {
 */
 class OpenCVLinearTransform : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Adjust image brightness and contrast with a linear pixel-intensity transform.";
+    }
+
 
     core::Params<TrackBar1> p_contrast;
     core::Params<TrackBar1> p_brightness;
@@ -25,8 +29,8 @@ public:
 	* \brief Constructor
 	*/
     OpenCVLinearTransform()
-    : p_contrast(_init(TrackBar1(100,300, 100), "contrast", "contrast"))
-    , p_brightness(_init(TrackBar1(0,100, 0), "brightness", "brightness"))	{
+    : p_contrast(_init(TrackBar1(100,300, 100), "contrast", "Contrast percentage: 100 means unit gain in out = gain*in + brightness"))
+    , p_brightness(_init(TrackBar1(0,100, 0), "brightness", "Additive pixel intensity offset (OpenCV saturates to output depth)"))	{
         addInputModification({&p_contrast,&p_brightness});
 	}
 

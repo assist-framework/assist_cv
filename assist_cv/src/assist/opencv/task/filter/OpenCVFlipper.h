@@ -15,6 +15,10 @@ namespace assist::opencv::filter {
 */
 class OpenCVFlipper : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Flip an image vertically, horizontally or along both axes.";
+    }
+
 
     core::Params<int> p_axis;
 
@@ -23,7 +27,7 @@ public:
 	* \brief Constructor
 	*/
     OpenCVFlipper()
-    : p_axis(_init(-1 , "axis", "axis to flip [-1 .. 1]"))	{
+    : p_axis(_init(-1 , "axis", "Flip axis: 0=vertical, 1=horizontal, -1=both axes"))	{
         addInputModification({&p_axis});
 	}
 

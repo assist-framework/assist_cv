@@ -15,6 +15,10 @@ namespace assist::opencv::filter {
 */
 class OpenCVSobelFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Find image intensity gradients using the Sobel operator.";
+    }
+
 
     /*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)

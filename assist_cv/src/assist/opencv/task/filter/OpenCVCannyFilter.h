@@ -15,6 +15,10 @@ namespace assist::opencv::filter {
 */
 class OpenCVCannyFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Detect image edges using the Canny algorithm, after converting the input to grayscale.";
+    }
+
 
     core::Params<TrackBar2> d_cannyRangeThreshold;
 
@@ -23,7 +27,7 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVCannyFilter()
-    : d_cannyRangeThreshold(_init(TrackBar2(Vec2d(80,250)), "range", "range of canny filter")) {
+    : d_cannyRangeThreshold(_init(TrackBar2(Vec2d(80,250)), "range", "Lower and upper Canny edge thresholds")) {
         addInputModification({&d_cannyRangeThreshold});
 	}
 

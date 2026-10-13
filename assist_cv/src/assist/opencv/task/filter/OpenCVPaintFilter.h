@@ -17,6 +17,10 @@ namespace assist::opencv::filter {
  */
 class OpenCVPaintFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Paint colored strokes with a configurable brush onto a persistent image mask.";
+    }
+
     core::Params<Vec3i> p_color;
     core::Params<int> p_radius;
     core::Params<Vec2i> p_brushPosition;

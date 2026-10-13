@@ -21,8 +21,8 @@ public:
     core::DataOut<OpenCVImageData> d_imageOut;
 
     BaseOpenCVFilter()
-        : d_imageIn(_init("in", "Input image for filtering"))
-        , d_imageOut(_init("out", "Output filtered image"))
+        : d_imageIn(_init("in", "Input image to process (connect a source image or a preceding filter output)"))
+        , d_imageOut(_init("out", "Processed image (connect to the next filter or an image consumer)"))
     {
         addRequirementsConnected({&d_imageIn});
         addRequirementsDataValid({&d_imageIn});

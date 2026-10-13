@@ -11,10 +11,14 @@ namespace assist::opencv::filter {
 
 /*!
  * \class OpenCVDiskFilter
- * \brief Class for filetering pixels in defined boxes
+ * \brief Keep pixels within any configured circular region; clear all other pixels.
  */
 class OpenCVDiskFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Keep pixels inside one or more circular regions of a shared radius; clear the rest.";
+    }
+
 	
     core::Params<std::vector<Vec2i> > p_diskCenters;
     core::Params<double > p_diskRadius;
@@ -24,8 +28,8 @@ public:
 	 * \brief Constructor
 	 */
 	OpenCVDiskFilter()
-    : p_diskCenters(_init("diskCenters", "disk coordinates"))
-    , p_diskRadius(_init(0.0,"diskRadius", "disk radius, the first one is used for every disk if #radius != #coordinates"))
+    : p_diskCenters(_init("diskCenters", "Centers of circular regions as pixel coordinates (x,y)"))
+    , p_diskRadius(_init(0.0,"diskRadius", "Radius in pixels shared by every disk center (must be nonnegative)"))
     {
         addInputModification({&p_diskCenters,&p_diskRadius});
 	}

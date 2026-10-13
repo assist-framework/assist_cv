@@ -15,6 +15,10 @@ namespace assist::opencv::filter {
 */
 class OpenCVGaussianFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Blur the input image with a Gaussian kernel of configurable width and height.";
+    }
+
 	
     core::Params<TrackBar2> p_gaussianSize;
 
@@ -23,7 +27,7 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVGaussianFilter()
-    : p_gaussianSize(_init(TrackBar2(Vec2d(3,3)), "winsize", "window size of the filter")) {
+    : p_gaussianSize(_init(TrackBar2(Vec2d(3,3)), "winsize", "Gaussian kernel width and height in pixels (even sizes round up to odd)")) {
         addInputModification({&p_gaussianSize});
 	}
 

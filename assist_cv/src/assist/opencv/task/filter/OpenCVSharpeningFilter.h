@@ -15,10 +15,14 @@ namespace assist::opencv::filter {
 
 /*!
 * \class OpenCVSharpeningFilter
-* \brief Using an image laplacian to sharpen it
+* \brief Convert to grayscale and optionally sharpen using a 3x3 or 5x5 Laplacian kernel.
 */
 class OpenCVSharpeningFilter : public BaseOpenCVFilter {
 public:
+    static const char* getDescription() {
+        return "Enhance grayscale image edges using a selectable Laplacian kernel.";
+    }
+
 
 	core::Params<TrackBar > p_kernel;
 
@@ -27,7 +31,7 @@ public:
 	* \brief Constructor
 	*/
 	OpenCVSharpeningFilter()
-    : p_kernel(_init(TrackBar(1,2,1), "kernel", "this"))
+    : p_kernel(_init(TrackBar(1,2,1), "kernel", "0=grayscale without sharpening, 1=3x3 Laplacian, 2=5x5 Laplacian"))
     {
         addInputModification({&p_kernel});    }
 
