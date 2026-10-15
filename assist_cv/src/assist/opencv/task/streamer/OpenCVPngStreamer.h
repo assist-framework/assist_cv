@@ -87,7 +87,11 @@ public:
                         if(startsWith(filename, d_file.getValue())) {
                             size_t startPos = filename.find(d_file.getValue()) + d_file.getValue().size();
                             std::string numberStr = filename.substr(startPos);
-                            unsigned int number = std::stoi(numberStr);
+                            // Ignore PNG files with a non-numeric suffix.
+                            if (numberStr.empty() || numberStr.front() < '0' || numberStr.front() > '9') continue;
+                            unsigned int number = 0;
+                            try { number = static_cast<unsigned int>(std::stoul(numberStr)); }
+                            catch (const std::exception&) { continue; }
 
                             if(use_seq_image){
                                 if(!(seq_image[0] > number) && !(seq_image[1] < number)) {
@@ -138,6 +142,7 @@ private:
         if(number_of_png_file > 1000) list_image_out_name.push_back(path);
         else {
             cv::Mat image = cv::imread(path, cv::IMREAD_COLOR);
+            if (image.empty()) return;
             cv::Mat rgbImage;
             cv::cvtColor(image, rgbImage, cv::COLOR_BGR2RGB);
             OpenCVImageData img;
@@ -148,6 +153,12 @@ private:
     }
 
     void finalizeImageList() {
+        // No matching PNG: retain an empty stream instead of accessing index[0].
+        if (list_image_out_index.empty()) {
+            d_extremum.setValue(Vec2u(0, 0));
+            return;
+        }
+        index = 0;
         if(number_of_png_file > 1000) {
             sortVectors(list_image_out_index, list_image_out_name);
             if(!use_seq_image)
@@ -160,14 +171,19 @@ private:
     }
 
     void streamNextImage(cv::Mat & image_out) {
+        // Initialisation or sequence filtering may yield no matching images.
+        if (list_image_out_index.empty()) return;
         if(number_of_png_file > 1000){
+            if (list_image_out_name.empty()) return;
             std::string filename = list_image_out_name[index];
             cv::Mat image = cv::imread(filename, cv::IMREAD_COLOR);
+            index = (index + 1) % list_image_out_name.size();
+            if (image.empty()) return;
             cv::Mat rgbImage;
             cv::cvtColor(image, rgbImage, cv::COLOR_BGR2RGB);
             image_out = rgbImage;
-            index = (index + 1) % list_image_out.size();
         } else {
+            if (list_image_out.empty()) return;
             image_out = list_image_out[index].asCVMat();
             index = (index + 1) % list_image_out.size();
         }
