@@ -50,6 +50,14 @@ public:
         initialisation = true;
     }
 
+    void init() override {
+        // The video is normally advanced by SOFA's mapping-update signal.
+        // Publish frame zero during scene initialization so the image plane
+        // and its camera corners exist before the first animation step.
+        if (!d_filename.getValue().empty() && d_image.getValue().asCVMat().empty())
+            on_any_signal();
+    }
+
     void stream() {
         isstreaming = true;
         update_filename = true;

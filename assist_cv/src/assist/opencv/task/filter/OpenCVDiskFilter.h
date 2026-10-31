@@ -33,6 +33,11 @@ public:
     {
         addInputModification({&p_diskCenters,&p_diskRadius});
 	}
+    ~OpenCVDiskFilter() override {
+        get_modification_policy().delInput(&p_diskCenters);
+        get_modification_policy().delInput(&p_diskRadius);
+    }
+
 
 	/*!
 	 * \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest

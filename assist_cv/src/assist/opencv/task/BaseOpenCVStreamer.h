@@ -28,7 +28,10 @@ public:
 protected:
 
     void on_validation(core::TaskEvent_TaskValidation *) override {
-        on_any_signal();
+        // Explicit scheduler connections own frame advancement. Validation may
+        // run in the same simulation step and must not consume a second frame.
+        if (signal_onAnySignal.getConnectectedSignals().empty())
+            on_any_signal();
     }
 
     //-----------------------------------------------------------------

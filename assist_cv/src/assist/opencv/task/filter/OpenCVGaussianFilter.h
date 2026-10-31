@@ -31,6 +31,8 @@ public:
         addInputModification({&p_gaussianSize});
 	}
 
+    ~OpenCVGaussianFilter() override { get_modification_policy().delInput(&p_gaussianSize); }
+
 	/**
 	* @brief apply filtering on image
 	* @param[in] imageFrom : image to filter

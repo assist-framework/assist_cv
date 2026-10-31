@@ -30,6 +30,10 @@ public:
     : p_axis(_init(-1 , "axis", "Flip axis: 0=vertical, 1=horizontal, -1=both axes"))	{
         addInputModification({&p_axis});
 	}
+    ~OpenCVFlipper() override {
+        get_modification_policy().delInput(&p_axis);
+    }
+
 
 	/*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)

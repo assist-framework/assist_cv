@@ -37,6 +37,11 @@ public:
     {
         addInputModification({&p_threshold_value,&p_threshold_type});
 	}
+    ~OpenCVThresholdFilter() override {
+        get_modification_policy().delInput(&p_threshold_value);
+        get_modification_policy().delInput(&p_threshold_type);
+    }
+
 
 	/*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)

@@ -33,6 +33,11 @@ public:
     , p_brightness(_init(TrackBar1(0,100, 0), "brightness", "Additive pixel intensity offset (OpenCV saturates to output depth)"))	{
         addInputModification({&p_contrast,&p_brightness});
 	}
+    ~OpenCVLinearTransform() override {
+        get_modification_policy().delInput(&p_contrast);
+        get_modification_policy().delInput(&p_brightness);
+    }
+
 
 	/*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)

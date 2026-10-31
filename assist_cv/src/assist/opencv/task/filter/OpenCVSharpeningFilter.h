@@ -35,6 +35,8 @@ public:
     {
         addInputModification({&p_kernel});    }
 
+    ~OpenCVSharpeningFilter() override { get_modification_policy().delInput(&p_kernel); }
+
 	/*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)
 	* \brief 'apply' method implementation of virtual 'apply' method in BaseOpenCVFilter

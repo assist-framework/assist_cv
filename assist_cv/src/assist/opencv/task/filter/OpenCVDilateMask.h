@@ -35,6 +35,10 @@ public:
 	{
         addInputModification({&p_kernel_size});
 	}
+    ~OpenCVDilateMask() override {
+        get_modification_policy().delInput(&p_kernel_size);
+    }
+
 
 	/*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)

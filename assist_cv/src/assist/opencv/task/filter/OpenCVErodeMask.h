@@ -29,6 +29,10 @@ public:
     : p_kernel_size(_init("kernel", "Elliptical structuring-element radius in pixels (diameter = 2*kernel+1)"))	{
         addInputModification({&p_kernel_size});
     }
+    ~OpenCVErodeMask() override {
+        get_modification_policy().delInput(&p_kernel_size);
+    }
+
 
     /*!
     * \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)

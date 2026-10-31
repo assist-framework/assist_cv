@@ -36,6 +36,10 @@ public:
         addRequirementsConnected({&d_mask});
         addInputModification({&d_mask});
 	}
+    ~OpenCVApplyMaskFilter() override {
+        get_modification_policy().delInput(&d_mask);
+    }
+
 
 	/**
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)

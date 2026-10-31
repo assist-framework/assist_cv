@@ -35,6 +35,10 @@ public:
 	{
         addInputModification({&d_boxes});
 	}
+    ~OpenCVBoxFilter() override {
+        get_modification_policy().delInput(&d_boxes);
+    }
+
 
 	/*!
 	 * \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest

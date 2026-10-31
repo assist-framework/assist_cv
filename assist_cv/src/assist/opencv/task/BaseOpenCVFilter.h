@@ -29,6 +29,8 @@ public:
         addInputModification({&d_imageIn});
     }
 
+    ~BaseOpenCVFilter() override { get_modification_policy().delInput(&d_imageIn); }
+
 protected:
     void on_modification(core::TaskEvent_Modification *) override {
         execute();

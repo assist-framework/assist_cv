@@ -16,6 +16,16 @@ TrackedCameraPose::TrackedCameraPose()
     addInputModification({&d_markers, &d_markerIndex, &d_markerToCamera, &d_intrinsic, &d_resolution, &d_depth});
 }
 
+TrackedCameraPose::~TrackedCameraPose() {
+    auto& policy = get_modification_policy();
+    policy.delInput(&d_markers);
+    policy.delInput(&d_markerIndex);
+    policy.delInput(&d_markerToCamera);
+    policy.delInput(&d_intrinsic);
+    policy.delInput(&d_resolution);
+    policy.delInput(&d_depth);
+}
+
 void TrackedCameraPose::on_modification(core::TaskEvent_Modification *) { update(); }
 void TrackedCameraPose::on_validation(core::TaskEvent_TaskValidation *) { update(); }
 

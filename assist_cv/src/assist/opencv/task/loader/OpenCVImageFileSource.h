@@ -20,6 +20,7 @@ public:
     core::DataOut<OpenCVImageData> d_image;
 
     OpenCVImageFileSource();
+    ~OpenCVImageFileSource() override { get_modification_policy().delInput(&p_filename); }
     void on_modification(core::TaskEvent_Modification*) override;
     void on_validation(core::TaskEvent_TaskValidation*) override;
     void execute();

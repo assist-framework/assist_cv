@@ -31,6 +31,10 @@ public:
     {
         addInputModification({&p_kernelSize});
     }
+    ~OpenCVFilter2D() override {
+        get_modification_policy().delInput(&p_kernelSize);
+    }
+
 
 	/*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)

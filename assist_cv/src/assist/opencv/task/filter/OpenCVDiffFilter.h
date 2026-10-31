@@ -32,6 +32,10 @@ public:
         addRequirementsConnected({&d_diff});
         addInputModification({&d_diff});
 	}
+    ~OpenCVDiffFilter() override {
+        get_modification_policy().delInput(&d_diff);
+    }
+
 
 	/*!
 	* \fn const cv::Mat & rgbImage(const cv::Mat & img,cv::Mat & copy) 

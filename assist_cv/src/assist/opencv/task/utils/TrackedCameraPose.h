@@ -26,6 +26,7 @@ public:
     core::DataOut<image::CornersData> d_corners;
 
     TrackedCameraPose();
+    ~TrackedCameraPose() override;
 
 protected:
     void on_modification(core::TaskEvent_Modification *) override;

@@ -45,6 +45,12 @@ public:
 
         m_connected = true;
     }
+    ~OpenCVGreyFilter() override {
+        get_modification_policy().delInput(&d_normalization);
+        get_modification_policy().delInput(&d_inverse);
+        get_modification_policy().delInput(&d_color);
+    }
+
 
     void apply(const cv::Mat & image,cv::Mat & image_out) override{
 

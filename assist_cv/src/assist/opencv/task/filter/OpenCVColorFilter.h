@@ -42,6 +42,15 @@ public:
     , p_colorOutside(_init(Vec4i(0,0,0,255), "colorOutside", "Replacement color for nonselected pixels, in R,G,B,A order")) {
         addInputModification({&p_colorMin,&p_colorMax,&p_changeInside,&p_colorInside,&p_changeOutside,&p_colorOutside});
 	}
+    ~OpenCVColorFilter() override {
+        get_modification_policy().delInput(&p_colorMin);
+        get_modification_policy().delInput(&p_colorMax);
+        get_modification_policy().delInput(&p_changeInside);
+        get_modification_policy().delInput(&p_colorInside);
+        get_modification_policy().delInput(&p_changeOutside);
+        get_modification_policy().delInput(&p_colorOutside);
+    }
+
 
 	/*!
 	* \fn void apply(cv::Mat & image) 

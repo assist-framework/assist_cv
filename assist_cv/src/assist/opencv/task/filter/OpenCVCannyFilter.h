@@ -30,6 +30,10 @@ public:
     : d_cannyRangeThreshold(_init(TrackBar2(Vec2d(80,250)), "range", "Lower and upper Canny edge thresholds")) {
         addInputModification({&d_cannyRangeThreshold});
 	}
+    ~OpenCVCannyFilter() override {
+        get_modification_policy().delInput(&d_cannyRangeThreshold);
+    }
+
 
 	/*!
 	* \fn void apply(const cv::Mat & imageFrom,cv::Mat & imageDest)
