@@ -53,7 +53,7 @@ public:
     , d_height(_init(640, "Height", "Requested capture height in pixels"))
     , d_width(_init(480, "Width", "Requested capture width in pixels"))
     {
-        auto callback = [this]() { createCapture(); };
+        auto callback = [this]() { m_capture_dirty = true; };
         d_cameraId.add_callback(callback);
         d_height.add_callback(callback);
         d_width.add_callback(callback);
@@ -61,7 +61,7 @@ public:
         m_cap_thread = NULL;
         m_run_thread = 0;
 
-        createCapture();
+        m_capture_dirty = true;
     }
 
     /*!
@@ -87,6 +87,14 @@ public:
      * \fn void initialize()
      * \brief initialize camera streaming
      */
+    // The scene can be instantiated without a physical camera. The first
+    // scheduler-driven image request opens the capture instead.
+    void init() override {}
+
+    // Only actual scheduler signals may request a camera frame. In particular,
+    // the load-time task validation must not open a hardware capture device.
+    void on_validation(core::TaskEvent_TaskValidation *) override {}
+
     void createCapture() {
         stopThread();
 
@@ -99,6 +107,7 @@ public:
         // std::cout << "Resolution: " << res_width << "x" << res_height << std::endl;
 
         if (!m_cap_thread->isOpened()) {
+            delete m_cap_thread;
             m_cap_thread = NULL;
             std::cout << "Error cannot open the camera " << d_cameraId.getValue() << std::endl;
             return;
@@ -119,6 +128,10 @@ public:
      * \param[out] img : decoded image
      */
     void decodeImage(cv::Mat & img) override {
+        if (m_capture_dirty || !m_cap_thread) {
+            m_capture_dirty = false;
+            createCapture();
+        }
         if (!m_cap_thread) return;
 
         m_run_thread = 2; //notify thread we want an image
@@ -147,6 +160,7 @@ private:
     std::thread m_thread;
     std::atomic_int m_run_thread;
     cv::VideoCapture *m_cap_thread;
+    bool m_capture_dirty = true;
 };
 
 }
