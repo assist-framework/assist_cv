@@ -59,6 +59,10 @@ public:
 	void apply(const cv::Mat & imageFrom,cv::Mat & imageDest) override {
         const cv::Mat & diff = d_diff.getValue().asCVMat();
 
+        // Scheduled video inputs can initialize in either order.
+        if (diff.empty() || imageFrom.empty())
+            return;
+
 		if (diff.cols != imageFrom.cols || diff.rows != imageFrom.rows) {
 			std::cerr << "Different size " << diff.cols << " " << imageFrom.cols << " ||| " << diff.rows << " " << imageFrom.rows << std::endl;
 			return;
