@@ -25,7 +25,7 @@ public:
     core::DataLinkIn<OpenCVImageData> d_currImage;
 	core::DataLinkIn<OpenCVImageData> d_initImage;
     core::DataLinkOut<OpenCVImageData> d_outImage;
-	core::DataLinkIn<std::vector<Vec2i> > d_in;
+	core::DataLinkIn<std::vector<Vec2d> > d_in;
 
     core::Params<core::intRange2> p_opticalsize;
     core::Params<int> p_opticaliter;

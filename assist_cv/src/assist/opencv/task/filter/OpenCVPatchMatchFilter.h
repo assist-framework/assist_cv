@@ -22,6 +22,7 @@ public:
     core::DataOut<std::vector<Vec2i>> d_matches;
 
     OpenCVPatchMatchFilter();
+    ~OpenCVPatchMatchFilter() override;
 
 protected:
     void apply(const cv::Mat& input, cv::Mat& output) override;

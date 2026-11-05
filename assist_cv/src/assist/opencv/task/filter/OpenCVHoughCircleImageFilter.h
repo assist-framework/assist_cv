@@ -34,4 +34,26 @@ protected:
     void apply(const cv::Mat& imageFrom, cv::Mat& imageDest) override;
 };
 
+/** Native replacement for the historical OpenCVBlobTracker. */
+class OpenCVBlobImageFilter : public BaseOpenCVFilter {
+public:
+    static const char* getDescription() {
+        return "Detect blobs by area and convexity, publish their centers and annotated image.";
+    }
+
+    core::Params<bool> p_filterByArea;
+    core::Params<double> p_minArea;
+    core::Params<double> p_maxArea;
+    core::Params<double> p_minDistBetweenBlobs;
+    core::Params<bool> p_filterByConvexity;
+    core::Params<double> p_minConvexity;
+    core::Params<double> p_maxConvexity;
+    core::DataOut<std::vector<Vec2i>> d_centers;
+
+    OpenCVBlobImageFilter();
+
+protected:
+    void apply(const cv::Mat& input, cv::Mat& output) override;
+};
+
 } // namespace assist::opencv::filter

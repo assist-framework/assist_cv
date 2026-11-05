@@ -40,6 +40,15 @@ OpenCVPatchMatchFilter::OpenCVPatchMatchFilter()
     addInputModification({&p_templates, &p_threshold, &p_nmatches});
 }
 
+OpenCVPatchMatchFilter::~OpenCVPatchMatchFilter() {
+    // Registered inputs must be disconnected before their Params members
+    // are destroyed. Otherwise Policy::~Policy() may dereference stale inputs
+    // while RootContext::clear() destroys the scene.
+    get_modification_policy().delInput(&p_templates);
+    get_modification_policy().delInput(&p_threshold);
+    get_modification_policy().delInput(&p_nmatches);
+}
+
 void OpenCVPatchMatchFilter::reloadTemplatesIfNeeded() {
     const std::string directory = p_templates.getValue();
     if (directory == m_cachedDirectory)
@@ -82,8 +91,12 @@ void OpenCVPatchMatchFilter::apply(const cv::Mat& input, cv::Mat& output) {
             continue;
 
         cv::Mat result;
-        cv::matchTemplate(asBgr8(input), templ, result, cv::TM_SQDIFF_NORMED);
-        cv::normalize(result, result, 0.0, 1.0, cv::NORM_MINMAX);
+        cv::matchTemplate(output, templ, result, cv::TM_SQDIFF_NORMED);
+        // TM_SQDIFF_NORMED already produces normalized scores. Normalizing
+        // again would force an artificial zero even for wholly bad matches.
+        // A valid result can also be empty for degenerate input dimensions.
+        if (result.empty())
+            continue;
         for (int index = 0; index < std::max(0, p_nmatches.getValue()); ++index) {
             double minValue = 1.0;
             cv::Point minPoint;
@@ -102,7 +115,8 @@ void OpenCVPatchMatchFilter::apply(const cv::Mat& input, cv::Mat& output) {
                          templ.cols),
                 std::min(result.rows - std::max(0, minPoint.y - templ.rows / 2),
                          templ.rows));
-            result(duplicateArea).setTo(1.0f);
+            if (duplicateArea.width > 0 && duplicateArea.height > 0)
+                result(duplicateArea).setTo(1.0f);
         }
     }
     d_matches.setValue(matches);
