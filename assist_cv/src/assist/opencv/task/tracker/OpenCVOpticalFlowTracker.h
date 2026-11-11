@@ -26,6 +26,9 @@ public:
 	core::DataLinkIn<OpenCVImageData> d_initImage;
     core::DataLinkOut<OpenCVImageData> d_outImage;
 	core::DataLinkIn<std::vector<Vec2d> > d_in;
+    // Native, typed output of successfully tracked subpixel positions.
+    // Keep BaseOpenCVTracker::d_out for legacy consumers.
+    core::DataOut<std::vector<Vec2d>> d_trackedPoints;
 
     core::Params<core::intRange2> p_opticalsize;
     core::Params<int> p_opticaliter;
@@ -42,6 +45,7 @@ public:
     , d_initImage(_init("imagePrev", "Reference frame containing the initial feature points"))
     , d_outImage(_init("outImage", "Current frame annotated with tracked positions"))
     , d_in(_init("in", "Initial 2D point positions in reference image pixels"))
+    , d_trackedPoints(_init(std::vector<Vec2d>{}, "trackedPoints", "Successfully tracked subpixel coordinates in the current frame"))
     , p_opticalsize(_init(core::intRange2({20,20}), "winsize", "Optical-flow search-window width and height in pixels"))
     , p_opticaliter(_init(100, "iter", "Maximum optimization iterations per pyramid level"))
     , p_opticallevel(_init(4, "level", "Number of additional pyramid levels"))
@@ -49,10 +53,28 @@ public:
 	, m_curr_imageChanges(0)
     , m_init_imageChanges(0) {
 
-        addRequirementsConnected({&d_in,&d_out,&d_initImage,&d_currImage});
+        // Outputs are optional consumers; only actual inputs are required.
+        addRequirementsConnected({&d_in,&d_initImage,&d_currImage});
         addRequirementsDataValid({&d_in});
         addInputModification({&d_in,&d_initImage,&d_currImage,&p_opticalsize,&p_opticallevel,&p_opticaliter});
 	}
+
+    ~OpenCVOpticalFlowTracker() override {
+        // The modification policy belongs to BaseOpenCVTracker. Its base-class
+        // destructor runs after the derived tracker inputs and parameters have
+        // already been destroyed, so unregister every watched field now.
+        auto& policy = get_modification_policy();
+        policy.delInput(&d_in);
+        policy.delInput(&d_initImage);
+        policy.delInput(&d_currImage);
+        auto unregisterParam = [&policy](core::BaseParams& param) {
+            if (auto* link = param.toConnectable())
+                policy.delInput(link);
+        };
+        unregisterParam(p_opticalsize);
+        unregisterParam(p_opticallevel);
+        unregisterParam(p_opticaliter);
+    }
 
     void callback_curr_image() {
         copyToGray(d_currImage.getValue().asCVMat(),m_curr_image);
@@ -63,28 +85,27 @@ public:
     }
 
     bool parametersChecked () {
-        if((!d_in.isConnected()) || (!d_initImage.isConnected()) || (!d_currImage.isConnected()) || (!d_out.isConnected()))
+        if((!d_in.isConnected()) || (!d_initImage.isConnected()) || (!d_currImage.isConnected()))
             return false;
 
-        m_curr_image = d_currImage.getValue().asCVMat();
+        // During scene load, the scheduler has not necessarily decoded a
+        // video frame yet. This is an expected state, not a scene warning.
+        // Never replace the requested reference frame with the current frame:
+        // doing so silently changes the optical-flow experiment.
+        const cv::Mat current = d_currImage.getValue().asCVMat();
+        const cv::Mat reference = d_initImage.getValue().asCVMat();
+        if (current.empty() || reference.empty())
+            return false;
 
-        if (m_curr_image.empty()) {
-            std::cerr << "Current image is empty" << std::endl ;
-            return false ;
-        }
-        if (m_first_image.empty()){
-            m_curr_image.copyTo(m_first_image);
-            std::cerr << "First image was empty" << std::endl ;
-            // return;
-        }
-        if (m_curr_image.rows != m_first_image.rows) {
-            std::cerr << "Number of rows is different in images" << std::endl ;
+        if (current.rows != reference.rows) {
+            std::cerr << "Number of rows is different in images" << std::endl;
             return false;
         }
-        if (m_curr_image.cols != m_first_image.cols) {
-            std::cerr << "Number of columns is different in images" << std::endl ;
-            return false ;
+        if (current.cols != reference.cols) {
+            std::cerr << "Number of columns is different in images" << std::endl;
+            return false;
         }
+        m_curr_image = current;
         if (p_opticalsize.getValue()[0] <= 0 || p_opticalsize.getValue()[1] <= 0) {
             std::cerr << "Optical size is invalid " <<
                 p_opticalsize.getValue()[0] << ":" <<
@@ -105,7 +126,8 @@ public:
         {
             return ;
         }
-        if(d_initImage.getLinked()->getNbModification() != m_init_imageChanges)
+        if(m_first_image.empty() ||
+           d_initImage.getLinked()->getNbModification() != m_init_imageChanges)
         {
             m_init_imageChanges = d_initImage.getLinked()->getNbModification();
             callback_init_image();
@@ -120,6 +142,9 @@ public:
         //get points to track
         auto input = d_in.getValue() ;
         if (input.size() == 0) {
+            auto& tracked = d_trackedPoints.beginEdit();
+            tracked.clear();
+            d_trackedPoints.endEdit();
             return ;
         }
         cv::vector<cv::Point2f> features_in ;
@@ -156,24 +181,36 @@ public:
             criteria
         );
 
-        //push results to out vector
-        std::vector<Vector2> & out = d_out.beginEdit();
-        out.clear();
-
-
-
-
-        for (unsigned i=0;i<features_out.size();i++) {
-            out.push_back(Vector2(features_out[i].x,features_out[i].y));
+        // Publish valid subpixel positions through a native data output.
+        {
+            auto& tracked = d_trackedPoints.beginEdit();
+            tracked.clear();
+            tracked.reserve(features_out.size());
+            for (std::size_t i = 0; i < features_out.size(); ++i) {
+                if (i < status.size() && status[i])
+                    tracked.push_back(Vec2d(features_out[i].x, features_out[i].y));
+            }
+            d_trackedPoints.endEdit();
         }
-        d_out.endEdit();
 
-        OpenCVImageData & outImg  = d_outImage.beginEdit();
-        cv::Mat currentImage;
-        m_curr_image.copyTo(currentImage);
-        outImg.asCVMat() = 255 - currentImage;
-        drawRectangle(outImg,features_out, 20);
-        d_outImage.endEdit();
+        // Maintain the historical integer link output when connected.
+        if (d_out.isConnected()) {
+            std::vector<Vector2>& out = d_out.beginEdit();
+            out.clear();
+            for (unsigned i = 0; i < features_out.size(); ++i)
+                out.push_back(Vector2(features_out[i].x, features_out[i].y));
+            d_out.endEdit();
+        }
+
+        // Annotation is optional and must not block position tracking.
+        if (d_outImage.isConnected()) {
+            OpenCVImageData& outImg = d_outImage.beginEdit();
+            cv::Mat currentImage;
+            m_curr_image.copyTo(currentImage);
+            outImg.asCVMat() = 255 - currentImage;
+            drawRectangle(outImg, features_out, 20);
+            d_outImage.endEdit();
+        }
     }
 
     void drawRectangle(OpenCVImageData & image, std::vector<cv::Point2f> points, unsigned recSize){

@@ -2,6 +2,7 @@
 
 #include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/image/data/ImageData.h>
+#include <assist/core/type/Vec.h>
 
 namespace assist::opencv {
 
@@ -14,6 +15,10 @@ public:
     core::DataLinkIn<image::BaseImageData> d_image;
     core::Params<int> p_min;
     core::Params<int> p_max;
+    // Color ranges use RGB order, even though OpenCV stores the input in BGR.
+    // The original monochrome threshold remains unchanged.
+    core::Params<Vec3i> p_rgb_min;
+    core::Params<Vec3i> p_rgb_max;
     core::Params<int> p_contour;
     core::DataOut<std::vector<Vec2d>> d_out;
 

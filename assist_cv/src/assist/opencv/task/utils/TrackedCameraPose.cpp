@@ -11,6 +11,7 @@ TrackedCameraPose::TrackedCameraPose()
     , d_resolution(_init("resolution", "Image width and height in pixels for projection corners"))
     , d_depth(_init(0.1, "depth", "Distance from the camera to the displayed image plane"))
     , d_cameraPose(_init("cameraPose", "Camera extrinsic pose"))
+    , d_hasTrackedMarker(_init(false, "hasTrackedMarker", "Requested tracked marker actually exists"))
     , d_projection(_init("projectionMatrix", "Calibrated camera projection"))
     , d_corners(_init("corners", "World-space image corners")) {
     addInputModification({&d_markers, &d_markerIndex, &d_markerToCamera, &d_intrinsic, &d_resolution, &d_depth});
@@ -33,8 +34,17 @@ void TrackedCameraPose::update() {
     Rigid pose = d_markerToCamera.getValue();
     if (d_markers.isConnected()) {
         const auto & markers = d_markers.getValue();
-        if (d_markerIndex.getValue() < markers.size())
-            pose = markers[d_markerIndex.getValue()] * pose;
+        const bool valid = d_markerIndex.getValue() < markers.size();
+        d_hasTrackedMarker.setValue(valid);
+        // A connected but empty tracking input represents missing physical
+        // measurements, not a valid identity pose. Do not publish a new
+        // projection or view-plane corners in that case.
+        if (!valid) return;
+        pose = markers[d_markerIndex.getValue()] * pose;
+    } else {
+        // Preserve the existing untracked/manual-camera mode for callers
+        // providing a fixed markerToCamera transform without tracking links.
+        d_hasTrackedMarker.setValue(false);
     }
     d_cameraPose.setValue(pose);
     if (!d_intrinsic.isConnected() || !d_resolution.isConnected()) return;

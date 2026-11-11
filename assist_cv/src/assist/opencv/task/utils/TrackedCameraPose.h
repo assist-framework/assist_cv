@@ -22,6 +22,10 @@ public:
     core::DataLinkIn<Vec2u> d_resolution;
     core::Params<double> d_depth;
     core::DataOut<Rigid> d_cameraPose;
+    // True only when the requested marker index exists in the live input.
+    // In particular, an absent OptiTrack observation must not be interpreted
+    // as an identity camera pose or a successful external registration.
+    core::DataOut<bool> d_hasTrackedMarker;
     core::DataOut<image::ProjectionMatrixData> d_projection;
     core::DataOut<image::CornersData> d_corners;
 

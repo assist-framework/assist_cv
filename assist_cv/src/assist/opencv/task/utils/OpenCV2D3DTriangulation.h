@@ -76,4 +76,33 @@ protected:
     }
 };
 
+// Native stereo reconstruction from two genuine experimental image frames.
+// Correspondences are measured with SIFT, the fundamental matrix is robustly
+// estimated, and the recovered relative pose is used for 3D triangulation.
+// Without the original stereo scale, the reconstructed coordinates are up to
+// an unknown metric scale: they must not be interpreted as patient-space data.
+class OpenCVStereoFeatureTriangulation final : public core::SimpleTaskNode,
+                                               public core::TaskRequirement_Connected,
+                                               public core::TaskInput_OnModification,
+                                               public core::TaskInput_OnTaskValidation {
+public:
+    core::DataLinkIn<OpenCVImageData> d_image1;
+    core::DataLinkIn<OpenCVImageData> d_image2;
+    core::Params<Vec4d> p_intrinsic1; // fx fy cx cy
+    core::Params<Vec4d> p_intrinsic2; // fx fy cx cy
+    core::DataOut<std::vector<Vec2d>> d_points1;
+    core::DataOut<std::vector<Vec2d>> d_points2;
+    core::DataOut<std::vector<Vec3d>> d_points3D;
+    core::DataOut<std::vector<double>> d_fundamentalMatrix; // 3x3 row-major
+
+    OpenCVStereoFeatureTriangulation();
+    ~OpenCVStereoFeatureTriangulation() override;
+    void on_modification(core::TaskEvent_Modification*) override { execute(); }
+    void on_validation(core::TaskEvent_TaskValidation*) override { execute(); }
+    void execute();
+    static const char* getDescription() {
+        return "SIFT stereo correspondences, RANSAC fundamental/essential geometry and calibrated relative-pose 3D triangulation";
+    }
+};
+
 } // namespace assist::opencv::utils

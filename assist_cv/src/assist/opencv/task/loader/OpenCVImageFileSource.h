@@ -30,4 +30,32 @@ public:
     }
 };
 
+/**
+ * Select either a recorded frame or an externally scheduled live frame.
+ * This node never requests a camera capture: acquisition is exclusively
+ * controlled by the upstream camera streamer's scheduler signal.
+ * Both outputs are normalized to OpenCV BGR(A) for color segmentation.
+ */
+class OpenCVImageSourceSwitch final : public core::SimpleTaskNode,
+                                      public core::TaskInput_OnModification,
+                                      public core::TaskInput_OnTaskValidation {
+public:
+    core::DataLinkIn<OpenCVImageData> l_recorded;
+    core::DataLinkIn<OpenCVImageData> l_live;
+    core::Params<bool> p_use_live;
+    core::Params<bool> p_live_rgb;
+    core::DataOut<OpenCVImageData> d_image;
+
+    OpenCVImageSourceSwitch();
+    ~OpenCVImageSourceSwitch() override;
+
+    void on_modification(core::TaskEvent_Modification*) override;
+    void on_validation(core::TaskEvent_TaskValidation*) override;
+    void execute();
+
+    static const char* getDescription() {
+        return "Select recorded or explicitly scheduled live OpenCV frames without acquiring hardware";
+    }
+};
+
 } // namespace assist::opencv::loader
