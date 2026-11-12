@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+
+<Node name="root" dt="0.01" gravity="0 0 0" >
+
+    <RequiredPlugin name="NetworkPlugin" pluginName="networkplugin" />
+    <RequiredPlugin pluginName="OpenCVPlugin" />
+    <RequiredPlugin pluginName="OptiTrackPlugin" />
+
+
+
+    <TCPserver name = "server" port= "1234" socket="socket" />
+    <SceneStreamer socket="@server.socket" />
+
+    <ConnectToOptiTrack name='motiveData' drawScale='1' scale='1000'/>
+
+    <NetworkPosition networkName="optitrack" data="@motiveData.trackedMarkers" />
+    <NetworkRigid networkName="rigid" data="@motiveData.trackedRigidMarkers"/>
+
+
+<!--    <OpenCVIntrinsecLoader name="intrinsecMatrix" filename="intrinsecMatrix.txt" />
+    <OpenCVExtrinsecLoader name="extrinsecMatrix" filename="extrinsecMatrix.txt" />
+
+    <OpenCVScheduler name="scheduler" />
+    <OpenCVCameraStreamer name="camera" scheduler="@scheduler.scheduler" autofocusOff="false"/>
+
+    <OpenCVDefaultModelMatrix name="dm" resolution="@camera.resolution" intrinsecMatrix="@intrinsecMatrix.intrinsecMatrix" />
+
+    <OpenCVModelViewComposite name="mv" model="@dm.model" view="@motiveData.trackedRigidMarkers" />
+    <OpenCVModelViewToCorners name="mvc" modelView="@mv.modelView" resolution="@dm.resolution" />
+
+    <OpenCVCameraPositioner name="cpos" modelView="@mvc.modelView" resolution="@dm.resolution" drawzNear="3.0"/>-->
+
+<!--    <Node name="markers" >
+            <MechanicalObject template="Vec3d" name="MO" position="@motiveData.trackedMarkers" />
+            <SphereModel radius="100" color="1 0 1 1" />
+    </Node>-->
+
+</Node>

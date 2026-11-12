@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<Node gravity="0 0 0" dt="0.01" >
+	<RequiredPlugin pluginName="OpenCVPlugin" />
+		
+	<!-- link a video to a streamer  -->
+	<OpenCVScheduler  streamer="@video" />
+	<OpenCVVideoStreamer 
+		name="video" 
+		filename="./markers2.mov" 
+	/>
+
+	<OpenCVPatchMatch 
+		name="patmat" 
+		image="@video.image" 
+		threshold="0.001"
+		nmatches="5"
+		templates="/home/omar/projects/opencvplugin/scenes/TESTS/blob_exp/template" 
+	/>
+	<OpenCVViewer 
+		name="viewer" 
+		image="@patmat.output" 
+	/>
+	<OpenCVVideoExport 
+		filename="./markers0.mov" 
+		in='@patmat.output' 
+	/>
+
+</Node>

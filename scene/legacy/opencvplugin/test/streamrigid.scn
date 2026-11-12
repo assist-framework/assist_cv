@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+
+<Node name="root" dt="0.01" gravity="0 0 0" >
+
+    <RequiredPlugin name="NetworkPlugin" pluginName="networkplugin" />
+    <RequiredPlugin pluginName="OpenCVPlugin" />
+    <RequiredPlugin pluginName="OptiTrackPlugin" />
+
+
+        <VisualStyle displayFlags="showCollisionModels" />
+
+        <ConnectToOptiTrack name='motiveData' drawScale='1' scale='1000'/>
+
+        <Node name="markers" >
+                <MechanicalObject template="Vec3d" name="MO" position="0.4 -0.3125 1 " />
+                <SphereModel radius="0.1" color="1 0 1 1" />
+        </Node>
+
+        <OpenCVScheduler name="scheduler" />
+        <OpenCVCameraStreamer name="camera" scheduler="@scheduler.scheduler" cameraID="0" autofocusOff="true"/>
+
+        <OpenCVDefaultModelMatrix name="dm" resolution="@camera.resolution" />
+        <OpenCVModelViewComposite name="mv" model="@dm.model" _view="@motiveData.trackedRigidMarkers"/>
+        <OpenCVModelViewToCorners name="mvc" modelView="@mv.modelView" resolution="@dm.resolution" />
+        <OpenCVViewer name="viewer" image="@camera.image" corners="@mvc.corners" />
+
+        <OpenCVCameraPositioner name="cpos" modelView="@mvc.modelView" resolution="@dm.resolution" />
+<!--
+        <OpenCVClickScheduler name="mouse" scheduler="scheduler" />
+
+        <OpenCVPNGExporter image="@viewer.image" scheduler="@mouse.scheduler"
+                           filename="img"/>
+
+        <OpenCVFileExporter name ="exporter" scheduler="@mouse.scheduler"
+                            positionFilename="positions.txt"
+                            position="@rigid.position"
+                            rigidFilename="rigid.txt"
+                            rigid="@rigid.rigidBody"/>-->
+</Node>

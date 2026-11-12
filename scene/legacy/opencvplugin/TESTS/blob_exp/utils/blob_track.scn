@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<Node gravity="0 0 0" dt="0.01" >
+	<RequiredPlugin pluginName="OpenCVPlugin" />
+	
+	<!-- link a video to a streamer  -->
+	<OpenCVScheduler  streamer="@video" />
+	<OpenCVVideoStreamer 
+		name="video" 
+		filename="/home/omar/Videos/optflow/streamer1.avi"
+	/>
+<!-- 		filename="/home/omar/Videos/IMG_9976.MOV"  -->
+	<OpenCVPNGExporter filename="snap0" save="1" in="@video.image" />
+<!--
+	<OpenCVGrabCut
+		name="grabcut"
+		in="@video.image"
+		rectangle="160 120 200 140"
+	/>
+	<OpenCVPNGExporter filename="snap1" save="1" in="@grabcut.out" />
+-->
+	<OpenCVGaussianFilter 
+		name="conv0"
+		in="@video.image"
+		winsize="5 5" /> 
+	
+	<OpenCVPNGExporter filename="snap2" save="1" in="@conv0.out" />
+
+	<OpenCVFilter2D
+		name="gauss0" 
+		in="@conv0.out" 
+		kernelsize="11" />
+	<OpenCVPNGExporter filename="snap3" save="1" in="@gauss0.out" />
+
+	<OpenCVThresholdFilter
+		name="ft"
+		value="70"
+		in="@gauss0.out" 
+	/>
+	<OpenCVPNGExporter filename="snap4" save="1" in="@ft.out" />
+
+	<!--<OpenCVCannyFilter
+		name="canny" 
+		in="@gauss0.out"
+	/>-->
+
+	<OpenCVBlobTracker
+		name="blob"
+		filterByArea="true"
+		area="40 60"
+		minDistBetweenBlobs="15"
+		filterByConvexity="true"
+		convexity="0.8 10"
+		image="@ft.out" />
+	<OpenCVPNGExporter filename="snap5" save="1" in="@blob.imgblob" />
+	
+	<!-- Pass the video to a viewer 
+	component to visualize -->
+	<OpenCVViewer 
+		name="viewer" 
+		image='@blob.imgblob' 
+	/>	
+	<!-- example of video exportation -->
+
+	<OpenCVVideoExport 
+		filename="./markers.mov" 
+		in="@blob.imgblob" 
+	/>
+	
+
+</Node>

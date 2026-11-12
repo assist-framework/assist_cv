@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<Node gravity="0 0 0" dt="0.01" >
+	<RequiredPlugin pluginName="OpenCVPlugin" />
+	
+	<!-- link a video to a streamer  -->
+	<OpenCVScheduler  streamer="@video" />
+	<OpenCVVideoStreamer 
+		name="video" 
+		filename="./video.mp4" 
+	/>
+
+	<!-- filter streamer's image 
+	filtered image is accessible 
+	through filterName.out -->
+	<OpenCVSobelFilter 
+		name="sobel" 
+		in="@video.image" 
+	/>
+
+	<!-- example of video exportation -->
+	<OpenCVVideoExport 
+		filename="somewhere/sobel.mp4" 
+		save='true' 
+		in='@sobel.out' 
+	/>
+
+	<!-- Pass the video to a viewer 
+	component to visualize -->
+	<OpenCVViewer 
+		name="viewer" 
+		image="@sobel.out" 
+	/>
+
+</Node>

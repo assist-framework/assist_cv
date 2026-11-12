@@ -1,0 +1,22 @@
+<Node gravity="0 0 0" dt="0.01" >
+	<RequiredPlugin pluginName="OpenCVPlugin" />
+	
+	<Node name="VM">    
+		<OglModel name="dragon" filename="data/untitled.stl" color="1 0 0 1" />
+	</Node>
+
+	
+	<Node name="opencv" >		
+		
+<!-- 		<OpenCVImageSequencePng name="opencvVisu2" dicompos="-159.772 53.175 206.384" dicomorientation="0.999934 0.0099089 0.00585971 0.00584605 0.00140712 -0.999982"  scale="300 300" filename="scenes/test/data/coronal00??.png" seqImage="16 18" /> -->		
+		<OpenCVImageSequenceDicom name="opencvVisu2" filename="scenes/test/data/IM-0003-00??.dcm" seqImage="1 40"/>
+		
+		<OpenCVImageViewer sequence="opencvVisu2" position="@opencvVisu2.position"  />
+		
+		<OpenCVScheduler sequence="opencvVisu2" />
+		
+	</Node>
+	
+	
+
+</Node>

@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+
+<Node name="root" dt="0.01" gravity="0 0 0" >
+
+    <RequiredPlugin name="NetworkPlugin" pluginName="networkplugin" />
+    <RequiredPlugin pluginName="OpenCVPlugin" />
+
+
+    <VisualStyle displayFlags="showCollisionModels" />
+
+
+
+
+        <TCPclient name="server" host="127.0.0.1" port="1234" printLog="true" />
+        <SceneReceiver socket="@server.socket" fps="20" />
+
+        <SofaRemoteRigid name="rigid"/>
+        <SofaRemoteObject name="remote" />
+
+
+        <ChessboardCalibration name="intrinsec" imagespath="/home/sperry/dev/sources/sofaProject/opencvplugin/scenes/test/chessboardWebcam" chessWidth="6" chessLength="8" />
+
+
+
+        <OpenCVScheduler name="scheduler" />
+        <OpenCVCameraStreamer name="camera" scheduler="@scheduler.scheduler" />
+        <OpenCVDefaultModelMatrix name="dm" resolution="@camera.resolution" />
+
+
+        <!-- 3D -->
+<!--        <MechanicalObject name="model" position="0.85 0.67 19.7   4 3.45 8    9.38 3 12.8    13.8 4.1 6.8    17 5 10    12.8 7.13 14.8    15.9 9.72 10.9    11.2 10.85 4.7    7.1 8.6 9    3.9 11.14 12.8" showObject="false" />
+        <MechanicalObject name="optitrack" position="@remote.position" dy="20" dz="18" rz="35" rx="15" showObject="true" />
+        <OpenCVPCARenumber name="3dmarkers" scheduler="@mouse.scheduler" trackedMarkers="@optitrack.position" modelMarkers="@model.position" />-->
+
+        <OpenCVCapturePosition name="capture" button="@remote.bool" position="@remote.position" rigid="@rigid.rigidBody" />
+
+        <!-- 2D -->
+        <OpenCVPointSelector name="2dmarkers" button="@remote.bool" image="@camera.image" filename="src/sofa/opencvplugin/utils/ChessboardImages/" />
+
+        <!-- Calibration -->
+        <OpenCV2D3DCalibrator name="calib" cameraMatrix="@intrinsec.cameraMatrix" markers3D="@capture.positionCapture" markers2D="@2dmarkers.out" />
+
+
+        <!-- View -->
+       <OpenCVDiffRigid name="viewMatrix" from = "@capture.rigidCapture" dest="@calib.viewMatrix" inverseFirst="1"/>
+
+        <OpenCVModelViewComposite name="mv" model="@dm.model" view="@viewMatrix.out" />
+        <OpenCVModelViewToCorners name="mvc" modelView="@mv.modelView" resolution="@camera.resolution" />
+        <OpenCVViewer name="viewer" image="@camera.image" corners="@mvc.corners" />
+        <OpenCVCameraPositioner name="cpos" modelView="@mvc.modelView" resolution="@camera.resolution" />
+
+
+        <Node name="markers" >
+                <MechanicalObject template="Vec3d" name="MO" position="@remote.position" />
+                <SphereModel radius="10" color="1 0 1 1" />
+        </Node>
+
+
+</Node>

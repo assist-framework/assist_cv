@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<Node gravity="0 0 0" dt="0.01" >
+	<RequiredPlugin pluginName="OpenCVPlugin" />
+	<RequiredPlugin pluginName="CollisionAlgorithm" />
+	<RequiredPlugin pluginName="SofaCUDA" />
+	<RequiredPlugin pluginName="SofaCUDADev" />
+	<RequiredPlugin pluginName="SofaAsyncSolvers" />
+	<RequiredPlugin pluginName="SofaCUDASolvers" />
+	<RequiredPlugin pluginName="ConstraintGeometry" />
+	
+	<FreeMotionAnimationLoop />
+	<GenericConstraintSolver maxIt="300" tolerance="0.001"/>
+
+	<OpenCVScheduler name="scheduler" frequency="1" streamer="@streamer1" />
+	<OpenCVVideoStreamer name="streamer1" imageId="1001" filename="/home/omar/Data/SergeiExp/rs_grabcut_0/rs_rgb_cut1.mov" />
+
+	<OpenCVOpenGLCamera 
+		name='opencam'  
+	/>
+
+	<OpenCVMask
+		name="mask"
+		in="@streamer1.image"
+	/>
+	<OpenCVProjectiveViewer
+		name='viewer'
+		drawCamera='true'
+		projectionMatrix="[-564.503 -412.022 153.539 357.49,-56.4545 -330.925 -595.4 271.677,0.178964 -0.976198 0.122514 0.846253]"
+		image='@mask.out'
+		drawscreenPosition='10 10'
+		drawscreenSize='200 200'
+		drawcolor="1 1 1 1"
+		depth="1" 
+		drawzNear="0.001" 
+		drawzFar="100"
+		drawViewPort="false" 
+		drawswapMainView="true"
+	/>
+
+	<OpenCVPngStreamer
+		name="pngexp"
+		file=""
+	/>
+	
+	
+	<Node name="detector3D" >
+
+		<OpenCVOpticalFlowTracker2
+			name="opk" 
+			imageCurr="@../streamer1.image" 
+			imagePrev="@../pngexp.image"
+			imagePosition="@../viewer.imagePosition" 
+			winsize="16 16" 
+			iter="2" 
+			draw_pts="1"
+			level="10" />
+
+		<OpenCV2D3DConverter 
+			name="detector3D" 
+			input="@opk.out" 
+			corners="@../viewer.imagePosition" 
+			image="@opk.imageCurr" 
+			drawRadius="0" />
+		
+<!--
+		<MechanicalObject template="Vec3d" name="MO" />
+		<PointGeometry name="contour" radius="0.001" color="0 1 0 1" />
+		<EngineToTopology name="pointsTopo" position="@detector3D.output" />      -->         
+	</Node>
+	
+</Node>

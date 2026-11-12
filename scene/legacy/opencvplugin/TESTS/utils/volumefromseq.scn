@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<Node gravity="0 0 0" dt="0.01" >
+<!--	<RequiredPlugin pluginName="OpenCVPlugin" />-->
+	<RequiredPlugin pluginName="VolumetricXRay" />
+	<RequiredPlugin pluginName="VTKDicom" />
+
+<!--	<OpenCVDicomStreamer name='dcmstream' filename="/home/omar/Images/data/dicom" seqImage='1 10'/>-->
+<!--	<OpenCVViewer name="viewer" image="@dcmstream.image" />-->
+<!-- 	<VTKDicomLoader name='dcmstream0' filename="/home/omar/Images/data/dicom" /> -->
+<!-- 	<GDCMStreamer name='dcmstream0' filename="/home/omar/Images/data/dicom"/> -->
+<!-- 	<GdcmDicomLoader name="dcmstream0" filename="/home/omar/Images/data/dicom" /> -->
+<!-- 	<GdcmDicomLoader name="dcmstream0" filename="/home/omar/Images/data/dicom" /> -->
+<!-- 	/home/omar/Data/Cangombe/DICOM/EYJJGZZK/N4PSST4H -->
+	<GdcmDicomLoader name="dcmstream0" filename="/home/omar/projects/plugins/pelvicregplugin/scenes/T005/data/validation_dcm" />
+	<!--	<OpenCVVolumeFromSequence name="volumeFromSeq" sequenceStreamer="@dcmstream" volumeSize="1 1 0.2" volumePosition="0 0 0" />-->
+	<Node name="meshGeneration" activated="1" >
+		<CImgList2Volume
+			name="cimglist"
+			cimg_in="@../dcmstream0.cimg"
+		/>
+		<MeshGenerationFromImage template="Vec3d" name="generator"
+			printLog="false" drawTetras="true"
+			image="@cimglist.cimg_out" 
+			transform="@../dcmstream0.transform" 
+			cellSize="15" facetAngle="25"
+			facetSize="13.5" cellRatio="2"
+			facetApproximation="2" ordering="1"
+			label="1" labelCellSize="150" labelCellData="15"
+			perturb="false" odt="false" lloyd="true" odt_max_it="200" 
+		/>
+		<TetrahedronSetTopologyContainer 
+			name="Container" 
+			points="@generator.outputPoints"
+			tetras="@generator.outputTetras"/>
+		<MechanicalObject name="dofTransformed" />
+		<Sphere />
+
+	</Node>
+	<XRayViewer 
+		cimg="@dcmstream0.cimg" 
+		volumeSize="100 100 60" 
+
+		transform="@dcmstream0.transform"
+	/>
+<!--
+-->
+<!--	
+-->
+
+</Node>

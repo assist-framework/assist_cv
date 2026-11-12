@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<Node gravity="0 0 0" dt="0.01" >
+	<RequiredPlugin pluginName="OpenCVPlugin" />
+	
+	
+	<!-- link a video to a streamer  -->
+	<OpenCVScheduler  streamer="@video" />
+	<OpenCVVideoStreamer 
+		name="video" 
+		filename="./IMG_9976.MOV" 
+	/>
+	<OpenCV2CImg  name="cvConv1" cvimg="@video.image" />
+	<CImg2OpenCV  name="cvConv2" cimg="@cvConv1.cimg" />
+	<OpenCVViewer 
+		name="viewer" 
+		image="@cvConv2.cvimg" 
+	/>	
+	
+</Node>

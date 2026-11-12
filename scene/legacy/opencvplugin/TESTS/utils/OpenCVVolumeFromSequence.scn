@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<Node gravity="0 0 0" dt="0.01" >
+<!--	<RequiredPlugin pluginName="OpenCVPlugin" />-->
+	<RequiredPlugin pluginName="VolumetricXRay" />
+	<RequiredPlugin pluginName="VTKDicom" />
+
+<!--	<OpenCVDicomStreamer name='dcmstream' filename="/home/omar/Images/data/dicom" seqImage='1 10'/>-->
+<!--	<OpenCVViewer name="viewer" image="@dcmstream.image" />-->
+<!-- 	<VTKDicomLoader name='dcmstream0' filename="/home/omar/Images/data/dicom" /> -->
+<!-- 	<GDCMStreamer name='dcmstream0' filename="/home/omar/Images/data/dicom"/> -->
+	<GdcmDicomLoader name="dcmstream0" filename="/home/omar/Data/dicom/data" />
+	<!--	<OpenCVVolumeFromSequence name="volumeFromSeq" sequenceStreamer="@dcmstream" volumeSize="1 1 0.2" volumePosition="0 0 0" />-->
+	<XRayViewer cimg="@dcmstream0.cimg" volumeSize="1 1 0.51" volumePosition="0 0 0" />
+
+</Node>

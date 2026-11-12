@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<Node name="root" dt="0.01" gravity="0 0 0">
+	<RequiredPlugin pluginName="OpenCVPlugin" />
+	
+	
+	<OpenCVScheduler name="scheduler" frequency="1" streamer="@streamer1" />
+	
+	<OpenCVVideoStreamer name="streamer1" filename="/home/omar/projects/opencvplugin/scenes/TESTS/trackers/streamer1.avi" />	
+
+	<OpenCVViewer name="viewer" image="@streamer1.image" />
+
+	<OpenCVPngStreamer name="cstreamer" filename="/home/omar/projects/opencvplugin/scenes/TESTS/trackers/viewer1.png" />
+	
+	<OpenCVColorFilter color_min="0 45 0" name="color" in="@cstreamer.image" color_max="80 255 0" changeInside="false" colorInside="0 255 0 255" changeOutside="true" />
+	
+	<OpenCVColorFilter color_min="0 45 0" name="color2" in="@streamer1.image" color_max="80 255 0" changeInside="false" colorInside="0 255 0 255" changeOutside="true" />
+	
+	
+
+	<OpenCVContourTracker name="ct" image="@color.out" />
+	<OpenCVClusterTracker name="cluster" distpoint="10" input="@ct.out" />
+             
+	<OpenCVOpticalFlowTracker name="opk" imagePrev="@color.out" imageCurr="@color2.out" in="@cluster.out" winsize="16 16" iter="30" level="10" />
+
+</Node>

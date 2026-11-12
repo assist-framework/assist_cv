@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<Node gravity="0 0 0" dt="0.01" >
+	<RequiredPlugin pluginName="OpenCVPlugin" />
+<!-- 	<RequiredPlugin pluginName="SofaPortPlugin"/> -->
+	
+	<OpenCVScheduler  streamer="@video" listening="true" />
+	
+	<OpenCVVideoStreamer name="video" filename="/home/omar/projects/opencvplugin/scenes/TESTS/data/video.mp4" imageId="420"/>
+<!-- 	<OpenCVViewer name="viewer" image="@video.image" /> -->
+	
+	<OpenCVColorFilter 
+		name="color" 
+		in="@video.image" 
+		color_min="50 50 50" 
+		color_max="150 150 150" 
+		colorOutside="0 200 0 0"
+		changeOutside="true"
+		changeInside="false" /> 
+	
+	<OpenCVViewer name="viewer" image="@color.out" />
+
+</Node>

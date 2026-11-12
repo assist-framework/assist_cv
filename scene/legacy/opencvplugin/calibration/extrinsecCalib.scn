@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+
+<Node name="root" dt="0.01" gravity="0 0 0" >
+        <RequiredPlugin pluginName="OptiTrackPlugin" />
+        <RequiredPlugin pluginName="OpenCVPlugin" />
+        <RequiredPlugin pluginName="RegistrationConstraint" />
+
+        <VisualStyle displayFlags="hideCollisionModels" />
+
+        <ConnectToOptiTrack name="optitrack" drawScale="0.001" />
+
+        <ButtonScheduler name="c1" text="Calibrate Intrinsec" visible="true" />
+        <ButtonScheduler name="c2" text="Calibrate Extrinsec" visible="true" />
+		
+        <GenericScheduler name="scheduler" />
+        <OpenCVCameraStreamer name="camera" scheduler="@scheduler.scheduler" cameraID="0" />
+<!--         <OpenCVPngStreamer name="camera" filename="/home/hadrien/travail/opencvplugin/scenes/AR/calib00.PNG" /> -->
+
+        <!-- <OpenCVDefaultIntrinsicMatrix name="calib_intrinsec" resolution="@camera.resolution" intrinsicMatrix="1155.79 0 647.196 1152.42 373.404 0.103589 -1.07881 -0.00151161 0.00566968 1.9556"/> -->
+        <OpenCVChessboardCalibration name="calib_intrinsec" 
+            image="@camera.image" 
+            scheduler="@c1.scheduler" 
+            squareSize='0.024'
+            chessboardDimensions="8 6"  
+            intrinsicMatrix="1165.064 0 619.59 1162.51 360.79 0.1760 -1.4712 -0.0047465 -0.00544 3.1093"
+            scale="1.0"
+        />
+
+        <RegCstCapturePosition name="capture" scheduler="@c2.scheduler" position="@optitrack.trackedMarkers" rigid="@optitrack.trackedRigidMarkers" />
+        <MeshObjLoader name="mloader" filename="extrinsecCalib_00000.obj" />
+        <RegCstPCARenumber name="pca" modelMarkers="@mloader.position" trackedMarkers="@capture.positionCapture" drawScale="0.0" />
+
+        <RegCst2DPointSelector name="2dmarkers" scheduler="@c2.scheduler" image="@camera.image" filename="scenes/AR/extrinsecImages/" />
+
+        <!-- Calibration -->
+        <OpenCV2D3DCalibrator name="calib" intrinsicMatrix="@calib_intrinsec.intrinsicMatrix" markers3D="@pca.out" markers2D="@2dmarkers.out" />
+      
+        <!-- View -->
+       <RegCstMultRigid name="marker_to_camera" from="@capture.rigidCapture" dest="@calib.extrinsicMatrix" inverseFirst="1" inverseSecond="2" />
+       <RegCstMultRigid name="optitrack_to_camera" from="@optitrack.trackedRigidMarkers" dest="@marker_to_camera.out" />
+
+        <OpenCVProjectionComposite name="proj" intrinsicMatrix="@calib.intrinsicMatrix" extrinsicMatrix="@calib.extrinsicMatrix" />
+        <OpenCVProjectionComposite name="proj2" intrinsicMatrix="@calib.intrinsicMatrix" extrinsicMatrix="@optitrack_to_camera.out" />
+        
+        <OpenCVProjectionToCorners name="mvc" projectionMatrix="@proj.projectionMatrix" resolution="@camera.resolution" drawCamera="true" depth="0.1" />
+        
+        <OpenCVViewer name="viewer" image="@camera.image" corners="@mvc.corners" drawcolor="1 1 1 0.5" />
+        <OpenCVCameraPositioner name="cpos" projectionMatrix="@proj.projectionMatrix" resolution="@camera.resolution" drawzNear="0.0001" drawzFar="1" />
+
+</Node>

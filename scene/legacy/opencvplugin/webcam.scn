@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<Node gravity="0 0 0" dt="0.01" >
+		<RequiredPlugin pluginName="OpenCVPlugin" />
+        <RequiredPlugin pluginName="sofascheduler" />
+<!--         <RequiredPlugin pluginName="sofaTerminal" /> -->
+        
+		<GenericScheduler name="scheduler" />
+        <OpenCVCameraStreamer name="camera" scheduler="@scheduler.scheduler" cameraID="0" />
+        
+		<OpenCVDefaultIntrinsicMatrix name="dm" resolution="@camera.resolution" />
+        <OpenCVProjectionComposite name="mv" intrinsicMatrix="@dm.intrinsicMatrix" />
+                
+        <OpenCVProjectionToCorners name="corners" projectionMatrix="@mv.projectionMatrix" resolution="@camera.resolution" drawCamera="true" />
+        <OpenCVViewer name="viewer" image="@camera.image" corners="@corners.corners" />
+     
+        <OpenCVRTScheduler name="s25" fps="25" />
+        <OpenCVOpenGlStreamer name="ogl" scheduler="@s25.scheduler" projectionMatrix="@mv.projectionMatrix" resolution="@camera.resolution" positionCamera="false" />
+        <OpenCVCannyFilter  name="canny" in="@ogl.image" />
+        <OpenCV2DViewer image="@canny.out" />
+        
+<!--         <OpenCVVideoExport scheduler="@s25.scheduler" image="@canny.out" filename="tata.avi" /> -->
+</Node>

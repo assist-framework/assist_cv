@@ -1,0 +1,146 @@
+<?xml version="1.0"?>
+<Node name="root" dt="0.01" gravity="0 0 0">
+	
+	<OpenCVScheduler name="scheduler" frequency="1" streamer="@DYNBFFE" />
+	<OpenCVDicomStreamer name="DYNBFFE" filename="" />
+	<OpenCVDicomStreamer name="segDyn" filename="data/outline_dcm/000000??" />
+	
+	<OpenCVViewer name="viewer"  drawcolor="1 1 1 0.8" />
+
+	<Node name="C_P01a_vagin0" >
+		<Node name="2D" >
+<!-- 		<OpenCVFileTracker file="data/pt_vagina.txt" /> -->
+			<OpenCVColorFilter 
+				name="fVter" 
+				in="@../../segDyn.image"
+				color_min="80 80 80" 
+				color_max="90 90 90" 
+				changeOutside="true" />
+			<OpenCVContourTracker 
+				name="tracker" 
+				image="@fVter.out" />
+<!--		<OpenCVClusterTracker distpoint="4" />-->
+		</Node>
+
+		<OpenCV2D3DConverter 
+			name="out3d" 
+			input="@2D/tracker.out" 
+			imagePosition="@../viewer.corners"
+			image="@2D/../segDyn.image" />
+
+            <PointSetTopologyContainer nbPoints="2" />
+            <PointSetTopologyModifier />
+            <MechanicalObject name="mstate" />
+            <EngineToTopology position="@out3d.out" />
+<!--            <DistanceFilter dist="5" />-->
+<!--            <NormalFilter angle="0.3" />-->
+<!--            <PointGeometry name="contour" color="1 0 0 1" />-->
+            <ContourPointGeometry name="contour" color="1 0 0 1" />
+
+<!--             <Sphere color="1 0 0 1" /> -->
+<!--             <UncoupledConstraintCorrection defaultCompliance="0.01" /> -->
+    </Node>
+
+    <Node name="C_P02c_vessie0" >
+		<Node name="2D" >
+<!-- 		<OpenCVFileTracker file="data/pt_vagina.txt" /> -->
+			<OpenCVColorFilter 
+				name="fBter" 
+				in="@../../segDyn.image"
+				color_min="210 210 210" 
+				color_max="220 220 220" 
+				changeOutside="true" />
+			<OpenCVContourTracker 
+				name="tracker" 
+				image="@fBter.out" />
+<!--		<OpenCVClusterTracker distpoint="4" />-->
+		</Node>
+
+		<OpenCV2D3DConverter 
+			name="out3d" 
+			input="@2D/tracker.out" 
+			imagePosition="@../viewer.corners"
+			image="@2D/../segDyn.image" />
+
+            <PointSetTopologyContainer nbPoints="2" />
+            <PointSetTopologyModifier />
+            <MechanicalObject name="mstate" />
+            <EngineToTopology position="@out3d.out" />
+<!--            <DistanceFilter dist="5" />-->
+<!--            <NormalFilter angle="0.3" />-->
+<!--            <PointGeometry name="contour" color="1 0 0 1" />-->
+            <ContourPointGeometry name="contour" color="1 0 0 1" />
+
+<!--             <Sphere color="1 0 0 1" /> -->
+<!--             <UncoupledConstraintCorrection defaultCompliance="0.01" /> -->
+    </Node>
+
+	<Node name="C_P03c_uterus0" >
+		<Node name="2D" >
+<!-- 		<OpenCVFileTracker file="data/pt_vagina.txt" /> -->
+			<OpenCVColorFilter 
+				name="fUter" 
+				in="@../../segDyn.image"
+				color_min="160 160 160"
+				color_max="180 180 180"
+				changeOutside="true" />
+			<OpenCVContourTracker 
+				name="tracker" 
+				image="@fUter.out" />
+<!--		<OpenCVClusterTracker distpoint="4" />-->
+		</Node>
+
+		<OpenCV2D3DConverter 
+			name="out3d" 
+			input="@2D/tracker.out" 
+			imagePosition="@../viewer.corners"
+			image="@2D/../segDyn.image" />
+
+			<PointSetTopologyContainer nbPoints="2" />
+			<PointSetTopologyModifier />
+			<MechanicalObject name="mstate" />
+			<EngineToTopology position="@out3d.out" />
+<!--            <DistanceFilter dist="5" />-->
+<!--            <NormalFilter angle="0.3" />-->
+<!--            <PointGeometry name="contour" color="1 0 0 1" />-->
+			<ContourPointGeometry name="contour" color="1 0 0 1" />
+
+<!--             <Sphere color="1 0 0 1" /> -->
+<!--             <UncoupledConstraintCorrection defaultCompliance="0.01" /> -->
+	</Node>
+
+	<Node name="C_P03c_rectum0" >
+		<Node name="2D" >
+<!-- 		<OpenCVFileTracker file="data/pt_vagina.txt" /> -->
+			<OpenCVColorFilter 
+				name="fRter" 
+				in="@../../segDyn.image"
+				color_min="40 40 40" 
+				color_max="50 50 50"
+				changeOutside="true" />
+			<OpenCVContourTracker 
+				name="tracker" 
+				image="@fRter.out" />
+<!--		<OpenCVClusterTracker distpoint="4" />-->
+		</Node>
+
+		<OpenCV2D3DConverter 
+			name="out3d" 
+			input="@2D/tracker.out" 
+			imagePosition="@../viewer.corners"
+			image="@2D/../segDyn.image" />
+
+			<PointSetTopologyContainer nbPoints="2" />
+			<PointSetTopologyModifier />
+			<MechanicalObject name="mstate" />
+			<EngineToTopology position="@out3d.out" />
+<!--            <DistanceFilter dist="5" />-->
+<!--            <NormalFilter angle="0.3" />-->
+<!--            <PointGeometry name="contour" color="1 0 0 1" />-->
+			<ContourPointGeometry name="contour" color="1 0 0 1" />
+
+<!--             <Sphere color="1 0 0 1" /> -->
+<!--             <UncoupledConstraintCorrection defaultCompliance="0.01" /> -->
+	</Node>
+
+</Node>

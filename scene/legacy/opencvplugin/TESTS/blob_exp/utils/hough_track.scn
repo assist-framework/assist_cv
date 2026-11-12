@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<Node gravity="0 0 0" dt="0.01" >
+	<RequiredPlugin pluginName="OpenCVPlugin" />
+	
+	<!-- link a video to a streamer  -->
+	<OpenCVScheduler  streamer="@video" />
+	<OpenCVVideoStreamer 
+		name="video" 
+		filename="/home/omar/projects/opencvplugin/scenes/TESTS/blob_exp/IMG_9976.MOV" 
+	/>
+<!--
+	<OpenCVGrabCut
+		name="grabcut"
+		in="@video.image"
+		rectangle="160 120 200 140"
+	/>
+-->
+	<OpenCVGaussianFilter 
+		name="conv0"
+		in="@video.image"
+		winsize="5 5" /> 
+	<OpenCVFilter2D
+		name="gauss0" 
+		in="@conv0.out" 
+		kernelsize="23" />
+	<OpenCVThresholdFilter
+		name="ft"
+		value="70"
+		in="@gauss0.out" 
+	/>
+
+	<OpenCVHoughCircleTracker 
+		name="hough"
+		image="@ft.out"
+	/>
+	
+	<!-- Pass the video to a viewer 
+	component to visualize -->
+	<OpenCVViewer 
+		name="viewer" 
+		image="@hough.circimg" 
+	/>	
+	<!-- example of video exportation -->
+
+	<OpenCVVideoExport 
+		filename="./markers.mov" 
+		in='@hough.circimg' 
+	/>
+
+</Node>

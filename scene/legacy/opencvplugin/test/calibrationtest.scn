@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<Node gravity="0 0 0" dt="0.01" >
+
+
+        <RequiredPlugin pluginName="OpenCVPlugin" />
+        <RequiredPlugin name="NetworkPluin" pluginName="networkplugin" />
+        <RequiredPlugin pluginName="OptiTrackPlugin" />
+
+        <ConnectToOptiTrack name='motiveData' drawScale='0' scale='1000'/>
+
+        <TCPserver name = "server" port= "1234" socket="socket" />
+        <SceneStreamer socket="@server.socket" />
+
+
+        <OpenCVClickScheduler name="mouse" text="Calibrate" color="0.3 0.3 0.3 1"  />
+
+        <!-- 3D -->
+        <MechanicalObject name="model" position=" -86.7316	204.694	81.5849
+        -57.1196	83.6372	103.787
+        -3.96708	131.241	101.978
+        37.1884	68.4936	120.642
+        69.3238	101.73	123.81
+        15.0119	149.141	151.079
+        53.4754	108.415	170.392
+        11.7093	47.566	177.252
+        -32.2813	91.9752	160.439
+        -52.6038	130.279	181.211" showObject="false" />
+
+<!--<MechanicalObject name="model" position="165.904 194.291 175.416
+123.222	128.538	73.6653
+57.1609	149.461	107.775
+16.2221	112.368	87.5786
+1.76693	103.991	134.382
+77.3346	128.011	154.256
+32.1376	68.8312	134.729
+53.6838	49.7319	75.4622
+101.11	90.3069	93.0588
+128.137	77.3292	146.008" showObject="false" />-->
+
+        <MechanicalObject name="optitrack" position="@motiveData.trackedMarkers" dy="20" dz="18" rz="35" rx="15" showObject="true" />
+        <OpenCVPCARenumber name="3dmarkers" scheduler="@mouse.scheduler" trackedMarkers="@optitrack.position" modelMarkers="@model.position" drawScale="10"/>
+
+
+        <SofaRemoteObject name="remote" bool ="@mouse.button" position="@3dmarkers.out"/>
+        <SofaRemoteRigid name="rigid" rigidBody="@motiveData.trackedRigidMarkers" />
+
+<!--        <OpenCVFileExporter name ="exporter" scheduler="@mouse.scheduler"
+                            positionFilename="positions.txt"
+                            position="@3dmarkers.out"
+                            rigidFilename="rigid.txt"
+                            rigid="@motiveData.trackedRigidMarkers"/>-->
+
+
+
+
+</Node>

@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<Node name="root" gravity="0 0 0" dt="1"  >
+	<RequiredPlugin name="RGBDTracking" pluginName="RGBDTracking" />
+	<RequiredPlugin name="OpenCVPlugin" pluginName="OpenCVPlugin" />
+
+	<OpenCVScheduler name="scheduler3" frequency="1" streamer="@dcmstream" />
+	<OpenCVDicomStreamer 
+		name='dcmstream' 
+		filename="/home/omar/Images/data/dicom"
+	/> 
+	<!-- changer le dcmstream.filename par le path vers la serie de dicom -->
+	<!-- la lecture se fait par ordre alphanumerique -->
+	
+	<OpenCVViewer name="viewer" image="@dcmstream.image" /> 
+	<OpenCVVideoExport 
+		filename="./dcmstream.mov" 
+		in="@dcmstream.image" 
+	/>
+</Node>

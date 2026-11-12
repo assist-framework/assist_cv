@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+
+<Node name="root" dt="0.001" gravity="0 0 0">
+    <RequiredPlugin pluginName="OpenCVPlugin"/>
+    <RequiredPlugin pluginName="RegistrationConstraint"/>
+    <RequiredPlugin pluginName="CollisionAlgorithm"/>
+    <RequiredPlugin pluginName="ConstraintGeometry"/>
+    <RequiredPlugin pluginName="SofaScheduler"/>
+    <RequiredPlugin pluginName="NeedleConstraint"/>
+    <RequiredPlugin
+            pluginName='SofaConstraint'/> <!-- Needed to use components [FreeMotionAnimationLoop, GenericConstraintSolver, LinearSolverConstraintCorrection, ]-->
+    <RequiredPlugin pluginName='SofaGeneralSimpleFem'/> <!-- Needed to use components [BeamFEMForceField, ]-->
+    <RequiredPlugin pluginName='SofaImplicitOdeSolver'/> <!-- Needed to use components [EulerImplicitSolver, ]-->
+    <RequiredPlugin
+            pluginName='SofaMiscMapping'/> <!-- Needed to use components [BeamLinearMapping, TubularMapping, ]-->
+    <RequiredPlugin pluginName='SofaOpenglVisual'/> <!-- Needed to use components [OglModel, ]-->
+    <RequiredPlugin pluginName='SofaTopologyMapping'/> <!-- Needed to use components [Edge2QuadTopologicalMapping, ]-->
+    <RequiredPlugin pluginName='ConectPlugin'/>
+    <RequiredPlugin pluginName='SperryPlugin'/>
+
+    <VisualStyle
+            displayFlags="showVisualModels hideBehaviorModels showCollisionModels hideMappings hideForceFields hideWireframe showInteractionForceFields"/>
+    <FreeMotionAnimationLoop/>
+    <GenericConstraintSolver tolerance="0.0001" maxIt="5000" printLog="false"/>
+
+    <Sequencer frequency="50"/>
+
+    <VecVec3dReader name="3d_positions" filename="data/exp/trial1/3d_positions.txt"/>
+
+    <GenericScheduler name="scheduler"/>
+
+    <OpenCVPngStreamer name="stream" filename="data/exp/trial1/image1.png" scheduler="@scheduler.scheduler"/>
+    <OpenCVProjectionComposite name="proj"
+                               intrinsicMatrix="1006.2111100254994 0.0 645.7290816161319 1006.2111100254994 358.7257526352566"/>
+    <OpenCVUndistortFilter name="undistort" in="@stream.image"
+                           projectionMatrix="@proj.projectionMatrix"
+                           distortionCoefficients="-3.5357651733189015 -12.257177326535967 0.002335904860759323 0.0032785125029843407
+                                                   136.68436883037407 -3.5607565903887877 -12.351279515661387 136.53984698969347
+                                                   0.0 0.0 0.0 0.0 0.0 0.0"/>
+    <OpenCVProjectionToCorners name="OpenCVProjectionToCorners" depth="1.1"
+                               projectionMatrix="@proj.projectionMatrix"
+                               resolution="@stream.resolution"/>
+    <OpenCVCameraPositioner activated="true"
+                            projectionMatrix="@OpenCVProjectionToCorners.projectionMatrix"
+                            resolution="@stream.resolution" drawzFar="2"/>
+    <OpenCVProjectivePointSelector name="point_selector" image="@undistort.out"
+                                   corners="@OpenCVProjectionToCorners.corners"
+                                   pointsFile="data/exp/trial1/image1_points.txt"/>
+    <OpenCVViewer image="@undistort.out" corners="@OpenCVProjectionToCorners.corners"
+                  drawcolor="@point_selector.drawcolor"/>
+
+    <OpenCV2D3DCalibrator name="calib"
+                          intrinsicMatrix="@proj.intrinsicMatrix"
+                          markers3D="@3d_positions.position"
+                          markers2D="@point_selector.markers"/>
+</Node>
+

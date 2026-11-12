@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<Node gravity="0 0 0" dt="0.01" >
+	<RequiredPlugin pluginName="OpenCVPlugin" />
+	<RequiredPlugin pluginName="VTKDicom" />
+	<RequiredPlugin pluginName="VolumetricXRay" />
+
+<!--
+	<OpenCVScheduler 
+		name="scheduler" 
+		frequency="1" 
+		streamer="@segLoader" 
+	/>
+-->
+	<VTKDicomLoader 
+		name="segLoader" 
+		filename="/home/omar/Data/exVivo/Octobre19/pos 4/po/FTP3YJ3G/04OQGWNH"
+	/>
+<!-- 		filename="/home/omar/Data/Cangombe/DICOM/EYJJGZZK/N4PSST4H/" -->
+<!-- 		filename="/home/omar/Images/data/dicom"  -->
+
+<!-- 
+-->
+	<Node name="meshGeneration">
+		<VTKPoly2cv::Mat
+			name="vtkpoly"
+			filename="/home/omar/Data/exVivo/Octobre19/segmented_bottles/TDM position 4/ROI_00_02.obj"
+			useorigin="false"
+			origin="@../segLoader.origin"
+		/>
+		<MeshGenerationFromImage template="Vec3d" name="generator"
+			printLog="false" drawTetras="true"
+			image="@vtkpoly.image" 
+			transform="@../segLoader.transform"
+			cellSize="10" facetAngle="25"
+			facetSize="10" cellRatio="2"
+			facetApproximation="2" ordering="1"
+			label="1" labelCellSize="150" labelCellData="15"
+			perturb="false" odt="false" lloyd="true" odt_max_it="200" 
+		/>
+		<TetrahedronSetTopologyContainer 
+			name="Container" 
+			points="@generator.outputPoints"
+			tetras="@generator.outputTetras"/>
+		<MechanicalObject name="dofTransformed" />
+		<Sphere />
+
+		<Mesh 
+			name="volume" 
+			points="@generator.outputPoints"
+			tetras="@generator.outputTetras" 
+			drawTetrahedra="true" /> 
+		<VTKExporter 
+			name="exporter" 
+			filename="liver.vtk" 
+			position="@generator.outputPoints"  
+			XMLformat="0" 
+			edges="0" 
+			tetras="1" 
+			listening="true" 
+			exportAtEnd="true" 
+			overwrite="true"/>
+	</Node>
+
+<!--
+	-->
+	<OpenCVCImgStreamer
+		name="DYNBFFE" 
+		cimg="@segLoader.cimg" 
+		transform="@segLoader.transform" 
+		imageId="0" 
+		seqImage="" 
+	/>
+
+<!--	<OpenCVViewer 
+		name="viewer" 
+		image="@DYNBFFE.image"
+		corners="@DYNBFFE.corners"
+	/>-->
+
+
+</Node>

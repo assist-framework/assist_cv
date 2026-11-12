@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<Node gravity="0 0 0" dt="0.01" >
+	<RequiredPlugin pluginName="OpenCVPlugin" />
+<!-- 	<RequiredPlugin pluginName="SofaPortPlugin"/> -->
+	
+	<OpenCVScheduler  streamer="@video" listening="true" />
+	
+	<OpenCVVideoStreamer name="video" filename="../data/testvideo.mp4" imageId="420"/>
+	<OpenCVViewer name="viewer" image="@video.image" />
+	
+<!-- 	<OpenCVCannyFilter name="canny" in="@video.image" />  -->
+<!-- 	<OpenCVViewer name="viewer" image="@canny.out" /> -->
+
+</Node>

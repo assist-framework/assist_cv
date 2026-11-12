@@ -1,0 +1,108 @@
+<?xml version="1.0"?>
+
+<Node name="root" dt="0.001" gravity="0 0 0">
+    <RequiredPlugin pluginName="OpenCVPlugin"/>
+    <RequiredPlugin pluginName="RegistrationConstraint"/>
+    <RequiredPlugin pluginName="CollisionAlgorithm"/>
+    <RequiredPlugin pluginName="ConstraintGeometry"/>
+    <RequiredPlugin pluginName="SofaScheduler"/>
+    <RequiredPlugin pluginName="NeedleConstraint"/>
+    <RequiredPlugin
+            pluginName='SofaConstraint'/> <!-- Needed to use components [FreeMotionAnimationLoop, GenericConstraintSolver, LinearSolverConstraintCorrection, ]-->
+    <RequiredPlugin pluginName='SofaGeneralSimpleFem'/> <!-- Needed to use components [BeamFEMForceField, ]-->
+    <RequiredPlugin pluginName='SofaImplicitOdeSolver'/> <!-- Needed to use components [EulerImplicitSolver, ]-->
+    <RequiredPlugin
+            pluginName='SofaMiscMapping'/> <!-- Needed to use components [BeamLinearMapping, TubularMapping, ]-->
+    <RequiredPlugin pluginName='SofaOpenglVisual'/> <!-- Needed to use components [OglModel, ]-->
+    <RequiredPlugin pluginName='SofaTopologyMapping'/> <!-- Needed to use components [Edge2QuadTopologicalMapping, ]-->
+    <RequiredPlugin pluginName='ConectPlugin'/>
+    <RequiredPlugin pluginName='SperryPlugin'/>
+
+    <VisualStyle displayFlags="showVisualModels"/>
+    <FreeMotionAnimationLoop/>
+    <GenericConstraintSolver tolerance="0.0001" maxIt="5000" printLog="false"/>
+
+    <Sequencer frequency="50"/>
+
+    <VecVec3dReader name="3d_positions" filename="data/exp/trial1/3d_positions.txt"/>
+    <Vec3dStreamer name="point_plot" position="@3d_positions.position" draw="true" drawScale="0.01"
+                   drawColor="0.0 1.0 0.0 1.0"/>
+
+    <SwapBool name="switch_camera1" key="1" output="true"/>
+    <SwapBool name="switch_camera2" key="1" output="false"/>
+
+    <SwapBool name="switch_cpos_temp" key="2" output="true"/>
+    <SwapBooleanAnd name="switch_cpos_1" input1="@switch_camera1.output" input2="@switch_cpos_temp.output"/>
+    <SwapBooleanAnd name="switch_cpos_2" input1="@switch_camera2.output" input2="@switch_cpos_temp.output"/>
+
+    <GenericScheduler name="scheduler"/>
+    <Node name="Camera1">
+        <OpenCVPngStreamer name="stream" filename="data/exp/trial1/image1.png" scheduler="@/scheduler.scheduler"/>
+        <OpenCVProjectionComposite name="proj"
+                                   intrinsicMatrix="1006.2111100254994 0.0 645.7290816161319 1006.2111100254994 358.7257526352566"
+                                   extrinsicMatrix='1.0198 -0.549768 0.785006 0.793809 0.47925 -0.15102 -0.342607'/>
+        <OpenCVUndistortFilter name="undistort" in="@stream.image"
+                               projectionMatrix="@proj.projectionMatrix"
+                               distortionCoefficients="-3.5357651733189015 -12.257177326535967 0.002335904860759323 0.0032785125029843407
+                                                   136.68436883037407 -3.5607565903887877 -12.351279515661387 136.53984698969347
+                                                   0.0 0.0 0.0 0.0 0.0 0.0"/>
+        <OpenCVProjectionToCorners name="mvc" projectionMatrix="@proj.projectionMatrix" resolution="@stream.resolution"
+                                   drawCamera="@/switch_camera1.output" depth="1.1"/>
+        <OpenCVProjectivePointSelector name="point_selector" image="@undistort.out"
+                                       activated="@../switch_camera1.output"
+                                       corners="@mvc.corners" drawIndices="false"
+                                       pointsFile="data/exp/trial1/triangulation_points1.txt"/>
+    </Node>
+    <Node name="Camera2" activated="true">
+        <OpenCVPngStreamer name="stream" filename="data/exp/trial1/image2.png" scheduler="@/scheduler.scheduler"/>
+        <OpenCVProjectionComposite name="proj"
+                                   intrinsicMatrix="940.1396103608577 0.0 551.2337507103035 940.1396103608577 458.8072931736514"
+                                   extrinsicMatrix='0.963536 0.160218 0.700664 0.419631 0.834274 -0.325468 -0.148214'/>
+        />
+        <OpenCVUndistortFilter name="undistort" in="@stream.image"
+                               projectionMatrix="@proj.projectionMatrix"
+                               distortionCoefficients="-0.01566283295081691 0.13290029798986402 0.014566406425563666 -0.029520131165648767
+                                                   -0.1480197458004949 0.027764365060914405 -0.10785052788898462 0.1583811491606521
+                                                   0.0 0.0 0.0 0.0 0.0 0.0"/>
+        <OpenCVProjectionToCorners name="mvc" projectionMatrix="@proj.projectionMatrix" resolution="@stream.resolution"
+                                   drawCamera="@/switch_camera2.output" depth="1.1"/>
+        <OpenCVProjectivePointSelector name="point_selector" image="@undistort.out"
+                                       activated="@../switch_camera2.output"
+                                       corners="@mvc.corners" drawIndices="false"
+                                       pointsFile="data/exp/trial1/triangulation_points2.txt"/>
+    </Node>
+
+    <OpenCVFindFundamentalMatrix name="fundamentalMatrix"
+                                 cam1_points="@Camera1/saved_points.markers"
+                                 cam2_points="@Camera2/saved_points.markers"/>
+
+    <OpenCVStereoCalibrator name="stereo"
+                            obj_points="@3d_positions.position"
+                            cam1_points="@Camera1/saved_points.markers"
+                            cam2_points="@Camera2/saved_points.markers"
+                            cam1_intrinsicMatrix="@Camera1/proj.intrinsicMatrix"
+                            cam2_intrinsicMatrix="@Camera2/proj.intrinsicMatrix"
+                            cam1_distortionCoefficients="@Camera1/undistort.distortionCoefficients"
+                            cam2_distortionCoefficients="@Camera2/undistort.distortionCoefficients"
+                            resolution="@Camera1/stream.resolution"
+    />
+
+    <OpenCVViewer image="@Camera1/undistort.out" corners="@Camera1/mvc.corners"
+                  activated="@switch_camera1.output"/>
+    <OpenCVCameraPositioner name="cpos" projectionMatrix="@Camera1/proj.projectionMatrix"
+                            resolution="@Camera1/mvc.resolution" drawzNear="0.5" drawzFar="2"
+                            activated='@switch_cpos_1.output'/>
+
+    <OpenCVViewer image="@Camera2/undistort.out" corners="@Camera2/mvc.corners" activated='@switch_camera2.output'/>
+    <OpenCVCameraPositioner name="cpos" projectionMatrix="@Camera2/proj.projectionMatrix"
+                            resolution="@Camera2/mvc.resolution" drawzNear="0.5" drawzFar="2"
+                            activated='@switch_cpos_2.output'/>
+
+    <OpenCV2D3DTriangulation name="triangulation"
+                             cam1_points="@Camera1/point_selector.markers"
+                             cam2_points="@Camera2/point_selector.markers"
+                             projectionMatrix1="@Camera1/proj.projectionMatrix"
+                             projectionMatrix2="@Camera2/proj.projectionMatrix"
+                             drawRadius="0.0038"/>
+</Node>
+

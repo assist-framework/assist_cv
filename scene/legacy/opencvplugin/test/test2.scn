@@ -1,0 +1,24 @@
+<Node gravity="0 0 0" dt="0.01" >
+	<RequiredPlugin pluginName="OpenCVPlugin" />
+
+	<VisualStyle displayFlags="showVisualModels hideBehaviorModels showCollisionModels hideMappings hideForceFields hideWireframe" />
+	
+
+
+        <OpenCVPngStreamer name="streamer" filename="/home/bounoua/dev/plugins/Conect/ConectPlugin/scenes/Paris12022018/01/exportImage.png" />
+
+
+        <OpenCVProjectiveCalibrator listening="1" name="calibrator" streamer="streamer" mode="0"
+        projectionMatrix="[275.376 -304.423 586.084 204.644,-481.461 -472.057 112.061 278.161,0.37767 -0.919495 -0.109058 0.748365]"
+        drawzNear="0.001" drawzFar="3" />
+
+
+<!--        <MechanicalObject position="@calib1.pos3d" />
+
+	<Sphere radius="0.002" />
+	
+        <OglViewport screenPosition="0 0" screenSize="320 256" cameraRigid="@calib1.camera" fovy="@calib1.fovy" swapMainView="false" zNear="0.001" zFar="3" />-->
+	
+<!-- 	<OglViewport screenPosition="0 0" screenSize="320 256" cameraRigid="-0.417427 0.114337 -0.219546 -0.00191849 0.86281 0.00179554 -0.505522" fovy="50" swapMainView="false" zNear="0.00173343" zFar="1.94083" /> -->
+</Node>
+

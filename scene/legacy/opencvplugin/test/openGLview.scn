@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<Node gravity="0 0 0" dt="0.01" >
+        <RequiredPlugin pluginName="OpenCVPlugin" />
+        <RequiredPlugin name="NetworkPluin" pluginName="networkplugin" />
+        <RequiredPlugin pluginName="OptiTrackPlugin" />
+        <RequiredPlugin pluginName="ConectToRobotPlugin" />
+        <RequiredPlugin pluginName="ConstraintGeometry" />
+        <RequiredPlugin pluginName="NeedleConstraint" />
+        <RequiredPlugin pluginName="ConectPlugin" />
+        <RequiredPlugin pluginName="SofaCUDA" />
+        <RequiredPlugin pluginName="SofaCUDADev" />
+        <RequiredPlugin pluginName="SofaAsyncSolvers" />
+        <RequiredPlugin pluginName="SofaCUDASolvers" />
+        <RequiredPlugin pluginName="RegistrationConstraint" />
+        <RequiredPlugin pluginName="CollisionAlgorithm" />
+        <RequiredPlugin pluginName="SperryPlugin" />
+        <RequiredPlugin pluginName='SofaExporter'/> <!-- Needed to use components [MeshExporter, ]-->
+        <RequiredPlugin pluginName='SofaPreconditioner'/> <!-- Needed to use components [ShewchukPCGLinearSolver, ]-->
+        <RequiredPlugin pluginName='SofaSparseSolver'/> <!-- Needed to use components [SparseLUSolver, ]-->
+        <RequiredPlugin pluginName='SofaOpenglVisual'/> <!-- Needed to use components [OglModel, ]-->
+
+        <VisualStyle displayFlags="showVisualModels hideBehaviorModels showCollisionModels hideMappings hideForceFields hideWireframe" />
+
+
+        <ConnectToOptiTrack name="motiveData" drawScale="0" scale="1"/>
+
+<!--        <OpenCVFlipRigid name="flip" rigidInput="@motiveData.trackedRigidMarkers" flipZ="1" />-->
+
+<!--        <OpenCVPngStreamer name='pngstream' filename="/home/sperry/Pictures/test.png" />
+
+        <OpenCVViewer name="viewer" image="@pngstream.image" />-->
+
+        <OpenCVFileExporter name ="exporter" filename="/home/sperry/dev/sources/sofaProject/opencvplugin/scenes/test/positions.txt" position="@motiveData.trackedMarkers"/>
+
+        <OpenCVScheduler name="scheduler" />
+
+        <OpenCVDefaultModelMatrix name="dm" resolution="800 600"/>
+<!--        <OpenCVModelViewComposite name="mv" model="@dm.model" view="@flip.rigidOutput"/>-->
+        <OpenCVModelViewComposite name="mv" model="@dm.model" view="@motiveData.trackedRigidMarkers"/>
+        <OpenModelViewToCorners name="mvc" modelView="@mv.modelView" resolution="800 600"/>
+
+<!--        <OpenCVClickScheduler name="mouse" scheduler="scheduler" />
+        <OpenCVPNGExporter image="@pngstream.image" scheduler="@mouse.scheduler" filename="/home/sperry/dev/sources/sofaProject/opencvplugin/scenes/test/img"/>-->
+
+        <OpenCVViewer name="viewer" corners="@mvc.corners" />
+
+        <OpenCVCameraPositioner name="cpos" modelView="@mvc.modelView" resolution="800 600" activated="False"/>
+
+<!--        <MechanicalObject position="0 0 0" />
+        <Sphere color="0 0 1" radius="0.1" />-->
+
+
+<!--        <Node name="markers" >
+                <FilterWithin name="fw" threshold="1.5" input="@../motiveData.trackedMarkers" />
+                <PointSetTopologyContainer name="Container" position="@fw.output"/>
+                <PointSetTopologyModifier name="Modifier" />
+                <MechanicalObject template="Vec3d" name="MO" />
+                <PointGeometry name="markers" drawRadius="0"/>
+                <EngineToTopology name="pointsTopo" position="@fw.output" />
+                <SphereModel radius="0.01" color="1 0 1 1" />
+        </Node>-->
+
+
+</Node>
+
+
+
+
