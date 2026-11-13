@@ -9,7 +9,7 @@
     assist_cv, assist_image
 @assist:
     CalibrationImage : OpenCVImageFileSource
-        .filename = ../../assets/recovered/calib00.PNG
+        .filename = dev/image/assist_cimg/scenes/legacy/assets/recovered/calib00.PNG
 
     RecordedCameraPose : OpenCVRecordedExtrinsicCalibration
         .intrinsic = 1165.064 1162.51 619.59 360.79

@@ -1,26 +1,21 @@
 // Native replay of historical intrinsecCalib.scn.
 // The original scene calibrated a live camera with an 8x6 inner-corner
 // checkerboard, 24 mm square spacing, and a manually triggered capture.
-// The recorded camera views are not available in this repository.
-// Until they are supplied, this scene reports missing measurements and
-// leaves newly calibrated cameraMatrix and distortion outputs empty.
-// The historical intrinsic and distortion values are only initial guesses,
-// NOT newly verified calibration measurements.
-// The archived recovered-image directory contains calib00.PNG, which does
-// not show a detectable 8x6 checkerboard. We use this existing file to
-// resolve the scene-relative directory through core::Filename; it is
-// inspected only to report
-// the missing observations; it must not be counted as a calibrated view.
-// When real captures become available, configure imageDirectory with a
-// series of at least three distinct 8x6 checkerboard images at differing
-// orientations.
+// Eleven real historical PNG captures are available in the original rayan
+// dataset. Their image resolutions differ, so they cannot be used together
+// as if they shared one camera intrinsic matrix and crop configuration.
+// The native calibration must reject this mixed-resolution input rather
+// than invent a common pixel coordinate system or claim a valid result.
+// Historical intrinsic and distortion values remain initial guesses only.
+// A new calibrated result requires at least three compatible real views
+// sharing a documented image coordinate system and detector resolution.
 // Original interactive version: intrinsecCalib.scn.
 
 @plugins:
     assist_cv
 @assist:
     IntrinsicCalibration : OpenCVRecordedIntrinsicCalibration
-        .imageDirectory = ../../assets/recovered/calib00.PNG
+        .imageDirectory = sofa/opencvplugin/scenes/calibration/data/rayan
         .patternWidth = 8
         .patternHeight = 6
         .squareSize = 0.024

@@ -9,12 +9,12 @@
     SegmentationFrame : BufferImageData
     SegmentationTransform : ImageTransform
     SegmentationMRI : GdcmDicomStreamer
-        .filename = ../../../../../../../../simulation/assist_pelvicregistration/scenes/T005/data/outline_dcm
+        .filename = dev/simulation/assist_pelvicregistration/scenes/T005/data/outline_dcm
         .imageOut ~ SegmentationFrame
         .transform ~ SegmentationTransform
 
     VaginaPixels : OpenCVFileTracker
-        .filename = ../../../../../../../../simulation/assist_pelvicregistration/scenes/T005/data/pt_vagina.txt
+        .filename = dev/simulation/assist_pelvicregistration/scenes/T005/data/pt_vagina.txt
         .imageId = 0
     VaginaContour3D : OpenCV2D3DConverter
         .input ~ VaginaPixels.out
@@ -43,7 +43,7 @@
         .transform ~ SegmentationTransform
 
     RectumPixels : OpenCVFileTracker
-        .filename = ../../../../../../../../simulation/assist_pelvicregistration/scenes/T005/data/pt_rectum.txt
+        .filename = dev/simulation/assist_pelvicregistration/scenes/T005/data/pt_rectum.txt
         .imageId = 0
     RectumContour3D : OpenCV2D3DConverter
         .input ~ RectumPixels.out
@@ -54,7 +54,7 @@
     VolumeFrame : BufferImageData
     VolumeTransform : ImageTransform
     VolumeMRI : GdcmDicomStreamer
-        .filename = ../../../../../../../../simulation/assist_pelvicregistration/scenes/T005/data/outline_dcm
+        .filename = dev/simulation/assist_pelvicregistration/scenes/T005/data/outline_dcm
         .load_volume = 1
         .imageOut ~ VolumeFrame
         .transform ~ VolumeTransform

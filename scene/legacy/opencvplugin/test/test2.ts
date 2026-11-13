@@ -7,10 +7,10 @@
 //  0.37767 -0.919495 -0.109058 0.748365].
 // OpenCVHistoricalProjectivePNG owns this immutable historical default,
 // publishes the genuine projection and decodes the image only if it exists.
-// The original file path is retained as provenance. This machine does not
-// have the PNG: no synthetic pixels, inferred resolution or recalibrated
-// projection may be produced. Historical interactive calibrator mode=0,
-// listening=1 is not ported; report WARN rather than claiming equivalence.
+// The original PNG is archived under assist_assets. Load these actual pixels
+// while preserving the historical measured projection coefficients unchanged.
+// The original absolute file location is retained below as provenance only;
+// historical interactive calibrator mode=0, listening=1 is not reconstructed.
 // Original draw clipping: zNear=0.001, zFar=3.
 // The alternative viewport and geometry were commented out in test2.scn,
 // so they are not active elements of the migrated scene.
@@ -21,7 +21,7 @@
 
 @assist:
     OriginalPNG : OpenCVHistoricalProjectivePNG
-        .originalFilename = /home/bounoua/dev/plugins/Conect/ConectPlugin/scenes/Paris12022018/01/exportImage.png
+        .originalFilename = dev/lib/assist_assets/assets/Projects/Conect/legacy/ConectPlugin/scenes/Paris12022018/01/exportImage.png
         .zNear = 0.001
         .zFar = 3
 

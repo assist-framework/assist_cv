@@ -15,22 +15,22 @@
     assist_cv, assist_image
 @assist:
     Camera1Frame : OpenCVImageFileSource
-        .filename = data/exp/trial1/image1.png
+        .filename = sofa/opencvplugin/scenes/calibration/data/exp/trial1/image1.png
 
     Camera2Frame : OpenCVImageFileSource
-        .filename = data/exp/trial1/image2.png
+        .filename = sofa/opencvplugin/scenes/calibration/data/exp/trial1/image2.png
 
     Camera1Selection : OpenCVRecordedPointSelection
-        .imageFile = data/exp/trial1/image1.png
-        .positionsFile = data/exp/trial1/3d_positions.txt
+        .imageFile = sofa/opencvplugin/scenes/calibration/data/exp/trial1/image1.png
+        .positionsFile = sofa/opencvplugin/scenes/calibration/data/exp/trial1/3d_positions.txt
         .pointsFile = image1_points.txt
         .intrinsic = 1006.2111100254994 1006.2111100254994 645.7290816161319 358.7257526352566
         .distortion = -3.5357651733189015 -12.257177326535967 0.002335904860759323 0.0032785125029843407 136.68436883037407 -3.5607565903887877 -12.351279515661387 136.53984698969347 0.0 0.0 0.0 0.0 0.0 0.0
         .priorExtrinsic = 1.0198 -0.549768 0.785006 0.793809 0.47925 -0.15102 -0.342607
 
     Camera2Selection : OpenCVRecordedPointSelection
-        .imageFile = data/exp/trial1/image2.png
-        .positionsFile = data/exp/trial1/3d_positions.txt
+        .imageFile = sofa/opencvplugin/scenes/calibration/data/exp/trial1/image2.png
+        .positionsFile = sofa/opencvplugin/scenes/calibration/data/exp/trial1/3d_positions.txt
         .pointsFile = image1_points.txt
         .intrinsic = 940.1396103608577 940.1396103608577 551.2337507103035 458.8072931736514
         .distortion = -0.01566283295081691 0.13290029798986402 0.014566406425563666 -0.029520131165648767 -0.1480197458004949 0.027764365060914405 -0.10785052788898462 0.1583811491606521 0.0 0.0 0.0 0.0 0.0 0.0

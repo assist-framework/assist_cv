@@ -9,7 +9,7 @@
     ValidationVolume : BufferImageData
     ValidationTransform : ImageTransform
     ValidationDICOM : GdcmDicomStreamer
-        .filename = ../../../../../../../simulation/assist_pelvicregistration/scenes/T005/data/validation_dcm
+        .filename = dev/simulation/assist_pelvicregistration/scenes/T005/data/validation_dcm
         .load_volume = 1
         .imageOut ~ ValidationVolume
         .transform ~ ValidationTransform
