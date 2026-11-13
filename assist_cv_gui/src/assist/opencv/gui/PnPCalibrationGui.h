@@ -712,7 +712,7 @@ public:
         if(visual::comboSelection(names,selected,title)) {
             if (selected == 0) {
                 auto entry = core::NodeClassEntry<TYPE>::create_node_entry("Camera created dynamically");
-                auto node = core::ObjectFactory::create(&entry);
+                auto node = core::ObjectFactoryBase::create(&entry);
                 if (auto obj = std::dynamic_pointer_cast<TYPE>(node)) {
                     core::RootContext::getRootContext()->moveNode(obj);
                     selection = obj;
