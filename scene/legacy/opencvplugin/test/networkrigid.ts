@@ -16,8 +16,7 @@
 // before enabling PnP, model-view transforms or camera-pose publishing.
 
 @plugins:
-    assist_optitrack, assist_cv
-
+    assist_optitrack, assist_cv, assist_tcpip
 @assist:
     Clock : RTScheduler
         .ellapsed = 50
