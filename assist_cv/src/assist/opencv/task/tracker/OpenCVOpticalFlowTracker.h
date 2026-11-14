@@ -56,7 +56,7 @@ public:
         // Outputs are optional consumers; only actual inputs are required.
         addRequirementsConnected({&d_in,&d_initImage,&d_currImage});
         addRequirementsDataValid({&d_in});
-        addInputModification({&d_in,&d_initImage,&d_currImage,&p_opticalsize,&p_opticallevel,&p_opticaliter});
+        addInputModification({&d_in,&d_initImage,&d_currImage,&p_opticalsize,&p_opticallevel,&p_opticaliter,&p_draw_features_out});
 	}
 
     ~OpenCVOpticalFlowTracker() override {
@@ -74,6 +74,7 @@ public:
         unregisterParam(p_opticalsize);
         unregisterParam(p_opticallevel);
         unregisterParam(p_opticaliter);
+        unregisterParam(p_draw_features_out);
     }
 
     void callback_curr_image() {
@@ -181,14 +182,19 @@ public:
             criteria
         );
 
-        // Publish valid subpixel positions through a native data output.
+        // Use the same successful tracks for the typed positions and overlay.
+        // Failed Lucas-Kanade estimates must not be displayed as valid markers.
+        cv::vector<cv::Point2f> valid_features;
+        valid_features.reserve(features_out.size());
         {
             auto& tracked = d_trackedPoints.beginEdit();
             tracked.clear();
             tracked.reserve(features_out.size());
             for (std::size_t i = 0; i < features_out.size(); ++i) {
-                if (i < status.size() && status[i])
+                if (i < status.size() && status[i]) {
                     tracked.push_back(Vec2d(features_out[i].x, features_out[i].y));
+                    valid_features.push_back(features_out[i]);
+                }
             }
             d_trackedPoints.endEdit();
         }
@@ -208,7 +214,8 @@ public:
             cv::Mat currentImage;
             m_curr_image.copyTo(currentImage);
             outImg.asCVMat() = 255 - currentImage;
-            drawRectangle(outImg, features_out, 20);
+            if (p_draw_features_out.getValue())
+                drawRectangle(outImg, valid_features, 20);
             d_outImage.endEdit();
         }
     }

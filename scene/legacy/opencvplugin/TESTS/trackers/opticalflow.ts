@@ -40,24 +40,29 @@
         .input ~ Contours.out
         .distpoint = 10
 
+    // The tracker writes its annotated frame through a DataLinkOut.
+    // Give that output a native writable OpenCVImageData destination instead
+    // of incorrectly connecting an output link directly to a renderer input.
+    TrackedOverlay : OpenCVImageData
+
     OpticalFlow : OpenCVOpticalFlowTracker
         .imagePrev ~ ReferenceColor.out
         .imageCurr ~ CurrentColor.out
         .in ~ Clusters.out
+        .outImage ~ TrackedOverlay.value
         .winsize = 16 16
         .iter = 30
         .level = 10
+        .draw_pts = true
 
     DisplayPlane : ImagePlaneCorners
         .center = 0 0 0
         .size = 1 1
         .orientation = 0 0 0 1
 
-    // Preview the filtered current frame through its compatible DataOut.
-    // OpticalFlow.outImage is a DataLinkOut and cannot directly feed
-    // TextureRendering.inputImage; its tracking-overlay visualization
-    // requires an explicit compatible output adapter.
-    CurrentFramePreview : TextureRendering
-        .inputImage ~ CurrentColor.out
+    // Preview the actual image annotated by the optical-flow tracker.
+    // Historical tracking parameters and point-flow links remain intact.
+    TrackedFramePreview : TextureRendering
+        .inputImage ~ TrackedOverlay.value
         .corners ~ DisplayPlane.corners
         .bgr = true
