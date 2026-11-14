@@ -1,9 +1,11 @@
 // Native migration of the historical biological-marker optical-flow scene.
-// The original /home/omar recording and projective-camera calibration are
-// unavailable. This reproducible functional demo uses a video and a separate
-// first-frame reference stored exclusively in assist_assets.
-// The 2D-to-3D conversion uses a default image coordinate transform and must
-// not be interpreted as the original experiment's calibrated 3D geometry.
+// The original /home/omar recording is unavailable. This reproducible demo
+// uses a video and separate first-frame reference stored in assist_assets.
+// The original .scn DOES contain an explicit 3x4 projection matrix. Preserve
+// its coefficients in the native projective camera, but do not imply that the
+// independent demonstration video was acquired with that calibrated camera.
+// The 2D-to-3D conversion still uses an uncalibrated image transform: it must
+// not be interpreted as the original experiment's reconstructed 3D geometry.
 
 @plugins:
     assist_cv, assist_image
@@ -49,8 +51,17 @@
         .level = 3
         .draw_pts = true
 
-    // The historical projector calibration is not bundled with this scene.
-    // This keeps the conversion stage wired without fabricating patient poses.
+    // Original OpenCVProjectiveViewer.projectionMatrix from bioMarker_tracking.scn.
+    // Preserve the historical numerical camera coefficients and near/far
+    // clipping independently of the substituted video and 3D transform.
+    HistoricalProjectiveCamera : ProjectiveSceneCamera
+        .projectionAtLoad = -564.503 -412.022 153.539 357.49 -56.4545 -330.925 -595.4 271.677 0.178964 -0.976198 0.122514 0.846253
+        .resolution ~ Video.resolution
+        .zNear = 0.001
+        .zFar = 100
+
+    // No original measured correspondence between the demo image and camera
+    // has been established. Keep this conversion explicitly uncalibrated.
     ImageCoordinates : ImageTransform
     MarkerPositions3D : OpenCV2D3DConverter
         .input ~ MarkerOpticalFlow.trackedPoints
