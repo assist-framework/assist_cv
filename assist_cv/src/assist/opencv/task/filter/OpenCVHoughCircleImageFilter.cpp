@@ -19,6 +19,16 @@ OpenCVHoughCircleImageFilter::OpenCVHoughCircleImageFilter()
                           &p_minradius, &p_maxradius});
 }
 
+OpenCVHoughCircleImageFilter::~OpenCVHoughCircleImageFilter()
+{
+    auto& policy = get_modification_policy();
+    policy.delInput(&p_distpoint);
+    policy.delInput(&p_cany);
+    policy.delInput(&p_center);
+    policy.delInput(&p_minradius);
+    policy.delInput(&p_maxradius);
+}
+
 void OpenCVHoughCircleImageFilter::apply(const cv::Mat& input, cv::Mat& output)
 {
     if (input.empty()) {
@@ -77,6 +87,18 @@ OpenCVBlobImageFilter::OpenCVBlobImageFilter()
     addInputModification({&p_filterByArea, &p_minArea, &p_maxArea,
                           &p_minDistBetweenBlobs, &p_filterByConvexity,
                           &p_minConvexity, &p_maxConvexity});
+}
+
+OpenCVBlobImageFilter::~OpenCVBlobImageFilter()
+{
+    auto& policy = get_modification_policy();
+    policy.delInput(&p_filterByArea);
+    policy.delInput(&p_minArea);
+    policy.delInput(&p_maxArea);
+    policy.delInput(&p_minDistBetweenBlobs);
+    policy.delInput(&p_filterByConvexity);
+    policy.delInput(&p_minConvexity);
+    policy.delInput(&p_maxConvexity);
 }
 
 void OpenCVBlobImageFilter::apply(const cv::Mat& input, cv::Mat& output)

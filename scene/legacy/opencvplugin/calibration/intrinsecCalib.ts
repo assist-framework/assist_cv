@@ -2,7 +2,9 @@
 // The original scene calibrated a live camera with an 8x6 inner-corner
 // checkerboard, 24 mm square spacing, and a manually triggered capture.
 // Eleven real historical PNG captures are available in the original rayan
-// dataset. Their image resolutions differ, so they cannot be used together
+// dataset. The native Filename parameter must point at an existing file
+// within this directory as its anchor; a bare directory resolves as empty.
+// Their image resolutions differ, so they cannot be used together
 // as if they shared one camera intrinsic matrix and crop configuration.
 // The native calibration must reject this mixed-resolution input rather
 // than invent a common pixel coordinate system or claim a valid result.
@@ -15,7 +17,7 @@
     assist_cv
 @assist:
     IntrinsicCalibration : OpenCVRecordedIntrinsicCalibration
-        .imageDirectory = sofa/opencvplugin/scenes/calibration/data/rayan
+        .imageDirectory = sofa/opencvplugin/scenes/calibration/data/rayan/calib00.PNG
         .patternWidth = 8
         .patternHeight = 6
         .squareSize = 0.024

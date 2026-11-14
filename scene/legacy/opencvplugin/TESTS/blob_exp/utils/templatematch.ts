@@ -14,7 +14,10 @@
         .in ~ Video.image
         .threshold = 0.001
         .nmatches = 5
-        .templates = /home/omar/projects/opencvplugin/scenes/TESTS/blob_exp/template
+        // Portable demo templates: a crop of the bundled filter-demo first frame.
+        // The historical template collection is unavailable, so the original
+        // experiment's marker recognition must not be inferred from this test.
+        .templates = Assets/OpenCV/templates
 
     MatchesVideo : OpenCVVideoFileExport
         .filename = ./markers0.mov

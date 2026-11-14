@@ -1,5 +1,6 @@
 #include "OpenCV2D3DCalibrator.h"
 #include <assist/core/ObjectFactory.h>
+#include <assist/core/helper/FileRepository.h>
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -799,7 +800,13 @@ OpenCVHistoricalProjectivePNG::~OpenCVHistoricalProjectivePNG() {
 
 void OpenCVHistoricalProjectivePNG::execute() {
     d_projection.setValue(p_projection.getValue());
-    const std::string path = p_originalFilename.getValue();
+    const std::string requested = p_originalFilename.getValue();
+    // A scene's writable cwd is isolated under build/ during headless tests.
+    // Original images are read-only assets; resolve their source-relative
+    // paths through the same FileRepository as Filename-based image inputs.
+    const std::string path = requested.empty()
+        ? std::string()
+        : core::helper::FileRepository::getFullPath(requested);
     cv::Mat decoded;
     if (!path.empty()) {
         std::error_code ec;
@@ -827,7 +834,10 @@ void OpenCVHistoricalProjectivePNG::execute() {
               << " resolution=" << (available ? decoded.cols : 0)
               << 'x' << (available ? decoded.rows : 0) << std::endl;
     if (!available)
-        std::cerr << "[PROJECTIVE_PNG] original exportImage.png is unavailable; the historical calibrated projection is preserved, but its image overlay cannot be reconstructed without the original pixels" << std::endl;
+        std::cerr << "[PROJECTIVE_PNG] cannot decode original experiment image: "
+                  << requested << " (resolved: " << path << "); historical "
+                  << "projection is preserved, but image overlay is unavailable"
+                  << std::endl;
 }
 
 int OpenCVHistoricalProjectivePNGRegistration =

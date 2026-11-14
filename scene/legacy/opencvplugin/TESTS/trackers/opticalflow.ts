@@ -1,7 +1,8 @@
-// Track optical flow between an experimental PNG reference and a recorded video.
-// Migrated from the historical SOFA OpenCVPlugin components to native Assist tasks.
-// Original input files are intentionally preserved; neither is bundled in assist_assets.
-// The experiment requires these inputs to be restored for functional verification.
+// Track optical flow between a reference PNG and a recorded video.
+// Migrated from historical SOFA OpenCVPlugin components to native Assist tasks.
+// The original experiment's streamer1.avi and viewer1.png are unavailable.
+// Reuse the bundled synthetic demonstration video and its first-frame image.
+// This validates the native graph without reproducing historical measurements.
 
 @plugins:
     assist_cv, assist_image
@@ -10,11 +11,11 @@
         .ellapsed = 40
 
     Video : OpenCVVideoStreamer
-        .Filename = /home/omar/projects/opencvplugin/scenes/TESTS/trackers/streamer1.avi
+        .Filename = Assets/OpenCV/filter-demo.mp4
         .scheduler ~ Clock.signal
 
     Reference : OpenCVImageFileSource
-        .filename = /home/omar/projects/opencvplugin/scenes/TESTS/trackers/viewer1.png
+        .filename = Assets/OpenCV/filter-demo-first-frame.png
 
     ReferenceColor : OpenCVColorFilter
         .in ~ Reference.image

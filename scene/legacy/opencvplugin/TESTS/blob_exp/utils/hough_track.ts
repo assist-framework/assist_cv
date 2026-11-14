@@ -1,7 +1,9 @@
 // Detect circular image features in recorded video using the native OpenCV pipeline.
 // Gaussian smoothing, convolution, thresholding and Hough circle detection feed
-// both a texture preview and a video exporter. The original recording is required
-// to verify the historical tracking results and is currently unavailable.
+// both a texture preview and a video exporter. The original IMG_9976.MOV is
+// unavailable; use the portable, shared demo recording for load/graph tests.
+// Results from that recording are not a substitute for historical tracking
+// measurements, which require the original experimental video.
 
 @plugins:
     assist_cv, assist_image
@@ -11,7 +13,7 @@
         .ellapsed = 40
 
     Video : OpenCVVideoStreamer
-        .Filename = /home/omar/projects/opencvplugin/scenes/TESTS/blob_exp/IMG_9976.MOV
+        .Filename = Assets/OpenCV/filter-demo.mp4
         .scheduler ~ Clock.signal
 
     conv0 : OpenCVGaussianFilter

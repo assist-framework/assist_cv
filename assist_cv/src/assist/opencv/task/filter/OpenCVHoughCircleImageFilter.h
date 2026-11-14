@@ -29,6 +29,7 @@ public:
     core::DataOut<std::vector<Vec2i>> d_centers;
 
     OpenCVHoughCircleImageFilter();
+    ~OpenCVHoughCircleImageFilter() override;
 
 protected:
     void apply(const cv::Mat& imageFrom, cv::Mat& imageDest) override;
@@ -51,6 +52,7 @@ public:
     core::DataOut<std::vector<Vec2i>> d_centers;
 
     OpenCVBlobImageFilter();
+    ~OpenCVBlobImageFilter() override;
 
 protected:
     void apply(const cv::Mat& input, cv::Mat& output) override;

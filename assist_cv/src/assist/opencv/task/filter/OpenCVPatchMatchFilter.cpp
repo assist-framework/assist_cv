@@ -1,5 +1,6 @@
 #include <assist/opencv/task/filter/OpenCVPatchMatchFilter.h>
 #include <assist/core/ObjectFactory.h>
+#include <assist/core/helper/FileRepository.h>
 
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
@@ -50,18 +51,24 @@ OpenCVPatchMatchFilter::~OpenCVPatchMatchFilter() {
 }
 
 void OpenCVPatchMatchFilter::reloadTemplatesIfNeeded() {
-    const std::string directory = p_templates.getValue();
-    if (directory == m_cachedDirectory)
+    // A template collection is a reusable input asset, not a path relative to
+    // the scene's writable working directory. Resolve virtual Assets/... names
+    // through the same repository as Filename-based image sources.
+    const std::string requested = p_templates.getValue();
+    const std::string directory = requested.empty()
+        ? std::string()
+        : core::helper::FileRepository::getFullPath(requested);
+    if (requested == m_cachedDirectory)
         return;
-    m_cachedDirectory = directory;
+    m_cachedDirectory = requested;
     m_templates.clear();
-    if (directory.empty())
+    if (requested.empty())
         return;
     std::error_code ec;
     if (!std::filesystem::is_directory(directory, ec)) {
         // External data restoration is handled separately; no fictitious match.
         std::cerr << "[OpenCVPatchMatchFilter] Missing template directory: "
-                  << directory << "\n";
+                  << requested << "\n";
         return;
     }
     std::vector<std::filesystem::path> candidates;
