@@ -1,25 +1,53 @@
-// Native replay of historical intrinsecCalib.scn.
-// The original scene calibrated a live camera with an 8x6 inner-corner
-// checkerboard, 24 mm square spacing, and a manually triggered capture.
-// Eleven real historical PNG captures are available in the original rayan
-// dataset. The native Filename parameter must point at an existing file
-// within this directory as its anchor; a bare directory resolves as empty.
-// Their image resolutions differ, so they cannot be used together
-// as if they shared one camera intrinsic matrix and crop configuration.
-// The native calibration must reject this mixed-resolution input rather
-// than invent a common pixel coordinate system or claim a valid result.
-// Historical intrinsic and distortion values remain initial guesses only.
-// A new calibrated result requires at least three compatible real views
-// sharing a documented image coordinate system and detector resolution.
-// Original interactive version: intrinsecCalib.scn.
+// Faithful TS wrapper of the historical live intrinsic-calibration scene.
+// It intentionally keeps the camera, button-triggered capture, checkerboard
+// calibration and visual feedback. OpenCVPlugin and OptiTrackPlugin are
+// top-level sofa/ dependencies, so the scene is classified LEGACY.
 
 @plugins:
-    assist_cv
+    assist_sofa, OptiTrackPlugin, OpenCVPlugin, RegistrationConstraint
 @assist:
-    IntrinsicCalibration : OpenCVRecordedIntrinsicCalibration
-        .imageDirectory = sofa/opencvplugin/scenes/calibration/data/rayan/calib00.PNG
-        .patternWidth = 8
-        .patternHeight = 6
-        .squareSize = 0.024
-        .intrinsicGuess = 1165.064 1162.51 619.59 360.79
-        .distortionGuess = 0.1760 -1.4712 -0.0047465 -0.00544 3.1093
+    HistoricalIntrinsicCalibration : SofaRoot
+        @xml [
+            <?xml version="1.0"?>
+
+            <Node name="root" dt="0.01" gravity="0 0 0">
+                <RequiredPlugin pluginName="OptiTrackPlugin"/>
+                <RequiredPlugin pluginName="OpenCVPlugin"/>
+                <RequiredPlugin pluginName="RegistrationConstraint"/>
+
+                <VisualStyle displayFlags="hideCollisionModels"/>
+
+                <ButtonScheduler name="c1" text="Calibrate Intrinsec" visible="true"/>
+
+                <GenericScheduler name="scheduler"/>
+                <OpenCVCameraStreamer name="camera"
+                    scheduler="@scheduler.scheduler"
+                    cameraID="0"/>
+
+                <OpenCVChessboardCalibration name="instrinsic_calib"
+                    image="@camera.image"
+                    scheduler="@c1.scheduler"
+                    squareSize="0.024"
+                    chessboardDimensions="8 6"
+                    intrinsicMatrix="1165.064 0 619.59 1162.51 360.79 0.1760 -1.4712 -0.0047465 -0.00544 3.1093"
+                    scale="1.0"/>
+
+                <OpenCVProjectionComposite name="proj"
+                    intrinsicMatrix="@instrinsic_calib.intrinsicMatrix"/>
+                <OpenCVProjectionToCorners name="mvc"
+                    projectionMatrix="@proj.projectionMatrix"
+                    resolution="@camera.resolution"
+                    drawCamera="true"
+                    depth="0.1"/>
+
+                <OpenCVViewer name="viewer"
+                    image="@camera.image"
+                    corners="@mvc.corners"
+                    drawcolor="1 1 1 1"/>
+                <OpenCVCameraPositioner name="cpos"
+                    projectionMatrix="@proj.projectionMatrix"
+                    resolution="@camera.resolution"
+                    drawzNear="0.0001"
+                    drawzFar="1"/>
+            </Node>
+        ]
