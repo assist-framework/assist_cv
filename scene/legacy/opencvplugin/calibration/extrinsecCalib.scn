@@ -27,7 +27,7 @@
         />
 
         <RegCstCapturePosition name="capture" scheduler="@c2.scheduler" position="@optitrack.trackedMarkers" rigid="@optitrack.trackedRigidMarkers" />
-        <MeshObjLoader name="mloader" filename="extrinsecCalib_00000.obj" />
+        <MeshOBJLoader name="mloader" filename="extrinsecCalib_00000.obj" />
         <RegCstPCARenumber name="pca" modelMarkers="@mloader.position" trackedMarkers="@capture.positionCapture" drawScale="0.0" />
 
         <RegCst2DPointSelector name="2dmarkers" scheduler="@c2.scheduler" image="@camera.image" filename="scenes/AR/extrinsecImages/" />

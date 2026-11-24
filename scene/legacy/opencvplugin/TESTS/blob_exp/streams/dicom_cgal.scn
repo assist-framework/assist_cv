@@ -44,7 +44,7 @@
 		<MechanicalObject name="dofTransformed" />
 		<Sphere />
 
-		<Mesh 
+		<MeshTopology 
 			name="volume" 
 			points="@generator.outputPoints"
 			tetras="@generator.outputTetras" 
