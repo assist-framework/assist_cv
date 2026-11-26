@@ -625,9 +625,9 @@ void OpenCVOptiTrackCalibrationReference::execute(bool reportMissing) {
               << " observed_markers=" << observed
               << " registration=unavailable" << std::endl;
     if (observed == 0)
-        std::cerr << "[OPTITRACK_CALIBRATION] no original OptiTrack acquisition is available in this offline scene; interactive PCA matching and remote capture have not been reproduced" << std::endl;
+        std::cout << "[OPTITRACK_CALIBRATION] no original OptiTrack acquisition is available in this offline scene; interactive PCA matching and remote capture have not been reproduced" << std::endl;
     else
-        std::cerr << "[OPTITRACK_CALIBRATION] observed tracking data are available but interactive PCA matching has not been verified; no registration transform is published" << std::endl;
+        std::cout << "[OPTITRACK_CALIBRATION] observed tracking data are available but interactive PCA matching has not been verified; no registration transform is published" << std::endl;
 }
 
 int OpenCVOptiTrackCalibrationReferenceRegistration =
@@ -668,7 +668,7 @@ void OpenCVNetworkRigidCalibrationStatus::execute(bool reportMissing) {
               << " remote_rigids=" << rigids
               << " camera_frame=" << (hasFrame ? 1 : 0)
               << " matched_2d=0 calibration=unavailable" << std::endl;
-    std::cerr << "[NETWORK_RIGID] original synchronized network marker captures, user-selected 2D points and camera chessboard calibration are unavailable offline; no calibrated pose is published" << std::endl;
+    std::cout << "[NETWORK_RIGID] original synchronized network marker captures, user-selected 2D points and camera chessboard calibration are unavailable offline; no calibrated pose is published" << std::endl;
 }
 
 int OpenCVNetworkRigidCalibrationStatusRegistration =
@@ -714,7 +714,7 @@ void OpenCVTrackedRigidViewStatus::execute(bool reportMissing) {
               << " tracked_rigids=" << count
               << " camera_intrinsics=uncalibrated_display_default" << std::endl;
     if (count == 0)
-        std::cerr << "[OPENGL_VIEW] original OptiTrack rigid pose acquisition is unavailable; no measured camera projection or exported markers can be reconstructed offline" << std::endl;
+        std::cout << "[OPENGL_VIEW] original OptiTrack rigid pose acquisition is unavailable; no measured camera projection or exported markers can be reconstructed offline" << std::endl;
 }
 
 int OpenCVTrackedRigidViewStatusRegistration =
@@ -768,7 +768,7 @@ void OpenCVLiveTrackedViewStatus::execute(bool reportMissing) {
               << " live_view_ready=" << (rigidCount > 0 && validResolution && cameraFrame ? 1 : 0)
               << " static_marker=0.4,-0.3125,1 radius=0.1" << std::endl;
     if (rigidCount == 0 || !validResolution || !cameraFrame)
-        std::cerr << "[STREAM_RIGID] synchronized OptiTrack poses and a real camera image are missing from the offline experiment; live projection and view overlay remain unavailable" << std::endl;
+        std::cout << "[STREAM_RIGID] synchronized OptiTrack poses and a real camera image are missing from the offline experiment; live projection and view overlay remain unavailable" << std::endl;
 }
 
 int OpenCVLiveTrackedViewStatusRegistration =

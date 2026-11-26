@@ -12,8 +12,8 @@ ProjectiveContourImageOverlay::ProjectiveContourImageOverlay()
     , l_projection(_init("projection", "Projection calibrated for the video image"))
     , l_corners(_init("corners", "World-space video image corners"))
     , l_resolution(_init("resolution", "Video image resolution in pixels"))
-    , d_positions(_init(std::vector<Vec3d>{}, "positions", "Contour vertices on the image plane"))
-    , d_edges(_init(std::vector<Vec2u>{}, "edges", "Valid edges in the projected contour"))
+    , d_positions(_init(std::vector<Vec3d>{}, "projected_positions", "Contour vertices on the image plane"))
+    , d_edges(_init(std::vector<Vec2u>{}, "projected_edges", "Valid edges in the projected contour"))
 {
     addInputModification({&l_positions, &l_edges, &l_projection, &l_corners, &l_resolution});
 }
