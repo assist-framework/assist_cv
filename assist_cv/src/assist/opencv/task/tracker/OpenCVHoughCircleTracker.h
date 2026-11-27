@@ -64,7 +64,7 @@ public:
 
     void track(const cv::Mat & imageFrom, std::vector<Vector2> & out) {
         // find the contours in both the loaded image and the canny filtered image
-        if(not imageFrom.empty()){ //In case if you reload a file with this class executing, the first image would be empty and would crash the .flow
+        if(!imageFrom.empty()){ //In case if you reload a file with this class executing, the first image would be empty and would crash the .flow
             cv::Mat imageDest;
             copyToGray(imageFrom,imageDest);
             cv::GaussianBlur(imageDest, imageDest, cv::Size(9, 9), 2, 2);

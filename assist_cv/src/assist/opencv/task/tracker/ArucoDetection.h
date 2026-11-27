@@ -3,12 +3,12 @@
 #include <opencv2/core/version.hpp>
 
 #if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
-#include <opencv2/objdetect/aruco_dictionary.hpp>
+#include <opencv2/objdetect/aruco_detector.hpp>
+#include <opencv2/objdetect/charuco_detector.hpp>
 #else
-#include <opencv2/aruco/dictionary.hpp>
+#include <opencv2/aruco/charuco.hpp>
 #endif
 
-#include <opencv2/aruco/charuco.hpp>
 #include <opencv2/calib3d.hpp>
 #include <opencv2/core/types.hpp>
 #include <assist/core/model/nodes/SimpleTaskNode.h>
@@ -87,21 +87,19 @@ public:
         addRequirementsConnected({&d_inputImage});
         addInputModification({&d_inputImage});
 
-        m_dictionary = cv::makePtr<cv::aruco::Dictionary>(
-            cv::aruco::getPredefinedDictionary(cv::aruco::DICT_6X6_250)
-            );
-
 #if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
-
+        m_dictionary = cv::makePtr<cv::aruco::Dictionary>(
+            cv::aruco::getPredefinedDictionary(cv::aruco::DICT_6X6_250));
         m_charucoBoard = cv::makePtr<cv::aruco::CharucoBoard>(
             cv::Size(7, 7),
             0.02f,
             0.01f,
             *m_dictionary
         );
-
+        m_markerDetector = cv::makePtr<cv::aruco::ArucoDetector>(*m_dictionary);
+        m_boardDetector = cv::makePtr<cv::aruco::CharucoDetector>(*m_charucoBoard);
 #else
-
+        m_dictionary = cv::aruco::getPredefinedDictionary(cv::aruco::DICT_6X6_250);
         m_charucoBoard = cv::aruco::CharucoBoard::create(
             7,
             7,
@@ -128,6 +126,11 @@ protected:
     }
 
 private:
+#if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
+    cv::Ptr<cv::aruco::ArucoDetector> m_markerDetector;
+    cv::Ptr<cv::aruco::CharucoDetector> m_boardDetector;
+#endif
+
     void setDefaultCameraParameters() {
         m_cameraMatrix.at<double>(0,0) = 876.0;
         m_cameraMatrix.at<double>(0,1) = 0.0;
@@ -151,7 +154,11 @@ private:
             return;
 
         const cv::Mat& image = d_inputImage.getValue().asCVMat();
+#if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
+        m_markerDetector->detectMarkers(image, m_markerCorners, m_markerIds);
+#else
         cv::aruco::detectMarkers(image, m_dictionary, m_markerCorners, m_markerIds);
+#endif
 
         if (m_drawMarkers.getValue() && !m_markerIds.empty())
             cv::aruco::drawDetectedMarkers(image, m_markerCorners, m_markerIds);
@@ -174,13 +181,27 @@ private:
         std::vector<cv::Point2f> charucoCorners;
         std::vector<int> charucoIds;
         if (!m_markerIds.empty()) {
+#if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
+            m_boardDetector->detectBoard(image, charucoCorners, charucoIds, m_markerCorners, m_markerIds);
+#else
             cv::aruco::interpolateCornersCharuco(m_markerCorners, m_markerIds, image, m_charucoBoard, charucoCorners, charucoIds);
+#endif
             cv::aruco::drawDetectedCornersCharuco(image, charucoCorners, charucoIds, cv::Scalar(0, 0, 255));
             if (d_numberOfDetectedCorners.isConnected())
                 d_numberOfDetectedCorners.setValue(charucoIds.size());
 
             std::vector<double> rvec, tvec;
+#if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
+            bool valid = false;
+            if (charucoIds.size() >= 4 && !m_charucoBoard->checkCharucoCornersCollinear(charucoIds)) {
+                std::vector<cv::Point3f> boardPoints;
+                std::vector<cv::Point2f> imagePoints;
+                m_charucoBoard->matchImagePoints(charucoCorners, charucoIds, boardPoints, imagePoints);
+                valid = cv::solvePnP(boardPoints, imagePoints, m_cameraMatrix, m_distCoeffs, rvec, tvec);
+            }
+#else
             bool valid = cv::aruco::estimatePoseCharucoBoard(charucoCorners, charucoIds, m_charucoBoard, m_cameraMatrix, m_distCoeffs, rvec, tvec);
+#endif
             if (valid && d_rotationBoard.isConnected() && d_translationBoard.isConnected()) {
                 d_rotationBoard.setValue(rvec);
                 d_translationBoard.setValue(tvec);

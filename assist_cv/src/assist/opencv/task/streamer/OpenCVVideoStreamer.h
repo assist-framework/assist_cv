@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <assist/core/model/nodes/TaskNode.h>
 #include <assist/core/type/RigidTypes.h>
@@ -94,7 +94,7 @@ public:
             }
             if(video_too_large){
                 cap >> image;
-                if(not (image.empty())){
+                if(!image.empty()){
                     image_out = image;
                 }
                 else{
@@ -104,7 +104,7 @@ public:
             }
             else{
                 cap >> image;
-                if(not (image.empty())){
+                if(!image.empty()){
                     image_out = image;
                     list_image.push_back(image);
                 }

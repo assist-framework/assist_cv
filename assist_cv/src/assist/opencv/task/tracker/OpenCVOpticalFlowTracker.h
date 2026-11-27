@@ -7,7 +7,6 @@
 #include <assist/opencv/data/OpenCVImageData.h>
 #include <assist/core/type/RangeData.h>
 #include <assist/core/ObjectFactory.h>
-#include <GL/glew.h>
 
 namespace assist::opencv {
 
