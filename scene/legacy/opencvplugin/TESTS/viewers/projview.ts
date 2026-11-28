@@ -1,8 +1,7 @@
 // Display a real DICOM sequence using native Assist image components.
 // Migrated from OpenCVPlugin's DICOM streamer and projective viewer.
-// The original series under /home/omar/.../TESTS/data/dicom is unavailable.
-// For portable load validation use the existing T005 validation DICOM dataset;
-// restore the original study to compare results against the experiment.
+// The historical IM-0003 series is available in assist_assets; do not
+// substitute an unrelated validation study for this scene.
 // TODO: Restore the historical perspective camera, projection scaling, and
 // screen-space overlay with native projection components; the current preview
 // displays the selected DICOM slice on a planar image surface.
@@ -13,7 +12,7 @@
     DicomFrame : BufferImageData
 
     DicomStream : GdcmDicomStreamer
-        .filename = dev/simulation/assist_pelvicregistration/scenes/T005/data/validation_dcm
+        .filename = Assets/OpenCV/legacy/opencvplugin/test/data/dicom
         .selected_slices = 4 16
         .imageOut ~ DicomFrame
 

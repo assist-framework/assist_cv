@@ -1,53 +1,49 @@
-// Faithful TS wrapper of the historical live intrinsic-calibration scene.
-// It intentionally keeps the camera, button-triggered capture, checkerboard
-// calibration and visual feedback. OpenCVPlugin and OptiTrackPlugin are
-// top-level sofa/ dependencies, so the scene is classified LEGACY.
+// Live intrinsic calibration migrated from intrinsecCalib.scn. The camera
+// image is captured only when Acquire is pressed on the calibration node.
+// Each accepted 8x6 checkerboard view refreshes the calibration from all
+// captured views, as in the historical button-driven scene. The original
+// intrinsics remain the projection estimate until calibration succeeds.
 
 @plugins:
-    assist_sofa, OptiTrackPlugin, OpenCVPlugin, RegistrationConstraint
+    assist_cv, assist_image
 @assist:
-    HistoricalIntrinsicCalibration : SofaRoot
-        @xml [
-            <?xml version="1.0"?>
+    Clock : RTScheduler
+        .ellapsed = 10
 
-            <Node name="root" dt="0.01" gravity="0 0 0">
-                <RequiredPlugin pluginName="OptiTrackPlugin"/>
-                <RequiredPlugin pluginName="OpenCVPlugin"/>
-                <RequiredPlugin pluginName="RegistrationConstraint"/>
+    Camera : OpenCVCameraStreamer
+        .cameraID = 0
+        .scheduler ~ Clock.signal
 
-                <VisualStyle displayFlags="hideCollisionModels"/>
+    IntrinsicCalibration : OpenCVChessboardCalibration
+        .image ~ Camera.image
+        .chessboardDimensions = 8 6
+        .squareSize = 0.024
+        .scale = 1.0
+        .initialIntrinsic = 1165.064 0 619.59 1162.51 360.79 0.1760 -1.4712 -0.0047465 -0.00544 3.1093
 
-                <ButtonScheduler name="c1" text="Calibrate Intrinsec" visible="true"/>
+    CameraPose : assist::core::Rigid<3,double>
+        .value = 0 0 0 0 0 0 1
 
-                <GenericScheduler name="scheduler"/>
-                <OpenCVCameraStreamer name="camera"
-                    scheduler="@scheduler.scheduler"
-                    cameraID="0"/>
+    Projection : ProjectionMatrixComposite
+        .intrinsicMatrix ~ IntrinsicCalibration.intrinsicMatrix
+        .extrinsicMatrix ~ CameraPose.value
+        .projectionMatrix ~ ProjectionData.value
 
-                <OpenCVChessboardCalibration name="instrinsic_calib"
-                    image="@camera.image"
-                    scheduler="@c1.scheduler"
-                    squareSize="0.024"
-                    chessboardDimensions="8 6"
-                    intrinsicMatrix="1165.064 0 619.59 1162.51 360.79 0.1760 -1.4712 -0.0047465 -0.00544 3.1093"
-                    scale="1.0"/>
+    ProjectionData : assist::image::ProjectionMatrixData
 
-                <OpenCVProjectionComposite name="proj"
-                    intrinsicMatrix="@instrinsic_calib.intrinsicMatrix"/>
-                <OpenCVProjectionToCorners name="mvc"
-                    projectionMatrix="@proj.projectionMatrix"
-                    resolution="@camera.resolution"
-                    drawCamera="true"
-                    depth="0.1"/>
+    CameraCorners : ProjectionMatrixToCorners
+        .projectionMatrix ~ ProjectionData.value
+        .resolution ~ Camera.resolution
+        .depth = 0.1
+        .drawCamera = true
 
-                <OpenCVViewer name="viewer"
-                    image="@camera.image"
-                    corners="@mvc.corners"
-                    drawcolor="1 1 1 1"/>
-                <OpenCVCameraPositioner name="cpos"
-                    projectionMatrix="@proj.projectionMatrix"
-                    resolution="@camera.resolution"
-                    drawzNear="0.0001"
-                    drawzFar="1"/>
-            </Node>
-        ]
+    CameraView : ProjectiveSceneCamera
+        .projection ~ ProjectionData.value
+        .resolution ~ Camera.resolution
+        .zNear = 0.0001
+        .zFar = 1
+
+    CameraImage : TextureRendering
+        .inputImage ~ Camera.image
+        .corners ~ CameraCorners.corners
+        .bgr = true
