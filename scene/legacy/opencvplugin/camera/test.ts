@@ -13,11 +13,11 @@
     assist_cv, assist_image
 @assist:
     OriginalFrame : OpenCVImageFileSource
-        .filename = dev/image/assist_cimg/scenes/legacy/opencvplugin/camera/Image1_.bmp
+        .filename = Assets/OpenCV/legacy/opencvplugin/camera/Image1_.bmp
 
     RecordedCameraCalibration : OpenCVRecordedCameraProjection
-        .markerFile = dev/image/assist_cimg/scenes/legacy/opencvplugin/camera/camera1.obj
-        .imageFile = dev/image/assist_cimg/scenes/legacy/opencvplugin/camera/Image1_.bmp
+        .markerFile = Assets/OpenCV/legacy/opencvplugin/camera/camera1.obj
+        .imageFile = Assets/OpenCV/legacy/opencvplugin/camera/Image1_.bmp
 
     CameraImagePlane : ImagePlaneCorners
         .center = 0 0 0

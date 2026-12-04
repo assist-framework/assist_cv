@@ -12,10 +12,10 @@
     assist_cv, assist_image
 @assist:
     Camera1Frame : OpenCVImageFileSource
-        .filename = sofa/opencvplugin/scenes/calibration/data/exp/trial1/image1.png
+        .filename = Assets/OpenCV/legacy/opencvplugin/calibration/data/exp/trial1/image1.png
 
     Camera2Frame : OpenCVImageFileSource
-        .filename = sofa/opencvplugin/scenes/calibration/data/exp/trial1/image2.png
+        .filename = Assets/OpenCV/legacy/opencvplugin/calibration/data/exp/trial1/image2.png
 
     StereoReconstruction : OpenCVStereoFeatureTriangulation
         .image1 ~ Camera1Frame.image
