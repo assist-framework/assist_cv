@@ -7,6 +7,7 @@
 #include <assist/opencv/data/OpenCVImageData.h>
 #include <assist/core/type/RangeData.h>
 #include <assist/core/ObjectFactory.h>
+#include <algorithm>
 
 namespace assist::opencv {
 
@@ -105,7 +106,6 @@ public:
             std::cerr << "Number of columns is different in images" << std::endl;
             return false;
         }
-        m_curr_image = current;
         if (p_opticalsize.getValue()[0] <= 0 || p_opticalsize.getValue()[1] <= 0) {
             std::cerr << "Optical size is invalid " <<
                 p_opticalsize.getValue()[0] << ":" <<
@@ -133,10 +133,37 @@ public:
             callback_init_image();
         }
 
-        if(d_currImage.getLinked()->getNbModification() != m_curr_imageChanges)
+        if(m_curr_image.empty() ||
+           d_currImage.getLinked()->getNbModification() != m_curr_imageChanges)
         {
             m_curr_imageChanges = d_currImage.getLinked()->getNbModification();
             callback_curr_image();
+        }
+
+        if (m_first_image.empty() || m_curr_image.empty()) return;
+        cv::Mat flow_reference = m_first_image;
+        cv::Mat flow_current = m_curr_image;
+        if (flow_reference.channels() != 1 || flow_current.channels() != 1 ||
+            flow_reference.depth() != flow_current.depth()) {
+            std::cerr << "Optical flow requires matching grayscale image formats" << std::endl;
+            return;
+        }
+        if (flow_reference.depth() != CV_8U) {
+            if (flow_reference.depth() != CV_16U) {
+                std::cerr << "Optical flow supports only 8- or 16-bit image inputs" << std::endl;
+                return;
+            }
+            // Lucas-Kanade accepts only CV_8U. Use one intensity transform for
+            // both DICOM frames so their relative brightness remains comparable.
+            double reference_min = 0.0, reference_max = 0.0;
+            double current_min = 0.0, current_max = 0.0;
+            cv::minMaxLoc(flow_reference, &reference_min, &reference_max);
+            cv::minMaxLoc(flow_current, &current_min, &current_max);
+            const double minimum = std::min(reference_min, current_min);
+            const double maximum = std::max(reference_max, current_max);
+            const double scale = maximum > minimum ? 255.0 / (maximum - minimum) : 1.0;
+            flow_reference.convertTo(flow_reference, CV_8U, scale, -minimum * scale);
+            flow_current.convertTo(flow_current, CV_8U, scale, -minimum * scale);
         }
 
         //get points to track
@@ -170,8 +197,8 @@ public:
 
         //actual optical tracking
         cv::calcOpticalFlowPyrLK(
-            m_first_image,
-            m_curr_image ,
+            flow_reference,
+            flow_current,
             features_in,
             features_out, // => output
             status,
@@ -211,7 +238,7 @@ public:
         if (d_outImage.isConnected()) {
             OpenCVImageData& outImg = d_outImage.beginEdit();
             cv::Mat currentImage;
-            m_curr_image.copyTo(currentImage);
+            d_currImage.getValue().asCVMat().copyTo(currentImage);
             outImg.asCVMat() = 255 - currentImage;
             if (p_draw_features_out.getValue())
                 drawRectangle(outImg, valid_features, 20);

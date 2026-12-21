@@ -59,6 +59,13 @@ public:
                   unsigned volumeDepth,
                   const unsigned char* data)
     {
+        // A missing image (for example a failed historical file/camera source)
+        // must not be passed to memcpy or to CV_MAKETYPE with zero channels.
+        if (!data || !width || !height || !channels) {
+            m_data_cv.release();
+            m_volumeDepth = 1;
+            return;
+        }
         if (volumeDepth > 1) {
             std::cerr << "[OpenCVImageData] Warning: volumeDepth > 1 not supported. Only first slice will be copied.\n";
         }
@@ -72,7 +79,8 @@ public:
         case 4: cvDepthType = CV_32F; break;
         default:
             std::cerr << "[OpenCVImageData] Unsupported pixel depth (bytes per channel): " << depth << "\n";
-            cvDepthType = CV_8U; // fallback
+            m_data_cv.release();
+            return;
         }
 
         int cvType = CV_MAKETYPE(cvDepthType, channels);

@@ -7,6 +7,7 @@
 #include <string>
 #include <thread>
 #include <mutex>
+#include <chrono>
 
 #include "opencv2/opencv.hpp"
 namespace assist::opencv::streamer {
@@ -36,6 +37,7 @@ public:
 
 
     core::Params<int> d_cameraId;
+    core::Params<std::string> d_url;
     core::Params<bool> d_autofocusOff;
     core::Params<int> d_colorSpaceConvert;
 
@@ -48,6 +50,7 @@ public:
      */
     OpenCVCameraStreamer()
     : d_cameraId(_init(0, "cameraID", "Camera device index (0 for the default device)"))
+    , d_url(_init(std::string{}, "url", "Network camera or video-stream URL, when cameraID is not a device index"))
     , d_autofocusOff(_init(true, "autofocusOff", "Autofocus control request; actual behavior depends on the camera backend"))
     , d_colorSpaceConvert(_init(4, "colorSpaceConvert", "OpenCV color conversion code (4 is BGR to RGB)"))
     , d_height(_init(640, "Height", "Requested capture height in pixels"))
@@ -55,12 +58,12 @@ public:
     {
         auto callback = [this]() { m_capture_dirty = true; };
         d_cameraId.add_callback(callback);
+        d_url.add_callback(callback);
         d_height.add_callback(callback);
         d_width.add_callback(callback);
 
-        m_cap_thread = NULL;
-        m_run_thread = 0;
-
+        m_cap_thread = nullptr;
+        m_run_thread = false;
         m_capture_dirty = true;
     }
 
@@ -77,8 +80,8 @@ public:
     }
 
     void stopThread() {
-        if (m_run_thread) {
-            m_run_thread = 0;
+        m_run_thread = false;
+        if (m_thread.joinable()) {
             m_thread.join();
         }
     }
@@ -99,7 +102,15 @@ public:
         stopThread();
 
         if (m_cap_thread != NULL) delete m_cap_thread;
-        m_cap_thread = new cv::VideoCapture(d_cameraId.getValue(), cv::CAP_V4L);
+        m_cap_thread = nullptr;
+        try {
+            m_cap_thread = d_url.getValue().empty()
+                ? new cv::VideoCapture(d_cameraId.getValue(), cv::CAP_V4L)
+                : new cv::VideoCapture(d_url.getValue());
+        } catch (const cv::Exception & error) {
+            std::cerr << "Cannot open camera capture: " << error.what() << std::endl;
+            return;
+        }
         m_cap_thread->set(cv::CAP_PROP_FRAME_HEIGHT, d_height.getValue());
         m_cap_thread->set(cv::CAP_PROP_FRAME_WIDTH, d_width.getValue());
         // int res_width = m_cap_thread->get(cv::CAP_PROP_FRAME_WIDTH);
@@ -109,7 +120,9 @@ public:
         if (!m_cap_thread->isOpened()) {
             delete m_cap_thread;
             m_cap_thread = NULL;
-            std::cout << "Error cannot open the camera " << d_cameraId.getValue() << std::endl;
+            std::cerr << "Error cannot open the camera "
+                      << (d_url.getValue().empty() ? std::to_string(d_cameraId.getValue()) : d_url.getValue())
+                      << std::endl;
             return;
         }
         m_cap_thread->set(cv::CAP_PROP_FRAME_HEIGHT, d_height.getValue());
@@ -119,6 +132,7 @@ public:
             std::cout << "Autofocus disabled " << std::endl;
         }
 
+        m_run_thread = true;
         m_thread = std::thread(std::bind(&OpenCVCameraStreamer::thread_job,this));
     }
 
@@ -134,33 +148,35 @@ public:
         }
         if (!m_cap_thread) return;
 
-        m_run_thread = 2; //notify thread we want an image
-        while (m_run_thread == 2) ; //wait that for the thread
-
-        m_cap_thread->retrieve(img);
-        m_run_thread = 1;
-        if (d_colorSpaceConvert.getValue()) {
+        // The capture thread continuously grabs frames. OpenCV VideoCapture
+        // cannot safely perform grab() and retrieve() concurrently, so both
+        // operations share the same lock rather than a busy-wait state flag.
+        {
+            std::lock_guard<std::mutex> guard(m_capture_mutex);
+            m_cap_thread->retrieve(img);
+        }
+        if (!img.empty() && d_colorSpaceConvert.getValue()) {
             cvtColor(img,img,d_colorSpaceConvert.getValue());
         }
     }
 
 private:
     void thread_job() {
-        m_run_thread = 1;
-
         while (m_run_thread) {
-            if (m_run_thread == 1) m_cap_thread->grab(); // 1 is normal model
-            else if (m_run_thread == 2) { // main thread wants an image we wait it finished
-                m_run_thread = 3; // notify main thread we are waiting
-                while (m_run_thread==3) ;// we sleep until the main thread has retreive the image
-            } else std::cerr << "m_run_thread has an invalid value " << m_run_thread << std::endl;
+            bool grabbed = false;
+            {
+                std::lock_guard<std::mutex> guard(m_capture_mutex);
+                if (m_cap_thread) grabbed = m_cap_thread->grab();
+            }
+            if (!grabbed) std::this_thread::sleep_for(std::chrono::milliseconds(5));
         }
     }
 
     std::thread m_thread;
-    std::atomic_int m_run_thread;
+    std::atomic_bool m_run_thread;
+    std::mutex m_capture_mutex;
     cv::VideoCapture *m_cap_thread;
-    bool m_capture_dirty = true;
+    std::atomic_bool m_capture_dirty = true;
 };
 
 }
