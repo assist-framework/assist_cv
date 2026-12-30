@@ -1,5 +1,5 @@
 // Track optical flow between a reference PNG and a recorded video.
-// Migrated from historical SOFA OpenCVPlugin components to native Assist tasks.
+// Migrated from historical SOFA assist_cv components to native Assist tasks.
 // The original experiment's streamer1.avi and viewer1.png are unavailable.
 // Reuse the bundled synthetic demonstration video and its first-frame image.
 // This validates the native graph without reproducing historical measurements.

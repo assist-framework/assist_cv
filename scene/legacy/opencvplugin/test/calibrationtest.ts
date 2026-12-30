@@ -11,13 +11,13 @@
 // must also be implemented and validated before exposing a registration pose.
 
 @plugins:
-    assist_optitrack, assist_cv
+    assist_optitrack, assist_cv, assist_tcpip
 @assist:
     Clock : RTScheduler
         .ellapsed = 25
 
-    MarkersData : vector<assist::core::Vec<3,double>,std::allocator<assist::core::Vec<3,double>>>
-    RigidsData : vector<assist::core::Rigid<3,double>,std::allocator<assist::core::Rigid<3,double>>>
+    MarkersData : std::vector<assist::core::Vec<3,double>,std::allocator<assist::core::Vec<3,double>>>
+    RigidsData : std::vector<assist::core::Rigid<3,double>,std::allocator<assist::core::Rigid<3,double>>>
 
     Motive : ConnectToOptiTrack
         .dataPort = 1511
@@ -29,7 +29,10 @@
         .referenceMarkers = -86.7316 204.694 81.5849 -57.1196 83.6372 103.787 -3.96708 131.241 101.978 37.1884 68.4936 120.642 69.3238 101.73 123.81 15.0119 149.141 151.079 53.4754 108.415 170.392 11.7093 47.566 177.252 -32.2813 91.9752 160.439 -52.6038 130.279 181.211
         .trackedMarkers ~ MarkersData.value
 
-    SceneStream : OptiTrackSceneStreamer
+    SceneStream : TcpGeometrySceneStreamer
         .port = 1234
-        .trackedMarkers ~ MarkersData.value
-        .trackedRigidMarkers ~ RigidsData.value
+        .primary_name = optitrack
+        .rigid_name = rigid
+        .enable_network = true
+        .positions ~ MarkersData.value
+        .rigids ~ RigidsData.value

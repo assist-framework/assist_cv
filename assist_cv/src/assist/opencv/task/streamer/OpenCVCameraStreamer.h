@@ -40,6 +40,7 @@ public:
     core::Params<std::string> d_url;
     core::Params<bool> d_autofocusOff;
     core::Params<int> d_colorSpaceConvert;
+    core::Params<bool> d_acquireOnInit;
 
     core::Params<int> d_height;
     core::Params<int> d_width;
@@ -53,6 +54,7 @@ public:
     , d_url(_init(std::string{}, "url", "Network camera or video-stream URL, when cameraID is not a device index"))
     , d_autofocusOff(_init(true, "autofocusOff", "Autofocus control request; actual behavior depends on the camera backend"))
     , d_colorSpaceConvert(_init(4, "colorSpaceConvert", "OpenCV color conversion code (4 is BGR to RGB)"))
+    , d_acquireOnInit(_init(false, "acquireOnInit", "Acquire an initial camera frame during explicit component initialization"))
     , d_height(_init(640, "Height", "Requested capture height in pixels"))
     , d_width(_init(480, "Width", "Requested capture width in pixels"))
     {
@@ -92,7 +94,9 @@ public:
      */
     // The scene can be instantiated without a physical camera. The first
     // scheduler-driven image request opens the capture instead.
-    void init() override {}
+    void init() override {
+        if (d_acquireOnInit.getValue()) on_any_signal();
+    }
 
     // Only actual scheduler signals may request a camera frame. In particular,
     // the load-time task validation must not open a hardware capture device.
@@ -177,6 +181,16 @@ private:
     std::mutex m_capture_mutex;
     cv::VideoCapture *m_cap_thread;
     std::atomic_bool m_capture_dirty = true;
+};
+
+// The historical optimized streamer used the same camera contract. The
+// current implementation already performs capture on a dedicated thread, so
+// retain the serialized name as an explicit equivalent component.
+class OpenCVCameraStreamer_Optim final : public OpenCVCameraStreamer {
+public:
+    static const char* getDescription() {
+        return "Compatibility name for the threaded OpenCV camera streamer.";
+    }
 };
 
 }

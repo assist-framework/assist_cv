@@ -3,14 +3,14 @@
 // the original network scene streamer on port 1234.
 
 @plugins:
-    assist_optitrack
+    assist_optitrack, assist_tcpip
 
 @assist:
     Clock : RTScheduler
         .ellapsed = 25
 
-    MarkersData : vector<assist::core::Vec<3,double>,std::allocator<assist::core::Vec<3,double>>>
-    RigidsData : vector<assist::core::Rigid<3,double>,std::allocator<assist::core::Rigid<3,double>>>
+    MarkersData : std::vector<assist::core::Vec<3,double>,std::allocator<assist::core::Vec<3,double>>>
+    RigidsData : std::vector<assist::core::Rigid<3,double>,std::allocator<assist::core::Rigid<3,double>>>
 
     Motive : ConnectToOptiTrack
         .scale = 1000
@@ -18,8 +18,11 @@
         .trackedRigidMarkers ~ RigidsData.value
         .signal ~ Clock.signal
 
-    SceneStream : OptiTrackSceneStreamer
+    SceneStream : TcpGeometrySceneStreamer
         .port = 1234
-        .trackedMarkers ~ MarkersData.value
-        .trackedRigidMarkers ~ RigidsData.value
+        .primary_name = optitrack
+        .rigid_name = rigid
+        .enable_network = true
+        .positions ~ MarkersData.value
+        .rigids ~ RigidsData.value
         .signal ~ Clock.signal

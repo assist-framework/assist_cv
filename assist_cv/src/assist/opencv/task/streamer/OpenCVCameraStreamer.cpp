@@ -4,7 +4,7 @@
 namespace assist::opencv::streamer {
 
 int OpenCVCameraStreamerClass = core::ObjectFactory::RegisterObject()
-.add<OpenCVCameraStreamer>();
+.add<OpenCVCameraStreamer>()
+.add<OpenCVCameraStreamer_Optim>();
 
 }
-

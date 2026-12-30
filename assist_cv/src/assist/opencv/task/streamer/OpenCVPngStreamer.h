@@ -33,12 +33,18 @@ public:
     core::Params<Vec2u> d_seqImage;
     core::Params<Vec2u> d_extremum;
     core::Params<std::string> d_file;
+    core::Params<std::string> d_filename;
+    core::Params<int> d_colorSpaceConvert;
+    core::Params<bool> d_acquireOnInit;
 
     OpenCVPngStreamer()
     : d_directoryname(_init(std::string(), "directory", "Directory name containing PNG images"))
     , d_seqImage(_init(Vec2u(0,0), "seqImage", "First and last numeric image indices to stream"))
     , d_extremum(_init(Vec2u(0,0), "extremum", "Available minimum and maximum sequence indices"))
     , d_file(_init(std::string(), "file", "Filename prefix for numbered PNG images in the directory"))
+    , d_filename(_init(std::string(), "filename", "Single PNG image used by archived scenes"))
+    , d_colorSpaceConvert(_init(4, "colorSpaceConvert", "OpenCV color conversion after decoding; 4 is BGR to RGB, 0 retains BGR for image-processing pipelines"))
+    , d_acquireOnInit(_init(false, "acquireOnInit", "Read the first frame during explicit component initialization"))
     {
         number_of_png_file = 0;
         index = 0;
@@ -46,6 +52,10 @@ public:
         use_seq_image = false;
 
         d_seqImage.add_callback([this]() { update_seq_image(); });
+    }
+
+    void init() override {
+        if (d_acquireOnInit.getValue()) on_any_signal();
     }
 
     void update_seq_image() {
@@ -64,6 +74,17 @@ public:
     }
 
     void decodeImage(cv::Mat & image_out) override {
+        if (!d_filename.getValue().empty()) {
+            const std::string filename = core::helper::FileRepository::getFullPath(
+                d_filename.getValue());
+            cv::Mat image = cv::imread(filename, cv::IMREAD_COLOR);
+            if (image.empty()) return;
+            if (d_colorSpaceConvert.getValue())
+                cv::cvtColor(image, image_out, d_colorSpaceConvert.getValue());
+            else
+                image_out = image;
+            return;
+        }
         if (d_directoryname.getValue().empty()) return;
         std::string folderPath = core::helper::FileRepository::getFullPath(d_directoryname.getValue());
         if(!fs::is_directory(folderPath)){
@@ -144,7 +165,10 @@ private:
             cv::Mat image = cv::imread(path, cv::IMREAD_COLOR);
             if (image.empty()) return;
             cv::Mat rgbImage;
-            cv::cvtColor(image, rgbImage, cv::COLOR_BGR2RGB);
+            if (d_colorSpaceConvert.getValue())
+                cv::cvtColor(image, rgbImage, d_colorSpaceConvert.getValue());
+            else
+                rgbImage = image;
             OpenCVImageData img;
             img.asCVMat() = rgbImage;
             list_image_out.push_back(img);
@@ -180,7 +204,10 @@ private:
             index = (index + 1) % list_image_out_name.size();
             if (image.empty()) return;
             cv::Mat rgbImage;
-            cv::cvtColor(image, rgbImage, cv::COLOR_BGR2RGB);
+            if (d_colorSpaceConvert.getValue())
+                cv::cvtColor(image, rgbImage, d_colorSpaceConvert.getValue());
+            else
+                rgbImage = image;
             image_out = rgbImage;
         } else {
             if (list_image_out.empty()) return;

@@ -1,5 +1,5 @@
 // Display a real DICOM sequence using native Assist image components.
-// Migrated from OpenCVPlugin's DICOM streamer and projective viewer.
+// Migrated from assist_cv's DICOM streamer and projective viewer.
 // The historical IM-0003 series is available in assist_assets; do not
 // substitute an unrelated validation study for this scene.
 // TODO: Restore the historical perspective camera, projection scaling, and

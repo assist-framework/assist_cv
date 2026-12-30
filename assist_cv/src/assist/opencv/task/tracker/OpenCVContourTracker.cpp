@@ -11,11 +11,12 @@ OpenCVContourTracker::OpenCVContourTracker()
     , p_max(_init(255, "color_max", "Maximum included intensity"))
     , p_rgb_min(_init(Vec3i(0,0,0), "rgb_color_min", "Minimum accepted RGB channels for color segmentation"))
     , p_rgb_max(_init(Vec3i(255,255,255), "rgb_color_max", "Maximum accepted RGB channels for color segmentation"))
+    , p_grayscale(_init(false, "grayscale", "Convert color images to grayscale before intensity selection"))
     , p_contour(_init(-1, "contour", "Contour index, or -1 for all contours"))
     , d_out(_init(std::vector<Vec2d>{}, "out", "Contour pixel coordinates"))
 {
     addRequirementsConnected({&d_image});
-    addInputModification({&d_image, &p_min, &p_max, &p_rgb_min, &p_rgb_max, &p_contour});
+    addInputModification({&d_image, &p_min, &p_max, &p_rgb_min, &p_rgb_max, &p_grayscale, &p_contour});
 }
 
 OpenCVContourTracker::~OpenCVContourTracker() {
@@ -24,6 +25,7 @@ OpenCVContourTracker::~OpenCVContourTracker() {
     get_modification_policy().delInput(&p_max);
     get_modification_policy().delInput(&p_rgb_min);
     get_modification_policy().delInput(&p_rgb_max);
+    get_modification_policy().delInput(&p_grayscale);
     get_modification_policy().delInput(&p_contour);
 }
 
@@ -48,11 +50,19 @@ void OpenCVContourTracker::execute() {
                 // suitable for findContours without changing RGB pixels.
                 const bool alpha = image.channels() == 4;
                 cv::Mat pixels(height, width, alpha ? CV_8UC4 : CV_8UC3, bytes);
-                const Vec3i & lo = p_rgb_min.getValue();
-                const Vec3i & hi = p_rgb_max.getValue();
-                cv::inRange(pixels,
-                            cv::Scalar(lo[2], lo[1], lo[0], 0),
-                            cv::Scalar(hi[2], hi[1], hi[0], 255), mask);
+                if (p_grayscale.getValue()) {
+                    // Legacy contour trackers followed the nonzero grayscale
+                    // pixels of the preceding filters, not an RGB box mask.
+                    cv::Mat gray;
+                    cv::cvtColor(pixels, gray, alpha ? cv::COLOR_BGRA2GRAY : cv::COLOR_BGR2GRAY);
+                    cv::inRange(gray, cv::Scalar(p_min.getValue()), cv::Scalar(p_max.getValue()), mask);
+                } else {
+                    const Vec3i & lo = p_rgb_min.getValue();
+                    const Vec3i & hi = p_rgb_max.getValue();
+                    cv::inRange(pixels,
+                                cv::Scalar(lo[2], lo[1], lo[0], 0),
+                                cv::Scalar(hi[2], hi[1], hi[0], 255), mask);
+                }
             }
             if (!mask.empty()) {
             std::vector<std::vector<cv::Point>> contours;

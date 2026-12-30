@@ -1,74 +1,42 @@
-// Faithful TS wrapper of the historical interactive hand-eye calibration.
-// The live OptiTrack and OpenCV components are intentionally retained: the
-// scene is LEGACY because their implementations live in the top-level sofa/
-// tree. Do not replace the acquisition flow with invented recorded poses.
+// Native live hand-eye calibration graph. The original acquisition sources
+// remain live: OptiTrack rigid bodies and camera ArUco/ChArUco observations.
+// Calibration is exposed through the current ComputeTransformation parameters
+// so acquisition can still be controlled interactively without SOFA callbacks.
 
 @plugins:
-    assist_sofa, OptiTrackPlugin, OpenCVPlugin, RegistrationConstraint
+    assist_cv, assist_optitrack
 @assist:
-    HistoricalHandEyeCalibration : SofaRoot
-        @xml [
-            <?xml version="1.0"?>
+    MarkerRotation : vector<double,std::allocator<double>>
+    MarkerTranslation : vector<double,std::allocator<double>>
+    DetectedCorners : int
+    TrackedRigids : vector<assist::core::Rigid<3,double>,std::allocator<assist::core::Rigid<3,double>>>
+    HandEyeMatrix : std::vector<std::vector<double, std::allocator<double> >, std::allocator<std::vector<double, std::allocator<double> > >>
 
-            <Node name="root" dt="0.01" gravity="0 0 0">
-                <RequiredPlugin pluginName="OptiTrackPlugin"/>
-                <RequiredPlugin pluginName="OpenCVPlugin"/>
-                <RequiredPlugin pluginName="RegistrationConstraint"/>
+    AcquisitionClock : RTScheduler
+        .ellapsed = 10
 
-                <VisualStyle displayFlags="hideCollisionModels"/>
+    Camera : OpenCVCameraStreamer
+        .cameraID = -1
+        .scheduler ~ AcquisitionClock.signal
 
-                <ConnectToOptiTrack name="optitrack" drawScale="0.001"/>
+    OptiTrack : ConnectToOptiTrack
+        .signal ~ AcquisitionClock.signal
+        .trackedRigidMarkers ~ TrackedRigids.value
 
-                <ButtonScheduler name="buttonAcquire" text="Acquire" visible="true"/>
-                <ButtonScheduler name="buttonCalibrate" text="Calibrate" visible="true"/>
+    MarkerDetector : ArucoDetection
+        .inputImage ~ Camera.image
+        .drawMarkers = true
+        .rotationBoard ~ MarkerRotation.value
+        .translationBoard ~ MarkerTranslation.value
+        .numberOfDetectedCorners ~ DetectedCorners.value
 
-                <GenericScheduler name="scheduler"/>
-                <OpenCVCameraStreamer name="camera" scheduler="@scheduler.scheduler" cameraID="-1"/>
+    HandEyeCalibration : ComputeTransformation
+        .rotationBase ~ MarkerRotation.value
+        .translationBase ~ MarkerTranslation.value
+        .numberOfDetectedCorners ~ DetectedCorners.value
+        .poseTarget ~ TrackedRigids.value
+        .transformationMatrix ~ HandEyeMatrix.value
+        .computeTransfo = true
+        .capturePosition = false
+        .computeHandEye = false
 
-                <OpenCVDefaultIntrinsicMatrix name="instrinsic_calib"
-                    intrinsicMatrix="1137.1533 0 635.07 1132.447 383.2743 0.127176151 -1.02523398 0.00202792697 -0.00130181224 1.80320084"/>
-
-                <OpenCVArucoFractalTracker name="tracker"
-                    image="@camera.image"
-                    intrinsicMatrix="@instrinsic_calib.intrinsicMatrix"
-                    squareSize="0.066"
-                    track="true"
-                    draw="true"/>
-
-                <OpenCVRigidToPoseWrapper name="wrapper"
-                    scheduler="@buttonAcquire.scheduler"
-                    input="@optitrack.trackedRigidMarkers"/>
-
-                <OpenCVHandEyeCalibration name="calib_tool2cam"
-                    acquisitionScheduler="@buttonAcquire.scheduler"
-                    calibrationScheduler="@buttonCalibrate.scheduler"
-                    target2camera="@tracker.poseOutput"
-                    gripper2base="@wrapper.output"
-                    method="4"
-                    draw="true"
-                    inverseTarget2camera="false"
-                    inverseGripper2base="false"/>
-
-                <OpenCVPoseToRigidWrapper name="wrapper_rigid"
-                    scheduler="@buttonCalibrate.scheduler"
-                    input="@calib_tool2cam.cam2gripper"/>
-
-                <OpenCVProjectionComposite name="proj"
-                    intrinsicMatrix="@instrinsic_calib.intrinsicMatrix"/>
-                <OpenCVProjectionToCorners name="mvc"
-                    projectionMatrix="@proj.projectionMatrix"
-                    resolution="@camera.resolution"
-                    drawCamera="true"
-                    depth="0.001"/>
-
-                <OpenCVViewer name="viewer"
-                    image="@tracker.imageOutput"
-                    corners="@mvc.corners"
-                    drawcolor="1 1 1 1"/>
-                <OpenCVCameraPositioner name="cpos"
-                    projectionMatrix="@proj.projectionMatrix"
-                    resolution="@camera.resolution"
-                    drawzNear="0.0001"
-                    drawzFar="1"/>
-            </Node>
-        ]

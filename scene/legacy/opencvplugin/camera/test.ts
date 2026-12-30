@@ -6,7 +6,7 @@
 // The native component estimates the camera projection using normalized DLT,
 // decomposes its camera intrinsics and extrinsics, and reports the actual
 // reprojection RMS. No synthetic correspondences or assumed camera pose.
-// The previous OpenCVPlugin/navcat SOFA viewport is replaced by a native
+// The previous assist_cv/navcat SOFA viewport is replaced by a native
 // image plane; computed camera parameters remain exposed as node outputs.
 
 @plugins:

@@ -19,6 +19,7 @@ public:
     // The original monochrome threshold remains unchanged.
     core::Params<Vec3i> p_rgb_min;
     core::Params<Vec3i> p_rgb_max;
+    core::Params<bool> p_grayscale;
     core::Params<int> p_contour;
     core::DataOut<std::vector<Vec2d>> d_out;
 

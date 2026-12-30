@@ -6,8 +6,8 @@
 // No synchronized network frames, camera captures, 2D selections or matching
 // chessboard calibration images are stored with this experiment.
 // The historical .scn remains available unchanged for comparison.
-// OptiTrackSceneReceiver is the native counterpart of the original framed
-// TCP NetworkPlugin protocol, NOT the unrelated TCPIPClient image stream.
+// TcpGeometrySceneReceiver implements the historical framed TCP geometry
+// stream, not the unrelated TCPIPClient image stream.
 // The receiver and physical camera are deliberately not scheduler-driven
 // during offline regression: neither hardware access nor network connection
 // must occur when loading the graph or advancing two simulation steps.
@@ -21,10 +21,10 @@
     Clock : RTScheduler
         .ellapsed = 50
 
-    MarkersData : vector<assist::core::Vec<3,double>,std::allocator<assist::core::Vec<3,double>>>
-    RigidsData : vector<assist::core::Rigid<3,double>,std::allocator<assist::core::Rigid<3,double>>>
+    MarkersData : std::vector<assist::core::Vec<3,double>,std::allocator<assist::core::Vec<3,double>>>
+    RigidsData : std::vector<assist::core::Rigid<3,double>,std::allocator<assist::core::Rigid<3,double>>>
 
-    Receiver : OptiTrackSceneReceiver
+    Receiver : TcpGeometrySceneReceiver
         .host = 127.0.0.1
         .port = 1234
         .trackedMarkers ~ MarkersData.value
