@@ -46,7 +46,6 @@ public:
     , d_colorSpaceConvert(_init(4, "colorSpaceConvert", "OpenCV color conversion after decoding; 4 is BGR to RGB, 0 retains BGR for image-processing pipelines"))
     , d_acquireOnInit(_init(false, "acquireOnInit", "Read the first frame during explicit component initialization"))
     {
-        number_of_png_file = 0;
         index = 0;
         initialisation = true;
         use_seq_image = false;
@@ -65,7 +64,6 @@ public:
             initialisation = true;
             use_seq_image = true;
             list_image_out_index.clear();
-            list_image_out.clear();
             list_image_out_name.clear();
             index = 0;
         } else {
@@ -94,13 +92,7 @@ public:
 
         if(!d_file.getValue().empty()){
             if(initialisation){
-                number_of_png_file = 0;
-                for (const auto& entry : fs::directory_iterator(folderPath))
-                    if (entry.is_regular_file() && entry.path().extension() == ".png")
-                        number_of_png_file++;
-
                 initialisation = false;
-                list_image_type = true;
 
                 for (const auto& entry : fs::directory_iterator(folderPath)) {
                     if(entry.is_regular_file() && entry.path().extension() == ".png") {
@@ -108,8 +100,13 @@ public:
                         if(startsWith(filename, d_file.getValue())) {
                             size_t startPos = filename.find(d_file.getValue()) + d_file.getValue().size();
                             std::string numberStr = filename.substr(startPos);
-                            // Ignore PNG files with a non-numeric suffix.
-                            if (numberStr.empty() || numberStr.front() < '0' || numberStr.front() > '9') continue;
+                            // Select numbered frames only.  Segmentation masks
+                            // such as frame_1_rectum.png share the prefix but
+                            // are not part of the image sequence.
+                            if (numberStr.size() < 5 || numberStr.substr(numberStr.size() - 4) != ".png") continue;
+                            numberStr.resize(numberStr.size() - 4);
+                            if (numberStr.empty() || !std::all_of(numberStr.begin(), numberStr.end(),
+                                [](unsigned char ch) { return ch >= '0' && ch <= '9'; })) continue;
                             unsigned int number = 0;
                             try { number = static_cast<unsigned int>(std::stoul(numberStr)); }
                             catch (const std::exception&) { continue; }
@@ -126,6 +123,7 @@ public:
                 }
 
                 finalizeImageList();
+                streamNextImage(image_out);
             } else {
                 streamNextImage(image_out);
             }
@@ -133,11 +131,8 @@ public:
     }
 
 private:
-    std::vector<OpenCVImageData> list_image_out;
     std::vector<std::string> list_image_out_name;
     std::vector<int> list_image_out_index;
-    int number_of_png_file;
-    bool list_image_type;
     size_t index;
     bool initialisation;
     bool use_seq_image;
@@ -160,19 +155,9 @@ private:
     }
 
     void addImageOrName(const std::string & path, unsigned int number) {
-        if(number_of_png_file > 1000) list_image_out_name.push_back(path);
-        else {
-            cv::Mat image = cv::imread(path, cv::IMREAD_COLOR);
-            if (image.empty()) return;
-            cv::Mat rgbImage;
-            if (d_colorSpaceConvert.getValue())
-                cv::cvtColor(image, rgbImage, d_colorSpaceConvert.getValue());
-            else
-                rgbImage = image;
-            OpenCVImageData img;
-            img.asCVMat() = rgbImage;
-            list_image_out.push_back(img);
-        }
+        // Keep filenames, not decoded frames.  Large image sequences must be
+        // streamed on demand rather than decoded during scene initialization.
+        list_image_out_name.push_back(path);
         list_image_out_index.push_back(number);
     }
 
@@ -183,37 +168,23 @@ private:
             return;
         }
         index = 0;
-        if(number_of_png_file > 1000) {
-            sortVectors(list_image_out_index, list_image_out_name);
-            if(!use_seq_image)
-                d_extremum.setValue(Vec2u(list_image_out_index[0], list_image_out_index.back()));
-        } else {
-            sortVectors(list_image_out_index, list_image_out);
-            if(!use_seq_image)
-                d_extremum.setValue(Vec2u(list_image_out_index[0], list_image_out_index.back()));
-        }
+        sortVectors(list_image_out_index, list_image_out_name);
+        if(!use_seq_image)
+            d_extremum.setValue(Vec2u(list_image_out_index[0], list_image_out_index.back()));
     }
 
     void streamNextImage(cv::Mat & image_out) {
         // Initialisation or sequence filtering may yield no matching images.
         if (list_image_out_index.empty()) return;
-        if(number_of_png_file > 1000){
-            if (list_image_out_name.empty()) return;
-            std::string filename = list_image_out_name[index];
-            cv::Mat image = cv::imread(filename, cv::IMREAD_COLOR);
-            index = (index + 1) % list_image_out_name.size();
-            if (image.empty()) return;
-            cv::Mat rgbImage;
-            if (d_colorSpaceConvert.getValue())
-                cv::cvtColor(image, rgbImage, d_colorSpaceConvert.getValue());
-            else
-                rgbImage = image;
-            image_out = rgbImage;
-        } else {
-            if (list_image_out.empty()) return;
-            image_out = list_image_out[index].asCVMat();
-            index = (index + 1) % list_image_out.size();
-        }
+        if (list_image_out_name.empty()) return;
+        const std::string filename = list_image_out_name[index];
+        cv::Mat image = cv::imread(filename, cv::IMREAD_COLOR);
+        index = (index + 1) % list_image_out_name.size();
+        if (image.empty()) return;
+        if (d_colorSpaceConvert.getValue())
+            cv::cvtColor(image, image_out, d_colorSpaceConvert.getValue());
+        else
+            image_out = image;
     }
 };
 

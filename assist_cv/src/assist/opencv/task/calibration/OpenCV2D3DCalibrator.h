@@ -305,7 +305,8 @@ public:
         , d_intrinsicMatrix(_init("intrinsicMatrix", "Camera intrinsic matrix"))
         , d_extrinsicMatrix(_init("extrinsicMatrix", "Output extrinsic camera matrix"))
     {
-        addRequirementsConnected({&d_markers3d, &d_markers2d, &d_intrinsicMatrix});
+        addRequirementsConnected({&d_markers3d, &d_markers2d, &d_intrinsicMatrix,
+                                  &d_extrinsicMatrix});
     }
 
 protected:
@@ -348,7 +349,7 @@ private:
         cv::Mat cvCameraMatrix = sofa2cv(d_intrinsicMatrix.getValue().getCameraMatrix());
 
         cv::Mat rvec, tvec;
-        cv::solvePnP(pos3d, pos2d, cvCameraMatrix, cv::Mat(1, 4, CV_64F, 0.0), rvec, tvec, false, cv::SOLVEPNP_EPNP);
+        cv::solvePnP(pos3d, pos2d, cvCameraMatrix, cv::Mat::zeros(1, 4, CV_64F), rvec, tvec, false, cv::SOLVEPNP_EPNP);
 
         d_extrinsicMatrix.setValue(extrinsicsCV2GL(cvCameraMatrix, rvec, tvec));
     }
